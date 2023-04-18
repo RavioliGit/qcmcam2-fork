@@ -17,7 +17,10 @@ function afficheList(){
         document.getElementById("importGroupList").classList.remove("hidden");
     } else {
         document.getElementById("importGroupList").classList.add("hidden");
+        document.getElementById("classes").value = 0;
+        users.classe = null
     }
+    generate()
 }
 
 function afficheSelector(){
@@ -197,6 +200,10 @@ for (let i in p4) {
  * Génère plusieurs marqueurs de vote
  */
 generate = function () {
+    if(!document.querySelector("[name='markers'][value='no']").checked){
+        genereMarker()
+        return
+    }
     var pngcont = document.getElementById("png-container");
     while (pngcont.firstChild) {
         pngcont.removeChild(pngcont.firstChild);
@@ -330,9 +337,7 @@ function genereMarker(id, letsgo) {
     document.getElementById("listeeleves").innerHTML = "";
     let selectedOption = document.getElementById("classes").value;
     users.classe = null;
-    if (users.college.uploaded) {
-        users.classe = users.college.uploaded;
-    } else if(selectedOption !== 0){
+    if(selectedOption !== 0){
         users.classe = users.college[selectedOption]
     }
     if (id === undefined)
