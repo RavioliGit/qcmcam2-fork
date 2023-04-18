@@ -1,4 +1,4 @@
-export {group as default, student}
+export {group as default, Student}
 
 class group {
     constructor(name){
