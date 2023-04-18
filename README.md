@@ -16,3 +16,6 @@ De plus, nous travaillerons à améliorer la documentation des fichiers pour aid
 
 ## Licence
 QCMCam 2 est sous licence Apache 2.0
+
+# Développement
+Voir [le wiki](https://forge.aeif.fr/scogez/qcmcam2/-/wikis/home)
