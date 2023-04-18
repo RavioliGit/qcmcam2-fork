@@ -9,6 +9,9 @@
    id="svg5"
    inkscape:version="1.1.2 (b8e25be833, 2022-02-05)"
    sodipodi:docname="interface connectée.svg"
+   inkscape:export-filename="D:\seb\Workspaces\qcmcam2\docs\todo\interface connectée.png"
+   inkscape:export-xdpi="40"
+   inkscape:export-ydpi="40"
    xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape"
    xmlns:sodipodi="http://sodipodi.sourceforge.net/DTD/sodipodi-0.dtd"
    xmlns="http://www.w3.org/2000/svg"
@@ -27,12 +30,12 @@
      inkscape:snap-global="true"
      inkscape:zoom="0.90052083"
      inkscape:cx="959.44477"
-     inkscape:cy="539.68768"
-     inkscape:window-width="3294"
-     inkscape:window-height="2041"
-     inkscape:window-x="0"
-     inkscape:window-y="0"
-     inkscape:window-maximized="0"
+     inkscape:cy="539.13245"
+     inkscape:window-width="3840"
+     inkscape:window-height="2054"
+     inkscape:window-x="-11"
+     inkscape:window-y="-11"
+     inkscape:window-maximized="1"
      inkscape:current-layer="layer1" />
   <defs
      id="defs2">
@@ -204,13 +207,13 @@
        xml:space="preserve"
        style="font-size:12.7px;line-height:1.25;font-family:Arial;-inkscape-font-specification:Arial;letter-spacing:0px;word-spacing:0px;stroke-width:0.264583"
        x="92.074997"
-       y="179.38753"
+       y="178.21228"
        id="text17263"><tspan
          sodipodi:role="line"
          id="tspan17261"
          style="font-size:12.7px;stroke-width:0.264583"
          x="92.074997"
-         y="179.38753">Créer</tspan></text>
+         y="178.21228">Créer</tspan></text>
     <text
        xml:space="preserve"
        style="font-size:12.7px;line-height:1.25;font-family:Arial;-inkscape-font-specification:Arial;letter-spacing:0px;word-spacing:0px;stroke-width:0.264583"
@@ -237,13 +240,13 @@
        xml:space="preserve"
        style="font-size:12.7px;line-height:1.25;font-family:Arial;-inkscape-font-specification:Arial;letter-spacing:0px;word-spacing:0px;stroke-width:0.264583"
        x="329.93542"
-       y="142.08125"
+       y="137.67409"
        id="text22711"><tspan
          sodipodi:role="line"
          id="tspan22709"
          style="font-size:12.7px;stroke-width:0.264583"
          x="329.93542"
-         y="142.08125">Créer</tspan></text>
+         y="137.67409">Créer</tspan></text>
     <text
        xml:space="preserve"
        style="font-size:12.7px;line-height:1.25;font-family:Arial;-inkscape-font-specification:Arial;letter-spacing:0px;word-spacing:0px;stroke-width:0.264583"
@@ -322,5 +325,60 @@
          x="434.19855"
          y="38.65131"
          id="tspan44096">Compte</tspan></text>
+    <text
+       xml:space="preserve"
+       style="font-size:12.7px;line-height:1.25;font-family:Arial;-inkscape-font-specification:Arial;letter-spacing:0px;word-spacing:0px;stroke-width:0.264583"
+       x="83.260651"
+       y="218.46445"
+       id="text872"><tspan
+         sodipodi:role="line"
+         id="tspan870"
+         style="font-size:12.7px;stroke-width:0.264583"
+         x="83.260651"
+         y="218.46445">Sélectionner</tspan></text>
+    <text
+       xml:space="preserve"
+       style="font-size:12.7px;line-height:1.25;font-family:Arial;-inkscape-font-specification:Arial;letter-spacing:0px;word-spacing:0px;stroke-width:0.264583"
+       x="322.71698"
+       y="220.22731"
+       id="text1586"><tspan
+         sodipodi:role="line"
+         id="tspan1584"
+         style="font-size:12.7px;stroke-width:0.264583"
+         x="322.71698"
+         y="220.22731">Sélectionner</tspan></text>
+    <text
+       xml:space="preserve"
+       style="font-size:12.7px;line-height:1.25;font-family:Arial;-inkscape-font-specification:Arial;letter-spacing:0px;word-spacing:0px;stroke-width:0.264583"
+       x="330.22925"
+       y="173.22528"
+       id="text1590"><tspan
+         sodipodi:role="line"
+         id="tspan1588"
+         style="font-size:12.7px;stroke-width:0.264583"
+         x="330.22925"
+         y="173.22528">Résultats</tspan></text>
+    <text
+       xml:space="preserve"
+       style="font-size:12.7px;line-height:1.25;font-family:Arial;-inkscape-font-specification:Arial;letter-spacing:0px;word-spacing:0px;stroke-width:0.264583"
+       x="329.93542"
+       y="154.71515"
+       id="text4806"><tspan
+         sodipodi:role="line"
+         id="tspan4804"
+         style="font-size:12.7px;stroke-width:0.264583"
+         x="329.93542"
+         y="154.71515">Editer</tspan></text>
+    <text
+       xml:space="preserve"
+       style="font-size:12.7895px;line-height:1.25;font-family:Arial;-inkscape-font-specification:Arial;letter-spacing:0px;word-spacing:0px;stroke-width:0.264583"
+       x="145.743"
+       y="276.50797"
+       id="text7105"><tspan
+         sodipodi:role="line"
+         id="tspan7103"
+         style="stroke-width:0.264583"
+         x="145.743"
+         y="276.50797">À propos - CGU - documentation - tutos</tspan></text>
   </g>
 </svg>
