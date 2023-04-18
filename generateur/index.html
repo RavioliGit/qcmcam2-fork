@@ -6,6 +6,7 @@
     <script src="markers4x4.js" type="text/javascript" defer></script>
     <link rel="stylesheet" href="../css/w3.css">
     <link rel="stylesheet" href="../css/qcmcam.min.css">
+    <link rel="stylesheet" href="../css/fonts/remixicon.css">
     <title>Générateur de marqueurs Aruko 4 bits</title>
     <style>
         @media print {
@@ -23,7 +24,9 @@
 </head>
 
 <body class="w3-center">
-    <img src="../css/img/QCMCam-logo.png" />
+    <a href="../index.html">
+        <img src="../css/img/QCMCam-logo.png" />
+    </a>
     <div class="noprint">
         <h1 style="font-size:1.3em; text-align:center;" class="noprint"></h1>Générateur de marqueurs Aruco 4 bits</h1>
         <br>
@@ -32,19 +35,15 @@
                 class="btn-switch__radio btn-switch__radio_yes" oninput="afficheList()" checked />
             <input type="radio" checked value="no" id="wnno" name="withname"
                 class="btn-switch__radio btn-switch__radio_no" oninput="afficheList()" />
-            <label for="wnyes" class="btn-switch__label btn-switch__label_yes"><span class="btn-switch__txt">Marqueurs
-                    anonymes</span></label>
-            <label for="wnno" class="btn-switch__label btn-switch__label_no"><span class="btn-switch__txt">Marqueurs
-                    nominatifs</span></label>
+            <label for="wnyes" class="btn-switch__label btn-switch__label_yes"><span class="btn-switch__txt"><i class="ri-user-unfollow-line qm-rel-top1"></i> Marqueurs anonymes</span></label>
+            <label for="wnno" class="btn-switch__label btn-switch__label_no"><span class="btn-switch__txt"><i class="qm-rel-top1 ri-user-follow-line"></i> Marqueurs nominatifs</span></label>
         </div>
         <div class="btn-switch">
             <input type="radio" value="yes" id="myes" name="markers" class="btn-switch__radio btn-switch__radio_yes" oninput="afficheSelector()" checked />
             <input type="radio" checked value="no" id="mno" name="markers"
                 class="btn-switch__radio btn-switch__radio_no" oninput="afficheSelector()" />
-            <label for="myes" class="btn-switch__label btn-switch__label_yes"><span class="btn-switch__txt">Marqueurs
-                    unique</span></label>
-            <label for="mno" class="btn-switch__label btn-switch__label_no"><span class="btn-switch__txt">Marqueurs
-                    multiples</span></label>
+            <label for="myes" class="btn-switch__label btn-switch__label_yes"><span class="btn-switch__txt"><i class="qm-rel-top1 ri-bill-line"></i> Marqueur unique &nbsp; &nbsp; &nbsp;</span></label>
+            <label for="mno" class="btn-switch__label btn-switch__label_no"><span class="btn-switch__txt"><i class="qm-rel-top1 ri-file-copy-2-line"></i> Marqueurs multiples</span></label>
         </div>
         <div class="w3-border w3-round-xxlarge l200">
             Couleur des lettres : <input type="color" class="noborder" onchange="setColor(this.value);"

@@ -71,6 +71,9 @@
   .btn-switch__radio_no:checked ~ .btn-switch__label_yes .btn-switch__txt,
   .btn-switch__radio_yes:checked ~ .btn-switch__label_no .btn-switch__txt {
       opacity: 0;
+      width: 2em;
+      height: 1em;
+      overflow: hidden;
   }
   .btn-switch__label:before {
       content: "";
