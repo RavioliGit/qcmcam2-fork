@@ -1,4 +1,4 @@
-import affichage from './affichage.js'
+import affichage from './modules/affichage.js'
 
 
 /**

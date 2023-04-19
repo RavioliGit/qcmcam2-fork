@@ -1,0 +1,98 @@
+export {group as default, Student}
+
+class group {
+    constructor(name){
+        this.name = name
+        this.elements = []
+    }
+    size(){
+        return this.elements.length;
+    }
+    addElement(name,markerId){
+        let student = new Student(name,this.name,markerId)
+        this.elements.push(student)
+    }
+    removeElement(id){
+        this.elements.splice(id,1)
+    }
+    getElementById(id){
+        for(const element of this.elements){
+            if(element.marker===id){
+                return element;
+            } 
+        }
+        return false
+    }
+    static import(textContent){
+        if(textContent === "")return false;
+        let listOfLines = textContent.split(/[\r\n]+/g)
+        const groupsList = {}
+        let markerIds = {import:1};
+        for(const line of listOfLines){
+            const fields = line.split(/\t/g)
+            if(fields.length === 1){
+                // onlyname
+                if(groupsList.import === undefined){
+                    groupsList.import = new group("import")
+                }
+                groupsList.import.addElement(fields[0].trim(),markerIds.import++)
+            } else if(fields.length === 2){
+                // markerid + name
+                if(groupsList.import === undefined){
+                    groupsList.import = new group("import")
+                }
+                let markerId = fields[0],name=fields[1].trim()
+                if(Number(fields[0])===0){
+                    markerId = fields[1]
+                    name = fields[0].trim()
+                }
+                groupsList.import.addElement(name,Number(markerId))
+            } else if(fields.length === 3){
+                // markerId + name + groupName
+                let markerId = Number(fields[0]), name=fields[1].trim(), groupName=fields[2].trim()
+                if(groupsList[groupName]===undefined){
+                    groupsList[groupName] = new group(groupName)
+                }
+                groupsList[groupName].addElement(name,markerId)
+            }
+        }
+        return groupsList
+    }
+}
+
+class Student {
+    /**
+     * 
+     * @param {String} name 
+     * @param {String} group 
+     * @param {Integer} markerId
+     */
+    constructor(name, group, markerId){
+        this._name = name
+        this.groups = [group]
+        this._marker = markerId || 0
+    }
+    get name(){
+        return this._name
+    }
+    set name(name){
+        this._name = name
+    }
+    get marker(){
+        return this._marker
+    }
+    set marker(id){
+        this._marker = id
+    }
+    addToGroup(group){
+        if(this._groups.indexOf(group)<0){
+            this._groups.push(group)
+        } else return false
+    }
+    removeFromGroup(group){
+        let groupid = this._groups.indexOf(group)
+        if(groupid>-1){
+            this._groups.splice(groupid,1)
+        } else return false
+    }
+}

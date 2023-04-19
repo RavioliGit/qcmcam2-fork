@@ -34,6 +34,14 @@
     vertical-align: middle;
 }
 
+/* ajustement taille */
+#png-container.twoPerPage img {
+    height: 500px;
+}
+#png-container.twoPerPage div:nth-of-type(odd) {
+    display: none !important;
+}
+
 
 /* swith buttons */
 /* div contenant le duo radio */

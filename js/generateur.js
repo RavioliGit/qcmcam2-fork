@@ -1,8 +1,8 @@
 import utils from './modules/utils.js'
-import users from './modules/users.js'
+import group from './modules/groups.js'
 
 if (typeof padDigits === "undefined") {
-    var padDigits = function(number, digits) {
+    var padDigits = function (number, digits) {
         return Array(Math.max(digits - String(number).length + 1, 0)).join(0) + number;
     }
 }
@@ -111,7 +111,8 @@ var p4 = {
     215: 90
 };
 let correspondances = {},
-    lettersColor = '#E0E0E0';
+    lettersColor = '#E0E0E0',
+    groupsList=null;
 // inversion des correspondances.
 for (let i in p4) {
     correspondances[p4[i]] = i;
@@ -121,6 +122,8 @@ for (let i in p4) {
  */
 document.querySelector("[name='withname']").checked = true;
 document.querySelector("[name='markers']").checked = true;
+document.querySelector("[name='markersperpage']").checked = true;
+
 let eltColor = document.getElementById("colorsetter");
 eltColor.value = lettersColor;
 
@@ -128,22 +131,26 @@ eltColor.value = lettersColor;
  * Affectation des fonctions au DOM
  */
 // buttons groups import
-utils.DOM.getById("wnyes").oninput = ()=>{afficheList()}
-utils.DOM.getById("wnno").oninput = ()=>{afficheList()}
+utils.DOM.getById("wnyes").oninput = () => { afficheList() }
+utils.DOM.getById("wnno").oninput = () => { afficheList() }
 // buttons simple/range of markers
-utils.DOM.getById("myes").oninput = ()=>{afficheSelector()}
-utils.DOM.getById("mno").oninput = ()=>{afficheSelector()}
+utils.DOM.getById("myes").oninput = () => { afficheSelector() }
+utils.DOM.getById("mno").oninput = () => { afficheSelector() }
+// buttons simple/range of markers
+utils.DOM.getById("mppyes").oninput = () => { setPrintFormat() }
+utils.DOM.getById("mppno").oninput = () => { setPrintFormat() }
+
 // color setter
-utils.DOM.getById("colorsetter").onchange = (el)=>{setColor(el.value)}
+utils.DOM.getById("colorsetter").onchange = (el) => { setColor(el.value) }
 // input of simple marker ID
-utils.DOM.getById("mid").oninput = ()=>{genereMarker()}
+utils.DOM.getById("mid").oninput = () => { genereMarker() }
 // inputs of range markers ID
-utils.DOM.getById("minid").oninput = ()=>{generate()}
-utils.DOM.getById("maxid").oninput = ()=>{generate()}
+utils.DOM.getById("minid").oninput = () => { generate() }
+utils.DOM.getById("maxid").oninput = () => { generate() }
 // input file import
-utils.DOM.getById("file").onchange = (event)=>{users.openFile(event)}
+utils.DOM.getById("file").onchange = (event) => { openFile(event) }
 // select group
-utils.DOM.getById("classes").oninput = ()=>{generate()}
+utils.DOM.getById("classes").oninput = () => { generate() }
 
 
 /**
@@ -152,19 +159,18 @@ utils.DOM.getById("classes").oninput = ()=>{generate()}
  */
 function setColor(value) {
     lettersColor = value;
-    if(utils.forms.getRadioValue("markers")==='no'){
+    if (utils.forms.getRadioValue("markers") === 'no') {
         generate()
     } else {
         genereMarker()
     }
 }
 
-
 /**
  * Génère plusieurs marqueurs de vote
  */
 function generate() {
-    if(utils.forms.getRadioValue("markers")!=='no'){
+    if (utils.forms.getRadioValue("markers") !== 'no') {
         genereMarker()
         return
     }
@@ -176,7 +182,21 @@ function generate() {
         if (i >= Number(document.getElementById("minid").value) && i <= Number(document.getElementById("maxid").value))
             genereMarker(i, true);
     }
-};
+}
+
+function setPrintFormat(){
+    if(utils.forms.getRadioValue("markersperpage") ==="one"){
+        utils.DOM.getById("png-container").classList.remove("twoPerPage")
+        document.querySelectorAll("#png-container div:nth-of-type(odd)").forEach(el=>{
+            el.style.pageBreakBefore="always"
+        })
+    } else {
+        utils.DOM.getById("png-container").classList.add("twoPerPage")
+        document.querySelectorAll("#png-container div:nth-of-type(odd)").forEach(el=>{
+            el.style.pageBreakBefore="auto"
+        })
+    }
+}
 /**
  * set values when first load
  * @param {Integer} value max of the markers ids
@@ -192,12 +212,12 @@ function majBornes(value) {
  * @param {Boolean} letsgo used by generate function to tell to insert a breakpage
  * @returns 
  */
-function genereMarker(id, letsgo=false) {
+function genereMarker(id, letsgo = false) {
     document.getElementById("listeeleves").innerHTML = "";
     let selectedOption = utils.forms.getValue("classes");
-    users.classe = null;
-    if(selectedOption !== 0){
-        users.classe = users.college[selectedOption]
+    let groupOfStudents = null
+    if (selectedOption !== "0") {
+        groupOfStudents = groupsList[selectedOption]
     }
     if (id === undefined)
         id = Number(document.getElementById("mid").value);
@@ -223,8 +243,8 @@ function genereMarker(id, letsgo=false) {
             ctx.textAlign = "end";
             ctx.fillText(id, 670, 65);
         }
-        if (i === ((positionIndice + 1) % 4) && users.classe) {
-            let user = users.classe[id];
+        if (i === ((positionIndice + 1) % 4) && groupOfStudents) {
+            let user = groupOfStudents.getElementById(Number(id)).name;
             if (user) user = user.slice(0, 20)
             else user = ""
             ctx.textAlign = "end";
@@ -253,9 +273,9 @@ function genereMarker(id, letsgo=false) {
 /**
  * Show 
  */
-function afficheList(){
+function afficheList() {
     const value = document.querySelector("[name='withname']:checked").value;
-    if(value === "no"){
+    if (value === "no") {
         utils.DOM.getById("importGroupList").classList.remove("hidden");
     } else {
         utils.DOM.getById("importGroupList").classList.add("hidden");
@@ -267,11 +287,11 @@ function afficheList(){
 /**
  * 
  */
-function afficheSelector(){
+function afficheSelector() {
     const value = utils.forms.getRadioValue("markers");
     const simple = utils.DOM.getById("generateOne")
     const multi = utils.DOM.getById("generateMulti")
-    if(value === "no"){
+    if (value === "no") {
         simple.classList.add("hidden")
         multi.classList.remove("hidden")
         generate()
@@ -336,4 +356,59 @@ function drawMarker(canvas, id) {
         }
     }
     return [canvas, blancs];
+}
+/*
+    * Création du select des groupes d'utilisateurs
+    * @param (String) action : "new" -> charge les classes qui ne sont pas celles par défaut
+    *                          "basic" -> charge les classes par défaut
+    */
+function peuplerSelectClasses(action) {
+    document.getElementById("classes").classList.remove('hidden');
+    var message = "";
+    if (action === "new")
+        message = "Import des groupes "; //QCMCam.lang[lang]['messages']['importgroups']+"<ul>";
+    var x = document.getElementById("classes"),
+        option, nomClasse;
+    var opts = x.getElementsByTagName('option');
+    // on vide le select
+    while (opts[0]) {
+        x.removeChild(opts[0]);
+    }
+    let opt = document.createElement("option");
+    opt.value = 0;
+    opt.text = "Sélectionner la classe pour attribuer les noms";
+    x.add(opt);
+    // on remplit avec les noms de classes
+    for (nomClasse in groupsList) {
+        if ((action === "new" || action === "fromMemory") || (action === "basic" && nomClasse !== "uploaded")) {
+            option = document.createElement("option");
+            option.text = nomClasse;
+            option.value = nomClasse;
+            x.add(option);
+            message += "<li>" + nomClasse + "</li>";
+        }
+    }
+    // on prévient que l'opération est terminée.
+    if (action === "new") {
+        message += "</ul>";
+        document.getElementById("listeeleves").innerHTML = message;
+        //utils.afficheAccueil(false);
+    }
+}
+/*
+ * charge le fichier donné en paramètre du champ input (event)
+ */
+function openFile(event) {
+    // le fichier est un txt avec lignes au format Numero\tNom[\tclasse] ou Nom seul
+    var input = event.target;
+    var reader = new FileReader();
+    reader.onload = function () {
+        groupsList = group.import(reader.result);
+        peuplerSelectClasses("new")
+        if (groupsList.uploaded !== undefined) {
+            majBornes(groupsList.uploaded.length);
+            generate();
+        }
+    };
+    reader.readAsText(input.files[0]);
 }
