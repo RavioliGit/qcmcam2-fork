@@ -4,6 +4,7 @@ class group {
     constructor(name){
         this.name = name
         this.elements = []
+        this.listOfMarkers = {}
     }
     size(){
         return this.elements.length;
@@ -11,17 +12,24 @@ class group {
     addElement(name,markerId){
         let student = new Student(name,this.name,markerId)
         this.elements.push(student)
+        this.setListByMarkers()
     }
     removeElement(id){
         this.elements.splice(id,1)
+        this.setListByMarkers()
+    }
+    setListByMarkers(){
+        this.listOfMarkers = {};
+        for(const id in this.elements){
+            this.listOfMarkers[this.elements[id].marker] = id;
+        }
     }
     getElementById(id){
-        for(const element of this.elements){
-            if(element.marker===id){
-                return element;
-            } 
+        if(this.listOfMarkers[id]!==undefined){
+            return this.elements[this.listOfMarkers[id]];
+        } else{
+            return false
         }
-        return false
     }
     static import(textContent){
         if(textContent === "")return false;
@@ -56,6 +64,7 @@ class group {
                 groupsList[groupName].addElement(name,markerId)
             }
         }
+        console.log(groupsList)
         return groupsList
     }
 }
