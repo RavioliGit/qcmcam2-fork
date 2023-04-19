@@ -124,7 +124,7 @@ document.querySelector("[name='withname']").checked = true;
 document.querySelector("[name='markers']").checked = true;
 document.querySelector("[name='markersperpage']").checked = true;
 
-let eltColor = document.getElementById("colorsetter");
+let eltColor = utils.DOM.getById("colorsetter");
 eltColor.value = lettersColor;
 
 /**
@@ -141,16 +141,16 @@ utils.DOM.getById("mppyes").oninput = () => { setPrintFormat() }
 utils.DOM.getById("mppno").oninput = () => { setPrintFormat() }
 
 // color setter
-utils.DOM.getById("colorsetter").onchange = (el) => { setColor(el.value) }
+utils.DOM.getById("colorsetter").onchange = (evt) => { setColor(evt.target.value); }
 // input of simple marker ID
 utils.DOM.getById("mid").oninput = () => { genereMarker() }
 // inputs of range markers ID
-utils.DOM.getById("minid").oninput = () => { generate() }
-utils.DOM.getById("maxid").oninput = () => { generate() }
+utils.DOM.getById("minid").oninput = () => { generateRange() }
+utils.DOM.getById("maxid").oninput = () => { generateRange() }
 // input file import
 utils.DOM.getById("file").onchange = (event) => { openFile(event) }
 // select group
-utils.DOM.getById("classes").oninput = () => { generate() }
+utils.DOM.getById("classes").oninput = () => { generateRange() }
 
 
 /**
@@ -160,7 +160,7 @@ utils.DOM.getById("classes").oninput = () => { generate() }
 function setColor(value) {
     lettersColor = value;
     if (utils.forms.getRadioValue("markers") === 'no') {
-        generate()
+        generateRange()
     } else {
         genereMarker()
     }
@@ -169,7 +169,7 @@ function setColor(value) {
 /**
  * Génère plusieurs marqueurs de vote
  */
-function generate() {
+function generateRange() {
     if (utils.forms.getRadioValue("markers") !== 'no') {
         genereMarker()
         return
@@ -280,9 +280,8 @@ function afficheList() {
     } else {
         utils.DOM.getById("importGroupList").classList.add("hidden");
         utils.DOM.getById("classes").value = 0;
-        users.classe = null
     }
-    generate()
+    generateRange()
 }
 /**
  * 
@@ -294,7 +293,7 @@ function afficheSelector() {
     if (value === "no") {
         simple.classList.add("hidden")
         multi.classList.remove("hidden")
-        generate()
+        generateRange()
     } else {
         simple.classList.remove("hidden")
         multi.classList.add("hidden")
@@ -407,7 +406,7 @@ function openFile(event) {
         peuplerSelectClasses("new")
         if (groupsList.uploaded !== undefined) {
             majBornes(groupsList.uploaded.length);
-            generate();
+            generateRange();
         }
     };
     reader.readAsText(input.files[0]);
