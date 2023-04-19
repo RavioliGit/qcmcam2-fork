@@ -3,10 +3,10 @@
 
 <head>
     <meta charset='utf-8'>
-    <script src="markers4x4.js" type="text/javascript" defer></script>
-    <link rel="stylesheet" href="../css/w3.css">
-    <link rel="stylesheet" href="../css/qcmcam.min.css">
-    <link rel="stylesheet" href="../css/fonts/remixicon.css">
+    <script src="js/markers4x4.js" type="module" defer></script>
+    <link rel="stylesheet" href="css/w3.css">
+    <link rel="stylesheet" href="css/generateur.min.css">
+    <link rel="stylesheet" href="css/fonts/remixicon.css">
     <title>Générateur de marqueurs Aruko 4 bits</title>
     <style>
         @media print {
@@ -32,36 +32,32 @@
         <br>
         <div class="btn-switch">
             <input type="radio" value="yes" id="wnyes" name="withname"
-                class="btn-switch__radio btn-switch__radio_yes" oninput="afficheList()" checked />
+                class="btn-switch__radio btn-switch__radio_yes" checked />
             <input type="radio" checked value="no" id="wnno" name="withname"
-                class="btn-switch__radio btn-switch__radio_no" oninput="afficheList()" />
+                class="btn-switch__radio btn-switch__radio_no" />
             <label for="wnyes" class="btn-switch__label btn-switch__label_yes"><span class="btn-switch__txt"><i class="ri-user-unfollow-line qm-rel-top1"></i> Marqueurs anonymes</span></label>
             <label for="wnno" class="btn-switch__label btn-switch__label_no"><span class="btn-switch__txt"><i class="qm-rel-top1 ri-user-follow-line"></i> Marqueurs nominatifs</span></label>
         </div>
         <div class="btn-switch">
-            <input type="radio" value="yes" id="myes" name="markers" class="btn-switch__radio btn-switch__radio_yes" oninput="afficheSelector()" checked />
+            <input type="radio" value="yes" id="myes" name="markers" class="btn-switch__radio btn-switch__radio_yes"  checked />
             <input type="radio" checked value="no" id="mno" name="markers"
-                class="btn-switch__radio btn-switch__radio_no" oninput="afficheSelector()" />
+                class="btn-switch__radio btn-switch__radio_no" />
             <label for="myes" class="btn-switch__label btn-switch__label_yes"><span class="btn-switch__txt"><i class="qm-rel-top1 ri-bill-line"></i> Marqueur unique &nbsp; &nbsp; &nbsp;</span></label>
             <label for="mno" class="btn-switch__label btn-switch__label_no"><span class="btn-switch__txt"><i class="qm-rel-top1 ri-file-copy-2-line"></i> Marqueurs multiples</span></label>
         </div>
         <div class="w3-border w3-round-xxlarge l200">
-            Couleur des lettres : <input type="color" class="noborder" onchange="setColor(this.value);"
-                defaultValue='#E0E0E0' id="colorsetter">
+            Couleur des lettres : <input type="color" class="noborder" defaultValue='#E0E0E0' id="colorsetter">
         </div>
         <div id="generateOne" class="w3-border w3-round-xxlarge l200">
-            Générer marqueur n° : <input type="number" min="1" max="60" step="1" name="valeur" id="mid"
-                oninput="genereMarker();" style="width:3em;" value="1">
+            Générer marqueur n° : <input type="number" min="1" max="60" step="1" name="valeur" id="mid" style="width:3em;" value="1">
         </div>
         <div id="generateMulti" class="w3-border w3-round-xxlarge l300 hidden">
-            Générer du marqueur n° <input type="number" min="1" max="60" step="1" name="valeur" id="minid"
-                oninput="generate();" style="width:3em;" value="1"> au marqueur <input type="number" min="2" max="60"
-                step="1" name="valeurmax" id="maxid" style="width:3em;" oninput="generate();" value="2">
+            Générer du marqueur n° <input type="number" min="1" max="60" step="1" name="valeur" id="minid" style="width:3em;" value="1"> au marqueur <input type="number" min="2" max="60"
+                step="1" name="valeurmax" id="maxid" style="width:3em;" value="2">
         </div>
-        <div id="importGroupList" class="w3-border w3-round-xxlarge l300 hidden">Importer une classe : <input type='file' id="file" accept='text/plain, .csv'
-                onchange='users.openFile(event)' title="Charger les élèves depuis son ordinateur" class="inputfile"
+        <div id="importGroupList" class="w3-border w3-round-xxlarge l300 hidden">Importer une classe : <input type='file' id="file" accept='text/plain, .csv' title="Charger les élèves depuis son ordinateur" class="inputfile"
                 data-translate='{"title":"generator.users.import"}' />
-                <select id="classes" class="hidden" oninput="generate()">
+                <select id="classes" class="hidden">
                 <option value="0" title="Importer d'abord des classes pour pouvoir générer des fichiers nomminatifs">
                     Importer un fichier</option>
             </select>
