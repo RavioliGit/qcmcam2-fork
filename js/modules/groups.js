@@ -12,11 +12,9 @@ class group {
     addElement(name,markerId){
         let student = new Student(name,this.name,markerId)
         this.elements.push(student)
-        this.setListByMarkers()
     }
     removeElement(id){
         this.elements.splice(id,1)
-        this.setListByMarkers()
     }
     setListByMarkers(){
         this.listOfMarkers = {};
@@ -64,7 +62,9 @@ class group {
                 groupsList[groupName].addElement(name,markerId)
             }
         }
-        console.log(groupsList)
+        for(const aGroup in groupsList){
+            groupsList[aGroup].setListByMarkers()
+        }
         return groupsList
     }
 }
