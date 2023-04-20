@@ -1,10 +1,8 @@
-import utils from './modules/utils.js'
-import group from './modules/groups.js'
+import utils from './utils.js'
+import group from './groups.js'
 
-if (typeof padDigits === "undefined") {
-    var padDigits = function (number, digits) {
-        return Array(Math.max(digits - String(number).length + 1, 0)).join(0) + number;
-    }
+function padDigits(number: string, digits: number) {
+    return Array(Math.max(digits - String(number).length + 1, 0)).join("0") + number;
 }
 // 0 = noir
 var markers_opts = [
@@ -18,7 +16,7 @@ var markers_opts = [
  * Le choix a été fait d'utiliser les markers nécéssitant le moins d'encre,
  * c'est à dire ceux contenant le plus de zones blanches.
  */
-var p4 = {
+var p4: { [key: number]: number } = {
     106: 1,
     107: 2,
     110: 3,
@@ -110,54 +108,55 @@ var p4 = {
     214: 89,
     215: 90
 };
-let correspondances = {},
+let correspondances: { [key: number]: number } = {},
     lettersColor = '#E0E0E0',
-    groupsList=null;
+    groupsList: { [key: string]: group } = {};
 // inversion des correspondances.
 for (let i in p4) {
-    correspondances[p4[i]] = i;
+    correspondances[p4[i]] = Number(i);
 }
 /**
  * Mise à zéro des données du formulaire
  */
-document.querySelector("[name='withname']").checked = true;
-document.querySelector("[name='markers']").checked = true;
-document.querySelector("[name='markersperpage']").checked = true;
+(document.querySelector("[name='withname']")! as HTMLInputElement).checked = true;
+(document.querySelector("[name='markers']")! as HTMLInputElement).checked = true;
+(document.querySelector("[name='markersperpage']")! as HTMLInputElement).checked = true;
 
-let eltColor = utils.DOM.getById("colorsetter");
-eltColor.value = lettersColor;
+let eltColor: null | HTMLElement = utils.DOM.getById("colorsetter");
+if (eltColor)
+    (eltColor as HTMLInputElement).value = lettersColor;
 
 /**
  * Affectation des fonctions au DOM
  */
 // buttons groups import
-utils.DOM.getById("wnyes").oninput = () => { afficheList() }
-utils.DOM.getById("wnno").oninput = () => { afficheList() }
+utils.DOM.getById("wnyes")!.oninput = () => { afficheList() }
+utils.DOM.getById("wnno")!.oninput = () => { afficheList() }
 // buttons simple/range of markers
-utils.DOM.getById("myes").oninput = () => { afficheSelector() }
-utils.DOM.getById("mno").oninput = () => { afficheSelector() }
+utils.DOM.getById("myes")!.oninput = () => { afficheSelector() }
+utils.DOM.getById("mno")!.oninput = () => { afficheSelector() }
 // buttons simple/range of markers
-utils.DOM.getById("mppyes").oninput = () => { setPrintFormat() }
-utils.DOM.getById("mppno").oninput = () => { setPrintFormat() }
+utils.DOM.getById("mppyes")!.oninput = () => { setPrintFormat() }
+utils.DOM.getById("mppno")!.oninput = () => { setPrintFormat() }
 
 // color setter
-utils.DOM.getById("colorsetter").onchange = (evt) => { setColor(evt.target.value); }
+utils.DOM.getById("colorsetter")!.onchange = (evt) => { if (evt.target) setColor((evt.target as HTMLInputElement).value); }
 // input of simple marker ID
-utils.DOM.getById("mid").oninput = () => { genereMarker() }
+utils.DOM.getById("mid")!.oninput = () => { genereMarker() }
 // inputs of range markers ID
-utils.DOM.getById("minid").oninput = () => { generateRange() }
-utils.DOM.getById("maxid").oninput = () => { generateRange() }
+utils.DOM.getById("minid")!.oninput = () => { generateRange() }
+utils.DOM.getById("maxid")!.oninput = () => { generateRange() }
 // input file import
-utils.DOM.getById("file").onchange = (event) => { openFile(event) }
+utils.DOM.getById("file")!.onchange = (event) => { openFile(event) }
 // select group
-utils.DOM.getById("classes").oninput = () => { generateRange() }
+utils.DOM.getById("classes")!.oninput = () => { generateRange() }
 
 
 /**
  * Change de caracter's color of the markers
  * @param {String} value String color descriptor 
  */
-function setColor(value) {
+function setColor(value: string) {
     lettersColor = value;
     if (utils.forms.getRadioValue("markers") === 'no') {
         generateRange()
@@ -174,26 +173,34 @@ function generateRange() {
         genereMarker()
         return
     }
-    var pngcont = document.getElementById("png-container");
-    while (pngcont.firstChild) {
-        pngcont.removeChild(pngcont.firstChild);
-    }
-    for (let i in correspondances) {
-        if (i >= Number(document.getElementById("minid").value) && i <= Number(document.getElementById("maxid").value))
-            genereMarker(i, true);
+    var pngcont: null | HTMLElement = document.getElementById("png-container");
+    if (pngcont)
+        while (pngcont.firstChild) {
+            pngcont.removeChild(pngcont.firstChild);
+        }
+    let minElem = document.getElementById("minid")
+    let maxElem = document.getElementById("maxid")
+    if (minElem && maxElem) {
+        let min = (minElem as HTMLFormElement).value
+        let max = (maxElem as HTMLFormElement).value
+        for (let i in correspondances) {
+            let NumberI = Number(i)
+            if (NumberI >= min && NumberI <= max)
+                genereMarker(NumberI, true);
+        }
     }
 }
 
-function setPrintFormat(){
-    if(utils.forms.getRadioValue("markersperpage") ==="one"){
-        utils.DOM.getById("png-container").classList.remove("twoPerPage")
-        document.querySelectorAll("#png-container div:nth-of-type(odd)").forEach(el=>{
-            el.style.pageBreakBefore="always"
+function setPrintFormat() {
+    if (utils.forms.getRadioValue("markersperpage") === "one") {
+        utils.DOM.getById("png-container")!.classList.remove("twoPerPage")
+        document.querySelectorAll("#png-container div:nth-of-type(odd)").forEach(el => {
+            (el as HTMLElement).style.pageBreakBefore = "always"
         })
     } else {
-        utils.DOM.getById("png-container").classList.add("twoPerPage")
-        document.querySelectorAll("#png-container div:nth-of-type(odd)").forEach(el=>{
-            el.style.pageBreakBefore="auto"
+        utils.DOM.getById("png-container")!.classList.add("twoPerPage")
+        document.querySelectorAll("#png-container div:nth-of-type(odd)").forEach(el => {
+            (el as HTMLElement).style.pageBreakBefore = "auto"
         })
     }
 }
@@ -201,10 +208,10 @@ function setPrintFormat(){
  * set values when first load
  * @param {Integer} value max of the markers ids
  */
-function majBornes(value) {
-    document.getElementById("mid").value = 1
-    document.getElementById("minid").value = 1
-    document.getElementById("maxid").value = value
+function majBornes(value: number) {
+    (document.getElementById("mid")! as HTMLInputElement).value = "1";
+    (document.getElementById("minid")! as HTMLInputElement).value = "1";
+    (document.getElementById("maxid")! as HTMLInputElement).value = String(value);
 }
 /**
  * 
@@ -212,15 +219,15 @@ function majBornes(value) {
  * @param {Boolean} letsgo used by generate function to tell to insert a breakpage
  * @returns 
  */
-function genereMarker(id, letsgo = false) {
-    document.getElementById("listeeleves").innerHTML = "";
-    let selectedOption = utils.forms.getValue("classes");
-    let groupOfStudents = null
+function genereMarker(id: number | undefined = undefined, letsgo = false) {
+    document.getElementById("listeeleves")!.innerHTML = "";
+    let selectedOption = utils.forms.getValue("classes")!;
+    let groupOfStudents: null | group = null
     if (selectedOption !== "0") {
         groupOfStudents = groupsList[selectedOption]
     }
     if (id === undefined)
-        id = Number(document.getElementById("mid").value);
+        id = Number((document.getElementById("mid")! as HTMLFormElement).value);
     if (Number(id) > 90 || Number(id) <= 0) {
         alert('Numéro non valide, il faut un nombre entre 1 et 90');
         return false;
@@ -228,8 +235,8 @@ function genereMarker(id, letsgo = false) {
     let tid = correspondances[id];
     let width = 600,
         height = 600;
-    let [canvas, blancs] = makeMarker(tid, width, height);
-    let ctx = canvas.getContext('2d');
+    let canvas = makeMarker(String(tid), width, height).canvas;
+    let ctx: CanvasRenderingContext2D = canvas.getContext('2d')!;
     // style of the letters A, B, C and D
     ctx.fillStyle = lettersColor;
     ctx.save();
@@ -241,25 +248,26 @@ function genereMarker(id, letsgo = false) {
         ctx.fillText(lettres[i], canvas.width / 2, 65);
         if (i === positionIndice) {
             ctx.textAlign = "end";
-            ctx.fillText(id, 670, 65);
+            ctx.fillText(String(id), 670, 65);
         }
         if (i === ((positionIndice + 1) % 4) && groupOfStudents) {
-            let user = groupOfStudents.getElementById(Number(id)).name;
-            if (user) user = user.slice(0, 20)
-            else user = ""
+            let user = groupOfStudents.getElementById(Number(id))
+            let userName = ""
+            if (user)
+                userName = user.name.slice(0, 20)
             ctx.textAlign = "end";
             ctx.font = "bold 20px sans-serif";
-            ctx.fillText(user, 670, 65);
+            ctx.fillText(userName, 670, 65);
         }
         ctx.translate(canvas.width / 2, canvas.height / 2);
         ctx.rotate(Math.PI / 2);
         ctx.translate(-canvas.width / 2, -canvas.height / 2);
     }
     ctx.restore();
-    document.getElementById("markercanvas").innerHTML = canvas;
+    //document.getElementById("markercanvas").innerHTML = canvas;
     let img = document.createElement("IMG");
-    img.src = canvas.toDataURL("image/png");
-    let pngcont = document.getElementById("png-container");
+    (img as HTMLImageElement).src = canvas.toDataURL("image/png");
+    let pngcont = document.getElementById("png-container")!;
     if (letsgo) {
         pngcont.appendChild(img);
         pngcont.innerHTML += '<DIV STYLE="page-break-before:always"></DIV>';
@@ -274,12 +282,12 @@ function genereMarker(id, letsgo = false) {
  * Show 
  */
 function afficheList() {
-    const value = document.querySelector("[name='withname']:checked").value;
+    const value = (document.querySelector("[name='withname']:checked")! as HTMLInputElement).value;
     if (value === "no") {
-        utils.DOM.getById("importGroupList").classList.remove("hidden");
+        utils.DOM.getById("importGroupList")!.classList.remove("hidden");
     } else {
-        utils.DOM.getById("importGroupList").classList.add("hidden");
-        utils.DOM.getById("classes").value = 0;
+        utils.DOM.getById("importGroupList")!.classList.add("hidden");
+        (utils.DOM.getById("classes")! as HTMLInputElement).value = "0";
     }
     generateRange()
 }
@@ -288,8 +296,8 @@ function afficheList() {
  */
 function afficheSelector() {
     const value = utils.forms.getRadioValue("markers");
-    const simple = utils.DOM.getById("generateOne")
-    const multi = utils.DOM.getById("generateMulti")
+    const simple = utils.DOM.getById("generateOne")!
+    const multi = utils.DOM.getById("generateMulti")!
     if (value === "no") {
         simple.classList.add("hidden")
         multi.classList.remove("hidden")
@@ -307,11 +315,11 @@ function afficheSelector() {
  * @param {Integer} height height in px of the marker
  * @returns 
  */
-function makeMarker(id, width, height) {
+function makeMarker(id: string, width: number, height: number) {
     var canvas = document.createElement('canvas');
-    canvas.pad = 80;
-    canvas.height = height + canvas.pad * 2;
-    canvas.width = width + canvas.pad * 2;
+    canvas.dataset['pad'] = "80";
+    canvas.height = height + Number(canvas.dataset['pad']) * 2;
+    canvas.width = width + Number(canvas.dataset['pad']) * 2;
     return drawMarker(canvas, id);
 }
 /**
@@ -320,11 +328,11 @@ function makeMarker(id, width, height) {
  * @param {Integer} id Id of the marker
  * @returns 
  */
-function drawMarker(canvas, id) {
+function drawMarker(canvas: HTMLCanvasElement, id: string) {
     var val = padDigits(Number(id).toString(4), 4);
-    var rows = /(\d)(\d)(\d)(\d)/.exec(val).slice(1, 5);
-    var ctx = canvas.getContext('2d');
-    var pad = canvas.pad || 80;
+    var rows = /(\d)(\d)(\d)(\d)/.exec(val)!.slice(1, 5);
+    var ctx: CanvasRenderingContext2D = canvas.getContext('2d')!;
+    var pad = Number(canvas.dataset['pad']) || 80;
     var sw = (canvas.width - (pad * 2)) / 6;
     var sh = (canvas.height - (pad * 2)) / 6;
 
@@ -341,7 +349,7 @@ function drawMarker(canvas, id) {
             if (w === 0 || h === 0 || h === 5 || w === 5) {
                 ctx.fillStyle = 'black';
                 ctx.strokeStyle = 'black';
-            } else if (markers_opts[rows[h - 1]][w - 1] === 0) {
+            } else if (markers_opts[Number(rows[h - 1])][w - 1] === 0) {
                 ctx.fillStyle = 'black';
                 ctx.strokeStyle = 'black';
             } else {
@@ -349,24 +357,24 @@ function drawMarker(canvas, id) {
                 ctx.strokeStyle = 'white';
                 blancs++;
             }
-            ctx.rect(w * sw + canvas.pad, h * sh + canvas.pad, sw, sh);
+            ctx.rect(w * sw + Number(canvas.dataset['pad']), h * sh + Number(canvas.dataset['pad']), sw, sh);
             ctx.stroke();
             ctx.fill();
         }
     }
-    return [canvas, blancs];
+    return { canvas: canvas, nbOfWhites: blancs };
 }
 /*
     * Création du select des groupes d'utilisateurs
     * @param (String) action : "new" -> charge les classes qui ne sont pas celles par défaut
     *                          "basic" -> charge les classes par défaut
     */
-function peuplerSelectClasses(action) {
-    document.getElementById("classes").classList.remove('hidden');
+function peuplerSelectClasses(action: string) {
+    document.getElementById("classes")!.classList.remove('hidden');
     var message = "";
     if (action === "new")
         message = "Import des groupes "; //QCMCam.lang[lang]['messages']['importgroups']+"<ul>";
-    var x = document.getElementById("classes"),
+    var x = document.getElementById("classes")! as HTMLSelectElement,
         option, nomClasse;
     var opts = x.getElementsByTagName('option');
     // on vide le select
@@ -374,40 +382,50 @@ function peuplerSelectClasses(action) {
         x.removeChild(opts[0]);
     }
     let opt = document.createElement("option");
-    opt.value = 0;
+    opt.value = "0";
     opt.text = "Sélectionner la classe pour attribuer les noms";
     x.add(opt);
     // on remplit avec les noms de classes
-    for (nomClasse in groupsList) {
-        if ((action === "new" || action === "fromMemory") || (action === "basic" && nomClasse !== "uploaded")) {
-            option = document.createElement("option");
-            option.text = nomClasse;
-            option.value = nomClasse;
-            x.add(option);
-            message += "<li>" + nomClasse + "</li>";
+    if (groupsList)
+        for (nomClasse in groupsList) {
+            if ((action === "new" || action === "fromMemory") || (action === "basic" && nomClasse !== "uploaded")) {
+                option = document.createElement("option");
+                option.text = nomClasse;
+                option.value = nomClasse;
+                x.add(option);
+                message += "<li>" + nomClasse + "</li>";
+            }
         }
-    }
     // on prévient que l'opération est terminée.
     if (action === "new") {
         message += "</ul>";
-        document.getElementById("listeeleves").innerHTML = message;
+        document.getElementById("listeeleves")!.innerHTML = message;
         //utils.afficheAccueil(false);
     }
 }
 /*
  * charge le fichier donné en paramètre du champ input (event)
  */
-function openFile(event) {
+function openFile(event: Event) {
     // le fichier est un txt avec lignes au format Numero\tNom[\tclasse] ou Nom seul
-    var input = event.target;
-    var reader = new FileReader();
-    reader.onload = function () {
-        groupsList = group.import(reader.result);
-        peuplerSelectClasses("new")
-        if (groupsList.uploaded !== undefined) {
-            majBornes(groupsList.uploaded.length);
-            generateRange();
+    if (event.target) {
+        let input = event.target as unknown as HTMLInputElement;
+        let reader = new FileReader();
+        reader.onload = function () {
+            if (typeof reader.result === "string") {
+                let result = group.import(reader.result);
+                if (result)
+                    groupsList = result
+                peuplerSelectClasses("new")
+                if (groupsList.uploaded !== undefined) {
+                    majBornes(groupsList.uploaded.elements.length);
+                    generateRange();
+                }
+            }
+        };
+        if (input.files) {
+            let file = input.files[0];
+            reader.readAsText(file);
         }
-    };
-    reader.readAsText(input.files[0]);
+    }
 }

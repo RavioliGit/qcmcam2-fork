@@ -1,16 +1,17 @@
 const utils = {
-    forms : {
+    forms: {
         /**
-         * 
+         *
          * @param {String} name name of the radio button
          * @returns input checked value | null
          */
-        getRadioValue:function(name){
-            let domEl = document.querySelector("input[type='radio'][name='"+name+"']:checked");
-            if(domEl){
-                return domEl.value
-            } else{
-                return null
+        getRadioValue: function (name) {
+            let domEl = document.querySelector("input[type='radio'][name='" + name + "']:checked");
+            if (domEl) {
+                return domEl.value;
+            }
+            else {
+                return null;
             }
         },
         /**
@@ -18,30 +19,33 @@ const utils = {
          * @param {String} id of the element
          * @returns value of the element or null
          */
-        getValue:function(id){
+        getValue: function (id) {
             let domEl = document.getElementById(id);
-            if(domEl){
-                if(["select","input","textarea","option", "datalist"].indexOf(domEl.localName.toLowerCase)<0)
-                return domEl.value
-            } else {
-                return null
+            if (domEl) {
+                let localname = domEl.localName.toLowerCase();
+                if (["select", "input", "textarea", "option", "datalist"].indexOf(localname) > -1)
+                    return domEl.value;
+            }
+            else {
+                return null;
             }
         }
     },
-    DOM : {
+    DOM: {
         /**
          * Return DOM element selected by his id
          * @param {String} id of the element
          * @returns element or null
          */
-        getById:function(id){
+        getById: function (id) {
             let domEl = document.getElementById(id);
-            if(domEl){
-                return domEl
-            } else {
-                return null
+            if (domEl) {
+                return domEl;
+            }
+            else {
+                return null;
             }
         }
     }
-}
-export default utils
+};
+export default utils;
