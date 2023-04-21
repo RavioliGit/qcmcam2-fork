@@ -129,9 +129,12 @@ if (storage.storageAvailable()) {
 /**
  * Mise à zéro des données du formulaire
  */
-(document.querySelector("[name='withname']")!).checked = true;
-(document.querySelector("[name='markers']")!).checked = true;
-(document.querySelector("[name='markersperpage']")!).checked = true
+const withname = document.querySelector("[name='withname']") as HTMLInputElement
+if (withname !== null) withname.checked = true
+const markers = document.querySelector("[name='markers']") as HTMLInputElement
+if (markers !== null) markers.checked = true
+const markersperpage = document.querySelector("[name='markersperpage']") as HTMLInputElement
+if (markersperpage !== null) markersperpage.checked = true
 
 const eltColor: null | HTMLElement = utils.DOM.getById('colorsetter')
 if (eltColor != null) { (eltColor as HTMLInputElement).value = lettersColor }
@@ -289,7 +292,9 @@ function genereMarker (id: number | undefined = undefined, letsgo = false) {
  * Show
  */
 function afficheList () {
-  const value = (document.querySelector("[name='withname']:checked")!).value
+  const withname = document.querySelector("[name='withname']:checked") as HTMLInputElement
+  let value = ''
+  if (withname !== null) value = withname.value
   if (value === 'no') {
     utils.DOM.getById('importGroupList')!.classList.remove('hidden')
   } else {
