@@ -3,6 +3,9 @@
     "browser": true,
     "es2021": true
   },
+  "plugins": [
+    "@html-eslint/eslint-plugin"
+  ],
   "extends": "standard-with-typescript",
   "parserOptions": {
     "ecmaVersion": "latest",
@@ -84,8 +87,16 @@
       "files": [
         "*.html"
       ],
-      "extends": [],
-      "rules": {}
+      "parser": "@html-eslint/parser",
+      "extends": [
+        "plugin:@html-eslint/recommended"
+      ],
+      "rules": {
+        "@html-eslint/indent": [
+          "error",
+          2
+        ]
+      }
     }
   ]
 }
