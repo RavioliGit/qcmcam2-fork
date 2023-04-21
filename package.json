@@ -1,12 +1,11 @@
 {
   "scripts": {
-    "tsc": "tsc"
-  },
-  "dependencies": {
+    "tsc": "tsc",
+    "release": "standard-version"
   },
   "devDependencies": {
-    "release-please": "^15.10.4",
     "eslint": "^8.38.0",
+    "standard-version": "^9.5.0",
     "typescript": "^5.0.4"
   }
 }
