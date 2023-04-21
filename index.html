@@ -22,6 +22,8 @@
         </div>
         <button class="w3-bar-item w3-hover-black w3-khaki" id="btn-openusage">Usage libre</button>
         <button class="w3-bar-item w3-hover-black w3-khaki" id="btn-markers">Marqueurs</button>
+        <button class="w3-bar-item w3-hover-black w3-khaki" id="btn-qcm">QCMs</button>
+        <button class="w3-bar-item w3-hover-black w3-khaki" id="btn-groups">Groupes</button>
         <div class="w3-dropdown-hover">
             <button class="w3-button"><i class="ri-earth-line"></i> Langue</button>
             <div class="w3-dropdown-content w3-bar-block w3-card-4">
@@ -65,13 +67,23 @@
             <div class="w3-third"><img src="images/undraw_performance_overview_re_mqrq.svg" alt="logo QCMCam" class="w3-image" style="height:100%;max-height:200px;"></div>
         </div>
     </div>
-    <div id="qm-newuser" class="w3-hide tab">
+    <div id="qm-qcm" class="w3-hide tab">
         <div class="w3-row">
             <div class="w3-col s2">
                 <div class="w3-bar w3-pink w3-padding-small">Vos questionnaires</div>
             </div>
             <div class="w3-col s10">
                 <div class="bar w3-purple w3-padding-small">Questions</div>
+            </div>
+        </div>
+    </div>
+    <div id="qm-groups" class="w3-hide tab">
+        <div class="w3-row">
+            <div class="w3-col s2">
+                <div class="w3-bar w3-amber w3-padding-small">Vos groupes</div>
+            </div>
+            <div class="w3-col s10">
+                <div class="bar w3-aqua w3-padding-small">Participants</div>
             </div>
         </div>
     </div>
@@ -235,7 +247,7 @@
             <p>Sébastien COGEZ est professeur de Mathématiques en collège dans les pyrénées orientales. Passionné d'informatique et de partage d'outils dans l'esprit libre et open source, il développe essentiellement des outils web en javascript qui se veulent autonomes. Il a quelques connaissances SQL et php qu'il a utilisé pour développer MAthenpoche, ancêtre de <a href="https://labomep.sesamath.net/">Labomep</a>.</p>
         </div>
     </div>
-    <div class="w3-panel w3-display-container" style="height:70vh;">
+    <div class="w3-panel w3-display-container tab w3-hide" style="height:70vh;" id="qm-connect">
         <div class="w3-card-4 w3-round-xlarge w3-display-middle qm-card2">
             <header class="w3-container w3-center"><h3><b>Inscription à QCMCam</b></h3></header>
             <div class="w3-container w3-margin">
@@ -243,12 +255,12 @@
                 <input type="text" class="w3-input" placeholder="machin@ac-truc.fr">
                 <label class="w3-small">Choisir votre mot de passe</label>
                 <input type="password" class="w3-input" placeholder="●●●●●●●●">
-                <div class="w3-small w3-margin-top w3-margin-bottom"><input type="checkbox" class="w3-checkbox"> J'ai lu les <a href="conditions.html">conditions d'utilisation de QCMCam</a> et les accepte sans restriction.</div>
+                <div class="w3-small w3-margin-top w3-margin-bottom"><input type="checkbox" class="w3-checkbox"> J'ai lu les <a href="cgu.html">conditions d'utilisation de QCMCam</a> et les accepte sans restriction.</div>
                 <button class="w3-button w3-round w3-disabled w3-bar w3-blue">Valider</button>
             </div>
         </div>
     </div>
-    <div class="w3-panel w3-display-container" style="height:70vh;">
+    <div class="w3-panel w3-display-container tab w3-hide" style="height:70vh;" id="qm-newuser">
         <div class="w3-card-4 w3-round-xlarge w3-display-middle qm-card2">
             <header class="w3-container w3-center"><h3><b>Connexion à QCMCam</b></h3></header>
             <div class="w3-container">
@@ -259,7 +271,7 @@
                 <div class="w3-small w3-margin-top w3-margin-bottom"><a href="forgotpassword.html">Mot de passe oublié ?</a></div>
                 <button class="w3-button w3-round w3-blue w3-bar">Valider</button>
             </div>
-            <footer class="w3-container w3-center w3-margin">Pas de compte ? <a href="newaccount.html">Créer un compte</a></footer>
+            <footer class="w3-container w3-center w3-margin">Pas de compte ? <button class="w3-button" id="newuserToCreate">Créer un compte</button></footer>
         </div>
     </div>
 </body>
