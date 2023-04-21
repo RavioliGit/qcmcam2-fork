@@ -1,0 +1,15 @@
+{
+  "types": [
+    {"type": "feat", "section": "Nouvelles fonctionnalités"},
+    {"type": "fix", "section": "Bug réparés"},
+    {"type": "new", "section": "Nouvelles pages"},
+    {"type": "maj", "section": "Pages mises à jour"},
+    {"type": "progression", "section": "Mises à jour des progressions (ordres des séquences)"},
+    {"type": "chore", "section": "Mises à jour du moteur"},
+    {"type": "style", "hidden": true},
+    {"type": "lint", "hidden": true},
+    {"type": "refactor", "hidden": true}
+  ],
+  "commitUrlFormat": "https://forge.aeif.fr/scogez/qcmcam2/-/commit/{{hash}}",
+  "compareUrlFormat": "https://forge.aeif.fr/scogez/qcmcam2/-/compare?from={{previousTag}}&to={{currentTag}}"
+}
