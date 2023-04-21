@@ -14,8 +14,12 @@
     <div class="w3-bar w3-khaki">
         <img src="images/QCMCam-logo.png" alt="logo qcmcam" class="w3-left" style="height: 2.5em;width:auto">
         <button class="w3-bar-item w3-hover-black w3-khaki" id="btn-start">À propos</button>
-        <button class="w3-bar-item w3-hover-black w3-khaki" id="btn-connect">Connexion</button>
-        <button class="w3-bar-item w3-hover-black w3-khaki" id="btn-newuser">Inscription</button>
+        <div class="w3-dropdown-hover">
+            <button class="w3-button w3-hover-black w3-khaki" id="btn-connect">Connexion</button>
+            <div class="w3-dropdown-content w3-bar-block w3-card-4">
+                <button class="w3-bar-item w3-hover-black w3-khaki" id="btn-newuser">Inscription</button>
+            </div>
+        </div>
         <button class="w3-bar-item w3-hover-black w3-khaki" id="btn-openusage">Usage libre</button>
         <button class="w3-bar-item w3-hover-black w3-khaki" id="btn-markers">Marqueurs</button>
         <div class="w3-dropdown-hover">
@@ -72,7 +76,7 @@
         </div>
     </div>
     <div id="qm-markers" class="w3-hide tab">
-        <div class="w3-container">
+        <div class="w3-container qm-padding6em">
             <img src="images/marqueurs.png" alt="4 marqueurs QCMCam" class="w3-right w3-third">
             <h1>Marqueurs</h1>
             <div class="w3-padding">
@@ -83,22 +87,29 @@
             <div class="w3-row-padding w3-padding">
                 <div class="w3-third">
                     <div class="w3-card-4 w3-round-large qm-card">
-                        <header class="w3-container w3-light-green"><h2>30 marqueurs A5</h2></header>
-                        <div class="w3-container w3-padding">Marqueurs numérotés de 1 à 30 pour une salle de taille moyenne, notamment en profondeur, deux marqueurs par page imprimée.</div>
+                        <header class="w3-container w3-light-green"><h2>Marqueurs A5</h2></header>
+                        <div class="w3-container w3-padding"><b>Marqueurs numérotés de 1 à 30</b>
+                            <div class="w3-small">Pour une salle de taille moyenne, notamment en profondeur, deux marqueurs par page imprimée.</div>
+                            
+                        </div>
                         <footer class="w3-container w3-light-green w3-hover-green"><a href="docs/QCMCam marqueurs 1_30 - A5 sur A4.pdf"><h4><i class="ri-file-download-line qm-rel-top1"></i> Télécharger</h4></a></footer>
                     </div>
                 </div>
                 <div class="w3-third">
                     <div class="w3-card-4 w3-round-large qm-card">
-                        <header class="w3-container w3-khaki"><h2>Marqueurs suppl. A5</h2></header>
-                        <div class="w3-container w3-padding">Marqueurs numérotés de 31 à 60 pour une salle de taille moyenne, notamment en profondeur, deux marqueurs par page.</div>
+                        <header class="w3-container w3-khaki"><h2>Marqueurs A5+</h2></header>
+                        <div class="w3-container w3-padding"><b>Marqueurs numérotés de 31 à 60</b>
+                            <div class="w3-small">Pour une salle de taille moyenne, notamment en profondeur, deux marqueurs par page.</div>
+                            </div>
                         <footer class="w3-container w3-khaki w3-hover-amber"><a href="docs/QCMCam marqueurs 31_60 - A5 sur A4.pdf"><h4><i class="ri-file-download-line qm-rel-top1"></i> Télécharger</h4></a></footer>
                     </div>
                 </div>
                 <div class="w3-third">
                     <div class="w3-card-4 w3-round-large qm-card">
-                        <header class="w3-container w3-khaki"><h2>Marqueurs suppl. A5</h2></header>
-                        <div class="w3-container w3-padding">Marqueurs numérotés de 61 à 90 pour une salle de taille moyenne, notamment en profondeur, deux marqueurs par page imprimée.</div>
+                        <header class="w3-container w3-khaki"><h2>Marqueurs A5++</h2></header>
+                        <div class="w3-container w3-padding"><b>Marqueurs numérotés de 61 à 90</b>
+                            <div class="w3-small">Pour une salle de taille moyenne, notamment en profondeur, deux marqueurs par page imprimée.</div>
+                            </div>
                         <footer class="w3-container w3-khaki w3-hover-amber"><a href="docs/QCMCam marqueurs 61_90 - A5 sur A4.pdf"><h4><i class="ri-file-download-line qm-rel-top1"></i> Télécharger</h4></a></footer>
                     </div>
                 </div>
@@ -106,22 +117,28 @@
             <div class="w3-row-padding w3-padding">
                 <div class="w3-third">
                     <div class="w3-card-4 w3-round-large qm-card">
-                        <header class="w3-container w3-khaki"><h2>30 marqueurs A4</h2></header>
-                        <div class="w3-container w3-padding">Marqueurs numérotés de 1 à 30 pour une salle de bonne taille, notamment en profondeur, un marqueur par page.</div>
+                        <header class="w3-container w3-khaki"><h2>Marqueurs A4</h2></header>
+                        <div class="w3-container w3-padding"><b>Marqueurs numérotés de 1 à 30</b>
+                            <div class="w3-small">Pour une salle de bonne taille, notamment en profondeur, un marqueur par page.</div>
+                            </div>
                         <footer class="w3-container w3-khaki w3-hover-amber"><a href="docs/QCMCam marqueurs 1_30 - A4.pdf"><h4><i class="ri-file-download-line qm-rel-top1"></i> Télécharger</h4></a></footer>
                     </div>
                 </div>
                 <div class="w3-third">
                     <div class="w3-card-4 w3-round-large qm-card">
-                        <header class="w3-container w3-khaki"><h2>Marqueurs suppl. A4</h2></header>
-                        <div class="w3-container w3-padding">Marqueurs numérotés de 31 à 90 pour une salle de taille moyenne, notamment en profondeur, deux marqueurs par page imprimée.</div>
+                        <header class="w3-container w3-khaki"><h2>Marqueurs A4+</h2></header>
+                        <div class="w3-container w3-padding"><b>Marqueurs numérotés de 31 à 90</b>
+                            <div class="w3-small">Pour une salle de taille moyenne, notamment en profondeur, deux marqueurs par page imprimée.</div>
+                            </div>
                         <footer class="w3-container w3-khaki w3-hover-amber"><a href="docs/QCMCam marqueurs 31_90 - A4.pdf"><h4><i class="ri-file-download-line qm-rel-top1"></i> Télécharger</h4></a></footer>
                     </div>
                 </div>
                 <div class="w3-third">
                     <div class="w3-card-4 w3-round-large qm-card">
                         <header class="w3-container w3-amber"><h2>Générateur</h2></header>
-                        <div class="w3-container w3-padding">Lien vers le générateur de marqueurs. Pour les élèves distraits ou pour générer un marqueur à afficher sur une tablette.</div>
+                        <div class="w3-container w3-padding"><b>Générateur de marqueurs</b>
+                            <div class="w3-small">Pour les élèves distraits, pour générer un marqueur à afficher sur une tablette, ou même pour imprimer directement vos marqueurs sans avoir à télécharger de fichier.</div>
+                            </div>
                         <footer class="w3-container w3-amber w3-hover-deep-orange"><a href="generateur.html" target="_blank"><h4><i class="ri-external-link-line qm-rel-top1"></i> Ouvrir</h4></a></footer>
                     </div>
                 </div>
@@ -129,12 +146,12 @@
         </div>
     </div>
     <div id="qm-openusage" class="w3-hide tab">
-        <div class="w3-padding-large w3-white">
+        <div class="w3-white qm-padding6em">
             <div><img src="images/QCMCam-logo.png" alt="Logo QCMCam"></div>
             <p>QCMCam est une web application (elle fonctionne depuis un navigateur internet) autonome sous licence libre. Elle permet de créer des questionnaires à choix multiple, des questionnaires à réponse multiple, des VRAI/FAUX, auxquels répondent les élèves à l'aide de marqueur papier analysés par une caméra.</p>
             <p>Les questionnaires peuvent comporter des images, des formules de mathématiques, du son, de la vidéo. Ce type d'activité ludique permet d'augmenter l'intérêt des élèves pour venir en classe et améliorer leur écoute.</p>
         </div>
-        <div class="w3-padding-large w3-light-grey">
+        <div class="w3-light-grey qm-padding6em">
             <h1><i class="ri-copyleft-fill qm-rel-top1"></i> Licence</h1>
             <p>QCMCam est distribué sous licence <span class="w3-tag"><a href="https://www.apache.org/licenses/LICENSE-2.0">apache 2.0</a></span>.</p>
             <div class="w3-row-padding w3-padding">
@@ -207,15 +224,42 @@
                 </div>
             </div>
         </div>
-        <div class="w3-padding-large w3-white">
+        <div class="w3-white qm-padding6em">
             <img src="images/undraw_open_source_-1-qxw.svg" alt="image open source" class="w3-right" style="max-width: 25%;">
             <h1><i class="ri-git-repository-line qm-rel-top1"></i> Sources</h1>
             <p>Le code source du logiciel est disponible sur la <a href="https://forge.aeif.fr/scogez/">forge gitlab hébergée par l'Éducation Nationale</a> sur le compte de scogez qui développe également MathsMentales. MathsMentales est une application opensource qui permet de travailler les automatismes en mathématiques à l'aide de diaporamas, de fiches d'exercices, de ceintures de calcul mental que l'on crée en ligne.</p>
         </div>
-        <div class="w3-padding-large w3-light-grey">
+        <div class="w3-light-grey qm-padding6em">
             <img src="images/undraw_teaching_re_g7e3.svg" alt="image open source" class="w3-left" style="max-width: 25%;">
             <h1><i class="ri-spy-line qm-rel-top1"></i> L'auteur</h1>
             <p>Sébastien COGEZ est professeur de Mathématiques en collège dans les pyrénées orientales. Passionné d'informatique et de partage d'outils dans l'esprit libre et open source, il développe essentiellement des outils web en javascript qui se veulent autonomes. Il a quelques connaissances SQL et php qu'il a utilisé pour développer MAthenpoche, ancêtre de <a href="https://labomep.sesamath.net/">Labomep</a>.</p>
+        </div>
+    </div>
+    <div class="w3-panel w3-display-container" style="height:70vh;">
+        <div class="w3-card-4 w3-round-xlarge w3-display-middle qm-card2">
+            <header class="w3-container w3-center"><h3><b>Inscription à QCMCam</b></h3></header>
+            <div class="w3-container w3-margin">
+                <label class="w3-small">Adresse mail</label>
+                <input type="text" class="w3-input" placeholder="machin@ac-truc.fr">
+                <label class="w3-small">Choisir votre mot de passe</label>
+                <input type="password" class="w3-input" placeholder="●●●●●●●●">
+                <div class="w3-small w3-margin-top w3-margin-bottom"><input type="checkbox" class="w3-checkbox"> J'ai lu les <a href="conditions.html">conditions d'utilisation de QCMCam</a> et les accepte sans restriction.</div>
+                <button class="w3-button w3-round w3-disabled w3-bar w3-blue">Valider</button>
+            </div>
+        </div>
+    </div>
+    <div class="w3-panel w3-display-container" style="height:70vh;">
+        <div class="w3-card-4 w3-round-xlarge w3-display-middle qm-card2">
+            <header class="w3-container w3-center"><h3><b>Connexion à QCMCam</b></h3></header>
+            <div class="w3-container">
+                <label class="w3-small">Identifiant</label>
+                <input type="text" class="w3-input" placeholder="mail ou identifiant">
+                <label class="w3-small">Mot de passe</label>
+                <input type="password" class="w3-input" placeholder="●●●●●●●●">
+                <div class="w3-small w3-margin-top w3-margin-bottom"><a href="forgotpassword.html">Mot de passe oublié ?</a></div>
+                <button class="w3-button w3-round w3-blue w3-bar">Valider</button>
+            </div>
+            <footer class="w3-container w3-center w3-margin">Pas de compte ? <a href="newaccount.html">Créer un compte</a></footer>
         </div>
     </div>
 </body>
