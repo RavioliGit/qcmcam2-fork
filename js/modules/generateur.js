@@ -1,5 +1,6 @@
 import utils from './utils.js';
 import group from './groups.js';
+import { storage } from './localstorage.js';
 function padDigits(number, digits) {
     return Array(Math.max(digits - String(number).length + 1, 0)).join("0") + number;
 }
@@ -111,6 +112,16 @@ let correspondances = {}, lettersColor = '#E0E0E0', groupsList = {};
 // inversion des correspondances.
 for (let i in p4) {
     correspondances[p4[i]] = Number(i);
+}
+// lecture des groupes dans le localstorage
+if (storage.storageAvailable()) {
+    if (localStorage.QCMCamGroups) {
+        let result = group.import(localStorage.QCMCamGroups);
+        if (result) {
+            groupsList = result;
+            peuplerSelectClasses("fromMemory");
+        }
+    }
 }
 /**
  * Mise à zéro des données du formulaire
@@ -370,6 +381,8 @@ function peuplerSelectClasses(action) {
     var message = "";
     if (action === "new")
         message = "Import des groupes "; //QCMCam.lang[lang]['messages']['importgroups']+"<ul>";
+    else if (action === "fromMemory")
+        message = "Récupération des groupes en mémoire ";
     var x = document.getElementById("classes"), option, nomClasse;
     var opts = x.getElementsByTagName('option');
     // on vide le select
@@ -409,11 +422,15 @@ function openFile(event) {
         reader.onload = function () {
             if (typeof reader.result === "string") {
                 let result = group.import(reader.result);
-                if (result)
+                if (result) {
                     groupsList = result;
-                peuplerSelectClasses("new");
+                    peuplerSelectClasses("new");
+                    if (storage.storageAvailable()) {
+                        localStorage.setItem("QCMCamGroups", reader.result);
+                    }
+                }
                 if (groupsList.uploaded !== undefined) {
-                    majBornes(groupsList.uploaded.elements.length);
+                    majBornes(groupsList.uploaded.size);
                     generateRange();
                 }
             }

@@ -2,32 +2,33 @@ export {group as default, Student}
 
 class group {
     name:string
-    elements:Array<Student>
-    listOfMarkers:{[key:number]:number}
+    elements:{[key:number]:Student}
+    _size:number
     constructor(name:string){
         this.name = name
         this.elements = []
-        this.listOfMarkers = {}
+        this._size = 0
     }
-    size(){
-        return this.elements.length;
+    get size(){
+        return this._size;
     }
     addElement(name:string,markerId:number){
         let student = new Student(name,this.name,markerId)
-        this.elements.push(student)
+        //this.elements.push(student)
+        if(this.elements[markerId]===undefined)
+            this.elements[markerId]=student;
+        else
+            console.log("Erreur de double")
+        this._size++
     }
     removeElement(id:number){
-        this.elements.splice(id,1)
-    }
-    setListByMarkers(){
-        this.listOfMarkers = {};
-        for(const id in this.elements){
-            this.listOfMarkers[Number(this.elements[id].marker)] = Number(id);
-        }
+        //this.elements.splice(id,1)
+        delete this.elements[id];
+        this._size--
     }
     getElementById(id:number){
-        if(this.listOfMarkers[id]!==undefined){
-            return this.elements[this.listOfMarkers[id]];
+        if(this.elements[id]!==undefined){
+            return this.elements[id];
         } else{
             return false
         }
@@ -40,13 +41,13 @@ class group {
         let markerIds = {import:1};
         for(const line of listOfLines){
             const fields = line.split(/\t/g)
-            if(fields.length === 1){
+            if(fields.length === 1 && fields[0].trim()!==""){
                 // onlyname
                 if(groupsList.import === undefined){
                     groupsList.import = new group("import")
                 }
                 groupsList.import.addElement(fields[0].trim(),markerIds.import++)
-            } else if(fields.length === 2){
+            } else if(fields.length === 2 && fields[0].trim()!==""){
                 // markerid + name
                 if(groupsList.import === undefined){
                     groupsList.import = new group("import")
@@ -65,9 +66,6 @@ class group {
                 }
                 groupsList[groupName].addElement(name,markerId)
             }
-        }
-        for(const aGroup in groupsList){
-            groupsList[aGroup].setListByMarkers()
         }
         return groupsList
     }
