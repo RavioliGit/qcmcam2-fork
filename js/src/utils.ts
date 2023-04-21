@@ -7,7 +7,7 @@ const utils = {
          */
     getRadioValue: function (name: string) {
       const domEl: HTMLInputElement | null = document.querySelector("input[type='radio'][name='" + name + "']:checked")
-      if (domEl != null) {
+      if (domEl !== null) {
         return domEl.value
       } else {
         return null
@@ -36,7 +36,7 @@ const utils = {
          */
     getById: function (id: string) {
       const domEl = document.getElementById(id)
-      if (domEl != null) {
+      if (domEl !== null) {
         return domEl
       } else {
         return null

@@ -1,33 +1,31 @@
-export { group as default, Student }
-
-class group {
+class Group {
   name: string
   elements: Record<number, Student>
   _size: number
   constructor (name: string) {
     this.name = name
-    this.elements = []
+    this.elements = {}
     this._size = 0
   }
 
-  get size () {
+  get size (): number {
     return this._size
   }
 
-  addElement (name: string, markerId: number) {
+  addElement (name: string, markerId: number): void {
     const student = new Student(name, this.name, markerId)
-    // this.elements.push(student)
     if (this.elements[markerId] === undefined) { this.elements[markerId] = student } else { console.log('Erreur de double') }
     this._size++
   }
 
-  removeElement (id: number) {
-    // this.elements.splice(id,1)
-    delete this.elements[id]
-    this._size--
+  removeElement (id: number): void {
+    if (this.elements[id] !== undefined) {
+      delete this.elements[id]
+      this._size--
+    }
   }
 
-  getElementById (id: number) {
+  getElementById (id: number): Student | boolean {
     if (this.elements[id] !== undefined) {
       return this.elements[id]
     } else {
@@ -35,10 +33,10 @@ class group {
     }
   }
 
-  static import (textContent: string) {
+  static import (textContent: string): object | boolean {
     if (textContent === '') return false
     const listOfLines = textContent.split(/[\r\n]+/g)
-        type obj = Record<string, group>
+        type obj = Record<string, Group>
         const groupsList: obj = {}
         const markerIds = { import: 1 }
         for (const line of listOfLines) {
@@ -46,13 +44,13 @@ class group {
           if (fields.length === 1 && fields[0].trim() !== '') {
             // onlyname
             if (groupsList.import === undefined) {
-              groupsList.import = new group('import')
+              groupsList.import = new Group('import')
             }
             groupsList.import.addElement(fields[0].trim(), markerIds.import++)
           } else if (fields.length === 2 && fields[0].trim() !== '') {
             // markerid + name
             if (groupsList.import === undefined) {
-              groupsList.import = new group('import')
+              groupsList.import = new Group('import')
             }
             let markerId = fields[0]; let name = fields[1].trim()
             if (Number(fields[0]) === 0) {
@@ -64,7 +62,7 @@ class group {
             // markerId + name + groupName
             const markerId = Number(fields[0]); const name = fields[1].trim(); const groupName = fields[2].trim()
             if (groupsList[groupName] === undefined) {
-              groupsList[groupName] = new group(groupName)
+              groupsList[groupName] = new Group(groupName)
             }
             groupsList[groupName].addElement(name, markerId)
           }
@@ -86,10 +84,10 @@ class Student {
   constructor (name: string, group: string, markerId: number) {
     this._name = name
     this.groups = [group]
-    this._marker = markerId || 0
+    this._marker = markerId > 0 ? markerId : 0
   }
 
-  get name () {
+  get name (): string {
     return this._name
   }
 
@@ -97,7 +95,7 @@ class Student {
     this._name = name
   }
 
-  get marker () {
+  get marker (): number {
     return this._marker
   }
 
@@ -105,16 +103,20 @@ class Student {
     this._marker = id
   }
 
-  addToGroup (group: string) {
+  addToGroup (group: string): boolean {
     if (!this.groups.includes(group)) {
       this.groups.push(group)
+      return true
     } else return false
   }
 
-  removeFromGroup (group: string) {
+  removeFromGroup (group: string): boolean {
     const groupid = this.groups.indexOf(group)
     if (groupid > -1) {
       this.groups.splice(groupid, 1)
+      return true
     } else return false
   }
 }
+
+export { Group as default, Student }

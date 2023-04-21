@@ -1,5 +1,3 @@
-export { affichage as default }
-
 const affichage = {
   showTab: function (id: string) {
     if (id === undefined) return
@@ -8,6 +6,8 @@ const affichage = {
       el.classList.add('w3-hide')
     })
     const elem = document.getElementById(id)
-    if (elem != null)elem.classList.remove('w3-hide')
+    if (elem !== null)elem.classList.remove('w3-hide')
   }
 }
+
+export { affichage as default }
