@@ -425,7 +425,7 @@ function peuplerSelectClasses (action: string): void {
     let option; let nomClasse
     const opts = x.getElementsByTagName('option')
     // on vide le select
-    while (opts[0] !== null) {
+    while (opts[0] !== null && typeof opts[0] === 'object') {
       x.removeChild(opts[0])
     }
     const opt = document.createElement('option')
