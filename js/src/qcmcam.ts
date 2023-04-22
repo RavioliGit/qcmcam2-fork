@@ -21,10 +21,11 @@ for (const i of tabs) {
             li.innerHTML = group
             dom.appendChild(li)
           }
-          document.getElementById('group-list')?.appendChild(dom)
+          const groupListDiv = document.getElementById('group-list')
+          if (groupListDiv !== null) groupListDiv.appendChild(dom)
         }
       }
     }
   }
 }
-utils.DOM.affecteAction('newuserToCreate', 'click', () => { affichage.showTab('newuser') })
+utils.DOM.affecteAction('newuserToCreate', 'click', () => { affichage.showTab('qm-newuser') })
