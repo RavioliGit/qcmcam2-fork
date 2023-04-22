@@ -118,8 +118,9 @@ for (const i in p4) {
 }
 // lecture des groupes dans le localstorage
 if (storage.isAvailable()) {
-  if (localStorage.QCMCamGroups !== undefined) {
-    const result = Group.import(localStorage.QCMCamGroups)
+  const QCMCamGroups = storage.get('QCMCamGroups')
+  if (QCMCamGroups !== undefined) {
+    const result = Group.import(QCMCamGroups)
     if (result.none === undefined) {
       groupsList = result
       peuplerSelectClasses('fromMemory')
@@ -468,7 +469,7 @@ function openFile (event: Event): void {
           groupsList = result
           peuplerSelectClasses('new')
           if (storage.isAvailable()) {
-            localStorage.setItem('QCMCamGroups', reader.result)
+            storage.set('QCMCamGroups', reader.result)
           }
         }
         if (groupsList.uploaded !== undefined) {

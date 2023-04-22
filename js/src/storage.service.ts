@@ -18,5 +18,15 @@ export const storage = {
                   // Firefox
                   e.name === 'NS_ERROR_DOM_QUOTA_REACHED')
     }
+  },
+  get (key: string) {
+    const obj = localStorage.getItem(key)
+    if (obj !== null) return JSON.parse(obj)
+  },
+  set (key: string, objet: any) {
+    localStorage.setItem(key, JSON.stringify(objet))
+  },
+  delete (key: string) {
+    localStorage.removeItem(key)
   }
 }

@@ -13,7 +13,7 @@ for (const i of tabs) {
     if (i === 'groups') {
       // check group list
       if (storage.isAvailable()) {
-        const groupsList = Group.import(window.localStorage.QCMCamGroups)
+        const groupsList = Group.import(storage.get('QCMCamGroups'))
         if (groupsList.none !== undefined) {
           const dom = document.createElement('ul')
           for (const group in groupsList) {
