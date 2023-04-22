@@ -111,16 +111,16 @@ const p4: Record<number, number> = {
 }
 const correspondances: Record<number, number> = {}
 let lettersColor = '#E0E0E0'
-let groupsList: Record<string, Group>
+let groups: Group[]
 // inversion des correspondances.
 for (const i in p4) {
   correspondances[p4[i]] = Number(i)
 }
 // lecture des groupes dans le localstorage
 if (storage.isAvailable()) {
-  const QCMCamGroups = storage.get('QCMCamGroups')
+  const QCMCamGroups = storage.get('QCMCamGroups') as Group[]
   if (QCMCamGroups !== undefined) {
-    groupsList = QCMCamGroups as Record<string, Group>
+    groups = Group.remake(QCMCamGroups)
     peuplerSelectClasses('fromMemory')
   }
 }
@@ -248,9 +248,9 @@ function genereMarker (id: number | undefined = undefined, letsgo = false): bool
   const listeEleves = document.getElementById('listeeleves')
   if (listeEleves !== null) listeEleves.innerHTML = ''
   const selectedOption = utils.forms.getValue('classes')
-  let groupOfStudents: null | Group = null
+  let group: Group | undefined
   if (selectedOption !== null && selectedOption !== undefined && selectedOption !== '0') {
-    groupOfStudents = groupsList[selectedOption]
+    group = Group.getGroupByName(selectedOption, groups)
   }
   const mid = document.getElementById('mid')
   if (id === undefined && mid !== null) { id = Number((mid as HTMLFormElement).value) }
@@ -277,12 +277,14 @@ function genereMarker (id: number | undefined = undefined, letsgo = false): bool
       ctx.textAlign = 'end'
       ctx.fillText(String(id), 670, 65)
     }
-    if (i === ((positionIndice + 1) % 4) && (groupOfStudents !== null)) {
-      const user = groupOfStudents.elements[id]
-      const userName = user.name.slice(0, 20)
-      ctx.textAlign = 'end'
-      ctx.font = 'bold 20px sans-serif'
-      ctx.fillText(userName, 670, 65)
+    if (i === ((positionIndice + 1) % 4) && (group !== undefined)) {
+      const user = group.getStudentById(id)
+      if (user !== undefined) {
+        const userName = user.name.slice(0, 20)
+        ctx.textAlign = 'end'
+        ctx.font = 'bold 20px sans-serif'
+        ctx.fillText(userName, 670, 65)
+      }
     }
     ctx.translate(canvas.width / 2, canvas.height / 2)
     ctx.rotate(Math.PI / 2)
@@ -420,7 +422,7 @@ function peuplerSelectClasses (action: string): void {
       message = 'Récupération des groupes en mémoire '
     }
     const x = classes
-    let option; let nomClasse
+    let option
     const opts = x.getElementsByTagName('option')
     // on vide le select
     while (opts[0] !== null && typeof opts[0] === 'object') {
@@ -431,14 +433,14 @@ function peuplerSelectClasses (action: string): void {
     opt.text = 'Sélectionner la classe pour attribuer les noms'
     x.add(opt)
     // on remplit avec les noms de classes
-    if (groupsList !== undefined) {
-      for (nomClasse in groupsList) {
-        if ((action === 'new' || action === 'fromMemory') || (action === 'basic' && nomClasse !== 'uploaded')) {
+    if (groups !== undefined) {
+      for (const group of groups) {
+        if ((action === 'new' || action === 'fromMemory') || (action === 'basic' && group.name !== 'uploaded')) {
           option = document.createElement('option')
-          option.text = nomClasse
-          option.value = nomClasse
+          option.text = group.name
+          option.value = group.name
           x.add(option)
-          message += '<li>' + nomClasse + '</li>'
+          message += '<li>' + group.name + '</li>'
         }
       }
     }
@@ -462,15 +464,15 @@ function openFile (event: Event): void {
     reader.onload = function () {
       if (typeof reader.result === 'string') {
         const result = Group.import(reader.result)
-        if (result.import.name !== '') {
-          groupsList = result
+        if (result[0].name !== '') {
+          groups = result
           peuplerSelectClasses('new')
           if (storage.isAvailable()) {
             storage.set('QCMCamGroups', result)
           }
         }
-        if (groupsList.uploaded !== undefined) {
-          majBornes(groupsList.uploaded.size)
+        if (groups[0].name !== 'uploaded') {
+          majBornes(groups[0].size)
           generateRange()
         }
       }

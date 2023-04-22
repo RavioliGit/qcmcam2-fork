@@ -2,12 +2,12 @@
 export default class Student {
   private _name: string
   private readonly _groups: string[]
-  private _marker: number
+  private _markerId: number
 
-  constructor (name: string, group: string, markerId: number) {
+  constructor (name: string, groups: string[], markerId: number) {
     this._name = name
-    this._groups = [group]
-    this._marker = markerId > 0 ? markerId : 0
+    this._groups = groups
+    this._markerId = markerId > 0 ? markerId : 0
   }
 
   addToGroup (group: string): boolean {
@@ -25,6 +25,14 @@ export default class Student {
     } else return false
   }
 
+  static remake (students: Student[]): Student[] {
+    const newStudents = []
+    for (const student of students) {
+      newStudents.push(new Student(student._name, student._groups, student._markerId))
+    }
+    return newStudents
+  }
+
   get name (): string {
     return this._name
   }
@@ -33,11 +41,15 @@ export default class Student {
     this._name = name
   }
 
-  get marker (): number {
-    return this._marker
+  get groups (): string[] {
+    return this._groups
   }
 
-  set marker (id) {
-    this._marker = id
+  get markerId (): number {
+    return this._markerId
+  }
+
+  set markerId (id) {
+    this._markerId = id
   }
 }
