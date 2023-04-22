@@ -13,3 +13,6 @@
 .qm-padding6em{
     padding: 6em;
 }
+header button {
+    cursor: pointer;
+}

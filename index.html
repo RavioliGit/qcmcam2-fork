@@ -11,9 +11,13 @@
     <title>QCMCam bienvenue</title>
   </head>
   <body>
-    <div class="w3-bar w3-khaki">
-      <img src="images/QCMCam-logo.png" alt="logo qcmcam" class="w3-left" style="height: 2.5em;width:auto">
-      <button class="w3-bar-item w3-hover-black w3-khaki" id="btn-start">À propos</button>
+    <header class="w3-bar w3-khaki">
+      <button class="w3-bar-item w3-hover-white w3-khaki" id="btn-start" style="padding: 0;">
+        <img title="Accueil" src="images/QCMCam-logo.png" alt="logo qcmcam" class="w3-left" style="height: 2.6em;width:auto">
+      </button>
+      <button class="w3-bar-item w3-hover-black w3-khaki" id="btn-qcm">QCMs</button>
+      <button class="w3-bar-item w3-hover-black w3-khaki" id="btn-groups">Groupes</button>
+      <button class="w3-bar-item w3-hover-black w3-khaki" id="btn-markers">Marqueurs</button>
       <div class="w3-dropdown-hover">
         <button class="w3-button w3-hover-black w3-khaki" id="btn-connect">Connexion</button>
         <div class="w3-dropdown-content w3-bar-block w3-card-4">
@@ -21,9 +25,6 @@
         </div>
       </div>
       <button class="w3-bar-item w3-hover-black w3-khaki" id="btn-openusage">Usage libre</button>
-      <button class="w3-bar-item w3-hover-black w3-khaki" id="btn-markers">Marqueurs</button>
-      <button class="w3-bar-item w3-hover-black w3-khaki" id="btn-qcm">QCMs</button>
-      <button class="w3-bar-item w3-hover-black w3-khaki" id="btn-groups">Groupes</button>
       <div class="w3-dropdown-hover">
         <button class="w3-button">
           <i class="ri-earth-line"></i> Langue
@@ -46,7 +47,7 @@
           </a>
         </div>
       </div>
-    </div>
+    </header>
     <div id="qm-start" class="tab">
       <div class="w3-row" style="margin: 6em;">
         <div class="w3-third w3-right-align">
@@ -90,10 +91,10 @@
     <div id="qm-qcm" class="w3-hide tab">
       <div class="w3-row">
         <div class="w3-col s2">
-          <div class="w3-bar w3-pink w3-padding-small">Vos questionnaires</div>
+          <div class="w3-bar w3-pale-yellow w3-padding-small">Vos questionnaires</div>
         </div>
         <div class="w3-col s10">
-          <div class="bar w3-purple w3-padding-small">Questions</div>
+          <div class="bar w3-pale-green w3-padding-small">Questions</div>
         </div>
       </div>
     </div>
@@ -103,7 +104,19 @@
           <div class="w3-bar w3-amber w3-padding-small">Vos groupes</div>
         </div>
         <div class="w3-col s10">
-          <div class="bar w3-aqua w3-padding-small">Participants</div>
+          <div class="bar w3-cyan w3-padding-small">Participants</div>
+        </div>
+      </div>
+      <div class="w3-row">
+        <div class="w3-col s2">
+          <div class="w3-sand w3-padding-small" id="group-list">
+            Pas de groupe
+          </div>
+        </div>
+        <div class="w3-col s10">
+          <div class="w3-border-aqua w3-padding-small">
+            Sélectionner un groupe pour voir/éditer ses éléments
+          </div>
         </div>
       </div>
     </div>
