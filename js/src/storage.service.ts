@@ -3,8 +3,8 @@ export const storage = {
   isAvailable (): boolean {
     try {
       const x = '__storage_test__'
-      localStorage.setItem(x, x)
-      localStorage.removeItem(x)
+      this.set(x, x)
+      this.delete(x)
       return true
     } catch (e) {
       return e instanceof DOMException && (

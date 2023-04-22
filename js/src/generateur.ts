@@ -120,11 +120,8 @@ for (const i in p4) {
 if (storage.isAvailable()) {
   const QCMCamGroups = storage.get('QCMCamGroups')
   if (QCMCamGroups !== undefined) {
-    const result = Group.import(QCMCamGroups)
-    if (result.none === undefined) {
-      groupsList = result
-      peuplerSelectClasses('fromMemory')
-    }
+    groupsList = QCMCamGroups
+    peuplerSelectClasses('fromMemory')
   }
 }
 /**
@@ -465,11 +462,11 @@ function openFile (event: Event): void {
     reader.onload = function () {
       if (typeof reader.result === 'string') {
         const result = Group.import(reader.result)
-        if (result.none !== undefined) {
+        if (result.import.name !== '') {
           groupsList = result
           peuplerSelectClasses('new')
           if (storage.isAvailable()) {
-            storage.set('QCMCamGroups', reader.result)
+            storage.set('QCMCamGroups', result)
           }
         }
         if (groupsList.uploaded !== undefined) {
