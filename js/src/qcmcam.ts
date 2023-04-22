@@ -1,5 +1,5 @@
 import affichage from './affichage.js'
-import { storage } from './localstorage.js'
+import { storage } from './storage.service.js'
 import Group from './groups.js'
 import utils from './utils.js'
 /**
@@ -12,7 +12,7 @@ for (const i of tabs) {
     elem.onclick = () => { affichage.showTab('qm-' + i) }
     if (i === 'groups') {
       // check group list
-      if (storage.storageAvailable() === true) {
+      if (storage.isAvailable()) {
         const groupsList = Group.import(window.localStorage.QCMCamGroups)
         if (groupsList.none !== undefined) {
           const dom = document.createElement('ul')
