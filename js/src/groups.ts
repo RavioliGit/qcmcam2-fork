@@ -20,21 +20,20 @@ class Group {
 
   removeElement (id: number): void {
     if (this.elements[id] !== undefined) {
+      // eslint-disable-next-line @typescript-eslint/no-dynamic-delete
       delete this.elements[id]
       this._size--
     }
   }
 
-  getElementById (id: number): Student | boolean {
+  getStudentById (id: number): Student {
     if (this.elements[id] !== undefined) {
       return this.elements[id]
-    } else {
-      return false
-    }
+    } else return new Student('', '', 0)
   }
 
-  static import (textContent: string): object | boolean {
-    if (textContent === '') return false
+  static import (textContent: string): Record<string, Group> {
+    if (textContent === '') return { none: new Group('') }
     const listOfLines = textContent.split(/[\r\n]+/g)
         type obj = Record<string, Group>
         const groupsList: obj = {}

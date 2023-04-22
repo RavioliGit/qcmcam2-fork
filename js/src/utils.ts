@@ -20,7 +20,7 @@ const utils = {
          */
     getValue: function (id: string) {
       const domEl = document.getElementById(id) as HTMLInputElement
-      if (domEl) {
+      if (domEl !== null) {
         const localname: string = domEl.localName.toLowerCase()
         if ([ 'select', 'input', 'textarea', 'option', 'datalist' ].includes(localname)) { return domEl.value }
       } else {
