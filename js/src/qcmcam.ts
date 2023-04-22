@@ -1,6 +1,7 @@
 import affichage from './affichage.js'
 import { storage } from './localstorage.js'
 import Group from './groups.js'
+import utils from './utils.js'
 /**
  * Comportement des boutons de la page d'accueil
  */
@@ -26,3 +27,4 @@ for (const i of tabs) {
     }
   }
 }
+utils.DOM.affecteAction('newuserToCreate', 'click', () => { affichage.showTab('newuser') })

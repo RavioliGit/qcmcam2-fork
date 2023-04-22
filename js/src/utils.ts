@@ -41,6 +41,12 @@ const utils = {
       } else {
         return null
       }
+    },
+    affecteAction: function (id: string, action: string, fonction: () => void): void {
+      const objet = this.getById(id)
+      if (objet !== null) {
+        objet.addEventListener(action, fonction)
+      }
     }
   }
 }
