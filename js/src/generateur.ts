@@ -1,6 +1,6 @@
-import utils from './utils.js'
-import Group from './groups.js'
-import { storage } from './storage.service.js'
+import utils from './services/utils.js'
+import Group from './models/group.js'
+import storage from './services/storage.js'
 
 function padDigits (number: string, digits: number): string {
   return Array(Math.max(digits - String(number).length + 1, 0)).join('0') + number
@@ -111,7 +111,7 @@ const p4: Record<number, number> = {
 }
 const correspondances: Record<number, number> = {}
 let lettersColor = '#E0E0E0'
-let groupsList: Record<string, Group> = { none: new Group('') }
+let groupsList: Record<string, Group>
 // inversion des correspondances.
 for (const i in p4) {
   correspondances[p4[i]] = Number(i)
@@ -120,7 +120,7 @@ for (const i in p4) {
 if (storage.isAvailable()) {
   const QCMCamGroups = storage.get('QCMCamGroups')
   if (QCMCamGroups !== undefined) {
-    groupsList = QCMCamGroups
+    groupsList = QCMCamGroups as Record<string, Group>
     peuplerSelectClasses('fromMemory')
   }
 }
@@ -278,7 +278,7 @@ function genereMarker (id: number | undefined = undefined, letsgo = false): bool
       ctx.fillText(String(id), 670, 65)
     }
     if (i === ((positionIndice + 1) % 4) && (groupOfStudents !== null)) {
-      const user = groupOfStudents.getStudentById(Number(id))
+      const user = groupOfStudents.elements[id]
       const userName = user.name.slice(0, 20)
       ctx.textAlign = 'end'
       ctx.font = 'bold 20px sans-serif'

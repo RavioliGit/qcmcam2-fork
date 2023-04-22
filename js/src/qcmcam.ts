@@ -1,6 +1,6 @@
 import affichage from './affichage.js'
-import { storage } from './storage.service.js'
-import utils from './utils.js'
+import storage from './services/storage.js'
+import utils from './services/utils.js'
 /**
  * Comportement des boutons de la page d'accueil
  */
@@ -13,7 +13,7 @@ for (const i of tabs) {
       // check group list
       if (storage.isAvailable()) {
         const groupsList = storage.get('QCMCamGroups')
-        if (groupsList.none !== undefined) {
+        if (groupsList !== undefined) {
           const dom = document.createElement('ul')
           for (const group in groupsList) {
             const li = document.createElement('li')

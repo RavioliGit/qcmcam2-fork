@@ -1,35 +1,33 @@
-class Group {
-  name: string
-  elements: Record<number, Student>
-  _size: number
+import Student from './student.js'
+
+export default class Group {
+  private readonly _name: string
+  private _elements: Record<number, Student>
+  private _size: number
+
   constructor (name: string) {
-    this.name = name
-    this.elements = {}
+    this._name = name
+    this._elements = {}
     this._size = 0
   }
 
-  get size (): number {
-    return this._size
-  }
-
   addElement (name: string, markerId: number): void {
-    const student = new Student(name, this.name, markerId)
-    if (this.elements[markerId] === undefined) { this.elements[markerId] = student } else { console.log('Erreur de double') }
+    const student = new Student(name, this._name, markerId)
+    if (this._elements[markerId] === undefined) { this._elements[markerId] = student } else { console.log('Erreur de double') }
     this._size++
   }
 
   removeElement (id: number): void {
-    if (this.elements[id] !== undefined) {
+    if (this._elements[id] !== undefined) {
       // eslint-disable-next-line @typescript-eslint/no-dynamic-delete
-      delete this.elements[id]
+      delete this._elements[id]
       this._size--
     }
   }
 
   getStudentById (id: number): Student {
-    if (this.elements[id] !== undefined) {
-      return this.elements[id]
-    } else return new Student('', '', 0)
+    if (this._elements[id] !== undefined) return this._elements[id]
+    else return new Student('', '', 0)
   }
 
   static import (textContent: string): Record<string, Group> {
@@ -68,54 +66,16 @@ class Group {
         }
         return groupsList
   }
-}
-
-class Student {
-  _name: string
-  groups: [group:string]
-  _marker: number
-  /**
-     *
-     * @param {String} name
-     * @param {String} group
-     * @param {Integer} markerId
-     */
-  constructor (name: string, group: string, markerId: number) {
-    this._name = name
-    this.groups = [group]
-    this._marker = markerId > 0 ? markerId : 0
-  }
 
   get name (): string {
     return this._name
   }
 
-  set name (name) {
-    this._name = name
+  get elements (): Record<number, Student> {
+    return this._elements
   }
 
-  get marker (): number {
-    return this._marker
-  }
-
-  set marker (id) {
-    this._marker = id
-  }
-
-  addToGroup (group: string): boolean {
-    if (!this.groups.includes(group)) {
-      this.groups.push(group)
-      return true
-    } else return false
-  }
-
-  removeFromGroup (group: string): boolean {
-    const groupid = this.groups.indexOf(group)
-    if (groupid > -1) {
-      this.groups.splice(groupid, 1)
-      return true
-    } else return false
+  get size (): number {
+    return this._size
   }
 }
-
-export { Group as default, Student }
