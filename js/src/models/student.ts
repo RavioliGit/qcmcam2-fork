@@ -1,0 +1,55 @@
+
+export default class Student {
+  private _name: string
+  private readonly _groups: string[]
+  private _markerId: number
+
+  constructor (name: string, groups: string[], markerId: number) {
+    this._name = name
+    this._groups = groups
+    this._markerId = markerId > 0 ? markerId : 0
+  }
+
+  addToGroup (group: string): boolean {
+    if (!this._groups.includes(group)) {
+      this._groups.push(group)
+      return true
+    } else return false
+  }
+
+  removeFromGroup (group: string): boolean {
+    const groupid = this._groups.indexOf(group)
+    if (groupid > -1) {
+      this._groups.splice(groupid, 1)
+      return true
+    } else return false
+  }
+
+  static remake (students: Student[]): Student[] {
+    const newStudents = []
+    for (const student of students) {
+      newStudents.push(new Student(student._name, student._groups, student._markerId))
+    }
+    return newStudents
+  }
+
+  get name (): string {
+    return this._name
+  }
+
+  set name (name) {
+    this._name = name
+  }
+
+  get groups (): string[] {
+    return this._groups
+  }
+
+  get markerId (): number {
+    return this._markerId
+  }
+
+  set markerId (id) {
+    this._markerId = id
+  }
+}

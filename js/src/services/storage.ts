@@ -3,8 +3,8 @@ export const storage = {
   isAvailable (): boolean {
     try {
       const x = '__storage_test__'
-      localStorage.setItem(x, x)
-      localStorage.removeItem(x)
+      this.set(x, x)
+      this.delete(x)
       return true
     } catch (e) {
       return e instanceof DOMException && (
@@ -18,5 +18,17 @@ export const storage = {
                   // Firefox
                   e.name === 'NS_ERROR_DOM_QUOTA_REACHED')
     }
+  },
+  get (key: string) {
+    const obj = localStorage.getItem(key)
+    if (obj !== null) return JSON.parse(obj)
+  },
+  set (key: string, objet: any) {
+    localStorage.setItem(key, JSON.stringify(objet))
+  },
+  delete (key: string) {
+    localStorage.removeItem(key)
   }
 }
+
+export default storage
