@@ -6,6 +6,7 @@ import utils from './utils.js'
  * Comportement des boutons de la page d'accueil
  */
 const tabs = [ 'start', 'markers', 'openusage', 'connect', 'newuser', 'qcm', 'groups' ]
+let groupsList: Record<string, Group> = {}
 for (const i of tabs) {
   const elem = document.getElementById('btn-' + i)
   if (elem !== null) {
@@ -13,19 +14,20 @@ for (const i of tabs) {
     if (i === 'groups') {
       // check group list
       if (storage.isAvailable()) {
-        const groupsList = Group.import(window.localStorage.QCMCamGroups)
-        if (groupsList.none !== undefined) {
-          const dom = document.createElement('ul')
-          for (const group in groupsList) {
-            const li = document.createElement('li')
-            li.innerHTML = group
-            dom.appendChild(li)
-          }
+        groupsList = Group.import(window.localStorage.QCMCamGroups)
+        if (groupsList.none === undefined) {
           const groupListDiv = document.getElementById('group-list')
-          if (groupListDiv !== null) groupListDiv.appendChild(dom)
+          if (groupListDiv !== null) groupListDiv.innerHTML = ''
+          for (const group in groupsList) {
+            const div = document.createElement('div')
+            div.className = 'w3-panel w3-round w3-sand w3-border pointer'
+            div.innerHTML = group
+            if (groupListDiv !== null) groupListDiv.appendChild(div)
+          }
         }
       }
     }
   }
 }
 utils.DOM.affecteAction('newuserToCreate', 'click', () => { affichage.showTab('qm-newuser') })
+utils.DOM.affecteAction('group-list', 'click', (evt)=>{})
