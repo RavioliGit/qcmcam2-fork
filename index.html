@@ -101,21 +101,33 @@
     <div id="qm-groups" class="w3-hide tab">
       <div class="w3-row">
         <div class="w3-col s2">
-          <div class="w3-bar w3-amber w3-padding-small">Vos groupes</div>
+          <div class="w3-bar w3-amber w3-padding-small">
+            <h3>Vos groupes</h3>
+          </div>
         </div>
         <div class="w3-col s10">
-          <div class="bar w3-cyan w3-padding-small">Participants</div>
+          <div class="bar w3-grey w3-padding-small">
+            <h3>Participants</h3>
+          </div>
         </div>
       </div>
       <div class="w3-row">
         <div class="w3-col s2">
-          <div class="w3-sand w3-padding-small" id="group-list">
+          <div class="w3-sand w3-padding-small" id="groups-list">
             Pas de groupe
           </div>
+          <article class="w3-sand w3-center" id="groups-commands">
+            <button title="Ajouter un groupe" class="w3-quarter w3-button">+</button>
+            <button title="Charger un fichier de groupes" id="btn-import-groups" class="w3-quarter w3-button"><i class="ri-file-upload-line"></i></button>
+            <button title="Télécharger sur votre ordinateur" class="w3-quarter w3-button"><i class="ri-file-download-line"></i></button>
+            <button title="Enregistrer" class="w3-quarter w3-button w3-hide"><i class="ri-save-line"></i></button>
+          </article>
         </div>
         <div class="w3-col s10">
           <div class="w3-border-aqua w3-padding-small">
-            Sélectionner un groupe pour voir/éditer ses éléments
+            <div class="w3-padding" id="students-list">
+              Sélectionner un groupe pour voir/éditer ses éléments
+            </div>
           </div>
         </div>
       </div>
@@ -411,6 +423,24 @@
         <footer class="w3-container w3-center w3-margin">
           Pas de compte ? <button class="w3-button" id="newuserToCreate">Créer un compte</button>
         </footer>
+      </div>
+    </div>
+    <div class="w3-panel w3-display-container tab w3-hide" style="height:70vh;" id="qm-import-groups">
+      <div class="w3-card-4 w3-round-xlarge w3-display-middle qm-card2">
+        <header class="w3-container w3-center">
+          <h3>
+            <b>Import de groupes</b>
+          </h3>
+        </header>
+        <div class="w3-container">
+          <label class="w3-small">Fichier à importer</label>
+          <input type="file" class="w3-input" placeholder="fichier">
+          <p class="w3-center">ou</p>
+          <label class="w3-small">Données copiées/collées</label>
+          <input type="text" class="w3-input w3-border" placeholder="Coller ici les données">
+          <button class="w3-button w3-round w3-blue w3-bar">Valider</button>
+          <footer class="w3-container w3-center w3-margin"><a href="forgotpassword.html">Importer des groupes ?</a></footer>
+        </div>
       </div>
     </div>
   </body>

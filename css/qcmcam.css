@@ -19,3 +19,9 @@ header button {
 .pointer {
     cursor: pointer;
 }
+#students-list .student {
+    width: 100%;
+}
+#groups-commands button {
+    font-size: 1.5em;
+}
