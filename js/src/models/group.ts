@@ -25,7 +25,7 @@ export default class Group {
   removeStudent (id: number): void {
     if (this._students[id] !== undefined) {
       // eslint-disable-next-line @typescript-eslint/no-dynamic-delete
-      delete this._students[id]
+      this._students.splice(id, 1)
       this._size--
     }
   }

@@ -47,31 +47,64 @@ const affichage = {
           groupNameH4.innerText = 'Groupe "' + group.name + '"'
           dom.appendChild(groupNameH4)
         }
-      }
-      for (const student of students) {
-        const divContainerStudent = document.createElement('div')
-        divContainerStudent.className = 'columns student p-1'
-        const header = document.createElement('header')
-        header.className = 'column'
-        header.innerText = student.name
-        divContainerStudent.appendChild(header)
-        const divMarker = document.createElement('div')
-        divMarker.className = 'column is-one-quarter'
-        divMarker.innerHTML = 'n° marker : ' + String(student.markerId)
-        divContainerStudent.appendChild(divMarker)
-        const divGroup = document.createElement('div')
-        divGroup.className = 'column is-one-quarter'
-        divGroup.innerHTML = 'groupes : ' + student.groups.join(', ')
-        divContainerStudent.appendChild(divGroup)
-        const button = document.createElement('button')
-        button.className = 'button'
-        const i = document.createElement('i')
-        i.className = 'ri-edit-line'
-        button.appendChild(i)
-        button.innerHTML += ' Éditer'
-        divContainerStudent.appendChild(button)
-        if (dom !== null) {
-          dom.appendChild(divContainerStudent)
+        for (let studentId: number = 0, len = students.length; studentId < len; studentId++) {
+          const student = students[studentId]
+          const divContainerStudent = document.createElement('div')
+          divContainerStudent.className = 'columns student p-1'
+          const header = document.createElement('header')
+          header.className = 'column'
+          header.innerText = student.name
+          divContainerStudent.appendChild(header)
+          const divMarker = document.createElement('div')
+          divMarker.className = 'column is-one-quarter'
+          divMarker.innerHTML = 'n° marker : '
+          const spanNumeroMarker = document.createElement('span')
+          spanNumeroMarker.innerHTML = String(student.markerId)
+          divMarker.appendChild(spanNumeroMarker)
+          divContainerStudent.appendChild(divMarker)
+          const divGroup = document.createElement('div')
+          divGroup.className = 'column is-one-quarter'
+          divGroup.innerHTML = 'groupes : ' + student.groups.join(', ')
+          divContainerStudent.appendChild(divGroup)
+          const button = document.createElement('button')
+          button.className = 'button'
+          const i = document.createElement('i')
+          i.className = 'ri-edit-line'
+          button.appendChild(i)
+          button.innerHTML += ' Éditer'
+          button.onclick = () => {
+            if (header.contentEditable === 'true') {
+              header.contentEditable = 'false'
+              spanNumeroMarker.contentEditable = 'false'
+              header.classList.remove('has-background-link-light')
+              spanNumeroMarker.classList.remove('has-background-link-light')
+              // todo : tester si le marker n'est pas déjà pris !
+              if (header.innerText !== '') student.name = header.innerText
+              if (spanNumeroMarker.innerText !== '') student.markerId = Number(spanNumeroMarker.innerText)
+            } else {
+              header.contentEditable = 'true'
+              spanNumeroMarker.contentEditable = 'true'
+              header.classList.add('has-background-link-light')
+              spanNumeroMarker.classList.add('has-background-link-light')
+            }
+          }
+          divContainerStudent.appendChild(button)
+          const buttonRemove = document.createElement('button')
+          buttonRemove.className = 'button'
+          buttonRemove.value = String(student.markerId)
+          const i2 = document.createElement('i')
+          i2.className = 'ri-user-unfollow-line'
+          buttonRemove.appendChild(i2)
+          buttonRemove.innerHTML += ' Supprimer'
+          buttonRemove.onclick = () => {
+            student.removeFromGroup(group.name)
+            group.removeStudent(studentId)
+            this.showGroupStudentsList(id, groups)
+          }
+          divContainerStudent.appendChild(buttonRemove)
+          if (dom !== null) {
+            dom.appendChild(divContainerStudent)
+          }
         }
       }
     }

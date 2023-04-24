@@ -1,3 +1,4 @@
+type HTMLprop = 'value' | 'className' | ' innerHTML'
 const utils = {
   forms: {
     /**
@@ -63,7 +64,14 @@ const utils = {
       if (objet !== null) {
         objet.addEventListener(action, fonction)
       }
-    }
+    }/* ,
+    createElement: function (type: string, options: Record<HTMLprop, string>): HTMLElement {
+      const element = document.createElement(type)
+      for (const option in options) {
+        try { element[option] = options[option] } catch (err) { console.log(err) }
+      }
+      return element
+    }*/
   }
 }
 export default utils
