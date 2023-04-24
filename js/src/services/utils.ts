@@ -42,7 +42,23 @@ const utils = {
         return null
       }
     },
-    affecteAction: function (id: string, action: string, fonction: () => void): void {
+    class: function (id: string, className: string) {
+      const domElement = document.getElementById(id)
+      if (domElement !== null) domElement.className = className
+    },
+    addClass: function (id: string, className: string) {
+      const domElement = document.getElementById(id)
+      if (domElement !== null) domElement.classList.add(className)
+    },
+    removeClass: function (id: string, className: string) {
+      const domElement = document.getElementById(id)
+      if (domElement !== null) domElement.classList.remove(className)
+    },
+    html: function (id: string, content: string) {
+      const domElement = document.getElementById(id)
+      if (domElement !== null) domElement.innerHTML = content
+    },
+    addAction: function (id: string, action: string, fonction: () => void): void {
       const objet = this.getById(id)
       if (objet !== null) {
         objet.addEventListener(action, fonction)

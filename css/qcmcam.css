@@ -10,9 +10,7 @@
     width:90%;
     max-width: 500px;
 }
-.qm-padding6em{
-    padding: 6em;
-}
+
 header button {
     cursor: pointer;
 }
@@ -24,4 +22,7 @@ header button {
 }
 #groups-commands button {
     font-size: 1.5em;
+}
+.columns.student:hover {
+    background-color: rgb(209, 209, 209);
 }
