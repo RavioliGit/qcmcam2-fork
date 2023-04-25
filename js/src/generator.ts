@@ -20,17 +20,6 @@ function getGroupFromStorageIfAny (): void {
     }
   }
 }
-
-function checkURLIfPrintOneUser (): void {
-  const urlParams = new URL(window.location.toLocaleString()).searchParams
-  const id = urlParams.get('id')
-  const name = urlParams.get('name')
-  if (id !== null && name !== null) {
-    const aGroup = new Group('instant')
-    aGroup.addStudent(name, Number(id))
-    generateMarker([aGroup], lettersColor, Number(id), false, true)
-  }
-}
 /**
  * Populate the HTMLSelectElement 'classes' with the groups found in storage (fromMemory), uploaded (new) or default (basic)
  * @param action 'basic' | 'new' | 'fromMemory'
@@ -135,6 +124,17 @@ function addInteractionsToDom (): void {
       generateMarker(groups, lettersColor, Number(utils.forms.getValue('mid')))
     }
   })
+}
+
+function checkURLIfPrintOneUser (): void {
+  const urlParams = new URL(window.location.toLocaleString()).searchParams
+  const id = urlParams.get('id')
+  const name = urlParams.get('name')
+  if (id !== null && name !== null) {
+    const instantGroup = new Group('instant')
+    instantGroup.addStudent(name, Number(id))
+    generateMarker([instantGroup], lettersColor, Number(id), false, true)
+  }
 }
 
 function displayList (): void {
