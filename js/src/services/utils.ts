@@ -112,6 +112,7 @@ const utils = {
           if (options !== undefined) {
             if (options.text !== undefined) div.innerText = options.text
             if (options.class !== undefined) div.className = options.class
+            if (options.id !== undefined) div.id = options.id
           }
           return div
         }
@@ -142,6 +143,7 @@ const utils = {
             if (options.text !== undefined) button.innerText = options.text
             if (options.title !== undefined) button.title = options.title
             if (options.value !== undefined) button.value = options.value
+            if (options.id !== undefined) button.id = options.id
           }
           return button
         }
@@ -161,7 +163,7 @@ interface createElementOptions {
   'href'?: string
   'title'?: string
   'alt'?: string
-  'aria'?: string
+  'id'?: string
 }
 type createElementType = 'a' | 'img' | 'div' | 'span' | 'i' | 'h1' | 'h2' | 'h3' | 'h4' | 'h5' | 'header' | 'button' | 'ul' | 'ol' | 'li'
 type createElementReturned = HTMLAnchorElement | HTMLImageElement | HTMLTitleElement | HTMLSpanElement | HTMLDivElement | HTMLButtonElement | HTMLOListElement | HTMLUListElement | HTMLLIElement

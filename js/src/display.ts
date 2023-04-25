@@ -1,6 +1,6 @@
 import utils from './services/utils.js'
 import language from './services/language.js'
-import type Student from './models/student.js'
+import Student from './models/student.js'
 import Group from './models/group.js'
 
 const display = {
@@ -50,28 +50,46 @@ const display = {
         for (let studentId: number = 0, len = students.length; studentId < len; studentId++) {
           const student = students[studentId]
           const divContainerStudent = utils.DOM.create('div', { class: 'columns student p-1' })
-          const header = utils.DOM.create('header', { class: 'column', text: student.name })
+          const header = utils.DOM.create('header', { class: 'column is-5', text: student.name })
           divContainerStudent.appendChild(header)
-          const divMarker = utils.DOM.create('div', { class: 'column is-one-quarter', text: 'n° marker : ' })
+          const divMarker = utils.DOM.create('div', { class: 'column is-2', text: 'n° marker : ' })
           const spanNumeroMarker = utils.DOM.create('span', { text: String(student.markerId) })
           divMarker.appendChild(spanNumeroMarker)
           divContainerStudent.appendChild(divMarker)
-          const divGroup = utils.DOM.create('div', { class: 'column is-one-quarter', text: 'groupes : ' + student.groups.join(', ') })
+          const divGroup = utils.DOM.create('div', { class: 'column is-2', text: 'groupes : ' + student.groups.join(', ') })
           divContainerStudent.appendChild(divGroup)
-          const buttonPrintMarker = utils.DOM.create('button', { class: 'button' })
+          const divContainerActions = utils.DOM.create('div', { class: 'column' })
+          const divDropDownActions = utils.DOM.create('div', { class: 'dropdown' })
+          divContainerActions.appendChild(divDropDownActions)
+          const divDropDownTrigger = utils.DOM.create('div', { class: 'dropdown-trigger' })
+          divDropDownActions.appendChild(divDropDownTrigger)
+          const buttonDropDownTrigger = utils.DOM.create('button', { class: 'button' })
+          buttonDropDownTrigger.setAttribute('aria-haspopup', 'true')
+          buttonDropDownTrigger.setAttribute('aria-controls', 'dropdown-menu')
+          buttonDropDownTrigger.appendChild(utils.DOM.create('span', { text: 'Actions' }))
+          buttonDropDownTrigger.appendChild(utils.DOM.create('span', { class: 'icon is-small' }).appendChild(utils.DOM.create('i', { class: 'ri-arrow-down-s-line' })))
+          buttonDropDownTrigger.onclick = () => { divDropDownActions.classList.toggle('is-active') }
+          divDropDownTrigger.appendChild(buttonDropDownTrigger)
+          const divDropDownMenu = utils.DOM.create('div', { class: 'dropdown-menu', id: 'userEdit-' + String(student.markerId) })
+          divDropDownMenu.setAttribute('role', 'menu')
+          divDropDownActions.appendChild(divDropDownMenu)
+          const divDropDownContent = utils.DOM.create('div', { class: 'dropdown-content' })
+          divDropDownMenu.appendChild(divDropDownContent)
+          const buttonPrintMarker = utils.DOM.create('a', { class: 'dropdown-item' })
           const iPrint = utils.DOM.create('i', { class: 'ri-printer-line' })
           buttonPrintMarker.appendChild(iPrint)
           buttonPrintMarker.appendChild(document.createTextNode(' Marqueur'))
           buttonPrintMarker.onclick = () => {
+            divDropDownActions.classList.toggle('is-active')
             const fenetre = window.open('generator.html?id=' + String(student.markerId) + '&name=' + student.name)
             if (fenetre !== null) fenetre.onclose = () => { return false }
           }
-          divContainerStudent.appendChild(buttonPrintMarker)
-          const button = utils.DOM.create('button', { class: 'button' })
+          divDropDownContent.appendChild(buttonPrintMarker)
+          const buttonEdit = utils.DOM.create('a', { class: 'dropdown-item' })
           const i = utils.DOM.create('i', { class: 'ri-edit-line' })
-          button.appendChild(i)
-          button.appendChild(document.createTextNode(' Éditer'))
-          button.onclick = () => {
+          buttonEdit.appendChild(i)
+          buttonEdit.appendChild(document.createTextNode(' Éditer'))
+          buttonEdit.onclick = () => {
             if (header.contentEditable === 'true') {
               header.contentEditable = 'false'
               spanNumeroMarker.contentEditable = 'false'
@@ -87,17 +105,18 @@ const display = {
               spanNumeroMarker.classList.add('has-background-link-light')
             }
           }
-          divContainerStudent.appendChild(button)
-          const buttonRemove = utils.DOM.create('button', { class: 'button', value: String(student.markerId) })
+          divDropDownContent.appendChild(buttonEdit)
+          const buttonRemove = utils.DOM.create('a', { class: 'dropdown-item' })
           const i2 = utils.DOM.create('i', { class: 'ri-user-unfollow-line' })
           buttonRemove.appendChild(i2)
-          buttonRemove.innerHTML += ' Supprimer'
+          buttonRemove.appendChild(document.createTextNode(' Supprimer'))
           buttonRemove.onclick = () => {
             student.removeFromGroup(group.name)
             group.removeStudent(studentId)
             this.showGroupStudentsList(id, groups)
           }
-          divContainerStudent.appendChild(buttonRemove)
+          divDropDownContent.appendChild(buttonRemove)
+          divContainerStudent.appendChild(divContainerActions)
           if (dom !== null) {
             dom.appendChild(divContainerStudent)
           }
