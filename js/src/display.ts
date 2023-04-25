@@ -24,12 +24,12 @@ const display = {
       const dom = utils.DOM.getById('groups-list')
       if (dom !== null) dom.innerHTML = ''
       for (const group of groups) {
-        const button = document.createElement('button')
-        button.className = 'button pointer'
-        button.innerHTML = group.name
-        button.dataset.id = group.name
-        button.onclick = () => { display.showGroupStudentsList(group.name, groups) }
-        if (dom !== null) dom.appendChild(button)
+        const li = utils.DOM.create('li')
+        const anchor = utils.DOM.create('a', { text: group.name })
+        anchor.dataset.id = group.name
+        anchor.onclick = () => { display.showGroupStudentsList(group.name, groups) }
+        li.appendChild(anchor)
+        if (dom !== null) dom.appendChild(li)
       }
     }
   },

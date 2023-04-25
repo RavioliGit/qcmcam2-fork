@@ -85,6 +85,7 @@ const utils = {
           if (options !== undefined) {
             if (options.class !== undefined) anchor.className = options.class
             if (options.href !== undefined) anchor.href = options.href
+            if (options.text !== undefined) anchor.innerText = options.text
           }
           return anchor
         }
