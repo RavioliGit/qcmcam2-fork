@@ -8,12 +8,12 @@ export const markerOptions = [
   [ 1, 0, 1, 1 ]
 ]
 
-export function generateMarker (groups: Group[], lettersColor: string, markerId: number | undefined = undefined, pageBreak = false): boolean {
+export function generateMarker (groups: Group[], lettersColor: string, markerId: number | undefined = undefined, pageBreak = false, forceGroup: boolean = false): boolean {
   emptyLog()
   markerId = formatMarkerId(markerId)
   if (markerId === 0) return false
   const canvas = makeMarker(markerId)
-  addLettersAndStudentsNames(canvas, markerId, lettersColor, groups)
+  addLettersAndStudentsNames(canvas, markerId, lettersColor, groups, forceGroup)
   appendPNG(canvas, pageBreak)
   return true
 }
@@ -92,8 +92,10 @@ function padDigits (number: string, digits: number): string {
   return Array(Math.max(digits - String(number).length + 1, 0)).join('0') + number
 }
 
-function addLettersAndStudentsNames (canvas: HTMLCanvasElement, markerId: number, lettersColor: string, groups: Group[]): void {
-  const group = getSelectedGroup(groups)
+function addLettersAndStudentsNames (canvas: HTMLCanvasElement, markerId: number, lettersColor: string, groups: Group[], forceGroup: boolean = false): void {
+  let group: Group | undefined
+  if (forceGroup) group = groups[0]
+  else group = getSelectedGroup(groups)
   const ctx = canvas.getContext('2d') as CanvasRenderingContext2D
   ctx.fillStyle = lettersColor
   ctx.save()

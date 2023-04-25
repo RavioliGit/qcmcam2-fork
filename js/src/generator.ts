@@ -1,7 +1,7 @@
-import utils from './services/utils'
-import Group from './models/group'
-import storage from './services/storage'
-import { correspondances, generateMarker } from './services/marker'
+import utils from './services/utils.js'
+import Group from './models/group.js'
+import storage from './services/storage.js'
+import { correspondances, generateMarker } from './services/marker.js'
 
 let lettersColor = '#E0E0E0'
 let groups: Group[]
@@ -9,6 +9,7 @@ let groups: Group[]
 getGroupFromStorageIfAny()
 initializeForms()
 addInteractionsToDom()
+checkURLIfPrintOneUser()
 
 function getGroupFromStorageIfAny (): void {
   if (storage.isAvailable()) {
@@ -20,6 +21,16 @@ function getGroupFromStorageIfAny (): void {
   }
 }
 
+function checkURLIfPrintOneUser (): void {
+  const urlParams = new URL(window.location.toLocaleString()).searchParams
+  const id = urlParams.get('id')
+  const name = urlParams.get('name')
+  if (id !== null && name !== null) {
+    const aGroup = new Group('instant')
+    aGroup.addStudent(name, Number(id))
+    generateMarker([aGroup], lettersColor, Number(id), false, true)
+  }
+}
 /**
  * Populate the HTMLSelectElement 'classes' with the groups found in storage (fromMemory), uploaded (new) or default (basic)
  * @param action 'basic' | 'new' | 'fromMemory'
@@ -97,37 +108,33 @@ function initializeForms (): void {
 
 function addInteractionsToDom (): void {
   // buttons groups import
-  const wnyes = utils.DOM.getById('wnyes')
-  if (wnyes !== null) wnyes.oninput = () => { displayList() }
-  const whno = utils.DOM.getById('wnno')
-  if (whno !== null) whno.oninput = () => { displayList() }
+  utils.DOM.addAction('wnyes', 'input', () => { displayList() })
+  utils.DOM.addAction('wnno', 'input', () => { displayList() })
   // buttons simple/range of markers
-  const myes = utils.DOM.getById('myes')
-  if (myes !== null) myes.oninput = () => { displaySelector() }
-  const mno = utils.DOM.getById('mno')
-  if (mno !== null) mno.oninput = () => { displaySelector() }
+  utils.DOM.addAction('myes', 'input', () => { displaySelector() })
+  utils.DOM.addAction('mno', 'input', () => { displaySelector() })
   // buttons simple/range of markers
-  const mppyes = utils.DOM.getById('mppyes')
-  if (mppyes !== null) mppyes.oninput = () => { setPrintFormat() }
-  const mppno = utils.DOM.getById('mppno')
-  if (mppno !== null) mppno.oninput = () => { setPrintFormat() }
+  utils.DOM.addAction('mppyes', 'input', () => { setPrintFormat() })
+  utils.DOM.addAction('mppno', 'input', () => { setPrintFormat() })
   // color setter
   const colorsetter = utils.DOM.getById('colorsetter')
   if (colorsetter !== null) colorsetter.onchange = (evt) => { if (evt.target !== null) setLettersColor((evt.target as HTMLInputElement).value) }
   // input of simple marker ID
-  const mid = utils.DOM.getById('mid')
-  if (mid !== null) mid.oninput = () => { generateMarker(groups, lettersColor) }
+  utils.DOM.addAction('mid', 'input', () => { generateMarker(groups, lettersColor, Number(utils.forms.getValue('mid'))) })
   // inputs of range markers ID
-  const minid = utils.DOM.getById('minid')
-  if (minid !== null) minid.oninput = () => { generateRange() }
-  const maxid = utils.DOM.getById('maxid')
-  if (maxid !== null) maxid.oninput = () => { generateRange() }
+  utils.DOM.addAction('minid', 'input', () => { generateRange() })
+  utils.DOM.addAction('maxid', 'input', () => { generateRange() })
   // input file import
   const file = utils.DOM.getById('file')
   if (file !== null) file.onchange = (event) => { openFile(event) }
   // select group
-  const classes = utils.DOM.getById('classes')
-  if (classes !== null) classes.oninput = () => { generateRange() }
+  utils.DOM.addAction('classes', 'input', () => {
+    if (utils.forms.getRadioValue('markers') === 'no') {
+      generateRange()
+    } else {
+      generateMarker(groups, lettersColor, Number(utils.forms.getValue('mid')))
+    }
+  })
 }
 
 function displayList (): void {
@@ -159,7 +166,7 @@ function displaySelector (): void {
     } else {
       simple.classList.remove('hidden')
       multi.classList.add('hidden')
-      generateMarker(groups, lettersColor)
+      generateMarker(groups, lettersColor, Number(utils.forms.getValue('mid')))
     }
   }
 }
@@ -186,7 +193,7 @@ function setLettersColor (HTMLHexColor: string): void {
   if (utils.forms.getRadioValue('markers') === 'no') {
     generateRange()
   } else {
-    generateMarker(groups, lettersColor)
+    generateMarker(groups, lettersColor, Number(utils.forms.getValue('mid')))
   }
 }
 

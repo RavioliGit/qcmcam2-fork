@@ -1,7 +1,7 @@
-import utils from './services/utils'
+import utils from './services/utils.js'
 import language from './services/language.js'
 import type Student from './models/student.js'
-import Group from './models/group'
+import Group from './models/group.js'
 
 const display = {
   showTab: function (id: string) {
@@ -49,29 +49,28 @@ const display = {
         }
         for (let studentId: number = 0, len = students.length; studentId < len; studentId++) {
           const student = students[studentId]
-          const divContainerStudent = document.createElement('div')
-          divContainerStudent.className = 'columns student p-1'
-          const header = document.createElement('header')
-          header.className = 'column'
-          header.innerText = student.name
+          const divContainerStudent = utils.DOM.create('div', { class: 'columns student p-1' })
+          const header = utils.DOM.create('header', { class: 'column', text: student.name })
           divContainerStudent.appendChild(header)
-          const divMarker = document.createElement('div')
-          divMarker.className = 'column is-one-quarter'
-          divMarker.innerHTML = 'n° marker : '
-          const spanNumeroMarker = document.createElement('span')
-          spanNumeroMarker.innerHTML = String(student.markerId)
+          const divMarker = utils.DOM.create('div', { class: 'column is-one-quarter', text: 'n° marker : ' })
+          const spanNumeroMarker = utils.DOM.create('span', { text: String(student.markerId) })
           divMarker.appendChild(spanNumeroMarker)
           divContainerStudent.appendChild(divMarker)
-          const divGroup = document.createElement('div')
-          divGroup.className = 'column is-one-quarter'
-          divGroup.innerHTML = 'groupes : ' + student.groups.join(', ')
+          const divGroup = utils.DOM.create('div', { class: 'column is-one-quarter', text: 'groupes : ' + student.groups.join(', ') })
           divContainerStudent.appendChild(divGroup)
-          const button = document.createElement('button')
-          button.className = 'button'
-          const i = document.createElement('i')
-          i.className = 'ri-edit-line'
+          const buttonPrintMarker = utils.DOM.create('button', { class: 'button' })
+          const iPrint = utils.DOM.create('i', { class: 'ri-printer-line' })
+          buttonPrintMarker.appendChild(iPrint)
+          buttonPrintMarker.appendChild(document.createTextNode(' Marqueur'))
+          buttonPrintMarker.onclick = () => {
+            const fenetre = window.open('generator.html?id=' + String(student.markerId) + '&name=' + student.name)
+            if (fenetre !== null) fenetre.onclose = () => { return false }
+          }
+          divContainerStudent.appendChild(buttonPrintMarker)
+          const button = utils.DOM.create('button', { class: 'button' })
+          const i = utils.DOM.create('i', { class: 'ri-edit-line' })
           button.appendChild(i)
-          button.innerHTML += ' Éditer'
+          button.appendChild(document.createTextNode(' Éditer'))
           button.onclick = () => {
             if (header.contentEditable === 'true') {
               header.contentEditable = 'false'
@@ -89,11 +88,8 @@ const display = {
             }
           }
           divContainerStudent.appendChild(button)
-          const buttonRemove = document.createElement('button')
-          buttonRemove.className = 'button'
-          buttonRemove.value = String(student.markerId)
-          const i2 = document.createElement('i')
-          i2.className = 'ri-user-unfollow-line'
+          const buttonRemove = utils.DOM.create('button', { class: 'button', value: String(student.markerId) })
+          const i2 = utils.DOM.create('i', { class: 'ri-user-unfollow-line' })
           buttonRemove.appendChild(i2)
           buttonRemove.innerHTML += ' Supprimer'
           buttonRemove.onclick = () => {
@@ -114,7 +110,7 @@ const display = {
     utils.DOM.removeClass('btnstopportable', 'is-hidden')
   },
   connectedMessage: function () {
-    utils.DOM.html('cameras-list', language.dictionary.messages.connexionestablished)
+    utils.DOM.text('cameras-list', language.dictionary.messages.connexionestablished)
     utils.DOM.removeClass('qrious', 'montre')
     utils.DOM.addClass('qrious', 'cache')
     // on enlève le cache gris des question si présent

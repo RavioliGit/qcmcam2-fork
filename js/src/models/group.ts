@@ -39,7 +39,9 @@ export default class Group {
   static import (textContent: string): Group[] {
     if (textContent === '') return []
     const lines = textContent.split(/[\r\n]+/g)
-    const importGroup: Group = new Group('import')
+    const importGroup: Group = new Group('Groupe importé')
+    const groups: Group[] = []
+    const groupNames: string[] = []
     let markerId = 0
     let name = ''
     let groupName = 'import'
@@ -49,6 +51,7 @@ export default class Group {
         case 1: { // onlyname
           name = fields[0].trim()
           markerId++
+          if (name !== '') importGroup.addStudent(name, markerId, [groupName])
           break
         }
         case 2: { // markerid + name
@@ -59,18 +62,25 @@ export default class Group {
             markerId = Number(fields[0])
             name = fields[1].trim()
           }
+          if (name !== '') importGroup.addStudent(name, markerId, [groupName])
           break
         }
         case 3: { // markerId + name + groupName
           markerId = Number(fields[0])
           name = fields[1].trim()
           groupName = fields[2].trim()
+          if (!groupNames.includes(groupName)) {
+            groupNames.push(groupName)
+            const group = new Group(groupName)
+            groups.push(group)
+          }
+          groups[groupNames.indexOf(groupName)].addStudent(name, markerId, [groupName])
           break
         }
       }
-      if (name !== '') importGroup.addStudent(name, markerId, [groupName])
     }
-    return [importGroup]
+    if (importGroup.size > 0) groups.push(importGroup)
+    return groups
   }
 
   static remake (groups: Group[]): Group[] {
