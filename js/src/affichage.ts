@@ -118,7 +118,7 @@ const affichage = {
     utils.DOM.removeClass('qrious', 'montre')
     utils.DOM.addClass('qrious', 'cache')
     // on enlève le cache gris des question si présent
-    //diaporama.toggleCacheQuestions(true)
+    // diaporama.toggleCacheQuestions(true)
   },
   showQRCode: function (peerId: string): void {
     // do nothing now

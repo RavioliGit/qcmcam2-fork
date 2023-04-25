@@ -8,7 +8,7 @@ export const communication = {
   peerId: '',
   sessionId: '',
   intervalSession: 0,
-  interval:0,
+  interval: 0,
   stopSessionRequest: false,
   peer: new Peer(),
   start: () => {
@@ -52,8 +52,7 @@ export const communication = {
     })
     communication.peer.on('disconnected', function () {
       utils.DOM.html('cameras-list', language.dictionary.messages.deconnectionSmartphone)
-      if (communication.interval)
-        clearInterval(communication.interval)
+      if (communication.interval) { clearInterval(communication.interval) }
       if (communication.peerId !== '') {
         console.log('Déconnexion, tentative de reconnexion')
         communication.peer.id = communication.peerId
@@ -62,8 +61,7 @@ export const communication = {
       }
     })
     communication.peer.on('close', function () {
-      if (communication.interval)
-        clearInterval(communication.interval)
+      if (communication.interval) { clearInterval(communication.interval) }
       communication.peerId = ''
       communication.peerConnexion = null
       utils.DOM.html('cameras-list', language.dictionary.messages.connexionclosed)
@@ -73,58 +71,58 @@ export const communication = {
     const reader = new XMLHttpRequest()
     reader.onload = function () {
       const rep = JSON.parse(reader.responseText)
-      if (rep.connexion === "failed") {
-        utils.DOM.html('lienqr', '<span class="text-red">' + language.dictionary.messages.connexionfailed + '</span>'
+      if (rep.connexion === 'failed') {
+        utils.DOM.html('lienqr', '<span class="text-red">' + language.dictionary.messages.connexionfailed + '</span>')
         return false
       }
       communication.sessionId = rep.id
-      utils.DOM.class("btnportable", "w3-hide")
-      utils.DOM.class("btnstopportable", "")
-      communication.deporterScan();
-    };
-    reader.open("get", "sessionapp.php", true)
+      utils.DOM.class('btnportable', 'w3-hide')
+      utils.DOM.class('btnstopportable', '')
+      communication.deporterScan()
+    }
+    reader.open('get', 'sessionapp.php', true)
     reader.send()
   },
   stop: function () {
     if (communication.peerId !== '') {
       communication.peerConnexion.send({
-        commande: "stop"
+        commande: 'stop'
       })
       communication.peer.destroy()
     } else {
       communication.stopSessionRequest = true
     }
-    utils.DOM.class("btnportable", "")
-    utils.DOM.class("btnstopportable", "w3-hide")
+    utils.DOM.class('btnportable', '')
+    utils.DOM.class('btnstopportable', 'w3-hide')
   },
   getSessionPhpData: function () {
-    var json = communication.updateState()
-    var reader = new XMLHttpRequest()
+    const json = communication.updateState()
+    const reader = new XMLHttpRequest()
     reader.onload = function () {
-      if (reader.responseText !== "") {
+      if (reader.responseText !== '') {
         // on sépare les lignes de réponse
-        var lignesjson = reader.responseText.split("\n")
-        for (var i = 0; i < lignesjson.length; i++) {
+        const lignesjson = reader.responseText.split('\n')
+        for (let i = 0; i < lignesjson.length; i++) {
           if (lignesjson[i] !== '') {
             communication.traiteJSON(lignesjson[i])
           }
         }
       }
       // en cas de demande d'arrêt de la session on arrête l'échange de données avec le serveur
-      if (communication.stopSessionRequest === true) {
+      if (communication.stopSessionRequest) {
         communication.stopSessionRequest = false
         communication.intervalSession = 0
         return
       }
       communication.intervalSession = setTimeout(communication.getSessionData, 2333)
     }
-    reader.open("get", "sessionapp.php?s=" + communication.sessionId + "&json=" + JSON.stringify(json), true)
+    reader.open('get', 'sessionapp.php?s=' + communication.sessionId + '&json=' + JSON.stringify(json), true)
     reader.send()
   },
-  updateState(){
+  updateState () {
 
   },
-  getSessionData(){
-    
+  getSessionData () {
+
   }
 }
