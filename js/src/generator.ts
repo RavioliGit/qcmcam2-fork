@@ -1,7 +1,7 @@
-import utils from './services/utils.js'
-import Group from './models/group.js'
-import storage from './services/storage.js'
-import { correspondances, generateMarker } from './services/marker.js'
+import utils from './services/utils'
+import Group from './models/group'
+import storage from './services/storage'
+import { correspondances, generateMarker } from './services/marker'
 
 let lettersColor = '#E0E0E0'
 let groups: Group[]
@@ -15,7 +15,7 @@ function getGroupFromStorageIfAny (): void {
     const QCMCamGroups = storage.get('QCMCamGroups') as Group[]
     if (QCMCamGroups !== undefined) {
       groups = Group.remake(QCMCamGroups)
-      populateClassesSelect('fromMemory')
+      populateGroupsSelect('fromMemory')
     }
   }
 }
@@ -24,11 +24,11 @@ function getGroupFromStorageIfAny (): void {
  * Populate the HTMLSelectElement 'classes' with the groups found in storage (fromMemory), uploaded (new) or default (basic)
  * @param action 'basic' | 'new' | 'fromMemory'
  */
-function populateClassesSelect (action: string): void {
+function populateGroupsSelect (action: string): void {
   let log = importationStartMessage(action)
   const classesSelectElement = document.getElementById('classes') as HTMLSelectElement
   if (classesSelectElement !== null) {
-    emptyClassesSelectElement()
+    emptyGroupsSelectElement()
     addFirstOptionAsTitle(classesSelectElement)
     log += populateWithGroupsOptions(classesSelectElement, action)
     if (action === 'new') displayLog(log)
@@ -45,7 +45,7 @@ function importationStartMessage (action: string): string {
   }
 }
 
-function emptyClassesSelectElement (): void {
+function emptyGroupsSelectElement (): void {
   const classesSelectElement = document.getElementById('classes') as HTMLSelectElement
   if (classesSelectElement !== null) {
     classesSelectElement.classList.remove('hidden')
@@ -223,7 +223,7 @@ function openFile (event: Event): void {
         const result = Group.import(reader.result)
         if (result[0].name !== '') {
           groups = result
-          populateClassesSelect('new')
+          populateGroupsSelect('new')
           if (storage.isAvailable()) {
             storage.set('QCMCamGroups', result)
           }

@@ -1,4 +1,4 @@
-import affichage from './affichage.js'
+import display from './display.js'
 import storage from './services/storage.js'
 import utils from './services/utils.js'
 import Group from './models/group.js'
@@ -24,18 +24,18 @@ const modals = [ 'import-groups', 'connect', 'newuser' ]
 for (const i of tabs) {
   const elem = document.getElementById('btn-' + i)
   if (elem !== null) {
-    elem.onclick = () => { affichage.showTab('qm-' + i) }
+    elem.onclick = () => { display.showTab('qm-' + i) }
     if (i === 'groups') {
       // check group list
-      affichage.showGroupList(groups)
+      display.showGroupList(groups)
     }
   }
 }
-utils.DOM.addAction('newuserToCreate', 'click', () => { affichage.showTab('qm-newuser') })
+utils.DOM.addAction('newuserToCreate', 'click', () => { display.showTab('qm-newuser') })
 for (const modal of modals) {
-  utils.DOM.addAction('btn-' + modal, 'click', () => { affichage.showModal('qm-' + modal) })
+  utils.DOM.addAction('btn-' + modal, 'click', () => { display.showModal('qm-' + modal) })
 }
 const closeModalButtons = document.querySelectorAll<HTMLElement>('.closebutton')
 for (const closeModalButton of closeModalButtons) {
-  closeModalButton.onclick = () => { if (closeModalButton.dataset.modal !== undefined) affichage.hideModal(closeModalButton.dataset.modal) }
+  closeModalButton.onclick = () => { if (closeModalButton.dataset.modal !== undefined) display.hideModal(closeModalButton.dataset.modal) }
 }

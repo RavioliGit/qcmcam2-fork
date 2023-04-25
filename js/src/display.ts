@@ -1,9 +1,9 @@
-import utils from './services/utils.js'
+import utils from './services/utils'
 import language from './services/language.js'
 import type Student from './models/student.js'
-import Group from './models/group.js'
+import Group from './models/group'
 
-const affichage = {
+const display = {
   showTab: function (id: string) {
     if (id === undefined) return
     // hide all tabs
@@ -28,7 +28,7 @@ const affichage = {
         button.className = 'button pointer'
         button.innerHTML = group.name
         button.dataset.id = group.name
-        button.onclick = () => { affichage.showGroupStudentsList(group.name, groups) }
+        button.onclick = () => { display.showGroupStudentsList(group.name, groups) }
         if (dom !== null) dom.appendChild(button)
       }
     }
@@ -125,4 +125,4 @@ const affichage = {
   }
 }
 
-export { affichage as default }
+export { display as default }

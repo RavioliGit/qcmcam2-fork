@@ -1,4 +1,4 @@
-import affichage from '../affichage.js'
+import display from '../display.js'
 import language from './language.js'
 import utils from './utils.js'
 
@@ -15,15 +15,15 @@ export const communication = {
     communication.peer = new Peer()
     communication.peer.on('open', function (id: string) {
       const peerId = id
-      affichage.showQRCode(communication.peerId)
+      display.showQRCode(communication.peerId)
       communication.peer.on('connection', function (conn: any) {
-        affichage.peerConnected()
+        display.peerConnected()
         const peerConnexion = conn
         peerConnexion.on('data', function (data: any) {
           // usage des datas reçus
           // premier envoi : confirmation et envoi des infos de based
           if (data.connexion === 'paired') {
-            affichage.connectedMessage()
+            display.connectedMessage()
             // confirmation de la connexion, on envoi les premiers datas
             const datas = communication.initialDatas()
             peerConnexion.send(datas)
