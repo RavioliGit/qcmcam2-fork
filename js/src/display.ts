@@ -12,7 +12,7 @@ const display = {
       el.classList.add('is-hidden')
     })
     const elem = document.getElementById(id)
-    if (elem !== null)elem.classList.remove('is-hidden')
+    if (elem !== null) elem.classList.remove('is-hidden')
   },
   showModal: function (id: string) {
     utils.DOM.addClass(id, 'is-active')
@@ -31,6 +31,27 @@ const display = {
         anchor.onclick = () => { display.showGroupStudentsList(group.name, groups); this.unActiveGroupList(); anchor.classList.add('is-active') }
         li.appendChild(anchor)
         if (dom !== null) dom.appendChild(li)
+      }
+    }
+  },
+  renderLatex (eltId: string) {
+    const elTex = document.querySelectorAll('#' + eltId + ' .math-tex')
+    let Tex = ''
+    for (let i = 0; i < elTex.length; i++) {
+      if (elTex[i].querySelector('span.katex') !== null) {
+        const annotation = elTex[i].querySelector('annotation')
+        if (annotation !== null) Tex = utils.text.decodeHtmlEntity(annotation.innerHTML.trim())
+      } else {
+        Tex = utils.text.decodeHtmlEntity(elTex[i].innerHTML.trim())
+      }
+      Tex = Tex.replace(/\\[()]/g, '')
+      try {
+        katex.render(Tex, elTex[i], {
+          throwOnError: false,
+          errorColor: '#FFF'
+        })
+      } catch (err) {
+        elTex[i].innerHTML = err + ' erreur de rendu avec ' + Tex
       }
     }
   },
@@ -156,6 +177,7 @@ const display = {
       if (qcm !== undefined) dom.appendChild(qcm.getHTML())
       else dom.appendChild(document.createTextNode('?! Questionnaire non trouvé !?'))
     }
+    this.renderLatex('questions-list')
   }/* ,
   peerConnected: function () {
     utils.DOM.addClass('btnportable', 'is-hidden')

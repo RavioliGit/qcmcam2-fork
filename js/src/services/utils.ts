@@ -1,4 +1,11 @@
 const utils = {
+  text: {
+    decodeHtmlEntity (str: string): string {
+      str = str.replace(/&amp;/g, '&')
+      str = str.replace(/&lt;/g, '<')
+      return str.replace(/&gt;/g, '>')
+    }
+  },
   forms: {
     /**
          *
@@ -67,6 +74,9 @@ const utils = {
       if (objet !== null) {
         objet.addEventListener(action, fonction)
       }
+    },
+    createImage (options?: createElementOptions): HTMLImageElement {
+      return this.create('img', options) as HTMLImageElement
     },
     create: function (type: createElementType, options?: createElementOptions): createElementReturned {
       switch (type) {
