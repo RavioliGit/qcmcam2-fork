@@ -14,6 +14,14 @@ const language = {
     }
     return chaine
   },
+  getNavigatorLanguage () {
+    let lang = 'fr'
+    if (navigator.language !== undefined) {
+      lang = navigator.language
+      lang = lang.substring(0, 2)
+    }
+    language.setLanguage(lang)
+  },
   translate: function (force: boolean): void {
     if (!language.loadLang(true)) return
     // CKEDITOR.config.language = language.lang

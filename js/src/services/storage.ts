@@ -19,7 +19,7 @@ export const storage = {
                   e.name === 'NS_ERROR_DOM_QUOTA_REACHED')
     }
   },
-  get (key: string) {
+  get (key: storageFileNAme) {
     const obj = localStorage.getItem(key)
     if (obj !== null) return JSON.parse(obj)
   },
@@ -30,5 +30,7 @@ export const storage = {
     localStorage.removeItem(key)
   }
 }
+
+type storageFileNAme = 'QCMCamQcms' | 'QCMCamGroups'
 
 export default storage

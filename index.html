@@ -119,9 +119,9 @@
       <p class="menu-label">Commandes</p>
       <ul class="menu-list">
         <li id="btn-add-qcm"><a><i class="ri-play-list-add-line"></i> Ajouter un qcm</a></li>
-        <li id="btn-import-groups"><a><i class="ri-file-upload-line"></i> Charger un qcm</a></li>
-        <li id="btn-download-groups"><a><i class="ri-file-download-line"></i> Télécharger</a></li>
-        <li id="btn-save-groups"><a><i class="ri-save-line"></i> Enregistrer</a></li>
+        <li id="btn-import-qcm"><a><i class="ri-file-upload-line"></i> Charger un qcm</a></li>
+        <li id="btn-download-qcms"><a><i class="ri-file-download-line"></i> Télécharger</a></li>
+        <li id="btn-save-qcms"><a><i class="ri-save-line"></i> Enregistrer</a></li>
       </ul>
     </aside>
     <div class="p-3 is-flex-grow-1">
@@ -542,7 +542,7 @@
         <label class="is-small">Fichier à importer</label>
         <div class="file is-centered">
           <label class="file-label">
-            <input class="file-input" type="file" name="resume">
+            <input class="file-input" type="file" id="import-groups-file" name="resume">
             <span class="file-cta">
               <span class="file-icon">
                 <i class="ri-upload-2-line"></i>
@@ -558,10 +558,44 @@
           <strong>ou</strong>
         </div>
         <label class="w3-small">Données copiées/collées</label>
-        <input type="text" class="input" placeholder="Coller ici les données">
+        <input type="text" id="import-groups-text" class="input" placeholder="Coller ici les données">
       </section>
       <footer class="modal-card-foot">
         <a href="forgotpassword.html">Importer des groupes ?</a>
+      </footer>
+    </div>
+  </div>
+  <div class="modal" id="qm-import-qcm">
+    <div class="modal-background"></div>
+    <div class="modal-card">
+      <header class="modal-card-head">
+        <p class="modal-card-title">Import de QCM</p>
+        <button class="delete closebutton" aria-label="close" data-modal="qm-import-qcm"></button>
+      </header>
+      <section class="modal-card-body">
+        <label class="is-small">Fichier à importer</label>
+        <div class="file is-centered">
+          <label class="file-label">
+            <input class="file-input" type="file" id="import-qcm-file" name="resume">
+            <span class="file-cta">
+              <span class="file-icon">
+                <i class="ri-upload-2-line"></i>
+              </span>
+              <span class="file-label">
+                Fichier…
+              </span>
+            </span>
+            <span class="file-name">Fichier txt</span>
+          </label>
+        </div>
+        <div class="bloc is-bold">
+          <strong>ou</strong>
+        </div>
+        <label class="w3-small">Données copiées/collées</label>
+        <input type="text" id="import-qcm-text" class="input" placeholder="Coller ici les données">
+      </section>
+      <footer class="modal-card-foot">
+        <a href="blabla.html">Importer des qcm ?</a>
       </footer>
     </div>
   </div>

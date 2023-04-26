@@ -1,7 +1,8 @@
 import utils from './services/utils.js'
 import language from './services/language.js'
-import Student from './models/student.js'
+import type Student from './models/student.js'
 import Group from './models/group.js'
+import type Qcm from './models/qcm.js'
 
 const display = {
   showTab: function (id: string) {
@@ -27,11 +28,14 @@ const display = {
         const li = utils.DOM.create('li')
         const anchor = utils.DOM.create('a', { text: group.name })
         anchor.dataset.id = group.name
-        anchor.onclick = () => { display.showGroupStudentsList(group.name, groups) }
+        anchor.onclick = () => { display.showGroupStudentsList(group.name, groups); this.unActiveGroupList(); anchor.classList.add('is-active') }
         li.appendChild(anchor)
         if (dom !== null) dom.appendChild(li)
       }
     }
+  },
+  unActiveGroupList () {
+    document.querySelectorAll('#groups-list.menu-list > li > a').forEach(el => { el.classList.remove('is-active') })
   },
   showGroupStudentsList (id: string, groups: Group[]): void {
     if (id !== undefined) {
@@ -123,6 +127,26 @@ const display = {
         }
       }
     }
+  },
+  showQCMList (qcms: Qcm[]): void {
+    if (qcms.length > 0) {
+      const dom = utils.DOM.getById('qcm-list')
+      if (dom !== null) dom.innerHTML = ''
+      for (const qcm of qcms) {
+        const li = utils.DOM.create('li')
+        const anchor = utils.DOM.create('a', { text: qcm.name })
+        anchor.dataset.id = qcm.name
+        anchor.onclick = () => { display.showQCMQuestionsList(qcm.name, qcms); this.unActiveQCMList(); anchor.classList.add('is-active') }
+        li.appendChild(anchor)
+        if (dom !== null) dom.appendChild(li)
+      }
+    }
+  },
+  unActiveQCMList () {
+    document.querySelectorAll('#qcm-list.menu-list > li > a').forEach(el => { el.classList.remove('is-active') })
+  },
+  showQCMQuestionsList (name: string, qcms: Qcm[]): void {
+
   },
   peerConnected: function () {
     utils.DOM.addClass('btnportable', 'is-hidden')

@@ -106,6 +106,7 @@ const utils = {
           }
           return listElem
         }
+        case 'article':
         case 'header':
         case 'div': {
           const div = document.createElement(type)
@@ -165,5 +166,5 @@ interface createElementOptions {
   'alt'?: string
   'id'?: string
 }
-type createElementType = 'a' | 'img' | 'div' | 'span' | 'i' | 'h1' | 'h2' | 'h3' | 'h4' | 'h5' | 'header' | 'button' | 'ul' | 'ol' | 'li'
+type createElementType = 'a' | 'img' | 'div' | 'span' | 'i' | 'h1' | 'h2' | 'h3' | 'h4' | 'h5' | 'header' | 'button' | 'ul' | 'ol' | 'li' | 'article'
 type createElementReturned = HTMLAnchorElement | HTMLImageElement | HTMLTitleElement | HTMLSpanElement | HTMLDivElement | HTMLButtonElement | HTMLOListElement | HTMLUListElement | HTMLLIElement

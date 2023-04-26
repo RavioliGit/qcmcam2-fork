@@ -1,65 +1,110 @@
+import Answer from './answer.js'
+
+// a question has a content and a max of 4 answers
+type questionType = 'text' | 'questionWithMedia' | 'answersWithMedia' | 'questionAndAnswersWithMedia'
+
 /* eslint-disable @typescript-eslint/space-before-blocks */
 export default class Question {
   private _content: string
-  private readonly _answers: string[]
-  private readonly _goodAnswers: number[]
+  private _type: questionType
+  private _answers: Answer[]
+  private _ordered: boolean
 
   constructor (content: string) {
     this._content = content
     this._answers = []
-    this._goodAnswers = []
+    this._type = 'text'
+    this._ordered = true
   }
 
-  get answers (): string[] {
-    return this._answers
-  }
-
-  get content (): string {
-    return this._content
-  }
-
-  set content (content: string){
-    this._content = content
-  }
-
-  addAnwser (anwser: string): void {
-    if (this._answers.includes(anwser)) {
-      this._answers.push(anwser)
+  addAnwser (answer: string): void {
+    if (this._answers.length > 3) alert('Attention, il y a déjà 4 réponses enregistrées\nPenser à supprimer !')
+    const theAnswer = new Answer(answer)
+    if (!this._answers.includes(theAnswer)) {
+      this._answers.push(theAnswer)
     }
   }
 
-  removeAnswer (id: number): string[] {
+  removeAnswer (id: number): void {
     if (this._answers[id] !== undefined) this._answers.splice(id, 1)
-    return this._answers
   }
 
-  addGoodAnswer (id: number): number[] {
-    if (!this._goodAnswers.includes(id)) this._goodAnswers.push(id)
-    return this._goodAnswers
+  moveAnswerToTop (id: number): void {
+    this.moveAnswer(id, 'top')
   }
 
-  removeGoodAnswer (id: number): number[] {
-    if (this._goodAnswers.includes(id)) this._goodAnswers.splice(this._goodAnswers.indexOf(id), 1)
-    return this._goodAnswers
+  moveAnswerToBottom (id: number): void {
+    this.moveAnswer(id, 'bottom')
   }
 
-  moveAnswerToTop (id: number): string[] {
-    return this.moveAnswer(id, 'top')
+  moveAnswerUp (id: number): void {
+    this.moveAnswer(id, 'moveup')
   }
 
-  moveAnswerToBottom (id: number): string[] {
-    return this.moveAnswer(id, 'bottom')
+  moveAnswerDown (id: number): void {
+    this.moveAnswer(id, 'movedown')
   }
 
-  moveAnswerUp (id: number): string[] {
-    return this.moveAnswer(id, 'moveup')
+  export (): object {
+    return {
+      content: this._content,
+      type: this._type,
+      ordered: this._ordered,
+      answers: this.exportAnswers()
+    }
   }
 
-  moveAnswerDown (id: number): string[] {
-    return this.moveAnswer(id, 'movedown')
+  static importQcmV1 (json: { question: string, reponse?: string }): Question | undefined {
+    let question: Question
+    const exactAnswers = []
+    let questionHTML: HTMLElement
+    if (typeof json.reponse === 'string') {
+      const answers: string[] = json.reponse.split(',')
+      if (answers.includes('A')) exactAnswers[0] = true
+      if (answers.includes('B')) exactAnswers[1] = true
+      if (answers.includes('C')) exactAnswers[2] = true
+      if (answers.includes('D')) exactAnswers[3] = true
+    }
+    if (json.question !== undefined) {
+      question = new Question('')
+      questionHTML = document.createElement('div')
+      questionHTML.innerHTML = json.question
+      questionHTML.querySelectorAll('li').forEach(el => {
+        question.addAnwser(el.innerHTML)
+      })
+      questionHTML.querySelectorAll('ol').forEach(el => {
+        el.parentNode?.removeChild(el)
+      })
+      question.content = questionHTML.innerHTML
+      for (let i = 0; i < 4; i++) {
+        if (exactAnswers[i]) question._answers[i].isCorrect = true
+      }
+      return question
+    }
+    return undefined
   }
 
-  moveAnswer (id: number, direction: string): string[] {
+  static remake (questions: Question[]): Question[] {
+    const remakeQuestions = []
+    for (const question of questions){
+      const newQuestion = new Question(question._content)
+      newQuestion.answers = Answer.remake(question._answers)
+      newQuestion.type = question._type
+      newQuestion.ordered = question._ordered
+      remakeQuestions.push(newQuestion)
+    }
+    return remakeQuestions
+  }
+
+  private exportAnswers (): object[] {
+    const answers = []
+    for (const answer of this._answers){
+      answers.push({ content: answer.content, correct: answer.isCorrect })
+    }
+    return answers
+  }
+
+  private moveAnswer (id: number, direction: string): void {
     if (this._answers[id] !== undefined) {
       const answer = this._answers[id]
       this._answers.splice(id, 1)
@@ -70,9 +115,40 @@ export default class Question {
       } else if (direction === 'top') {
         this._answers.splice(0, 0, answer)
       } else if (direction === 'bottom') {
-        this.answers.push(answer)
+        this._answers.push(answer)
       }
     }
+  }
+
+  get answers (): Answer[] {
     return this._answers
+  }
+
+  set answers (answers: Answer[]){
+    this._answers = answers
+  }
+
+  get content (): string {
+    return this._content
+  }
+
+  set content (content: string){
+    this._content = content
+  }
+
+  get type (): questionType {
+    return this._type
+  }
+
+  set type (type: questionType) {
+    this._type = type
+  }
+
+  set ordered (ordered: boolean) {
+    this._ordered = ordered
+  }
+
+  get ordered (): boolean {
+    return this._ordered
   }
 }
