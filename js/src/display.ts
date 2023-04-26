@@ -1,8 +1,8 @@
 import utils from './services/utils.js'
-import language from './services/language.js'
+// import language from './services/language.js'
 import type Student from './models/student.js'
 import Group from './models/group.js'
-import type Qcm from './models/qcm.js'
+import Qcm from './models/qcm.js'
 
 const display = {
   showTab: function (id: string) {
@@ -135,8 +135,8 @@ const display = {
       for (const qcm of qcms) {
         const li = utils.DOM.create('li')
         const anchor = utils.DOM.create('a', { text: qcm.name })
-        anchor.dataset.id = qcm.name
-        anchor.onclick = () => { display.showQCMQuestionsList(qcm.name, qcms); this.unActiveQCMList(); anchor.classList.add('is-active') }
+        anchor.dataset.id = qcm.id
+        anchor.onclick = () => { display.showQCMQuestionsList(qcm.name, Qcm.getById(qcms, qcm.id)); this.unActiveQCMList(); anchor.classList.add('is-active') }
         li.appendChild(anchor)
         if (dom !== null) dom.appendChild(li)
       }
@@ -145,9 +145,18 @@ const display = {
   unActiveQCMList () {
     document.querySelectorAll('#qcm-list.menu-list > li > a').forEach(el => { el.classList.remove('is-active') })
   },
-  showQCMQuestionsList (name: string, qcms: Qcm[]): void {
-
-  },
+  showQCMQuestionsList (name: string, qcm: Qcm | undefined): void {
+    const dom = utils.DOM.getById('questions-list')
+    if (dom !== null) {
+      dom.innerHTML = ''
+      const groupNameH4 = document.createElement('h4')
+      groupNameH4.className = 'title has-background-grey-lighter p-3'
+      groupNameH4.innerText = 'QCM "' + name + '"'
+      dom.appendChild(groupNameH4)
+      if (qcm !== undefined) dom.appendChild(qcm.getHTML())
+      else dom.appendChild(document.createTextNode('?! Questionnaire non trouvé !?'))
+    }
+  }/* ,
   peerConnected: function () {
     utils.DOM.addClass('btnportable', 'is-hidden')
     utils.DOM.removeClass('btnstopportable', 'is-hidden')
@@ -161,7 +170,7 @@ const display = {
   },
   showQRCode: function (peerId: string): void {
     // do nothing now
-  }
+  }*/
 }
 
 export { display as default }

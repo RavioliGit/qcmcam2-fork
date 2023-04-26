@@ -71,19 +71,31 @@ export default class Qcm {
     return this._questions[id]
   }
 
+  static getById (qcms: Qcm[], id: string): Qcm | undefined {
+    for (const qcm of qcms){
+      if (qcm.id === id) return qcm
+    }
+    return undefined
+  }
+
   getHTML (): HTMLElement {
     const container = utils.DOM.create('div', { class: 'container' })
     for (const question of this._questions) {
       const questionContainer = utils.DOM.create('div', { class: 'question' })
-      const questionContent = utils.DOM.create('header', { class: 'question-content ' + question.type, text: question.content })
+      const questionContent = utils.DOM.create('header', { class: 'question-content ' + question.type })
+      questionContent.innerHTML = question.content
       questionContainer.appendChild(questionContent)
       const answersContainer = utils.DOM.create('ol', { class: 'answers ' + question.type })
+      answersContainer.type = 'A'
       for (const answer of question.answers){
-        const answerContent = utils.DOM.create('li', { class: 'answer ' + question.type, text: answer.content })
+        const answerContent = utils.DOM.create('li', { class: 'answer ' + question.type })
+        answerContent.innerHTML = answer.content
+        if (answer.isCorrect) answerContent.classList.add('is-correct')
         answersContainer.appendChild(answerContent)
       }
       container.appendChild(questionContainer)
       container.appendChild(answersContainer)
+      container.appendChild(document.createElement('hr'))
     }
     return container
   }

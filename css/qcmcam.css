@@ -26,3 +26,6 @@ header button {
 .columns.student:hover {
     background-color: rgb(209, 209, 209);
 }
+.is-correct {
+    background-color: greenyellow;
+}
