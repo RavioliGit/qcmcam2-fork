@@ -10,10 +10,13 @@ import Qcm from './models/qcm.js'
   [] gérer les boutons de gestion de groupes
   [] gérer les boutons de gestion de QCM
   [] ajout manuel d'un participant
+  [] suppression d'un QCM
   [] suppression d'un groupe
-  [] permettre d'ajouter des QCM
+  [] permettre d'ajouter des QCM manuellement
   [] réfléchir à l'utilité du bouton save (on peut enregistrer automatiquement)
   [] permettre de télécharger en un seul fichier QCMs et Utilisateurs
+  [] permettre de faire des catégories dans le menu des QCM
+  [x] Intégrer Katex
   ...
 */
 
@@ -40,7 +43,7 @@ const modals = [ 'import-groups', 'connect', 'newuser', 'import-qcm' ]
 for (const i of tabs) {
   const elem = document.getElementById('btn-' + i)
   if (elem !== null) {
-    elem.onclick = () => { display.showTab('qm-' + i) }
+    elem.onclick = () => { display.showTab('qm-' + i); document.querySelectorAll('.navbar-item').forEach(el => { el.classList.remove('is-active') }); elem.classList.add('is-active') }
     if (i === 'groups') {
       // check group list
       display.showGroupList(groups)
@@ -49,17 +52,21 @@ for (const i of tabs) {
     }
   }
 }
+for (const modal of modals) {
+  utils.DOM.addAction('btn-' + modal, 'click', () => { display.showModal('qm-' + modal) })
+}
 utils.DOM.addAction('newuserToCreate', 'click', () => { display.showTab('qm-newuser') })
+utils.DOM.addAction('btn-start-show', 'click', () => { display.showQCMCamShow() })
+utils.DOM.addAction('close-show', 'click', () => { display.hideQCMCamShow() })
 const importQCMFile = document.getElementById('import-qcm-file')
 if (importQCMFile !== null) importQCMFile.onchange = (event) => { openFileQCM(event) }
 const importGroupFile = document.getElementById('import-groups-file')
 if (importGroupFile !== null) importGroupFile.onchange = (event) => { openFileGroups(event) }
-for (const modal of modals) {
-  utils.DOM.addAction('btn-' + modal, 'click', () => { display.showModal('qm-' + modal) })
-}
-const closeModalButtons = document.querySelectorAll<HTMLElement>('.closebutton')
-for (const closeModalButton of closeModalButtons) {
-  closeModalButton.onclick = () => { if (closeModalButton.dataset.modal !== undefined) display.hideModal(closeModalButton.dataset.modal) }
+
+const closeModalElements = document.querySelectorAll<HTMLElement>('.closebutton, .modal-background')
+for (const $close of closeModalElements) {
+  const $target = $close.closest('.modal')
+  if ($target !== null) $close.onclick = () => { display.hideModal($target) }
 }
 
 function openFileQCM (event: Event): void {
@@ -80,7 +87,7 @@ function openFileQCM (event: Event): void {
           }
         }
       }
-      display.hideModal('qm-import-qcm')
+      display.hideModal(document.getElementById('qm-import-qcm') as Element)
     }
     if (input.files !== null) {
       const file = input.files[0]
@@ -111,7 +118,7 @@ function openFileGroups (event: Event): void {
           }
         }
       }
-      display.hideModal('qm-import-groups')
+      display.hideModal(document.getElementById('qm-import-groups') as Element)
     }
     if (input.files !== null) {
       const file = input.files[0]

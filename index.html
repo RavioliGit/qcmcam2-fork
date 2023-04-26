@@ -16,7 +16,7 @@
 </head>
 
 <body>
-  <header class="navbar">
+  <header class="navbar is-white">
     <div class="navbar-brand">
       <a class="navbar-item" id="btn-start" style="padding: 0;">
         <img title="Accueil" src="images/QCMCam-logo.png" alt="logo qcmcam">
@@ -29,10 +29,12 @@
     </div>
     <div class="navbar-menu">
       <div class="navbar-start">
-        <a class="navbar-item" id="btn-qcm">QCMs</a>
-        <a class="navbar-item" id="btn-groups">Groupes</a>
-        <a class="navbar-item" id="btn-markers">Marqueurs</a>
-        <a class="navbar-item" id="btn-openusage">Usage libre</a>
+        <a class="navbar-item" id="btn-qcm"><i class="ri-article-line"></i> QCMs</a>
+        <a class="navbar-item" id="btn-groups"><i class="ri-group-line"></i> Groupes</a>
+        <a class="navbar-item" id="btn-groups"><i class="ri-file-chart-line"></i> Stats</a>
+        <a class="navbar-item" id="btn-start-show"><i class="ri-play-line"></i> Démarrer</a>
+        <a class="navbar-item" id="btn-markers"><i class="ri-image-line"></i> Marqueurs</a>
+        <a class="navbar-item" id="btn-openusage"><i class="ri-pen-nib-line"></i> Usage libre</a>
       </div>
       <div class="navbar-end">
         <div class="navbar-item has-dropdown is-hoverable">
@@ -45,7 +47,7 @@
           <a class="navbar-link">
             <i class="ri-earth-line"></i> Langue
           </a>
-          <div class="navbar-dropdown">
+          <div class="navbar-dropdown is-right">
             <a class="navbar-item">
               <img src="images/flags/flag-fr.png" alt="Drapeau français"> Français
             </a>
@@ -600,6 +602,14 @@
         <a href="blabla.html">Importer des qcm ?</a>
       </footer>
     </div>
+  </div>
+  <div class="is-hidden is-flex" id="QCMCamShow">
+    <header class="modal-card-head"><button class="delete closebutton" aria-label="close" id="close-show"></button></header>
+    <div id="camera-container">
+
+    </div>
+    <div id="qcm-container"></div>
+    <div id="participant-container"></div>
   </div>
 </body>
 

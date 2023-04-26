@@ -17,8 +17,8 @@ const display = {
   showModal: function (id: string) {
     utils.DOM.addClass(id, 'is-active')
   },
-  hideModal: function (id: string) {
-    utils.DOM.removeClass(id, 'is-active')
+  hideModal: function (domEl: Element) {
+    domEl.classList.remove('is-active')
   },
   showGroupList (groups: Group[]): void {
     if (groups.length > 0) {
@@ -33,6 +33,12 @@ const display = {
         if (dom !== null) dom.appendChild(li)
       }
     }
+  },
+  showQCMCamShow () {
+    utils.DOM.removeClass('QCMCamShow', 'is-hidden')
+  },
+  hideQCMCamShow () {
+    utils.DOM.addClass('QCMCamShow', 'is-hidden')
   },
   renderLatex (eltId: string) {
     const elTex = document.querySelectorAll('#' + eltId + ' .math-tex')
