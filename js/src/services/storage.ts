@@ -31,6 +31,17 @@ export const storage = {
   }
 }
 
+export const storageSession = {
+  get (key: sessionValueName) {
+    const value = sessionStorage.getItem(key)
+    if (value !== null) return value
+  },
+  set (key: string, value: string) {
+    sessionStorage.setItem(key, value)
+  }
+}
+
 type storageFileNAme = 'QCMCamQcms' | 'QCMCamGroups'
+type sessionValueName = 'latestSelectedGroup' | 'latestSelectedQCM'
 
 export default storage

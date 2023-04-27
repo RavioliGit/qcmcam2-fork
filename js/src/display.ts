@@ -3,6 +3,7 @@ import utils from './services/utils.js'
 import type Student from './models/student.js'
 import Group from './models/group.js'
 import Qcm from './models/qcm.js'
+import { storageSession } from './services/storage.js'
 
 const display = {
   showTab: function (id: string) {
@@ -28,36 +29,14 @@ const display = {
         const li = utils.DOM.create('li')
         const anchor = utils.DOM.create('a', { text: group.name })
         anchor.dataset.id = group.name
-        anchor.onclick = () => { display.showGroupStudentsList(group.name, groups); this.unActiveGroupList(); anchor.classList.add('is-active') }
+        anchor.onclick = () => {
+          storageSession.set('latestSelectedGroup', group.name)
+          display.showGroupStudentsList(group.name, groups)
+          this.unActiveGroupList()
+          anchor.classList.add('is-active')
+        }
         li.appendChild(anchor)
         if (dom !== null) dom.appendChild(li)
-      }
-    }
-  },
-  showQCMCamShow () {
-    utils.DOM.removeClass('QCMCamShow', 'is-hidden')
-  },
-  hideQCMCamShow () {
-    utils.DOM.addClass('QCMCamShow', 'is-hidden')
-  },
-  renderLatex (eltId: string) {
-    const elTex = document.querySelectorAll('#' + eltId + ' .math-tex')
-    let Tex = ''
-    for (let i = 0; i < elTex.length; i++) {
-      if (elTex[i].querySelector('span.katex') !== null) {
-        const annotation = elTex[i].querySelector('annotation')
-        if (annotation !== null) Tex = utils.text.decodeHtmlEntity(annotation.innerHTML.trim())
-      } else {
-        Tex = utils.text.decodeHtmlEntity(elTex[i].innerHTML.trim())
-      }
-      Tex = Tex.replace(/\\[()]/g, '')
-      try {
-        katex.render(Tex, elTex[i], {
-          throwOnError: false,
-          errorColor: '#FFF'
-        })
-      } catch (err) {
-        elTex[i].innerHTML = err + ' erreur de rendu avec ' + Tex
       }
     }
   },
@@ -94,7 +73,7 @@ const display = {
           divContainerActions.appendChild(divDropDownActions)
           const divDropDownTrigger = utils.DOM.create('div', { class: 'dropdown-trigger' })
           divDropDownActions.appendChild(divDropDownTrigger)
-          const buttonDropDownTrigger = utils.DOM.create('button', { class: 'button' })
+          const buttonDropDownTrigger = utils.DOM.createButton({ class: 'button' })
           buttonDropDownTrigger.setAttribute('aria-haspopup', 'true')
           buttonDropDownTrigger.setAttribute('aria-controls', 'dropdown-menu')
           buttonDropDownTrigger.appendChild(utils.DOM.create('span', { text: 'Actions' }))
@@ -106,7 +85,7 @@ const display = {
           divDropDownActions.appendChild(divDropDownMenu)
           const divDropDownContent = utils.DOM.create('div', { class: 'dropdown-content' })
           divDropDownMenu.appendChild(divDropDownContent)
-          const buttonPrintMarker = utils.DOM.create('a', { class: 'dropdown-item' })
+          const buttonPrintMarker = utils.DOM.createAnchor({ class: 'dropdown-item' })
           const iPrint = utils.DOM.create('i', { class: 'ri-printer-line' })
           buttonPrintMarker.appendChild(iPrint)
           buttonPrintMarker.appendChild(document.createTextNode(' Marqueur'))
@@ -163,7 +142,11 @@ const display = {
         const li = utils.DOM.create('li')
         const anchor = utils.DOM.create('a', { text: qcm.name })
         anchor.dataset.id = qcm.id
-        anchor.onclick = () => { display.showQCMQuestionsList(qcm.name, Qcm.getById(qcms, qcm.id)); this.unActiveQCMList(); anchor.classList.add('is-active') }
+        anchor.onclick = () => {
+          storageSession.set('latestSelectedQCM', qcm.id)
+          display.showQCMQuestionsList(qcm.name, Qcm.getById(qcms, qcm.id))
+          this.unActiveQCMList(); anchor.classList.add('is-active')
+        }
         li.appendChild(anchor)
         if (dom !== null) dom.appendChild(li)
       }
@@ -184,6 +167,53 @@ const display = {
       else dom.appendChild(document.createTextNode('?! Questionnaire non trouvé !?'))
     }
     this.renderLatex('questions-list')
+  },
+  showQCMCamShow (groups: Group[], qcms: Qcm[]): void {
+    console.log(groups, qcms)
+    utils.DOM.removeClass('QCMCamShow', 'is-hidden')
+    utils.DOM.addClass('qm-diaporama-selection', 'is-active')
+    const latestSelectedGroup = storageSession.get('latestSelectedGroup')
+    const latestSelectedQCM = storageSession.get('latestSelectedQCM')
+    const selectGroup = utils.DOM.getById('select-group-choice')
+    const selectQCM = utils.DOM.getById('select-qcm-choice')
+    if (selectGroup !== null && selectQCM !== null) {
+      selectGroup.innerHTML = ''
+      selectQCM.innerHTML = ''
+      for (const group of groups) {
+        const option = utils.DOM.createOption({ value: group.name, text: group.name })
+        if (latestSelectedGroup === group.name) option.selected = true
+        selectGroup.appendChild(option)
+      }
+      for (const qcm of qcms) {
+        const option = utils.DOM.createOption({ value: qcm.id, text: qcm.name })
+        if (latestSelectedQCM === qcm.id) option.selected = true
+        selectQCM.appendChild(option)
+      }
+    }
+  },
+  hideQCMCamShow () {
+    utils.DOM.addClass('QCMCamShow', 'is-hidden')
+  },
+  renderLatex (eltId: string) {
+    const elTex = document.querySelectorAll('#' + eltId + ' .math-tex')
+    let Tex = ''
+    for (let i = 0; i < elTex.length; i++) {
+      if (elTex[i].querySelector('span.katex') !== null) {
+        const annotation = elTex[i].querySelector('annotation')
+        if (annotation !== null) Tex = utils.text.decodeHtmlEntity(annotation.innerHTML.trim())
+      } else {
+        Tex = utils.text.decodeHtmlEntity(elTex[i].innerHTML.trim())
+      }
+      Tex = Tex.replace(/\\[()]/g, '')
+      try {
+        katex.render(Tex, elTex[i], {
+          throwOnError: false,
+          errorColor: '#FFF'
+        })
+      } catch (err) {
+        elTex[i].innerHTML = err + ' erreur de rendu avec ' + Tex
+      }
+    }
   }/* ,
   peerConnected: function () {
     utils.DOM.addClass('btnportable', 'is-hidden')

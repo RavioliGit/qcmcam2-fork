@@ -610,6 +610,32 @@
     </div>
     <div id="qcm-container"></div>
     <div id="participant-container"></div>
+    <div class="modal" id="qm-diaporama-selection">
+      <div class="modal-background"></div>
+      <div class="modal-card">
+        <header class="modal-card-head">
+          <p class="modal-card-title">Paramètres du diaporama</p>
+          <button class="delete closebutton" aria-label="close" data-modal="qm-import-qcm"></button>
+        </header>
+        <section class="modal-card-body">
+          <div class="columns">
+            <div class="column">
+              <h4 class="title">Choix du groupe</h4>
+              <select name="group-choice" class="select is-primary is-multiple" id="select-group-choice" size="5" style="width: 50%; overflow: hidden;">
+              </select>
+            </div>
+            <div class="column">
+              <h4 class="title">Choix du QCM</h4>
+              <select name="qcm-choice" class="select is-info is-multiple" id="select-qcm-choice" size="5" style="width: 80%; overflow: hidden;">
+              </select>
+            </div>
+          </div>
+        </section>
+        <footer class="modal-card-foot">
+          <a>Sélectionner un groupe et le QCM à faire passer</a>
+        </footer>
+      </div>
+    </div>
   </div>
 </body>
 

@@ -75,106 +75,96 @@ const utils = {
         objet.addEventListener(action, fonction)
       }
     },
-    createImage (options?: createElementOptions): HTMLImageElement {
-      return this.create('img', options) as HTMLImageElement
+    createImage (options?: createImageOptions): HTMLImageElement {
+      const image = document.createElement('img')
+      if (options !== undefined) {
+        if (options.src !== undefined) image.src = options.src
+        if (options.class !== undefined) image.className = options.class
+        if (options.title !== undefined) image.title = options.title
+        if (options.alt !== undefined) image.alt = options.alt
+      }
+      return image
+    },
+    createOption (options?: createButtonOptions): HTMLOptionElement {
+      const option = document.createElement('option')
+      if (options !== undefined) {
+        if (options.class !== undefined) option.className = options.class
+        if (options.text !== undefined) option.innerText = options.text
+        if (options.title !== undefined) option.title = options.title
+        if (options.value !== undefined) option.value = options.value
+        if (options.id !== undefined) option.id = options.id
+        if (options.html !== undefined) option.innerHTML = options.html
+      }
+      return option
+    },
+    createInput (options: createInputOptions): HTMLInputElement {
+      const input = document.createElement('input')
+      input.type = options.type
+      if (options.class !== undefined) input.className = options.class
+      if (options.text !== undefined) input.innerText = options.text
+      if (options.title !== undefined) input.title = options.title
+      if (options.value !== undefined) input.value = options.value
+      if (options.id !== undefined) input.id = options.id
+      return input
+    },
+    createButton (options?: createButtonOptions): HTMLButtonElement {
+      const button = document.createElement('button')
+      if (options !== undefined) {
+        if (options.class !== undefined) button.className = options.class
+        if (options.text !== undefined) button.innerText = options.text
+        if (options.title !== undefined) button.title = options.title
+        if (options.value !== undefined) button.value = options.value
+        if (options.id !== undefined) button.id = options.id
+        if (options.html !== undefined) button.innerHTML = options.html
+      }
+      return button
+    },
+    createAnchor (options?: createAnchorOptions): HTMLAnchorElement {
+      const anchor = document.createElement('a')
+      if (options !== undefined) {
+        if (options.class !== undefined) anchor.className = options.class
+        if (options.text !== undefined) anchor.innerText = options.text
+        if (options.title !== undefined) anchor.title = options.title
+        if (options.id !== undefined) anchor.id = options.id
+        if (options.href !== undefined) anchor.href = options.href
+      }
+      return anchor
+    },
+    createIframe (options: createIframeOptions): HTMLIFrameElement {
+      const iframe = document.createElement('iframe')
+      iframe.src = options.src
+      if (options.class !== undefined) iframe.className = options.class
+      if (options.text !== undefined) iframe.innerText = options.text
+      if (options.id !== undefined) iframe.id = options.id
+      if (options.width !== undefined) iframe.width = String(options.width)
+      if (options.height !== undefined) iframe.height = String(options.height)
+      return iframe
     },
     create: function (type: createElementType, options?: createElementOptions): createElementReturned {
-      switch (type) {
-        case 'img': {
-          const image = document.createElement(type)
-          if (options !== undefined) {
-            if (options.src !== undefined) image.src = options.src
-            if (options.class !== undefined) image.className = options.class
-            if (options.title !== undefined) image.title = options.title
-            if (options.alt !== undefined) image.alt = options.alt
-          }
-          return image
-        }
-        case 'a': {
-          const anchor = document.createElement(type)
-          if (options !== undefined) {
-            if (options.class !== undefined) anchor.className = options.class
-            if (options.href !== undefined) anchor.href = options.href
-            if (options.text !== undefined) anchor.innerText = options.text
-          }
-          return anchor
-        }
-        case 'i': {
-          const italic = document.createElement(type)
-          if (options !== undefined) {
-            if (options.class !== undefined) italic.className = options.class
-          }
-          return italic
-        }
-        case 'li':
-        case 'ol':
-        case 'ul':{
-          const listElem = document.createElement(type)
-          if (options !== undefined) {
-            if (options.class !== undefined) listElem.className = options.class
-            if (options.text !== undefined) listElem.innerText = options.text
-          }
-          return listElem
-        }
-        case 'article':
-        case 'header':
-        case 'div': {
-          const div = document.createElement(type)
-          if (options !== undefined) {
-            if (options.text !== undefined) div.innerText = options.text
-            if (options.class !== undefined) div.className = options.class
-            if (options.id !== undefined) div.id = options.id
-          }
-          return div
-        }
-        case 'span': {
-          const span = document.createElement(type)
-          if (options !== undefined) {
-            if (options.class !== undefined) span.className = options.class
-            if (options.text !== undefined) span.innerText = options.text
-          }
-          return span
-        }
-        case 'h1':
-        case 'h2':
-        case 'h3':
-        case 'h4':
-        case 'h5': {
-          const title = document.createElement(type)
-          if (options !== undefined) {
-            if (options.class !== undefined) title.className = options.class
-            if (options.text !== undefined) title.innerText = options.text
-          }
-          return title
-        }
-        case 'button': {
-          const button = document.createElement(type)
-          if (options !== undefined) {
-            if (options.class !== undefined) button.className = options.class
-            if (options.text !== undefined) button.innerText = options.text
-            if (options.title !== undefined) button.title = options.title
-            if (options.value !== undefined) button.value = options.value
-            if (options.id !== undefined) button.id = options.id
-          }
-          return button
-        }
-        default:
-          return document.createElement(type)
+      const domElement = document.createElement(type)
+      if (options !== undefined) {
+        if (options.class !== undefined) domElement.className = options.class
+        if (options.text !== undefined) domElement.innerText = options.text
+        if (options.id !== undefined) domElement.id = options.id
       }
+      return domElement
     }
   }
 }
+
 export default utils
 
 interface createElementOptions {
-  'value'?: string
   'class'?: string
-  'src'?: string
   'text'?: string
-  'href'?: string
   'title'?: string
   'alt'?: string
   'id'?: string
 }
-type createElementType = 'a' | 'img' | 'div' | 'span' | 'i' | 'h1' | 'h2' | 'h3' | 'h4' | 'h5' | 'header' | 'button' | 'ul' | 'ol' | 'li' | 'article'
-type createElementReturned = HTMLAnchorElement | HTMLImageElement | HTMLTitleElement | HTMLSpanElement | HTMLDivElement | HTMLButtonElement | HTMLOListElement | HTMLUListElement | HTMLLIElement
+interface createImageOptions extends createElementOptions { 'src'?: string, 'alt'?: string }
+interface createAnchorOptions extends createElementOptions { 'href'?: string }
+interface createInputOptions extends createElementOptions { 'value'?: string, 'id'?: string, 'type': string }
+interface createButtonOptions extends createElementOptions { 'value'?: string, 'id'?: string, 'html'?: string }
+interface createIframeOptions extends createElementOptions { 'src': string, 'height'?: number, 'width'?: number }
+type createElementType = 'div' | 'span' | 'i' | 'h1' | 'h2' | 'h3' | 'h4' | 'h5' | 'header' | 'ul' | 'ol' | 'li' | 'article'
+type createElementReturned = HTMLElement

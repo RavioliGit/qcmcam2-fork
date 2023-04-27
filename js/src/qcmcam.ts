@@ -1,5 +1,5 @@
 import display from './display.js'
-import storage from './services/storage.js'
+import { storage } from './services/storage.js'
 import utils from './services/utils.js'
 import Group from './models/group.js'
 import language from './services/language.js'
@@ -24,8 +24,6 @@ language.getNavigatorLanguage()
 
 let groups: Group[] = []
 let qcms: Qcm[] = []
-let latestSelectedGroup: Group
-let latestSelectedQCM: Qcm
 
 const QCMCamGroups = storage.get('QCMCamGroups') as Group[]
 if (QCMCamGroups !== undefined) {
@@ -56,7 +54,7 @@ for (const modal of modals) {
   utils.DOM.addAction('btn-' + modal, 'click', () => { display.showModal('qm-' + modal) })
 }
 utils.DOM.addAction('newuserToCreate', 'click', () => { display.showTab('qm-newuser') })
-utils.DOM.addAction('btn-start-show', 'click', () => { display.showQCMCamShow() })
+utils.DOM.addAction('btn-start-show', 'click', () => { display.showQCMCamShow(groups, qcms) })
 utils.DOM.addAction('close-show', 'click', () => { display.hideQCMCamShow() })
 const importQCMFile = document.getElementById('import-qcm-file')
 if (importQCMFile !== null) importQCMFile.onchange = (event) => { openFileQCM(event) }
