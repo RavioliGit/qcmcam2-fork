@@ -2,6 +2,7 @@ import Answer from './answer.js'
 
 // a question has a content and a max of 4 answers
 type questionType = 'text' | 'questionWithMedia' | 'answersWithMedia' | 'questionAndAnswersWithMedia'
+type displayModes = 'classic' | 'image' | 'imageAside' | 'imagesInAnswers'
 
 /* eslint-disable @typescript-eslint/space-before-blocks */
 export default class Question {
@@ -9,12 +10,22 @@ export default class Question {
   private _type: questionType
   private _answers: Answer[]
   private _ordered: boolean
+  private _displayMode: displayModes
+  private _shuffleMode: boolean
+  private _mutlipleAnswerMode: boolean
+  private _timedMode: boolean
+  private _duration: number
 
   constructor (content: string) {
     this._content = content
     this._answers = []
     this._type = 'text'
     this._ordered = true
+    this._displayMode = 'classic'
+    this._shuffleMode = false
+    this._mutlipleAnswerMode = true
+    this._timedMode = false
+    this._duration = 0
   }
 
   addAnwser (answer: string): void {
@@ -91,6 +102,10 @@ export default class Question {
       newQuestion.answers = Answer.remake(question._answers)
       newQuestion.type = question._type
       newQuestion.ordered = question._ordered
+      newQuestion.shuffleMode = question._shuffleMode
+      newQuestion.displayMode = question._displayMode
+      newQuestion.multipleAnswerMode = question._mutlipleAnswerMode
+      newQuestion.duration = question._duration
       remakeQuestions.push(newQuestion)
     }
     return remakeQuestions
@@ -150,5 +165,45 @@ export default class Question {
 
   get ordered (): boolean {
     return this._ordered
+  }
+
+  set displayMode (displayMode: displayModes) {
+    this._displayMode = displayMode
+  }
+
+  get displayMode (): displayModes {
+    return this._displayMode
+  }
+
+  set shuffleMode (shuffle: boolean) {
+    this._shuffleMode = shuffle
+  }
+
+  get shuffleMode (): boolean {
+    return this._shuffleMode
+  }
+
+  set multipleAnswerMode (simpleAnswer: boolean) {
+    this._mutlipleAnswerMode = simpleAnswer
+  }
+
+  get multipleAnswerMode (): boolean {
+    return this._mutlipleAnswerMode
+  }
+
+  set duration (duration: number) {
+    this._duration = duration
+  }
+
+  get duration (): number {
+    return this._duration
+  }
+
+  set timedMode (timed: boolean) {
+    this._timedMode = timed
+  }
+
+  get timedMode (): boolean {
+    return this._timedMode
   }
 }

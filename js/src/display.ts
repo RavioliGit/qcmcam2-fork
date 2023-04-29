@@ -1,9 +1,11 @@
+/* eslint-disable no-undef */
 import utils from './services/utils.js'
 // import language from './services/language.js'
 import type Student from './models/student.js'
 import Group from './models/group.js'
 import Qcm from './models/qcm.js'
-import { storageSession } from './services/storage.js'
+import type Question from './models/question.js'
+import storage from './services/storage.js'
 
 const display = {
   showTab: function (id: string) {
@@ -27,10 +29,10 @@ const display = {
       if (dom !== null) dom.innerHTML = ''
       for (const group of groups) {
         const li = utils.DOM.create('li')
-        const anchor = utils.DOM.create('a', { text: group.name })
+        const anchor = utils.DOM.createAnchor({ text: group.name })
         anchor.dataset.id = group.name
         anchor.onclick = () => {
-          storageSession.set('latestSelectedGroup', group.name)
+          storage.set('QCMCamlatestSelectedGroup', group.name)
           display.showGroupStudentsList(group.name, groups)
           this.unActiveGroupList()
           anchor.classList.add('is-active')
@@ -78,7 +80,12 @@ const display = {
           buttonDropDownTrigger.setAttribute('aria-controls', 'dropdown-menu')
           buttonDropDownTrigger.appendChild(utils.DOM.create('span', { text: 'Actions' }))
           buttonDropDownTrigger.appendChild(utils.DOM.create('span', { class: 'icon is-small' }).appendChild(utils.DOM.create('i', { class: 'ri-arrow-down-s-line' })))
-          buttonDropDownTrigger.onclick = () => { divDropDownActions.classList.toggle('is-active') }
+          buttonDropDownTrigger.onclick = () => {
+            const hisClass = divDropDownActions.classList
+            const isActive = hisClass.contains('is-active')
+            document.querySelectorAll('.student .dropdown.is-active').forEach(el => { el.classList.remove('is-active') })
+            if (!isActive) divDropDownActions.classList.add('is-active')
+          }
           divDropDownTrigger.appendChild(buttonDropDownTrigger)
           const divDropDownMenu = utils.DOM.create('div', { class: 'dropdown-menu', id: 'userEdit-' + String(student.markerId) })
           divDropDownMenu.setAttribute('role', 'menu')
@@ -95,7 +102,7 @@ const display = {
             if (fenetre !== null) fenetre.onclose = () => { return false }
           }
           divDropDownContent.appendChild(buttonPrintMarker)
-          const buttonEdit = utils.DOM.create('a', { class: 'dropdown-item' })
+          const buttonEdit = utils.DOM.createAnchor({ class: 'dropdown-item' })
           const i = utils.DOM.create('i', { class: 'ri-edit-line' })
           buttonEdit.appendChild(i)
           buttonEdit.appendChild(document.createTextNode(' Éditer'))
@@ -116,7 +123,7 @@ const display = {
             }
           }
           divDropDownContent.appendChild(buttonEdit)
-          const buttonRemove = utils.DOM.create('a', { class: 'dropdown-item' })
+          const buttonRemove = utils.DOM.createAnchor({ class: 'dropdown-item' })
           const i2 = utils.DOM.create('i', { class: 'ri-user-unfollow-line' })
           buttonRemove.appendChild(i2)
           buttonRemove.appendChild(document.createTextNode(' Supprimer'))
@@ -140,10 +147,10 @@ const display = {
       if (dom !== null) dom.innerHTML = ''
       for (const qcm of qcms) {
         const li = utils.DOM.create('li')
-        const anchor = utils.DOM.create('a', { text: qcm.name })
+        const anchor = utils.DOM.createAnchor({ text: qcm.name })
         anchor.dataset.id = qcm.id
         anchor.onclick = () => {
-          storageSession.set('latestSelectedQCM', qcm.id)
+          storage.set('QCMCamlatestSelectedQCM', qcm.id)
           display.showQCMQuestionsList(qcm.name, Qcm.getById(qcms, qcm.id))
           this.unActiveQCMList(); anchor.classList.add('is-active')
         }
@@ -156,24 +163,124 @@ const display = {
     document.querySelectorAll('#qcm-list.menu-list > li > a').forEach(el => { el.classList.remove('is-active') })
   },
   showQCMQuestionsList (name: string, qcm: Qcm | undefined): void {
+    utils.DOM.text('question-list-name', 'QCM "' + name + '"')
     const dom = utils.DOM.getById('questions-list')
     if (dom !== null) {
       dom.innerHTML = ''
-      const groupNameH4 = document.createElement('h4')
-      groupNameH4.className = 'title has-background-grey-lighter p-3'
-      groupNameH4.innerText = 'QCM "' + name + '"'
-      dom.appendChild(groupNameH4)
-      if (qcm !== undefined) dom.appendChild(qcm.getHTML())
-      else dom.appendChild(document.createTextNode('?! Questionnaire non trouvé !?'))
+      if (qcm !== undefined) {
+        const container = utils.DOM.create('div', { class: 'container' })
+        let count = 0
+        for (const question of qcm.questions) {
+          const questionNumero = utils.DOM.create('h2', { text: 'Question n°' + String(count + 1), class: 'title' })
+          container.appendChild(questionNumero)
+          const questionCommands = utils.DOM.create('div', { class: 'question-commands' })
+          const questionContainer = utils.DOM.create('div', { class: 'question' })
+          const div = utils.DOM.create('div')
+          /* display mode */
+          const divDropDownActions = utils.DOM.create('div', { class: 'dropdown' })
+          div.appendChild(divDropDownActions)
+          const divDropDownTrigger = utils.DOM.create('div', { class: 'dropdown-trigger' })
+          divDropDownActions.appendChild(divDropDownTrigger)
+          const buttonDropDownTrigger = utils.DOM.createButton({ class: 'button' })
+          buttonDropDownTrigger.setAttribute('aria-haspopup', 'true')
+          buttonDropDownTrigger.setAttribute('aria-controls', 'dropdown-menu')
+          buttonDropDownTrigger.appendChild(utils.DOM.create('span', { text: 'Affichage' }))
+          buttonDropDownTrigger.appendChild(utils.DOM.create('span', { class: 'icon is-small' }).appendChild(utils.DOM.create('i', { class: 'ri-arrow-down-s-line' })))
+          buttonDropDownTrigger.onclick = () => {
+            const hisClass = divDropDownActions.classList
+            const isActive = hisClass.contains('is-active')
+            document.querySelectorAll('#questions-list-container .dropdown.is-active').forEach(el => { el.classList.remove('is-active') })
+            if (!isActive) divDropDownActions.classList.add('is-active')
+          }
+          divDropDownTrigger.appendChild(buttonDropDownTrigger)
+          const divDropDownMenu = utils.DOM.create('div', { class: 'dropdown-menu', id: 'questionEdit-' + String(count) })
+          divDropDownMenu.setAttribute('role', 'menu')
+          divDropDownActions.appendChild(divDropDownMenu)
+          const divDropDownContent = utils.DOM.create('div', { class: 'dropdown-content' })
+          divDropDownMenu.appendChild(divDropDownContent)
+          const buttonDisplayClassic = utils.DOM.createAnchor({ class: 'dropdown-item' })
+          const iPrint = utils.DOM.create('i', { class: 'ri-list-check' })
+          buttonDisplayClassic.appendChild(iPrint)
+          buttonDisplayClassic.appendChild(document.createTextNode(' liste de texte'))
+          buttonDisplayClassic.onclick = () => {
+            divDropDownActions.classList.toggle('is-active')
+            question.displayMode = 'classic'
+            questionContainer.classList.remove('image', 'imageAside')
+          }
+          divDropDownContent.appendChild(buttonDisplayClassic)
+          const buttonImage = utils.DOM.createAnchor({ class: 'dropdown-item' })
+          buttonImage.appendChild(utils.DOM.create('i', { class: 'ri-image-line' }))
+          buttonImage.appendChild(document.createTextNode(' Image au dessus'))
+          buttonImage.onclick = () => {
+            divDropDownActions.classList.toggle('is-active')
+            question.displayMode = 'image'
+            questionContainer.classList.remove('imageAside')
+            questionContainer.classList.add('image')
+          }
+          divDropDownContent.appendChild(buttonImage)
+          const buttonImageAside = utils.DOM.createAnchor({ class: 'dropdown-item' })
+          buttonImageAside.appendChild(utils.DOM.create('i', { class: 'ri-indent-decrease' }))
+          buttonImageAside.appendChild(document.createTextNode(' Image à côté'))
+          buttonImageAside.onclick = () => {
+            divDropDownActions.classList.toggle('is-active')
+            question.displayMode = 'imageAside'
+            questionContainer.classList.remove('image')
+            questionContainer.classList.add('imageAside')
+          }
+          divDropDownContent.appendChild(buttonImageAside)
+          const buttonImagesInAnswers = utils.DOM.createAnchor({ class: 'dropdown-item' })
+          const i2 = utils.DOM.create('i', { class: 'ri-gallery-line' })
+          buttonImagesInAnswers.appendChild(i2)
+          buttonImagesInAnswers.appendChild(document.createTextNode(' Images dans les réponses'))
+          buttonImagesInAnswers.onclick = () => {
+            divDropDownActions.classList.toggle('is-active')
+            question.displayMode = 'imagesInAnswers'
+            questionContainer.classList.remove('image', 'imageAside')
+            questionContainer.classList.add('image')
+          }
+          divDropDownContent.appendChild(buttonImagesInAnswers)
+          /* shuffle mode */
+          const shuffleModeQuestion = utils.DOM.createSwitchButton('shuffleModeQuestion' + String(count))
+          shuffleModeQuestion.onclick = () => { question.shuffleMode = shuffleModeQuestion.checked }
+          div.appendChild(shuffleModeQuestion)
+          div.appendChild(utils.DOM.createSwitchLabelButton('shuffleModeQuestion' + String(count), 'Réponses mélangées'))
+          /* answer mode */
+          const multipleAnswerModeQuestion = utils.DOM.createSwitchButton('multipleAnswerModeQuestion' + String(count))
+          multipleAnswerModeQuestion.onclick = () => { question.multipleAnswerMode = multipleAnswerModeQuestion.checked }
+          div.appendChild(multipleAnswerModeQuestion)
+          div.appendChild(utils.DOM.createSwitchLabelButton('multipleAnswerModeQuestion' + String(count), 'Réponse multiple'))
+          /* chronometer mode */
+          const timedMode = utils.DOM.createSwitchButton('timedMode' + String(count))
+          timedMode.onclick = () => { question.timedMode = timedMode.checked }
+          div.appendChild(timedMode)
+          div.appendChild(utils.DOM.createSwitchLabelButton('timedMode' + String(count), 'Mode chronométré'))
+          /* div inclusion */
+          questionCommands.appendChild(div)
+          count++
+          const questionHeader = utils.DOM.create('header', { class: 'question-content ' + question.type })
+          questionHeader.innerHTML = question.content
+          const answersContainer = utils.DOM.create('ol', { class: 'answers ' + question.type }) as HTMLOListElement
+          for (const answer of question.answers) {
+            const answerContent = utils.DOM.create('li', { class: 'answer ' + question.type })
+            answerContent.innerHTML = answer.content
+            if (answer.isCorrect) answerContent.classList.add('is-correct')
+            answersContainer.appendChild(answerContent)
+          }
+          questionContainer.appendChild(questionHeader)
+          questionContainer.appendChild(answersContainer)
+          container.appendChild(questionCommands)
+          container.appendChild(questionContainer)
+        }
+        dom.appendChild(container)
+      } else dom.appendChild(document.createTextNode('?! Questionnaire non trouvé !?'))
     }
     this.renderLatex('questions-list')
   },
   showQCMCamShow (groups: Group[], qcms: Qcm[]): void {
-    console.log(groups, qcms)
     utils.DOM.removeClass('QCMCamShow', 'is-hidden')
     utils.DOM.addClass('qm-diaporama-selection', 'is-active')
-    const latestSelectedGroup = storageSession.get('latestSelectedGroup')
-    const latestSelectedQCM = storageSession.get('latestSelectedQCM')
+    const latestSelectedGroup = storage.get('QCMCamlatestSelectedGroup')
+    const latestSelectedQCM = storage.get('QCMCamlatestSelectedQCM')
     const selectGroup = utils.DOM.getById('select-group-choice')
     const selectQCM = utils.DOM.getById('select-qcm-choice')
     if (selectGroup !== null && selectQCM !== null) {
@@ -182,11 +289,13 @@ const display = {
       for (const group of groups) {
         const option = utils.DOM.createOption({ value: group.name, text: group.name })
         if (latestSelectedGroup === group.name) option.selected = true
+        option.onclick = () => { storage.set('QCMCamlatestSelectedGroup', group.name) }
         selectGroup.appendChild(option)
       }
       for (const qcm of qcms) {
         const option = utils.DOM.createOption({ value: qcm.id, text: qcm.name })
         if (latestSelectedQCM === qcm.id) option.selected = true
+        option.onclick = () => { storage.set('QCMCamlatestSelectedQCM', qcm.id) }
         selectQCM.appendChild(option)
       }
     }
@@ -211,6 +320,7 @@ const display = {
           errorColor: '#FFF'
         })
       } catch (err) {
+        // eslint-disable-next-line @typescript-eslint/restrict-plus-operands
         elTex[i].innerHTML = err + ' erreur de rendu avec ' + Tex
       }
     }

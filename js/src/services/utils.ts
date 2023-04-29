@@ -65,6 +65,10 @@ const utils = {
       const domElement = document.getElementById(id)
       if (domElement !== null) domElement.classList.remove(className)
     },
+    toggleClass: function (id: string, className: string) {
+      const domElement = document.getElementById(id)
+      if (domElement !== null) domElement.classList.toggle(className)
+    },
     text: function (id: string, content: string) {
       const domElement = document.getElementById(id)
       if (domElement !== null) domElement.innerText = content
@@ -105,6 +109,7 @@ const utils = {
       if (options.title !== undefined) input.title = options.title
       if (options.value !== undefined) input.value = options.value
       if (options.id !== undefined) input.id = options.id
+      if (options.name !== undefined) input.name = options.name
       return input
     },
     createButton (options?: createButtonOptions): HTMLButtonElement {
@@ -140,6 +145,15 @@ const utils = {
       if (options.height !== undefined) iframe.height = String(options.height)
       return iframe
     },
+    createSwitchButton (id: string): HTMLInputElement {
+      return utils.DOM.createInput({ type: 'checkbox', id, name: id, class: 'switch is-rounded' })
+    },
+    createSwitchLabelButton (id: string, content: string): HTMLLabelElement {
+      const label = document.createElement('label')
+      label.innerText = content
+      label.htmlFor = id
+      return label
+    },
     create: function (type: createElementType, options?: createElementOptions): createElementReturned {
       const domElement = document.createElement(type)
       if (options !== undefined) {
@@ -163,7 +177,7 @@ interface createElementOptions {
 }
 interface createImageOptions extends createElementOptions { 'src'?: string, 'alt'?: string }
 interface createAnchorOptions extends createElementOptions { 'href'?: string }
-interface createInputOptions extends createElementOptions { 'value'?: string, 'id'?: string, 'type': string }
+interface createInputOptions extends createElementOptions { 'value'?: string, 'id'?: string, 'type': string, 'name'?: string }
 interface createButtonOptions extends createElementOptions { 'value'?: string, 'id'?: string, 'html'?: string }
 interface createIframeOptions extends createElementOptions { 'src': string, 'height'?: number, 'width'?: number }
 type createElementType = 'div' | 'span' | 'i' | 'h1' | 'h2' | 'h3' | 'h4' | 'h5' | 'header' | 'ul' | 'ol' | 'li' | 'article'

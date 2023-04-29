@@ -28,20 +28,18 @@ export const storage = {
   },
   delete (key: string) {
     localStorage.removeItem(key)
-  }
-}
-
-export const storageSession = {
-  get (key: sessionValueName) {
-    const value = sessionStorage.getItem(key)
-    if (value !== null) return value
   },
-  set (key: string, value: string) {
-    sessionStorage.setItem(key, value)
+  session: {
+    get (key: sessionValueName) {
+      const value = sessionStorage.getItem(key)
+      if (value !== null) return value
+    },
+    set (key: string, value: string) {
+      sessionStorage.setItem(key, value)
+    }
   }
 }
 
-type storageFileNAme = 'QCMCamQcms' | 'QCMCamGroups'
-type sessionValueName = 'latestSelectedGroup' | 'latestSelectedQCM'
-
+type storageFileNAme = 'QCMCamQcms' | 'QCMCamGroups' | 'QCMCamlatestSelectedGroup' | 'QCMCamlatestSelectedQCM'
+type sessionValueName = string
 export default storage

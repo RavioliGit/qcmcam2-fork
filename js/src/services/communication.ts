@@ -47,11 +47,11 @@ export const communication = {
       if (err === 'browser-incompatible') {
         communication.loadSessionPhp()
       } else {
-        utils.DOM.html('cameras-list', 'Erreur de connexion peerJS : ' + err)
+        utils.DOM.text('cameras-list', 'Erreur de connexion peerJS : ' + err)
       }
     })
     communication.peer.on('disconnected', function () {
-      utils.DOM.html('cameras-list', language.dictionary.messages.deconnectionSmartphone)
+      utils.DOM.text('cameras-list', language.dictionary.messages.deconnectionSmartphone)
       if (communication.interval) { clearInterval(communication.interval) }
       if (communication.peerId !== '') {
         console.log('Déconnexion, tentative de reconnexion')
@@ -64,7 +64,7 @@ export const communication = {
       if (communication.interval) { clearInterval(communication.interval) }
       communication.peerId = ''
       communication.peerConnexion = null
-      utils.DOM.html('cameras-list', language.dictionary.messages.connexionclosed)
+      utils.DOM.text('cameras-list', language.dictionary.messages.connexionclosed)
     })
   },
   loadSessionPhp: function () {
@@ -72,7 +72,7 @@ export const communication = {
     reader.onload = function () {
       const rep = JSON.parse(reader.responseText)
       if (rep.connexion === 'failed') {
-        utils.DOM.html('lienqr', '<span class="text-red">' + language.dictionary.messages.connexionfailed + '</span>')
+        utils.DOM.text('lienqr', '<span class="text-red">' + language.dictionary.messages.connexionfailed + '</span>')
         return false
       }
       communication.sessionId = rep.id

@@ -1,3 +1,6 @@
+aside {
+    width: 200px;
+}
 .qm-rel-top1 {
     position: relative;
     top: 0.1em;
@@ -10,7 +13,9 @@
     width:90%;
     max-width: 500px;
 }
-
+.ri-ml1 {
+    margin-right: 0.1em;
+}
 header button {
     cursor: pointer;
 }
@@ -26,8 +31,83 @@ header button {
 .columns.student:hover {
     background-color: rgb(209, 209, 209);
 }
-.is-correct {
+.showCorrectAnswers .is-correct {
     background-color: greenyellow;
+}
+.showCorrectAnswers .is-correct::before{
+    border-radius:1em;
+    border:0.12em solid green;
+}
+.answers {
+    counter-reset: li;
+}
+.answers > li {
+    list-style-type: none;
+}
+.answers > li::before {
+    display: inline-block;
+    counter-increment: li;
+    content: counter(li, upper-alpha) ". ";
+    padding: 0.1em;
+    margin-right: .3em;
+    cursor: pointer;
+    font-weight: bold;
+}
+#questions-list .question {
+    aspect-ratio: 4 / 3;
+    /* https://chenhuijing.com/blog/math-and-front-end/#%F0%9F%8E%B9 */
+    font-size: calc(24px + (90 - 24)*((100vw - 640px) / (2400 - 640)));
+    border: 1px grey solid;
+    margin-bottom: 1em;
+}
+
+#questions-list .question header h4,
+#questions-list .question header h3,
+#questions-list .question header h2,
+#questions-list .question header h1  {
+    font-size: 1.1em;
+    font-weight: bold;
+    font-family: Verdana, Geneva, Tahoma, sans-serif;
+}
+#questions-list .question .answers {
+    padding-left: 5%;
+}
+#questions-list .question:not(.image) .answer {
+    margin-top: 0.5em;
+}
+
+#questions-list .question.image .answers {
+    display: grid;
+    grid-template-columns: 45% 45%;
+    column-gap: 5%;
+    row-gap: 1em;
+}
+#questions-list .question.image .answer {
+    display: inline-grid;
+    text-align: center;
+    padding: 0.3em;
+}
+
+#questions-list .question.image:not(.colored) .answer {
+    border: 0.1em solid rgb(210, 210, 210);
+}
+
+#questions-list .question.imageAside {
+    display: flex;
+    flex-direction: row;
+}
+
+#questions-list .question.colored .answer:nth-child(1){
+    background-color: rgb(168, 249, 249);
+}
+#questions-list .question.colored .answer:nth-child(2){
+    background-color: rgb(249, 183, 216);
+}
+#questions-list .question.colored .answer:nth-child(3){
+    background-color: rgb(197, 188, 248);
+}
+#questions-list .question.colored .answer:nth-child(4){
+    background-color: rgb(248, 245, 150);
 }
 #QCMCamShow {
     position: absolute;

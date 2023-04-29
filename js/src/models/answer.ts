@@ -1,10 +1,12 @@
 export default class Answer {
   private _content: string
   private _isCorrect: boolean
+  private _color: string
 
   constructor (text: string) {
     this._content = text
     this._isCorrect = false
+    this._color = ''
   }
 
   static remake (answers: Answer[]): Answer[] {
@@ -12,6 +14,7 @@ export default class Answer {
     for (const answer of answers) {
       const newAnswer = new Answer(answer._content)
       newAnswer.isCorrect = answer._isCorrect
+      newAnswer.color = answer._color
       remakeAnswers.push(newAnswer)
     }
     return remakeAnswers
@@ -31,5 +34,13 @@ export default class Answer {
 
   get content (): string {
     return this._content
+  }
+
+  set color (color: string) {
+    this._color = color
+  }
+
+  get color (): string {
+    return this._color
   }
 }

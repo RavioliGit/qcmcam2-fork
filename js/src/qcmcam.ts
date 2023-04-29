@@ -58,6 +58,14 @@ utils.DOM.addAction('btn-start-show', 'click', () => { display.showQCMCamShow(gr
 utils.DOM.addAction('close-show', 'click', () => { display.hideQCMCamShow() })
 const importQCMFile = document.getElementById('import-qcm-file')
 if (importQCMFile !== null) importQCMFile.onchange = (event) => { openFileQCM(event) }
+const switchShowCorrectAnswers = utils.DOM.getById('switchShowCorrectAnswers') as HTMLInputElement
+if (switchShowCorrectAnswers !== null) {
+  switchShowCorrectAnswers.checked = false
+  switchShowCorrectAnswers.onclick = () => { utils.DOM.toggleClass('questions-list', 'showCorrectAnswers') }
+}
+const switchIsQCMColored = utils.DOM.getById('switchIsQCMColored')
+if (switchIsQCMColored !== null) switchIsQCMColored.onclick = () => { document.querySelectorAll('.question').forEach(element => { element.classList.toggle('colored') }) }
+
 const importGroupFile = document.getElementById('import-groups-file')
 if (importGroupFile !== null) importGroupFile.onchange = (event) => { openFileGroups(event) }
 

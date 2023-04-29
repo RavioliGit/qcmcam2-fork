@@ -6,6 +6,7 @@
   <meta http-equiv="X-UA-Compatible" content="IE=edge">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <link rel="stylesheet" href="css/bulma/css/bulma.css">
+  <link rel="stylesheet" href="css/bulma-switch-2.0.4/dist/css/bulma-switch.min.css">
   <link rel="stylesheet" href="css/qcmcam.css">
   <script type="module" src="js/modules/qcmcam.js"></script>
   <!-- <script src="js/libs/peerjs.min.js" defer></script>-->
@@ -33,8 +34,8 @@
         <a class="navbar-item" id="btn-groups"><i class="ri-group-line"></i> Groupes</a>
         <a class="navbar-item" id="btn-groups"><i class="ri-file-chart-line"></i> Stats</a>
         <a class="navbar-item" id="btn-start-show"><i class="ri-play-line"></i> Démarrer</a>
-        <a class="navbar-item" id="btn-markers"><i class="ri-image-line"></i> Marqueurs</a>
-        <a class="navbar-item" id="btn-openusage"><i class="ri-pen-nib-line"></i> Usage libre</a>
+        <a class="navbar-item" id="btn-markers">Marqueurs</a>
+        <a class="navbar-item" id="btn-openusage">Usage libre</a>
       </div>
       <div class="navbar-end">
         <div class="navbar-item has-dropdown is-hoverable">
@@ -45,7 +46,7 @@
         </div>
         <div class="navbar-item has-dropdown is-hoverable">
           <a class="navbar-link">
-            <i class="ri-earth-line"></i> Langue
+            <i class="ri-earth-line ri-ml1"></i> Langue
           </a>
           <div class="navbar-dropdown is-right">
             <a class="navbar-item">
@@ -125,14 +126,24 @@
         <li id="btn-add-qcm"><a><i class="ri-play-list-add-line"></i> Ajouter un qcm</a></li>
         <li id="btn-import-qcm"><a><i class="ri-file-upload-line"></i> Charger un qcm</a></li>
         <li id="btn-download-qcms"><a><i class="ri-file-download-line"></i> Télécharger</a></li>
-        <li id="btn-save-qcms"><a><i class="ri-save-line"></i> Enregistrer</a></li>
+        <!-- <li id="btn-save-qcms"><a><i class="ri-save-line"></i> Enregistrer</a></li>-->
       </ul>
     </aside>
     <div class="p-3 is-flex-grow-1">
-      <div class="p-3" id="questions-list">
-        <div class="py-6 is-size-3 has-text-grey-light has-text-weight-bold">
-          <i class="ri-arrow-left-s-line"></i> Sélectionner un qcm pour voir/éditer ses questions
+      <div class="p-3" id="questions-list-container">
+        <h4 id="question-list-name" class="title has-background-grey-lighter p-3">Sélectionner un QCM...</h4>
+        <div id="questions-list-general-commands">
+            <input id="switchShowCorrectAnswers" type="checkbox" name="switchShowCorrectAnswers" class="switch is-rounded">
+            <label for="switchShowCorrectAnswers">Afficher les réponses correctes</label>
+            <input id="switchIsQCMColored" type="checkbox" name="switchIsQCMColored" class="switch is-rounded is-info">
+            <label for="switchIsQCMColored">Colorer les réponses</label>
         </div>
+        <div id="questions-list">
+        <div class="py-6 is-size-3 has-text-grey-light has-text-weight-bold is-flex">
+          <div class="is-flex is-justify-content-center is-flex-direction-column mx-4"><i class="ri-arrow-left-s-line"></i></div>
+          <div>Sélectionner/Créer/Charger un qcm<br> pour voir et éditer ses questions</div>
+        </div>
+      </div>
     </div>
     </div>
   </div>
@@ -148,7 +159,7 @@
           <li id="btn-add-group"><a><i class="ri-play-list-add-line"></i> Ajouter un groupe</a></li>
           <li id="btn-import-groups"><a><i class="ri-file-upload-line"></i> Charger un fichier</a></li>
           <li id="btn-download-groups"><a><i class="ri-file-download-line"></i> Télécharger</a></li>
-          <li id="btn-save-groups"><a><i class="ri-save-line"></i> Enregistrer</a></li>
+          <!--<li id="btn-save-groups"><a><i class="ri-save-line"></i> Enregistrer</a></li>-->
         </ul>
       </aside>
     </div>
@@ -620,19 +631,19 @@
         <section class="modal-card-body">
           <div class="columns">
             <div class="column">
-              <h4 class="title">Choix du groupe</h4>
+              <h4 class="title">Groupe</h4>
               <select name="group-choice" class="select is-primary is-multiple" id="select-group-choice" size="5" style="width: 50%; overflow: hidden;">
               </select>
             </div>
             <div class="column">
-              <h4 class="title">Choix du QCM</h4>
+              <h4 class="title">QCM</h4>
               <select name="qcm-choice" class="select is-info is-multiple" id="select-qcm-choice" size="5" style="width: 80%; overflow: hidden;">
               </select>
             </div>
           </div>
         </section>
         <footer class="modal-card-foot">
-          <a>Sélectionner un groupe et le QCM à faire passer</a>
+          <a>Tuto : sélectionner le groupe et le QCM à faire passer</a>
         </footer>
       </div>
     </div>
