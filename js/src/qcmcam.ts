@@ -63,8 +63,13 @@ if (switchShowCorrectAnswers !== null) {
   switchShowCorrectAnswers.checked = false
   switchShowCorrectAnswers.onclick = () => { utils.DOM.toggleClass('questions-list', 'showCorrectAnswers') }
 }
-const switchIsQCMColored = utils.DOM.getById('switchIsQCMColored')
-if (switchIsQCMColored !== null) switchIsQCMColored.onclick = () => { document.querySelectorAll('.question').forEach(element => { element.classList.toggle('colored') }) }
+const switchIsQCMColored = utils.DOM.getById('switchIsQCMColored') as HTMLInputElement
+if (switchIsQCMColored !== null) {
+  switchIsQCMColored.onclick = () => {
+    if (switchIsQCMColored.checked) document.querySelectorAll('.question').forEach(element => { element.classList.add('colored') })
+    else document.querySelectorAll('.question').forEach(element => { element.classList.remove('colored') })
+  }
+}
 
 const importGroupFile = document.getElementById('import-groups-file')
 if (importGroupFile !== null) importGroupFile.onchange = (event) => { openFileGroups(event) }

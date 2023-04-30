@@ -28,6 +28,11 @@ export default class Qcm {
     this._questions.push(question)
   }
 
+  createQuestion (text: string): void {
+    const question = new Question(text)
+    this._questions.push(question)
+  }
+
   removeQuestion (id: number): Question[] {
     if (this._questions[id] !== undefined) this._questions.splice(id, 1)
     return this._questions
@@ -36,7 +41,8 @@ export default class Qcm {
   moveQuestionUp (id: number): Question[] {
     if (this._questions[id] !== undefined || id > 0) {
       const question = this._questions[id]
-      this._questions.splice(id, 1).splice(id - 1, 0, question)
+      this._questions.splice(id, 1)
+      this._questions.splice(id - 1, 0, question)
     }
     return this._questions
   }
@@ -44,7 +50,8 @@ export default class Qcm {
   moveQuestionDown (id: number): Question[] {
     if (this._questions[id] !== undefined || id < this._questions.length - 1) {
       const question = this._questions[id]
-      this._questions.splice(id, 1).splice(id + 1, 0, question)
+      this._questions.splice(id, 1)
+      this._questions.splice(id + 1, 0, question)
     }
     return this._questions
   }
@@ -52,7 +59,8 @@ export default class Qcm {
   moveQuestionOnTop (id: number): Question[] {
     if (this._questions[id] !== undefined || id > 0) {
       const question = this._questions[id]
-      this._questions.splice(id, 1).splice(0, 0, question)
+      this._questions.splice(id, 1)
+      this._questions.splice(0, 0, question)
     }
     return this._questions
   }

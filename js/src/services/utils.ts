@@ -6,6 +6,14 @@ const utils = {
       return str.replace(/&gt;/g, '>')
     }
   },
+  array: {
+    shuffle (array: any[]): void {
+      for (let i = array.length - 1; i > 0; i--) {
+        const j: number = Math.floor(Math.random() * (i + 1));
+        [ array[i], array[j] ] = [ array[j], array[i] ]
+      }
+    }
+  },
   forms: {
     /**
          *
@@ -145,11 +153,12 @@ const utils = {
       if (options.height !== undefined) iframe.height = String(options.height)
       return iframe
     },
-    createSwitchButton (id: string): HTMLInputElement {
-      return utils.DOM.createInput({ type: 'checkbox', id, name: id, class: 'switch is-rounded' })
+    createSwitchButton (id: string, colorClass: string = ''): HTMLInputElement {
+      return utils.DOM.createInput({ type: 'checkbox', id, name: id, class: 'switch is-rounded ' + colorClass })
     },
     createSwitchLabelButton (id: string, content: string): HTMLLabelElement {
       const label = document.createElement('label')
+      label.className = 'ml-3'
       label.innerText = content
       label.htmlFor = id
       return label
@@ -180,5 +189,5 @@ interface createAnchorOptions extends createElementOptions { 'href'?: string }
 interface createInputOptions extends createElementOptions { 'value'?: string, 'id'?: string, 'type': string, 'name'?: string }
 interface createButtonOptions extends createElementOptions { 'value'?: string, 'id'?: string, 'html'?: string }
 interface createIframeOptions extends createElementOptions { 'src': string, 'height'?: number, 'width'?: number }
-type createElementType = 'div' | 'span' | 'i' | 'h1' | 'h2' | 'h3' | 'h4' | 'h5' | 'header' | 'ul' | 'ol' | 'li' | 'article'
+type createElementType = 'div' | 'span' | 'i' | 'h1' | 'h2' | 'h3' | 'h4' | 'h5' | 'header' | 'ul' | 'ol' | 'li' | 'article' | 'select' | 'label'
 type createElementReturned = HTMLElement

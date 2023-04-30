@@ -1,7 +1,7 @@
 
 export default class Student {
   private _name: string
-  private readonly _groups: string[]
+  private _groups: string[]
   private _markerId: number
 
   constructor (name: string, groups: string[], markerId: number) {
@@ -43,6 +43,10 @@ export default class Student {
 
   get groups (): string[] {
     return this._groups
+  }
+
+  set groups (groups: string[]) {
+    this._groups = groups
   }
 
   get markerId (): number {

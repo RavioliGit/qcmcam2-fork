@@ -22,7 +22,16 @@ export default class Group {
     this._size++
   }
 
-  removeStudent (id: number): void {
+  removeStudent (student: Student): void {
+    if (this._students.includes(student)) {
+      const id = this._students.indexOf(student)
+      // eslint-disable-next-line @typescript-eslint/no-dynamic-delete
+      this._students.splice(id, 1)
+      this._size--
+    }
+  }
+
+  removeStudentById (id: number): void {
     if (this._students[id] !== undefined) {
       // eslint-disable-next-line @typescript-eslint/no-dynamic-delete
       this._students.splice(id, 1)
@@ -34,6 +43,22 @@ export default class Group {
     for (const student of this.students) {
       if (student.markerId === markerId) return student
     }
+  }
+
+  getListOfDisponibleMarkers (): number[] {
+    let numberMax = 0
+    const freeMarkers: number[] = []
+    const existantMarkers: number[] = []
+    for (const student of this._students) {
+      if (numberMax < student.markerId) numberMax = student.markerId
+      existantMarkers.push(student.markerId)
+    }
+    for (let int = 1; int <= numberMax; int++) {
+      if (!existantMarkers.includes(int)) freeMarkers.push(int)
+    }
+    // add possible supplementary marker
+    freeMarkers.push(numberMax + 1)
+    return freeMarkers.sort((a, b) => a - b)
   }
 
   static import (textContent: string): Group[] {

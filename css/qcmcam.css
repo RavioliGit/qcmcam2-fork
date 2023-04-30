@@ -31,6 +31,16 @@ header button {
 .columns.student:hover {
     background-color: rgb(209, 209, 209);
 }
+.modal-select-student-groups {
+    position: absolute;
+    margin-left: -50%;
+    z-index: 5;
+    padding: 1em;
+    background-color: aliceblue;
+    border: 1px solid rgb(176, 176, 176);
+    border-radius: 0.5em;
+}
+
 .showCorrectAnswers .is-correct {
     background-color: greenyellow;
 }
@@ -53,10 +63,14 @@ header button {
     cursor: pointer;
     font-weight: bold;
 }
+#question-list-name {
+    margin-bottom: 0;
+}
 #questions-list .question {
     aspect-ratio: 4 / 3;
     /* https://chenhuijing.com/blog/math-and-front-end/#%F0%9F%8E%B9 */
-    font-size: calc(24px + (90 - 24)*((100vw - 640px) / (2400 - 640)));
+    /* à peaufiner */
+    font-size: calc(22px + (90 - 22)*((100vw - 640px) / (2400 - 640)));
     border: 1px grey solid;
     margin-bottom: 1em;
 }
@@ -76,16 +90,63 @@ header button {
     margin-top: 0.5em;
 }
 
-#questions-list .question.image .answers {
+#questions-list .question.image .answers, #questions-list .question.imageInAnswers .answers {
     display: grid;
     grid-template-columns: 45% 45%;
     column-gap: 5%;
     row-gap: 1em;
 }
-#questions-list .question.image .answer {
-    display: inline-grid;
+
+#questions-list .question.image .answers {
+    margin-top: 0.6em;
+}
+
+#questions-list .question.image .answer, #questions-list .question.imageInAnswers .answer {
+    box-sizing: border-box;
     text-align: center;
-    padding: 0.3em;
+    padding: 0.2em;
+    position: relative;
+}
+
+#questions-list .question.imageInAnswers .answer image {
+    width: 100%;
+    height: auto;
+}
+
+#questions-list .question.image .answer::before {
+    display: flex;
+    align-items: center;
+    padding: 0 0.5em 0.1em;
+    font-size: 0.8em;
+    background-color: grey;
+    color: white;
+    content: counter(li, upper-alpha);
+    position: absolute;
+    left: -8%;
+    top: -10%;
+    border-radius: 1em;
+}
+
+#questions-list .question.imageInAnswers .answer::before {
+    display: flex;
+    height: 100%;
+    align-items: center;
+    padding: 0 0.2em 0.2em;
+    font-size: 1em;
+    background-color: grey;
+    color: white;
+    content: counter(li, upper-alpha);
+    position: absolute;
+    left: -10%;
+    top: 0;
+}
+
+#questions-list.showCorrectAnswers .question.image .answer.is-correct::before,
+#questions-list.showCorrectAnswers .question.imageInAnswers .answer.is-correct::before {
+    border-radius:0;
+    border:0.12em solid greenyellow;
+    background-color: green;
+    color: rgb(223, 255, 192);
 }
 
 #questions-list .question.image:not(.colored) .answer {
@@ -96,6 +157,8 @@ header button {
     display: flex;
     flex-direction: row;
 }
+
+
 
 #questions-list .question.colored .answer:nth-child(1){
     background-color: rgb(168, 249, 249);

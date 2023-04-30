@@ -23,7 +23,7 @@ export default class Question {
     this._ordered = true
     this._displayMode = 'classic'
     this._shuffleMode = false
-    this._mutlipleAnswerMode = true
+    this._mutlipleAnswerMode = false
     this._timedMode = false
     this._duration = 0
   }

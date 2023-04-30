@@ -4,7 +4,6 @@ import utils from './services/utils.js'
 import type Student from './models/student.js'
 import Group from './models/group.js'
 import Qcm from './models/qcm.js'
-import type Question from './models/question.js'
 import storage from './services/storage.js'
 
 const display = {
@@ -64,11 +63,11 @@ const display = {
           const divContainerStudent = utils.DOM.create('div', { class: 'columns student p-1' })
           const header = utils.DOM.create('header', { class: 'column is-5', text: student.name })
           divContainerStudent.appendChild(header)
-          const divMarker = utils.DOM.create('div', { class: 'column is-2', text: 'n° marker : ' })
+          const divMarker = utils.DOM.create('div', { class: 'column is-2', text: 'Carte n° ' })
           const spanNumeroMarker = utils.DOM.create('span', { text: String(student.markerId) })
           divMarker.appendChild(spanNumeroMarker)
           divContainerStudent.appendChild(divMarker)
-          const divGroup = utils.DOM.create('div', { class: 'column is-2', text: 'groupes : ' + student.groups.join(', ') })
+          const divGroup = utils.DOM.create('div', { class: 'column is-2 is-relative', text: 'groupes : ' + student.groups.join(', ') })
           divContainerStudent.appendChild(divGroup)
           const divContainerActions = utils.DOM.create('div', { class: 'column' })
           const divDropDownActions = utils.DOM.create('div', { class: 'dropdown' })
@@ -97,7 +96,7 @@ const display = {
           buttonPrintMarker.appendChild(iPrint)
           buttonPrintMarker.appendChild(document.createTextNode(' Marqueur'))
           buttonPrintMarker.onclick = () => {
-            divDropDownActions.classList.toggle('is-active')
+            divDropDownActions.classList.remove('is-active')
             const fenetre = window.open('generator.html?id=' + String(student.markerId) + '&name=' + student.name)
             if (fenetre !== null) fenetre.onclose = () => { return false }
           }
@@ -107,19 +106,57 @@ const display = {
           buttonEdit.appendChild(i)
           buttonEdit.appendChild(document.createTextNode(' Éditer'))
           buttonEdit.onclick = () => {
-            if (header.contentEditable === 'true') {
+            const name = student.name
+            const markerId = student.markerId
+            const groupList = student.groups
+            divDropDownActions.classList.remove('is-active')
+            header.contentEditable = 'true'
+            spanNumeroMarker.innerHTML = ''
+            const listOfDisponibleMarkers = group.getListOfDisponibleMarkers()
+            listOfDisponibleMarkers.unshift(0, student.markerId)
+            const selectMarkerId = this.createSelect(listOfDisponibleMarkers, student.markerId)
+            selectMarkerId.classList.add('select')
+            selectMarkerId.onchange = () => { student.markerId = Number(selectMarkerId.value) }
+            spanNumeroMarker.appendChild(selectMarkerId)
+            header.classList.add('has-background-link-light')
+            const editGroupsButton = utils.DOM.createButton({ html: '<i class="ri-user-follow-line"></i>', class: 'button is-small' })
+            divGroup.appendChild(editGroupsButton)
+            const modal = this.createGroupCheckList(student, groups)
+            modal.classList.add('is-hidden', 'modal-select-student-groups')
+            divGroup.appendChild(modal)
+            editGroupsButton.onclick = () => {
+              modal.classList.toggle('is-hidden')
+            }
+            const confirmButton = utils.DOM.createButton({ html: '<i class="ri-checkbox-circle-line"></i>', class: 'is-success button ml-3 is-outlined is-small', title: 'Valider les modifications' })
+            divContainerActions.appendChild(confirmButton)
+            confirmButton.onclick = () => {
               header.contentEditable = 'false'
-              spanNumeroMarker.contentEditable = 'false'
               header.classList.remove('has-background-link-light')
-              spanNumeroMarker.classList.remove('has-background-link-light')
-              // todo : tester si le marker n'est pas déjà pris !
+              spanNumeroMarker.innerText = String(student.markerId)
               if (header.innerText !== '') student.name = header.innerText
-              if (spanNumeroMarker.innerText !== '') student.markerId = Number(spanNumeroMarker.innerText)
-            } else {
-              header.contentEditable = 'true'
-              spanNumeroMarker.contentEditable = 'true'
-              header.classList.add('has-background-link-light')
-              spanNumeroMarker.classList.add('has-background-link-light')
+              divGroup.innerText = 'groupes : ' + student.groups.join((', '))
+              divContainerActions.removeChild(confirmButton)
+              divContainerActions.removeChild(cancelButton)
+              divGroup.removeChild(editGroupsButton)
+              divGroup.removeChild(modal)
+              // sauvegarde
+              /* if (storage.isAvailable()) {
+                storage.set('QCMCamGroups', groups)
+              }*/
+            }
+            const cancelButton = utils.DOM.createButton({ html: '<i class="ri-close-circle-line"></i>', class: 'is-danger button ml-3 is-outlined is-small', title: 'Annuler les modifications' })
+            divContainerActions.appendChild(cancelButton)
+            cancelButton.onclick = () => {
+              header.contentEditable = 'false'
+              header.classList.remove('has-background-link-light')
+              spanNumeroMarker.innerText = String(markerId)
+              header.innerText = name
+              divGroup.innerText = 'groupes :' + groupList.join(', ')
+              student.groups = groupList
+              divContainerActions.removeChild(cancelButton)
+              divContainerActions.removeChild(confirmButton)
+              divGroup.removeChild(editGroupsButton)
+              divGroup.removeChild(modal)
             }
           }
           divDropDownContent.appendChild(buttonEdit)
@@ -128,9 +165,12 @@ const display = {
           buttonRemove.appendChild(i2)
           buttonRemove.appendChild(document.createTextNode(' Supprimer'))
           buttonRemove.onclick = () => {
-            student.removeFromGroup(group.name)
-            group.removeStudent(studentId)
-            this.showGroupStudentsList(id, groups)
+            divDropDownActions.classList.remove('is-active')
+            if (confirm('Vous allez supprimer ' + student.name + '.\nConfirmez-vous ?')) {
+              student.removeFromGroup(group.name)
+              group.removeStudentById(studentId)
+              this.showGroupStudentsList(id, groups)
+            }
           }
           divDropDownContent.appendChild(buttonRemove)
           divContainerStudent.appendChild(divContainerActions)
@@ -171,7 +211,7 @@ const display = {
         const container = utils.DOM.create('div', { class: 'container' })
         let count = 0
         for (const question of qcm.questions) {
-          const questionNumero = utils.DOM.create('h2', { text: 'Question n°' + String(count + 1), class: 'title' })
+          const questionNumero = utils.DOM.create('h2', { text: 'Question n°' + String(count + 1), class: 'title has-background-grey-light p-2' })
           container.appendChild(questionNumero)
           const questionCommands = utils.DOM.create('div', { class: 'question-commands' })
           const questionContainer = utils.DOM.create('div', { class: 'question' })
@@ -205,7 +245,7 @@ const display = {
           buttonDisplayClassic.onclick = () => {
             divDropDownActions.classList.toggle('is-active')
             question.displayMode = 'classic'
-            questionContainer.classList.remove('image', 'imageAside')
+            questionContainer.classList.remove('image', 'imageAside', 'imageInAnswers')
           }
           divDropDownContent.appendChild(buttonDisplayClassic)
           const buttonImage = utils.DOM.createAnchor({ class: 'dropdown-item' })
@@ -214,7 +254,7 @@ const display = {
           buttonImage.onclick = () => {
             divDropDownActions.classList.toggle('is-active')
             question.displayMode = 'image'
-            questionContainer.classList.remove('imageAside')
+            questionContainer.classList.remove('imageAside', 'imageInAnswers')
             questionContainer.classList.add('image')
           }
           divDropDownContent.appendChild(buttonImage)
@@ -224,7 +264,7 @@ const display = {
           buttonImageAside.onclick = () => {
             divDropDownActions.classList.toggle('is-active')
             question.displayMode = 'imageAside'
-            questionContainer.classList.remove('image')
+            questionContainer.classList.remove('image', 'imagesInAnswers')
             questionContainer.classList.add('imageAside')
           }
           divDropDownContent.appendChild(buttonImageAside)
@@ -236,31 +276,112 @@ const display = {
             divDropDownActions.classList.toggle('is-active')
             question.displayMode = 'imagesInAnswers'
             questionContainer.classList.remove('image', 'imageAside')
-            questionContainer.classList.add('image')
+            questionContainer.classList.add('imageInAnswers')
           }
           divDropDownContent.appendChild(buttonImagesInAnswers)
           /* shuffle mode */
           const shuffleModeQuestion = utils.DOM.createSwitchButton('shuffleModeQuestion' + String(count))
-          shuffleModeQuestion.onclick = () => { question.shuffleMode = shuffleModeQuestion.checked }
+          if (question.shuffleMode) shuffleModeQuestion.checked = true
+          shuffleModeQuestion.onclick = () => {
+            question.shuffleMode = shuffleModeQuestion.checked
+            answersContainer.innerHTML = ''
+            const answers = [...question.answers]
+            if (question.shuffleMode) utils.array.shuffle(answers)
+            for (const answer of answers) {
+              const answerContent = utils.DOM.create('li', { class: 'answer ' + question.type })
+              answerContent.innerHTML = answer.content
+              if (answer.isCorrect) answerContent.classList.add('is-correct')
+              answersContainer.appendChild(answerContent)
+              this.renderLatex('questions-list-container')
+            }
+          }
           div.appendChild(shuffleModeQuestion)
           div.appendChild(utils.DOM.createSwitchLabelButton('shuffleModeQuestion' + String(count), 'Réponses mélangées'))
           /* answer mode */
-          const multipleAnswerModeQuestion = utils.DOM.createSwitchButton('multipleAnswerModeQuestion' + String(count))
+          const multipleAnswerModeQuestion = utils.DOM.createSwitchButton('multipleAnswerModeQuestion' + String(count), 'is-info')
+          if (question.multipleAnswerMode) multipleAnswerModeQuestion.checked = true
           multipleAnswerModeQuestion.onclick = () => { question.multipleAnswerMode = multipleAnswerModeQuestion.checked }
           div.appendChild(multipleAnswerModeQuestion)
           div.appendChild(utils.DOM.createSwitchLabelButton('multipleAnswerModeQuestion' + String(count), 'Réponse multiple'))
           /* chronometer mode */
-          const timedMode = utils.DOM.createSwitchButton('timedMode' + String(count))
+          const timedMode = utils.DOM.createSwitchButton('timedMode' + String(count), 'is-link')
+          if (question.timedMode) timedMode.checked = true
           timedMode.onclick = () => { question.timedMode = timedMode.checked }
           div.appendChild(timedMode)
           div.appendChild(utils.DOM.createSwitchLabelButton('timedMode' + String(count), 'Mode chronométré'))
           /* div inclusion */
+          const divDropDownMoveActions = utils.DOM.create('div', { class: 'dropdown ml-3' })
+          div.appendChild(divDropDownMoveActions)
+          /* ici début */
+          const divDropDownTrigger2 = utils.DOM.create('div', { class: 'dropdown-trigger' })
+          divDropDownMoveActions.appendChild(divDropDownTrigger2)
+          const buttonDropDownTrigger2 = utils.DOM.createButton({ class: 'button' })
+          buttonDropDownTrigger2.setAttribute('aria-haspopup', 'true')
+          buttonDropDownTrigger2.setAttribute('aria-controls', 'dropdown-menu')
+          buttonDropDownTrigger2.appendChild(utils.DOM.create('span', { text: 'Déplacer' }))
+          buttonDropDownTrigger2.appendChild(utils.DOM.create('span', { class: 'icon is-small' }).appendChild(utils.DOM.create('i', { class: 'ri-arrow-down-s-line' })))
+          buttonDropDownTrigger2.onclick = () => {
+            const hisClass = divDropDownMoveActions.classList
+            const isActive = hisClass.contains('is-active')
+            document.querySelectorAll('#questions-list-container .dropdown.is-active').forEach(el => { el.classList.remove('is-active') })
+            if (!isActive) divDropDownMoveActions.classList.add('is-active')
+          }
+          divDropDownTrigger2.appendChild(buttonDropDownTrigger2)
+          const divDropDownMenu2 = utils.DOM.create('div', { class: 'dropdown-menu', id: 'questionMove-' + String(count) })
+          divDropDownMenu2.setAttribute('role', 'menu')
+          divDropDownMoveActions.appendChild(divDropDownMenu2)
+          const divDropDownContent2 = utils.DOM.create('div', { class: 'dropdown-content' })
+          divDropDownMenu2.appendChild(divDropDownContent2)
+          const questionId = count
+          if (count > 0) {
+            const buttonMoveToTop = utils.DOM.createAnchor({ class: 'dropdown-item' })
+            const itop = utils.DOM.create('i', { class: 'ri-skip-up-line' })
+            buttonMoveToTop.appendChild(itop)
+            buttonMoveToTop.appendChild(document.createTextNode(' en premier'))
+            buttonMoveToTop.onclick = () => {
+              qcm.moveQuestionOnTop(questionId)
+              this.showQCMQuestionsList(name, qcm)
+            }
+            divDropDownContent2.appendChild(buttonMoveToTop)
+            const buttonMoveUp = utils.DOM.createAnchor({ class: 'dropdown-item' })
+            const iup = utils.DOM.create('i', { class: 'ri-arrow-up-s-line' })
+            buttonMoveUp.appendChild(iup)
+            buttonMoveUp.appendChild(document.createTextNode(' monter'))
+            buttonMoveUp.onclick = () => {
+              qcm.moveQuestionUp(questionId)
+              this.showQCMQuestionsList(name, qcm)
+            }
+            divDropDownContent2.appendChild(buttonMoveUp)
+          }
+          if (count < qcm.questions.length - 1) {
+            const buttonMoveDown = utils.DOM.createAnchor({ class: 'dropdown-item' })
+            const idown = utils.DOM.create('i', { class: 'ri-arrow-down-s-line' })
+            buttonMoveDown.appendChild(idown)
+            buttonMoveDown.appendChild(document.createTextNode(' descendre'))
+            buttonMoveDown.onclick = () => {
+              qcm.moveQuestionDown(questionId)
+              this.showQCMQuestionsList(name, qcm)
+            }
+            divDropDownContent2.appendChild(buttonMoveDown)
+            const buttonMoveToBottom = utils.DOM.createAnchor({ class: 'dropdown-item' })
+            const ibottom = utils.DOM.create('i', { class: 'ri-skip-down-line' })
+            buttonMoveToBottom.appendChild(ibottom)
+            buttonMoveToBottom.appendChild(document.createTextNode(' en dernier'))
+            buttonMoveToBottom.onclick = () => {
+              qcm.moveQuestionToBottom(questionId)
+              this.showQCMQuestionsList(name, qcm)
+            }
+            divDropDownContent2.appendChild(buttonMoveToBottom)
+          }
+          /** ici fin */
           questionCommands.appendChild(div)
           count++
           const questionHeader = utils.DOM.create('header', { class: 'question-content ' + question.type })
           questionHeader.innerHTML = question.content
           const answersContainer = utils.DOM.create('ol', { class: 'answers ' + question.type }) as HTMLOListElement
-          for (const answer of question.answers) {
+          const answersList = [...question.answers]
+          if (question.shuffleMode) utils.array.shuffle(answersList)
+          for (const answer of answersList) {
             const answerContent = utils.DOM.create('li', { class: 'answer ' + question.type })
             answerContent.innerHTML = answer.content
             if (answer.isCorrect) answerContent.classList.add('is-correct')
@@ -272,6 +393,14 @@ const display = {
           container.appendChild(questionContainer)
         }
         dom.appendChild(container)
+        const divImageInCenter = utils.DOM.create('div', { class: 'has-text-centered pointer' })
+        const imagePlus = utils.DOM.createImage({ src: './images/plus-circle-1427-svgrepo-com.svg' })
+        divImageInCenter.appendChild(imagePlus)
+        divImageInCenter.onclick = () => {
+          qcm.createQuestion('Nouvelle question')
+          this.showQCMQuestionsList(name, qcm)
+        }
+        dom.appendChild(divImageInCenter)
       } else dom.appendChild(document.createTextNode('?! Questionnaire non trouvé !?'))
     }
     this.renderLatex('questions-list')
@@ -324,7 +453,40 @@ const display = {
         elTex[i].innerHTML = err + ' erreur de rendu avec ' + Tex
       }
     }
-  }/* ,
+  },
+  createSelect (list: string[] | number[], selected?: string | number): HTMLSelectElement {
+    const dom = utils.DOM.create('select') as HTMLSelectElement
+    for (const value of list) {
+      const option = utils.DOM.createOption({ value: String(value), text: String(value) })
+      if (value === selected) {
+        option.selected = true
+      }
+      dom.appendChild(option)
+    }
+    return dom
+  },
+  createGroupCheckList (student: Student, groups: Group[]): HTMLElement {
+    const dom = utils.DOM.create('div', { class: 'group-checklist field' })
+    for (const group of groups) {
+      const checkbox = utils.DOM.createInput({ type: 'checkbox', id: 'check' + group.name, value: group.name, class: 'is-checkradio' })
+      if (student.groups.includes(group.name)) checkbox.checked = true
+      const label = utils.DOM.create('label', { text: group.name }) as HTMLLabelElement
+      label.htmlFor = 'check' + group.name
+      dom.appendChild(checkbox)
+      dom.appendChild(label)
+      checkbox.onclick = () => {
+        if (checkbox.checked) {
+          student.addToGroup(group.name)
+          group.students.push(student)
+        } else {
+          student.removeFromGroup(group.name)
+          group.removeStudent(student)
+        }
+      }
+    }
+    return dom
+  }
+  /* ,
   peerConnected: function () {
     utils.DOM.addClass('btnportable', 'is-hidden')
     utils.DOM.removeClass('btnstopportable', 'is-hidden')
