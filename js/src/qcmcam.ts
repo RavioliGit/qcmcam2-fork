@@ -23,16 +23,17 @@ import Qcm from './models/qcm.js'
 language.getNavigatorLanguage()
 
 let groups: Group[] = []
-let qcms: Qcm[] = []
+let qcms: string[][] = []
 
 const QCMCamGroups = storage.get('QCMCamGroups') as Group[]
 if (QCMCamGroups !== undefined) {
   groups = Group.remake(QCMCamGroups)
 }
-const QCMCamQcms = storage.get('QCMCamQcms') as Qcm[]
-if (QCMCamQcms !== undefined) {
-  qcms = Qcm.remake(QCMCamQcms)
+{
+  const loadedQCM = storage.get('QCMCamQcms') as string[][]
+  if (loadedQCM !== undefined) qcms = loadedQCM
 }
+
 /**
  * Comportement des boutons de la page d'accueil
  */
@@ -70,6 +71,11 @@ if (switchIsQCMColored !== null) {
     else document.querySelectorAll('.question').forEach(element => { element.classList.remove('colored') })
   }
 }
+utils.DOM.addAction('question-list-name', 'mouseover', () => { utils.DOM.removeClass('qcm-name-commands', 'is-hidden') })
+utils.DOM.addAction('btn-edit-qcm-name', 'click', display.QCMNameEdit)
+
+utils.DOM.addAction('btn-validate-edit-qcm-name', 'click', display.QCMValidateNameEdit)
+utils.DOM.addAction('btn-cancel-edit-qcm-name', 'click', display.QCMCancelNameEdit)
 
 const importGroupFile = document.getElementById('import-groups-file')
 if (importGroupFile !== null) importGroupFile.onchange = (event) => { openFileGroups(event) }
@@ -90,8 +96,10 @@ function openFileQCM (event: Event): void {
         if (input.files !== null) {
           const result = Qcm.import(reader.result, input.files[0].name)
           if (result !== undefined) {
-            qcms.push(result)
+            result.save()
+            qcms.push([ result.id, result.name ])
             display.showQCMList(qcms)
+            display.showQCMQuestionsList(result.name, result)
             if (storage.isAvailable()) {
               storage.set('QCMCamQcms', qcms)
             }

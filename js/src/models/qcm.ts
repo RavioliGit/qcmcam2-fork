@@ -1,5 +1,5 @@
-/* eslint-disable @typescript-eslint/space-before-blocks */
 import Question from './question.js'
+import storage from '../services/storage.js'
 
 // un qcm est un ensemble de questions
 // qcmType indique la façon dont est édité/enregistré le qcm (code)
@@ -78,8 +78,23 @@ export default class Qcm {
     return this._questions[id]
   }
 
+  save (): void {
+    if (storage.isAvailable()) {
+      storage.set('QCM' + this._id, this)
+    }
+  }
+
+  static load (id: string): Qcm | undefined {
+    let qcm
+    if (storage.isAvailable()) {
+      qcm = storage.get('QCM' + id)
+      if (qcm !== undefined) qcm = Qcm.remake(qcm)
+    }
+    return qcm
+  }
+
   static getById (qcms: Qcm[], id: string): Qcm | undefined {
-    for (const qcm of qcms){
+    for (const qcm of qcms) {
       if (qcm.id === id) return qcm
     }
     return undefined
@@ -104,7 +119,7 @@ export default class Qcm {
     } else return undefined
   }
 
-  static remake (qcms: Qcm[]): Qcm[] {
+  /* static remake (qcms: Qcm[]): Qcm[] {
     const remakeQcms = []
     for (const qcm of qcms) {
       const newQcm = new Qcm(qcm._name, qcm._type)
@@ -112,6 +127,12 @@ export default class Qcm {
       remakeQcms.push(newQcm)
     }
     return remakeQcms
+  }*/
+
+  static remake (qcm: Qcm): Qcm {
+    const newQcm = new Qcm(qcm._name, qcm._type)
+    newQcm.questions = Question.remake(qcm._questions)
+    return newQcm
   }
 
   export (): string {

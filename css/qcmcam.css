@@ -41,6 +41,15 @@ header button {
     border-radius: 0.5em;
 }
 
+#qcm-name-commands {
+    float: right;
+    padding-top: 0.75rem;
+}
+.editable {
+    background-color: cornflowerblue;
+    color:darkblue;
+}
+
 .showCorrectAnswers .is-correct {
     background-color: greenyellow;
 }

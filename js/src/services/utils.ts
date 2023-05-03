@@ -81,7 +81,7 @@ const utils = {
       const domElement = document.getElementById(id)
       if (domElement !== null) domElement.innerText = content
     },
-    addAction: function (id: string, action: 'click' | 'input', fonction: () => void): void {
+    addAction: function (id: string, action: 'click' | 'input' | 'mouseover' | 'mouseout', fonction: () => void): void {
       const objet = this.getById(id)
       if (objet !== null) {
         objet.addEventListener(action, fonction)
