@@ -2,7 +2,7 @@ import Answer from './answer.js'
 
 // a question has a content and a max of 4 answers
 type questionType = 'text' | 'questionWithMedia' | 'answersWithMedia' | 'questionAndAnswersWithMedia'
-type displayModes = 'classic' | 'image' | 'imageAside' | 'imagesInAnswers'
+type displayModes = 'classic' | 'imageAbove' | 'imageAside' | 'imagesInAnswers'
 
 /* eslint-disable @typescript-eslint/space-before-blocks */
 export default class Question {

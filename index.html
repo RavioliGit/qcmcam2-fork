@@ -11,7 +11,6 @@
   <link rel="stylesheet" href="css/qcmcam.css">
   <script type="module" src="js/modules/qcmcam.js"></script>
   <!-- <script src="js/libs/peerjs.min.js" defer></script>-->
-  <script src="js/libs/katex/katex.min.js" defer></script>
   <link rel="stylesheet" href="css/fonts/remixicon.css">
   <link rel="stylesheet" href="js/libs/katex/katex.min.css">
   <title>QCMCam bienvenue</title>
@@ -34,7 +33,7 @@
         <a class="navbar-item" id="btn-qcm"><i class="ri-article-line"></i> QCMs</a>
         <a class="navbar-item" id="btn-groups"><i class="ri-group-line"></i> Groupes</a>
         <a class="navbar-item" id="btn-groups"><i class="ri-file-chart-line"></i> Stats</a>
-        <a class="navbar-item" id="btn-start-show"><i class="ri-play-line"></i> Démarrer</a>
+        <a class="navbar-item" id="btn-open-start-qcm"><i class="ri-play-line"></i> Démarrer</a>
         <a class="navbar-item" id="btn-markers">Marqueurs</a>
         <a class="navbar-item" id="btn-openusage">Usage libre</a>
       </div>
@@ -621,13 +620,29 @@
       </footer>
     </div>
   </div>
-  <div class="is-hidden is-flex" id="QCMCamShow">
-    <header class="modal-card-head"><button class="delete closebutton" aria-label="close" id="close-show"></button></header>
-    <div id="camera-container">
-
+  <div class="is-hidden tile is-ancestor" id="QCMCamShow">
+    <header class="closeShowButton"><button class="delete closebutton" aria-label="close" id="close-show"></button></header>
+    <div class="tile is-vertical">
+      <div class="tile is-parent height80">
+        <div class="tile is-child box">
+          <img title="logo QCMCam" src="images/QCMCam-logo.png" alt="logo qcmcam"><br>
+          show/play/pause | next | goodAnswer | statistics
+        </div>
+        <div class="tile is-child box">
+          <div id="camera-container">
+            <video id="video" autoplay muted playsinline style="width:0;height:0;position:absolute;top:0;left:0;"></video>
+            <canvas id="cameraCopy" height="200"></canvas>
+          </div>
+        </div>
+      </div>
+      <div class="tile is-parent heightcalculated">
+        <div id="qcm-container" class="tile is-child box">
+        </div>
+      </div>
     </div>
-    <div id="qcm-container"></div>
-    <div id="participant-container"></div>
+    <div class="tile is-parent is-2">
+      <div id="participant-container" class="tile is-child box"></div>
+    </div>
     <div class="modal" id="qm-diaporama-selection">
       <div class="modal-background"></div>
       <div class="modal-card">
@@ -648,9 +663,33 @@
               </select>
             </div>
           </div>
+          <div class="columns">
+            <div class="column">
+              Caméra
+              <div class="field">
+                &nbsp;<input type="radio" class="is-checkradio" value="webcam" name="camera-mode-choice" id="camera-mode-choice0" checked="checked">
+                <label for="camera-mode-choice0">Branchée à l'ordinateur</label><br>
+                <input type="radio" class="is-checkradio" value="smartphone" name="camera-mode-choice" id="camera-mode-choice1">
+                <label for="camera-mode-choice1">Utiliser un smartphone</label>
+              </div>
+            </div>
+            <div class="column">
+              Mode
+              <div class="field">
+                &nbsp;<input type="radio" class="is-checkradio" value="normal" name="qcm-mode-choice" id="qcm-mode-choice0" checked="checked">
+                <label for="qcm-mode-choice0">Normal</label><br>
+                <input type="radio" class="is-checkradio" value="duelgroups" name="qcm-mode-choice" id="qcm-mode-choice1">
+                <label for="qcm-mode-choice1">Duel de groupe</label><br>
+                <input type="radio" class="is-checkradio" value="duel" name="qcm-mode-choice" id="qcm-mode-choice2">
+                <label for="qcm-mode-choice2">Duel relai</label>
+              </div>
+            </div>
+          </div>
         </section>
-        <footer class="modal-card-foot">
-          <a>Tuto : sélectionner le groupe et le QCM à faire passer</a>
+        <footer class="modal-card-foot is-justify-content-center">
+          <button class="button is-light is-large" id="btn-start-qcm">
+            <img src="images/play-circle-line.svg" alt="Play button">
+          </button>
         </footer>
       </div>
     </div>

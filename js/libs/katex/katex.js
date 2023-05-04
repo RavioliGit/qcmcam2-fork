@@ -18805,3 +18805,5 @@ __webpack_exports__ = __webpack_exports__["default"];
 /******/ })()
 ;
 });
+
+export default katex

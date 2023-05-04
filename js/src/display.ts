@@ -1,10 +1,10 @@
-/* eslint-disable no-undef */
 import utils from './services/utils.js'
 // import language from './services/language.js'
 import type Student from './models/student.js'
 import Group from './models/group.js'
 import Qcm from './models/qcm.js'
 import storage from './services/storage.js'
+import katex from '../libs/katex/katex.js'
 
 let currentQcm: Qcm | null = null
 
@@ -62,7 +62,7 @@ const display = {
         }
         for (let studentId: number = 0, len = students.length; studentId < len; studentId++) {
           const student = students[studentId]
-          const divContainerStudent = utils.DOM.create('div', { class: 'columns student p-1' })
+          const divContainerStudent = utils.DOM.create('div', { class: 'columns student p-1 is-vcentered' })
           const header = utils.DOM.create('header', { class: 'column is-5', text: student.name })
           divContainerStudent.appendChild(header)
           const divMarker = utils.DOM.create('div', { class: 'column is-2', text: 'Carte n° ' })
@@ -193,6 +193,7 @@ const display = {
       anchor.dataset.id = qcm[0]
       anchor.onclick = () => {
         storage.set('QCMCamlatestSelectedQCM', qcm[0])
+        utils.DOM.removeClass('qcm-name-commands', 'is-hidden')
         const qcmToLoad = Qcm.load(qcm[0])
         if (qcmToLoad !== undefined) display.showQCMQuestionsList(qcm[1], qcmToLoad)
         else {
@@ -229,7 +230,7 @@ const display = {
           const questionNumero = utils.DOM.create('h2', { text: 'Question n°' + String(index + 1), class: 'title has-background-grey-light p-2' })
           container.appendChild(questionNumero)
           const questionCommands = utils.DOM.create('div', { class: 'question-commands' })
-          const questionContainer = utils.DOM.create('div', { class: 'question' })
+          const questionContainer = utils.DOM.create('div', { class: 'question', id: 'questionInList' + String(index) })
           const div = utils.DOM.create('div')
           /* display mode */
           const divDropDownActions = utils.DOM.create('div', { class: 'dropdown' })
@@ -260,7 +261,7 @@ const display = {
           buttonDisplayClassic.onclick = () => {
             divDropDownActions.classList.toggle('is-active')
             question.displayMode = 'classic'
-            questionContainer.classList.remove('image', 'imageAside', 'imageInAnswers')
+            questionContainer.classList.remove('imageAbove', 'imageAside', 'imageInAnswers')
             qcm.save()
           }
           divDropDownContent.appendChild(buttonDisplayClassic)
@@ -269,19 +270,19 @@ const display = {
           buttonImage.appendChild(document.createTextNode(' Image au dessus'))
           buttonImage.onclick = () => {
             divDropDownActions.classList.toggle('is-active')
-            question.displayMode = 'image'
+            question.displayMode = 'imageAbove'
             questionContainer.classList.remove('imageAside', 'imageInAnswers')
-            questionContainer.classList.add('image')
+            questionContainer.classList.add('imageAbove')
             qcm.save()
           }
           divDropDownContent.appendChild(buttonImage)
           const buttonImageAside = utils.DOM.createAnchor({ class: 'dropdown-item' })
           buttonImageAside.appendChild(utils.DOM.create('i', { class: 'ri-indent-decrease' }))
-          buttonImageAside.appendChild(document.createTextNode(' Image à côté'))
+          buttonImageAside.appendChild(document.createTextNode(' Image à gauche'))
           buttonImageAside.onclick = () => {
             divDropDownActions.classList.toggle('is-active')
             question.displayMode = 'imageAside'
-            questionContainer.classList.remove('image', 'imagesInAnswers')
+            questionContainer.classList.remove('imageAbove', 'imagesInAnswers')
             questionContainer.classList.add('imageAside')
             qcm.save()
           }
@@ -293,7 +294,7 @@ const display = {
           buttonImagesInAnswers.onclick = () => {
             divDropDownActions.classList.toggle('is-active')
             question.displayMode = 'imagesInAnswers'
-            questionContainer.classList.remove('image', 'imageAside')
+            questionContainer.classList.remove('imageAbove', 'imageAside')
             questionContainer.classList.add('imageInAnswers')
             qcm.save()
           }
@@ -316,7 +317,7 @@ const display = {
             }
           }
           div.appendChild(shuffleModeQuestion)
-          div.appendChild(utils.DOM.createSwitchLabelButton('shuffleModeQuestion' + String(index), 'Réponses mélangées'))
+          div.appendChild(utils.DOM.createSwitchLabelButton('shuffleModeQuestion' + String(index), 'Mélanger'))
           /* answer mode */
           const multipleAnswerModeQuestion = utils.DOM.createSwitchButton('multipleAnswerModeQuestion' + String(index), 'is-info')
           if (question.multipleAnswerMode) multipleAnswerModeQuestion.checked = true
@@ -328,11 +329,10 @@ const display = {
           if (question.timedMode) timedMode.checked = true
           timedMode.onclick = () => { question.timedMode = timedMode.checked; qcm.save() }
           div.appendChild(timedMode)
-          div.appendChild(utils.DOM.createSwitchLabelButton('timedMode' + String(index), 'Mode chronométré'))
+          div.appendChild(utils.DOM.createSwitchLabelButton('timedMode' + String(index), 'Chronométrer'))
           /* div inclusion */
           const divDropDownMoveActions = utils.DOM.create('div', { class: 'dropdown ml-3' })
           div.appendChild(divDropDownMoveActions)
-          /* ici début */
           const divDropDownTrigger2 = utils.DOM.create('div', { class: 'dropdown-trigger' })
           divDropDownMoveActions.appendChild(divDropDownTrigger2)
           const buttonDropDownTrigger2 = utils.DOM.createButton({ class: 'button' })
@@ -397,7 +397,6 @@ const display = {
             }
             divDropDownContent2.appendChild(buttonMoveToBottom)
           }
-          /** ici fin */
           questionCommands.appendChild(div)
           const questionHeader = utils.DOM.create('header', { class: 'question-content ' + question.type })
           questionHeader.innerHTML = question.content
@@ -407,7 +406,30 @@ const display = {
           for (const answer of answersList) {
             const answerContent = utils.DOM.create('li', { class: 'answer ' + question.type })
             answerContent.innerHTML = answer.content
-            if (answer.isCorrect) answerContent.classList.add('is-correct')
+            if (answer.isCorrect) { answerContent.classList.add('is-correct') }
+            answerContent.onclick = (evt) => {
+              if (evt.target !== null) {
+                const target = evt.target as HTMLElement
+                const objBox = target.getBoundingClientRect()
+                const offset = objBox.left
+                const sizeIndex = parseInt(window.getComputedStyle(target, ':before').width)
+                const x = evt.clientX
+                if (x - offset - sizeIndex < 0) {
+                  if (!question.multipleAnswerMode) {
+                    for (const localanswer of question.answers) {
+                      if (localanswer !== answer) {
+                        localanswer.isCorrect = false
+                      }
+                    }
+                    document.querySelectorAll('#questionInList' + String(index) + ' li.answer').forEach(el => { el.classList.remove('is-correct') })
+                  }
+                  answer.isCorrect = !answer.isCorrect
+                  if (answer.isCorrect) answerContent.classList.add('is-correct')
+                  else answerContent.classList.remove('is-correct')
+                  qcm.save()
+                }
+              }
+            }
             answersContainer.appendChild(answerContent)
           }
           questionContainer.appendChild(questionHeader)
@@ -465,7 +487,7 @@ const display = {
     utils.DOM.addClass('btn-validate-edit-qcm-name', 'is-hidden')
     utils.DOM.addClass('btn-cancel-edit-qcm-name', 'is-hidden')
   },
-  showQCMCamShow (groups: Group[], qcms: string[][]): void {
+  showQCMCamOptions (groups: Group[], qcms: string[][]): void {
     utils.DOM.removeClass('QCMCamShow', 'is-hidden')
     utils.DOM.addClass('qm-diaporama-selection', 'is-active')
     const latestSelectedGroup = storage.get('QCMCamlatestSelectedGroup')
@@ -489,8 +511,54 @@ const display = {
       }
     }
   },
-  hideQCMCamShow () {
+  hideQCMCamOptions () {
     utils.DOM.addClass('QCMCamShow', 'is-hidden')
+  },
+  startQCM (groups: Group[]) {
+    document.querySelectorAll('.tab').forEach(el => {
+      el.classList.add('is-hidden')
+    })
+    utils.DOM.removeClass('qm-diaporama-selection', 'is-active')
+    const selectGroup = utils.DOM.getById('select-group-choice') as HTMLSelectElement
+    const selectQCM = utils.DOM.getById('select-qcm-choice') as HTMLSelectElement
+    const qcmContainer = utils.DOM.getById('qcm-container')
+    const groupContainer = utils.DOM.getById('participant-container')
+    let group, qcm
+    if (selectGroup !== null) group = Group.getGroupByName(selectGroup.value, groups)
+    if (selectQCM !== null) qcm = Qcm.load(selectQCM.value)
+    if (qcm !== undefined && qcmContainer !== null) {
+      qcmContainer.innerHTML = ''
+      for (const [ index, question ] of qcm.questions.entries()) {
+        let defaultClass = 'question is-hidden'
+        if (index === 0) defaultClass = 'question'
+        const questionContainer = utils.DOM.create('div', { id: 'questionContainer' + String(index), class: defaultClass })
+        const questionHeader = utils.DOM.create('header', { class: 'question-content ' + question.type })
+        questionHeader.innerHTML = question.content
+        const answersContainer = utils.DOM.create('ol', { class: 'answers ' + question.type }) as HTMLOListElement
+        const answersList = [...question.answers]
+        if (question.shuffleMode) utils.array.shuffle(answersList)
+        for (const answer of answersList) {
+          const answerContent = utils.DOM.create('li', { class: 'answer ' + question.type })
+          answerContent.innerHTML = answer.content
+          if (answer.isCorrect) { answerContent.classList.add('is-correct') }
+          answersContainer.appendChild(answerContent)
+        }
+        questionContainer.appendChild(questionHeader)
+        questionContainer.appendChild(answersContainer)
+        qcmContainer.appendChild(questionContainer)
+      }
+    }
+    if (group !== undefined && groupContainer !== null) {
+      groupContainer.innerHTML = ''
+      for (const [ index, student ] of group.students.entries()) {
+        const studentContainer = utils.DOM.create('article', { id: 'studentContainer' + String(index), class: 'student' })
+        const studentMarker = utils.DOM.create('div', { id: 'marker' + String(student.markerId), class: 'markerid', text: String(student.markerId) })
+        const studentName = utils.DOM.create('div', { class: 'studentname', text: student.name })
+        studentContainer.appendChild(studentMarker)
+        studentContainer.appendChild(studentName)
+        groupContainer.appendChild(studentContainer)
+      }
+    }
   },
   renderLatex (eltId: string) {
     const elTex = document.querySelectorAll('#' + eltId + ' .math-tex')

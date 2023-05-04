@@ -1,5 +1,6 @@
 aside {
     width: 200px;
+    flex-shrink: 0;
 }
 .qm-rel-top1 {
     position: relative;
@@ -75,54 +76,57 @@ header button {
 #question-list-name {
     margin-bottom: 0;
 }
-#questions-list .question {
+
+.question {
     aspect-ratio: 4 / 3;
     /* https://chenhuijing.com/blog/math-and-front-end/#%F0%9F%8E%B9 */
     /* à peaufiner */
-    font-size: calc(22px + (90 - 22)*((100vw - 640px) / (2400 - 640)));
+    /* font-size: calc(22px + (90 - 22)*((100vw - 640px) / (2400 - 640)));*/
+    font-size: calc((100vw - 200px - 1.5rem)* 3.5 / 100);
     border: 1px grey solid;
     margin-bottom: 1em;
+    overflow-y: scroll;
 }
 
-#questions-list .question header h4,
-#questions-list .question header h3,
-#questions-list .question header h2,
-#questions-list .question header h1  {
+.question header h4,
+.question header h3,
+.question header h2,
+.question header h1  {
     font-size: 1.1em;
     font-weight: bold;
     font-family: Verdana, Geneva, Tahoma, sans-serif;
 }
-#questions-list .question .answers {
+.question .answers {
     padding-left: 5%;
 }
-#questions-list .question:not(.image) .answer {
+.question:not(.imageAbove) .answer {
     margin-top: 0.5em;
 }
 
-#questions-list .question.image .answers, #questions-list .question.imageInAnswers .answers {
+.question.imageAbove .answers, .question.imageInAnswers .answers {
     display: grid;
     grid-template-columns: 45% 45%;
     column-gap: 5%;
     row-gap: 1em;
 }
 
-#questions-list .question.image .answers {
+.question.imageAbove .answers {
     margin-top: 0.6em;
 }
 
-#questions-list .question.image .answer, #questions-list .question.imageInAnswers .answer {
+.question.imageAbove .answer, .question.imageInAnswers .answer {
     box-sizing: border-box;
     text-align: center;
     padding: 0.2em;
     position: relative;
 }
 
-#questions-list .question.imageInAnswers .answer image {
+.question.imageInAnswers .answer imageAbove {
     width: 100%;
     height: auto;
 }
 
-#questions-list .question.image .answer::before {
+.question.imageAbove .answer::before {
     display: flex;
     align-items: center;
     padding: 0 0.5em 0.1em;
@@ -136,7 +140,7 @@ header button {
     border-radius: 1em;
 }
 
-#questions-list .question.imageInAnswers .answer::before {
+.question.imageInAnswers .answer::before {
     display: flex;
     height: 100%;
     align-items: center;
@@ -150,35 +154,35 @@ header button {
     top: 0;
 }
 
-#questions-list.showCorrectAnswers .question.image .answer.is-correct::before,
-#questions-list.showCorrectAnswers .question.imageInAnswers .answer.is-correct::before {
+.showCorrectAnswers .question.imageAbove .answer.is-correct::before,
+.showCorrectAnswers .question.imageInAnswers .answer.is-correct::before {
     border-radius:0;
     border:0.12em solid greenyellow;
     background-color: green;
     color: rgb(223, 255, 192);
 }
 
-#questions-list .question.image:not(.colored) .answer {
+.question.imageAbove:not(.colored) .answer {
     border: 0.1em solid rgb(210, 210, 210);
 }
 
-#questions-list .question.imageAside {
+.question.imageAside {
     display: flex;
     flex-direction: row;
 }
 
 
 
-#questions-list .question.colored .answer:nth-child(1){
+.question.colored .answer:nth-child(1){
     background-color: rgb(168, 249, 249);
 }
-#questions-list .question.colored .answer:nth-child(2){
+.question.colored .answer:nth-child(2){
     background-color: rgb(249, 183, 216);
 }
-#questions-list .question.colored .answer:nth-child(3){
+.question.colored .answer:nth-child(3){
     background-color: rgb(197, 188, 248);
 }
-#questions-list .question.colored .answer:nth-child(4){
+.question.colored .answer:nth-child(4){
     background-color: rgb(248, 245, 150);
 }
 #QCMCamShow {
@@ -192,3 +196,32 @@ header button {
     background-color: white;
     z-index: 100;
 }
+.height80 {
+    height: 120px;
+}
+ #participant-container .student > div {
+    display: inline-block;
+    vertical-align: middle;
+ }
+ #participant-container .student .markerid {
+    margin-right: 5%;
+    border: 1px solid gray;
+    text-align: center;
+    width:15%
+ }
+ #participant-container .student .studentname {
+    width: 80%;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    height: 1.5em;
+ }
+ .heightcalculated {
+    height: calc(100% - 150px);
+ }
+ .closeShowButton {
+    position: absolute;
+    right: 0;
+    top: 15px;
+    width:30px;
+ }

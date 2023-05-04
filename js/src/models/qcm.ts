@@ -17,10 +17,10 @@ export default class Qcm {
   private _questions: Question[]
   private readonly _id: string
 
-  constructor (name: string, type: qcmType) {
+  constructor (name: string, type: qcmType, id?: string) {
     this._name = name
     this._type = type
-    this._id = uuidv4()
+    this._id = id === undefined ? uuidv4() : id
     this._questions = []
   }
 
@@ -119,18 +119,8 @@ export default class Qcm {
     } else return undefined
   }
 
-  /* static remake (qcms: Qcm[]): Qcm[] {
-    const remakeQcms = []
-    for (const qcm of qcms) {
-      const newQcm = new Qcm(qcm._name, qcm._type)
-      newQcm.questions = Question.remake(qcm._questions)
-      remakeQcms.push(newQcm)
-    }
-    return remakeQcms
-  }*/
-
   static remake (qcm: Qcm): Qcm {
-    const newQcm = new Qcm(qcm._name, qcm._type)
+    const newQcm = new Qcm(qcm._name, qcm._type, qcm._id)
     newQcm.questions = Question.remake(qcm._questions)
     return newQcm
   }

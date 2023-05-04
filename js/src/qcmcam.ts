@@ -55,8 +55,8 @@ for (const modal of modals) {
   utils.DOM.addAction('btn-' + modal, 'click', () => { display.showModal('qm-' + modal) })
 }
 utils.DOM.addAction('newuserToCreate', 'click', () => { display.showTab('qm-newuser') })
-utils.DOM.addAction('btn-start-show', 'click', () => { display.showQCMCamShow(groups, qcms) })
-utils.DOM.addAction('close-show', 'click', () => { display.hideQCMCamShow() })
+utils.DOM.addAction('btn-open-start-qcm', 'click', () => { display.showQCMCamOptions(groups, qcms) })
+utils.DOM.addAction('close-show', 'click', () => { display.hideQCMCamOptions() })
 const importQCMFile = document.getElementById('import-qcm-file')
 if (importQCMFile !== null) importQCMFile.onchange = (event) => { openFileQCM(event) }
 const switchShowCorrectAnswers = utils.DOM.getById('switchShowCorrectAnswers') as HTMLInputElement
@@ -71,7 +71,6 @@ if (switchIsQCMColored !== null) {
     else document.querySelectorAll('.question').forEach(element => { element.classList.remove('colored') })
   }
 }
-utils.DOM.addAction('question-list-name', 'mouseover', () => { utils.DOM.removeClass('qcm-name-commands', 'is-hidden') })
 utils.DOM.addAction('btn-edit-qcm-name', 'click', display.QCMNameEdit)
 
 utils.DOM.addAction('btn-validate-edit-qcm-name', 'click', display.QCMValidateNameEdit)
@@ -85,6 +84,8 @@ for (const $close of closeModalElements) {
   const $target = $close.closest('.modal')
   if ($target !== null) $close.onclick = () => { display.hideModal($target) }
 }
+
+utils.DOM.addAction('btn-start-qcm', 'click', () => { display.startQCM(groups) })
 
 function openFileQCM (event: Event): void {
   // le fichier est un txt avec lignes au format Numero\tNom[\tclasse] ou Nom seul
