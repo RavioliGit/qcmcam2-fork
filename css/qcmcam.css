@@ -87,6 +87,16 @@ header button {
     margin-bottom: 1em;
     overflow-y: scroll;
 }
+#qcm-container .question {
+    max-width: 100%;
+    max-height: calc(100vh - 200px);
+    margin: auto;
+    font-size: min(7vw, calc((100vh - 200px) * 3 / 4 / 12));
+}
+.participant-container {
+    width: 200px;
+    overflow-y: scroll;
+}
 
 .question header h4,
 .question header h3,
@@ -194,7 +204,7 @@ header button {
     width: 100%;
     height: 100vh;
     background-color: white;
-    z-index: 100;
+    z-index: 35;
 }
 .height80 {
     height: 120px;
@@ -216,9 +226,15 @@ header button {
     text-overflow: ellipsis;
     height: 1.5em;
  }
- .heightcalculated {
-    height: calc(100% - 150px);
+ .heightFlexBasis1 {
+    flex-basis: calc(100vh - 200px)
  }
+ .heightFlexBasis1 .tile {
+    justify-content: center;
+    align-content: center;
+    display: flex;
+ }
+
  .closeShowButton {
     position: absolute;
     right: 0;

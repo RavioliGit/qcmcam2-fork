@@ -546,6 +546,7 @@ const display = {
         questionContainer.appendChild(questionHeader)
         questionContainer.appendChild(answersContainer)
         qcmContainer.appendChild(questionContainer)
+        this.renderLatex('qcm-container')
       }
     }
     if (group !== undefined && groupContainer !== null) {
