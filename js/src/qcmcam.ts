@@ -86,6 +86,8 @@ for (const $close of closeModalElements) {
 }
 
 utils.DOM.addAction('btn-start-qcm', 'click', () => { display.startQCM(groups) })
+utils.DOM.addAction('btn-slide-next', 'click', () => { display.nextQuestion() })
+utils.DOM.addAction('btn-slide-goodAnswer', 'click', () => { display.showGoodAnswer() })
 
 function openFileQCM (event: Event): void {
   // le fichier est un txt avec lignes au format Numero\tNom[\tclasse] ou Nom seul

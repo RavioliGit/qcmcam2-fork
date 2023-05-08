@@ -87,15 +87,66 @@ header button {
     margin-bottom: 1em;
     overflow-y: scroll;
 }
+#qcm-container {
+    position: relative;
+    overflow: hidden;
+}
 #qcm-container .question {
     max-width: 100%;
     max-height: calc(100vh - 200px);
     margin: auto;
     font-size: min(7vw, calc((100vh - 200px) * 3 / 4 / 12));
+    position: absolute;
 }
+.question.minus100 {
+    margin-top: -100%;
+    z-index: 1;
+    opacity: 0;    
+}
+#qcm-container .question.slidein {
+    animation-duration: 1s;
+    animation-name: slidein;
+    margin-top: 0;
+    z-index: 100;
+    opacity: 1;
+}
+#qcm-container .question.slideout {
+    animation-duration: 1s;
+    animation-name: slideout;
+    margin-top: 100%;
+    z-index: 1;
+    opacity: 0;
+}
+
 .participant-container {
     width: 200px;
     overflow-y: scroll;
+}
+@keyframes slidein {
+    from {
+        opacity: 0;
+        margin-top: -100%;
+        z-index: 1;
+    }
+
+    to {
+        opacity: 1;
+        margin-top: 0;
+        z-index: 100;
+    }
+}
+@keyframes slideout {
+    from {
+        opacity: 1;
+        margin-top: 0;
+        z-index: 100;
+    }
+
+    to {
+        opacity: 0;
+        margin-top: +100%;
+        z-index: 1;
+    }
 }
 
 .question header h4,

@@ -6,7 +6,8 @@ import Qcm from './models/qcm.js'
 import storage from './services/storage.js'
 import katex from '../libs/katex/katex.js'
 
-let currentQcm: Qcm | null = null
+let currentQcm: Qcm | undefined
+let currentQuestion: number = 1
 
 const display = {
   showTab: function (id: string) {
@@ -488,6 +489,9 @@ const display = {
     utils.DOM.addClass('btn-cancel-edit-qcm-name', 'is-hidden')
   },
   showQCMCamOptions (groups: Group[], qcms: string[][]): void {
+    document.querySelectorAll('.tab').forEach(el => {
+      el.classList.add('is-hidden')
+    })
     utils.DOM.removeClass('QCMCamShow', 'is-hidden')
     utils.DOM.addClass('qm-diaporama-selection', 'is-active')
     const latestSelectedGroup = storage.get('QCMCamlatestSelectedGroup')
@@ -506,7 +510,7 @@ const display = {
       for (const qcm of qcms) {
         const option = utils.DOM.createOption({ value: qcm[0], text: qcm[1] })
         if (latestSelectedQCM === qcm[0]) option.selected = true
-        option.onclick = () => { storage.set('QCMCamlatestSelectedQCM', qcm[1]) }
+        option.onclick = () => { storage.set('QCMCamlatestSelectedQCM', qcm[0]) }
         selectQCM.appendChild(option)
       }
     }
@@ -515,9 +519,6 @@ const display = {
     utils.DOM.addClass('QCMCamShow', 'is-hidden')
   },
   startQCM (groups: Group[]) {
-    document.querySelectorAll('.tab').forEach(el => {
-      el.classList.add('is-hidden')
-    })
     utils.DOM.removeClass('qm-diaporama-selection', 'is-active')
     const selectGroup = utils.DOM.getById('select-group-choice') as HTMLSelectElement
     const selectQCM = utils.DOM.getById('select-qcm-choice') as HTMLSelectElement
@@ -527,10 +528,12 @@ const display = {
     if (selectGroup !== null) group = Group.getGroupByName(selectGroup.value, groups)
     if (selectQCM !== null) qcm = Qcm.load(selectQCM.value)
     if (qcm !== undefined && qcmContainer !== null) {
+      currentQcm = qcm
+      currentQuestion = 1
       qcmContainer.innerHTML = ''
       for (const [ index, question ] of qcm.questions.entries()) {
-        let defaultClass = 'question is-hidden'
-        if (index === 0) defaultClass = 'question'
+        let defaultClass = 'question minus100'
+        if (index === 0) defaultClass = 'question slidein'
         const questionContainer = utils.DOM.create('div', { id: 'questionContainer' + String(index), class: defaultClass })
         const questionHeader = utils.DOM.create('header', { class: 'question-content ' + question.type })
         questionHeader.innerHTML = question.content
@@ -558,6 +561,37 @@ const display = {
         studentContainer.appendChild(studentMarker)
         studentContainer.appendChild(studentName)
         groupContainer.appendChild(studentContainer)
+      }
+    }
+  },
+  nextQuestion () {
+    if (currentQcm !== undefined) {
+      if (currentQcm.questions.length > currentQuestion) {
+        const slide0 = document.querySelector('#qcm-container .question:nth-child(' + String(currentQuestion) + ')')
+        if (slide0 !== null) {
+          slide0.classList.remove('slidein')
+          slide0.classList.add('slideout')
+        }
+        const slide1 = document.querySelector('#qcm-container .question:nth-child(' + String(currentQuestion + 1) + ')')
+        if (slide1 !== null) {
+          slide1.classList.remove('minus100')
+          slide1.classList.add('slidein')
+        }
+        currentQuestion++
+      } else {
+        const slide0 = document.querySelector('#qcm-container .question:nth-child(' + String(currentQuestion) + ')')
+        if (slide0 !== null) {
+          slide0.classList.remove('slidein')
+          slide0.classList.add('slideout', 'minus100')
+        }
+      }
+    }
+  },
+  showGoodAnswer () {
+    if (currentQcm !== undefined && currentQuestion > 0) {
+      const slide = document.querySelector('#questionContainer' + String(currentQuestion - 1))
+      if (slide !== null) {
+        slide.classList.toggle('showCorrectAnswers')
       }
     }
   },

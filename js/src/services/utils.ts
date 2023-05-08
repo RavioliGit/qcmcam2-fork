@@ -81,7 +81,7 @@ const utils = {
       const domElement = document.getElementById(id)
       if (domElement !== null) domElement.innerText = content
     },
-    addAction: function (id: string, action: 'click' | 'input' | 'mouseover' | 'mouseout', fonction: () => void): void {
+    addAction: function (id: string, action: domActionType, fonction: () => void): void {
       const objet = this.getById(id)
       if (objet !== null) {
         objet.addEventListener(action, fonction)
@@ -191,3 +191,4 @@ interface createButtonOptions extends createElementOptions { 'value'?: string, '
 interface createIframeOptions extends createElementOptions { 'src': string, 'height'?: number, 'width'?: number }
 type createElementType = 'div' | 'span' | 'i' | 'h1' | 'h2' | 'h3' | 'h4' | 'h5' | 'header' | 'ul' | 'ol' | 'li' | 'article' | 'select' | 'label'
 type createElementReturned = HTMLElement
+type domActionType = 'click' | 'input' | 'mouseover' | 'mouseout'
