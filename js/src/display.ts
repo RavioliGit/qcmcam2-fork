@@ -535,6 +535,7 @@ const display = {
         let defaultClass = 'question minus100'
         if (index === 0) defaultClass = 'question slidein'
         const questionContainer = utils.DOM.create('div', { id: 'questionContainer' + String(index), class: defaultClass })
+        if (question.displayMode !== 'classic') questionContainer.classList.add(question.displayMode)
         const questionHeader = utils.DOM.create('header', { class: 'question-content ' + question.type })
         questionHeader.innerHTML = question.content
         const answersContainer = utils.DOM.create('ol', { class: 'answers ' + question.type }) as HTMLOListElement
