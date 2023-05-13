@@ -8,6 +8,7 @@ import katex from '../libs/katex/katex.js'
 
 let currentQcm: Qcm | undefined
 let currentQuestion: number = 1
+const textToQuestionWidthFactor = 27.302
 
 const display = {
   showTab: function (id: string) {
@@ -228,10 +229,12 @@ const display = {
         editorQCMName.dataset.id = qcm.id
         const container = utils.DOM.create('div', { class: 'container' })
         for (const [ index, question ] of qcm.questions.entries()) {
+          let timeOutTextSizer: undefined | number
           const questionNumero = utils.DOM.create('h2', { text: 'Question n°' + String(index + 1), class: 'title has-background-grey-light p-2' })
           container.appendChild(questionNumero)
           const questionCommands = utils.DOM.create('div', { class: 'question-commands' })
           const questionContainer = utils.DOM.create('div', { class: 'question', id: 'questionInList' + String(index) })
+          if (!isNaN(question.textSize)) questionContainer.style.fontSize = String(question.textSize) + 'em'
           const div = utils.DOM.create('div')
           /* display mode */
           const divDropDownActions = utils.DOM.create('div', { class: 'dropdown' })
@@ -331,6 +334,37 @@ const display = {
           timedMode.onclick = () => { question.timedMode = timedMode.checked; qcm.save() }
           div.appendChild(timedMode)
           div.appendChild(utils.DOM.createSwitchLabelButton('timedMode' + String(index), 'Chronométrer'))
+          /* zoom buttons */
+          const zoomIn = utils.DOM.createImage({ src: 'images/zoom-in-line.svg', class: 'btn32 pointer' })
+          zoomIn.onclick = () => {
+            question.zoomIn()
+            questionContainer.style.fontSize = String(question.textSize) + 'em'
+            if (timeOutTextSizer !== undefined) {
+              timeOutTextSizer = undefined
+            }
+            timeOutTextSizer = setTimeout(() => { qcm.save() }, 3000)
+          }
+          const zoom1 = utils.DOM.createButton({ text: ':', class: 'button is-white' })
+          zoom1.onclick = () => {
+            question.textSize = 1
+            questionContainer.style.fontSize = '1em'
+            if (timeOutTextSizer !== undefined) {
+              timeOutTextSizer = undefined
+            }
+            timeOutTextSizer = setTimeout(() => { qcm.save() }, 3000)
+          }
+          const zoomOut = utils.DOM.createImage({ src: 'images/zoom-out-line.svg', class: 'btn32 pointer' })
+          zoomOut.onclick = () => {
+            question.zoomOut()
+            questionContainer.style.fontSize = String(question.textSize) + 'em'
+            if (timeOutTextSizer !== undefined) {
+              timeOutTextSizer = undefined
+            }
+            timeOutTextSizer = setTimeout(() => { qcm.save() }, 3000)
+          }
+          div.appendChild(zoomOut)
+          div.appendChild(zoom1)
+          div.appendChild(zoomIn)
           /* div inclusion */
           const divDropDownMoveActions = utils.DOM.create('div', { class: 'dropdown ml-3' })
           div.appendChild(divDropDownMoveActions)
@@ -449,6 +483,8 @@ const display = {
         dom.appendChild(divImageInCenter)
       } else dom.appendChild(document.createTextNode('?! Questionnaire non trouvé !?'))
     }
+    this.setQuestionFontSize()
+    setTimeout(() => { this.calculateImageSizeInEm('questions-list') }, 1000)
     this.renderLatex('questions-list')
   },
   QCMNameEdit () {
@@ -535,6 +571,7 @@ const display = {
         let defaultClass = 'question minus100'
         if (index === 0) defaultClass = 'question slidein'
         const questionContainer = utils.DOM.create('div', { id: 'questionContainer' + String(index), class: defaultClass })
+        if (!isNaN(question.textSize)) questionContainer.style.fontSize = String(question.textSize) + 'em'
         if (question.displayMode !== 'classic') questionContainer.classList.add(question.displayMode)
         const questionHeader = utils.DOM.create('header', { class: 'question-content ' + question.type })
         questionHeader.innerHTML = question.content
@@ -550,8 +587,10 @@ const display = {
         questionContainer.appendChild(questionHeader)
         questionContainer.appendChild(answersContainer)
         qcmContainer.appendChild(questionContainer)
-        this.renderLatex('qcm-container')
       }
+      this.renderLatex('qcm-container')
+      this.setQCMQuestionFontSize()
+      setTimeout(() => { this.calculateImageSizeInEm('qcm-container') }, 1000)
     }
     if (group !== undefined && groupContainer !== null) {
       groupContainer.innerHTML = ''
@@ -649,6 +688,32 @@ const display = {
       }
     }
     return dom
+  },
+  setQuestionFontSize (): void {
+    const questionsContainer = document.querySelector('#questions-list > .container') as HTMLElement
+    if (questionsContainer !== null) {
+      const width = questionsContainer.getBoundingClientRect().width
+      questionsContainer.style.fontSize = String(width / textToQuestionWidthFactor) + 'px'
+    }
+  },
+  setQCMQuestionFontSize (): void {
+    const questionsContainer = document.querySelector('#qcm-container') as HTMLElement
+    if (questionsContainer !== null) {
+      const boundingBox = questionsContainer.getBoundingClientRect()
+      const width = Math.min(boundingBox.width - 40, (boundingBox.height - 60) * 4 / 3)
+      questionsContainer.style.fontSize = String(width / textToQuestionWidthFactor) + 'px'
+    }
+  },
+  calculateImageSizeInEm (elementTargetId: string): void {
+    document.querySelectorAll('#' + elementTargetId + ' .question img').forEach(image => {
+      if ((image as HTMLImageElement).style.width === '') {
+        const size = utils.DOM.px2em(image as HTMLImageElement)
+        if (size !== false) {
+          (image as HTMLImageElement).style.width = size;
+          (image as HTMLImageElement).style.height = 'auto'
+        }
+      }
+    })
   }
   /* ,
   peerConnected: function () {

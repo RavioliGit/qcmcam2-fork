@@ -624,35 +624,21 @@
       </footer>
     </div>
   </div>
-  <div class="is-hidden tile is-ancestor" id="QCMCamShow">
+  <div class="is-hidden" id="QCMCamShow">
     <header class="closeShowButton"><button class="delete closebutton" aria-label="close" id="close-show"></button>
     </header>
-    <div class="tile is-vertical">
-      <div class="tile">
-        <div class="tile is-parent height80">
-          <article class="tile is-child box">
-            <img title="logo QCMCam" src="images/QCMCam-logo.png" alt="logo qcmcam" class="is-pulled-left">
-            <button class="button" id="btn-slide-playPause" title="show/play/pause">show</button> <button class="button" id="btn-slide-next">next</button> <button class="button" id="btn-slide-goodAnswer">goodAnswer</button> <button class="button" id="btn-slide-stats">statistics</button>
-          </article>
+      <article id="commands-container" class="box">
+        <img title="logo QCMCam" src="images/QCMCam-logo.png" alt="logo qcmcam" class="is-pulled-left">
+        <button class="button" id="btn-slide-playPause" title="show/play/pause">show</button> <button class="button" id="btn-slide-next">next</button> <button class="button" id="btn-slide-goodAnswer">goodAnswer</button> <button class="button" id="btn-slide-stats">statistics</button>
+      </article>
+      <article id="camera-container" class="box">
+          <video id="video" autoplay muted playsinline
+            style="width:0;height:0;position:absolute;top:0;left:0;"></video>
+          <canvas id="cameraCopy" height="200"></canvas>
+      </article>
+        <div id="qcm-container" class="box">
         </div>
-        <div class="tile is-parent height80">
-          <article class="tile is-child box">
-            <div id="camera-container">
-              <video id="video" autoplay muted playsinline
-                style="width:0;height:0;position:absolute;top:0;left:0;"></video>
-              <canvas id="cameraCopy" height="200"></canvas>
-            </div>
-          </article>
-        </div>
-      </div>
-      <div class="tile is-parent heightFlexBasis1">
-        <div id="qcm-container" class="tile is-child box">
-        </div>
-      </div>
-    </div>
-    <div class="tile is-parent is-2">
-      <div id="participant-container" class="tile is-child box"></div>
-    </div>
+      <div id="participant-container" class="box"></div>
   </div>
   <div class="modal" id="qm-diaporama-selection">
     <div class="modal-background"></div>

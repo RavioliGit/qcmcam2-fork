@@ -15,6 +15,7 @@ export default class Question {
   private _mutlipleAnswerMode: boolean
   private _timedMode: boolean
   private _duration: number
+  private _textSize: number
 
   constructor (content: string) {
     this._content = content
@@ -26,6 +27,7 @@ export default class Question {
     this._mutlipleAnswerMode = false
     this._timedMode = false
     this._duration = 0
+    this._textSize = 1
   }
 
   addAnwser (answer: string): void {
@@ -63,6 +65,24 @@ export default class Question {
       ordered: this._ordered,
       answers: this.exportAnswers()
     }
+  }
+
+  zoomIn (): void {
+    if (isNaN(this._textSize)) this.textSize = 1
+    let coeff = 1.1
+    if (this._textSize > 2) coeff = 1.2
+    else if (this._textSize < 0.5) coeff = 1.05
+    this._textSize = Math.round(this._textSize * coeff * 1000) / 1000
+    if (Math.abs(this.textSize - 1) < 0.05) this.textSize = 1
+  }
+
+  zoomOut (): void {
+    if (isNaN(this._textSize)) this.textSize = 1
+    let coeff = 0.9
+    if (this._textSize > 2) coeff = 0.8
+    else if (this._textSize < 0.5) coeff = 0.95
+    this._textSize = Math.round(this._textSize * coeff * 1000) / 1000
+    if (Math.abs(this.textSize - 1) < 0.05) this.textSize = 1
   }
 
   static importQcmV1 (json: { question: string, reponse?: string }): Question | undefined {
@@ -106,6 +126,7 @@ export default class Question {
       newQuestion.displayMode = question._displayMode
       newQuestion.multipleAnswerMode = question._mutlipleAnswerMode
       newQuestion.duration = question._duration
+      newQuestion.textSize = question._textSize
       remakeQuestions.push(newQuestion)
     }
     return remakeQuestions
@@ -205,5 +226,13 @@ export default class Question {
 
   get timedMode (): boolean {
     return this._timedMode
+  }
+
+  get textSize (): number {
+    return this._textSize
+  }
+
+  set textSize (size: number) {
+    this._textSize = size
   }
 }

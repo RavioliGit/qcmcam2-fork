@@ -171,6 +171,17 @@ const utils = {
         if (options.id !== undefined) domElement.id = options.id
       }
       return domElement
+    },
+    px2em: function (elem: HTMLImageElement) {
+      const W = window
+      if (elem.parentNode !== null) {
+        const parentFontSize = parseInt(W.getComputedStyle(elem.parentNode as HTMLElement, null).fontSize, 10)
+        let elemWidth = 1
+        if (elem.clientWidth !== 0) elemWidth = elem.clientWidth
+        else elemWidth = elem.naturalWidth
+        const pxInEms = Math.floor((elemWidth / parentFontSize) * 1000) / 1000
+        return String(pxInEms) + 'em'
+      } else return false
     }
   }
 }
@@ -184,7 +195,7 @@ interface createElementOptions {
   'alt'?: string
   'id'?: string
 }
-interface createImageOptions extends createElementOptions { 'src'?: string, 'alt'?: string }
+interface createImageOptions extends createElementOptions { 'src': string, 'alt'?: string }
 interface createAnchorOptions extends createElementOptions { 'href'?: string }
 interface createInputOptions extends createElementOptions { 'value'?: string, 'id'?: string, 'type': string, 'name'?: string }
 interface createButtonOptions extends createElementOptions { 'value'?: string, 'id'?: string, 'html'?: string }

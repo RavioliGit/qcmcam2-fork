@@ -77,15 +77,24 @@ header button {
     margin-bottom: 0;
 }
 
+#questions-list .question-commands {
+    font-size: 1rem;
+}
+
+.btn32 {
+    width: 32px;
+    height: auto;
+}
+
 .question {
     aspect-ratio: 4 / 3;
     /* https://chenhuijing.com/blog/math-and-front-end/#%F0%9F%8E%B9 */
     /* à peaufiner */
     /* font-size: calc(22px + (90 - 22)*((100vw - 640px) / (2400 - 640)));*/
-    font-size: calc((100vw - 200px - 1.5rem)* 3.5 / 100);
     border: 1px grey solid;
     margin-bottom: 1em;
     overflow-y: scroll;
+    font-size: 1em;
 }
 #qcm-container {
     position: relative;
@@ -93,10 +102,9 @@ header button {
 }
 #qcm-container .question {
     max-width: 100%;
-    max-height: calc(100vh - 200px);
+    max-height: calc(100vh - 200px - 1.5rem);
     margin: auto;
-    font-size: min(7vw, calc((100vh - 200px) * 3 / 4 / 12));
-    position: absolute;
+    position: relative;
 }
 .question.minus100 {
     margin-top: -100%;
@@ -111,15 +119,16 @@ header button {
     opacity: 1;
 }
 #qcm-container .question.slideout {
-    animation-duration: 1s;
+    /*animation-duration: 1s;
     animation-name: slideout;
     margin-top: 100%;
     z-index: 1;
-    opacity: 0;
+    opacity: 0;*/
+    display: none;
 }
 
-.participant-container {
-    width: 200px;
+#participant-container {
+    height: calc(100vh - 1.5rem);
     overflow-y: scroll;
 }
 @keyframes slidein {
@@ -256,6 +265,26 @@ header button {
     height: 100vh;
     background-color: white;
     z-index: 35;
+    display: grid;
+    grid-template-areas:
+        'commands camera names'
+        'questions questions names';
+    gap: 1.25rem;
+    grid-template-rows: 120px auto;
+    grid-template-columns: auto 360px 200px;
+}
+
+#commands-container {
+    grid-area: commands;
+}
+#camera-container {
+    grid-area: camera;
+}
+#qcm-container {
+    grid-area: questions;
+}
+#participant-container {
+    grid-area: names;
 }
 .height80 {
     height: 120px;

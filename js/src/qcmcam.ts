@@ -34,6 +34,8 @@ if (QCMCamGroups !== undefined) {
   if (loadedQCM !== undefined) qcms = loadedQCM
 }
 
+window.onresize = () => { display.setQuestionFontSize(); display.setQCMQuestionFontSize() }
+
 /**
  * Comportement des boutons de la page d'accueil
  */
