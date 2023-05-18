@@ -3,6 +3,7 @@ import utils from './services/utils.js'
 import type Student from './models/student.js'
 import Group from './models/group.js'
 import Qcm from './models/qcm.js'
+import type QcmList from './models/qcmsList.js'
 import storage from './services/storage.js'
 import katex from '../libs/katex/katex.js'
 
@@ -48,6 +49,14 @@ const display = {
   unActiveGroupList () {
     document.querySelectorAll('#groups-list.menu-list > li > a').forEach(el => { el.classList.remove('is-active') })
   },
+  resetGroupStudentsList () {
+    const div = utils.DOM.getById('students-list')
+    if (div !== null) {
+      div.innerHTML = `<div class="py-6 is-size-3 has-text-grey-light has-text-weight-bold">
+      <i class="ri-arrow-left-s-line"></i> Sélectionner un groupe pour voir/éditer ses éléments
+    </div>`
+    }
+  },
   showGroupStudentsList (id: string, groups: Group[]): void {
     if (id !== undefined) {
       const dom = utils.DOM.getById('students-list')
@@ -59,7 +68,60 @@ const display = {
           dom.innerHTML = ''
           const groupNameH4 = document.createElement('h4')
           groupNameH4.className = 'title has-background-grey-lighter p-3'
-          groupNameH4.innerText = 'Groupe "' + group.name + '"'
+          groupNameH4.innerText = 'Groupe "'
+          const groupNameContent = utils.DOM.create('span', { id: 'group-name-content', text: group.name })
+          groupNameH4.appendChild(groupNameContent)
+          groupNameH4.appendChild(document.createTextNode('"'))
+          const divStudentsGroupCommands = utils.DOM.create('div', { id: 'students-list-commands' })
+          const btnEditGroupName = utils.DOM.createButton({ class: 'button is-info', id: 'btn-edit-group-name', html: '<i class="ri-edit-line"></i>' })
+          divStudentsGroupCommands.appendChild(btnEditGroupName)
+          const btnValidateGroupName = utils.DOM.createButton({ class: 'button is-success is-hidden is-light', id: 'btn-validate-edit-group-name', html: '<i class="ri-checkbox-circle-line"></i>' })
+          divStudentsGroupCommands.appendChild(btnValidateGroupName)
+          const btnCancelGroupName = utils.DOM.createButton({ class: 'button is-danger is-hidden is-light', id: 'btn-cancel-edit-group-name', html: '<i class="ri-close-circle-line"></i>' })
+          divStudentsGroupCommands.appendChild(btnCancelGroupName)
+          const btnDeleteGroup = utils.DOM.createButton({ class: 'button is-danger', id: 'btn-group-delete', html: '<i class="ri-delete-bin-line"></i>' })
+          divStudentsGroupCommands.appendChild(btnDeleteGroup)
+          btnEditGroupName.onclick = () => {
+            btnValidateGroupName.classList.remove('is-hidden')
+            btnCancelGroupName.classList.remove('is-hidden')
+            btnEditGroupName.classList.add('is-hidden')
+            groupNameContent.contentEditable = 'true'
+            groupNameContent.classList.add('editable')
+          }
+          btnValidateGroupName.onclick = () => {
+            btnValidateGroupName.classList.add('is-hidden')
+            btnCancelGroupName.classList.add('is-hidden')
+            btnEditGroupName.classList.remove('is-hidden')
+            groupNameContent.contentEditable = 'false'
+            groupNameContent.classList.remove('editable')
+            group.name = groupNameContent.innerText
+            if (storage.isAvailable()) {
+              storage.set('QCMCamGroups', groups)
+            }
+          }
+          btnCancelGroupName.onclick = () => {
+            btnValidateGroupName.classList.add('is-hidden')
+            btnCancelGroupName.classList.add('is-hidden')
+            btnEditGroupName.classList.remove('is-hidden')
+            groupNameContent.contentEditable = 'false'
+            groupNameContent.classList.remove('editable')
+          }
+          btnDeleteGroup.onclick = () => {
+            if (confirm('Vous êtes sur le point de supprimer le groupe ' + group.name + '\nConfirmez-vous ?')) {
+              for (const [ index, group ] of groups.entries()) {
+                if (group.name === id) {
+                  groups.splice(index, 1)
+                  if (storage.isAvailable()) {
+                    storage.set('QCMCamGroups', groups)
+                  }
+                  this.showGroupList(groups)
+                  this.resetGroupStudentsList()
+                  break
+                }
+              }
+            }
+          }
+          dom.appendChild(divStudentsGroupCommands)
           dom.appendChild(groupNameH4)
         }
         for (let studentId: number = 0, len = students.length; studentId < len; studentId++) {
@@ -185,23 +247,21 @@ const display = {
       }
     }
   },
-  showQCMList (qcms: string[][]): void {
+  showQCMList (qcms: QcmList): void {
     if (qcms === undefined) return
     const dom = utils.DOM.getById('qcm-list')
     if (dom !== null) dom.innerHTML = ''
-    for (const [ index, qcm ] of qcms.entries()) {
+    for (const [ index, qcm ] of qcms.list.entries()) {
       const li = utils.DOM.create('li')
       const anchor = utils.DOM.createAnchor({ text: qcm[1] })
       anchor.dataset.id = qcm[0]
       anchor.onclick = () => {
         storage.set('QCMCamlatestSelectedQCM', qcm[0])
-        utils.DOM.removeClass('qcm-name-commands', 'is-hidden')
         const qcmToLoad = Qcm.load(qcm[0])
         if (qcmToLoad !== undefined) display.showQCMQuestionsList(qcm[1], qcmToLoad)
         else {
           alert('Le QCM n\'est pas disponible dans la base')
-          qcms.splice(index, 1)
-          this.showQCMList(qcms)
+          if (qcms.removeQcmReference(index)) this.showQCMList(qcms)
         }
         this.unActiveQCMList(); anchor.classList.add('is-active')
       }
@@ -221,6 +281,7 @@ const display = {
       questionListName.appendChild(editorQCMName)
       questionListName.appendChild(document.createTextNode('"'))
     }
+    utils.DOM.removeClass('qcm-name-commands', 'is-hidden')
     const dom = utils.DOM.getById('questions-list')
     if (dom !== null) {
       dom.innerHTML = ''
@@ -232,8 +293,17 @@ const display = {
           let timeOutTextSizer: undefined | number
           const questionNumero = utils.DOM.create('h2', { text: 'Question n°' + String(index + 1), class: 'title has-background-grey-light p-2' })
           container.appendChild(questionNumero)
+          const buttonDelete = utils.DOM.createButton({ class: 'button ml-4', html: '<i class="ri-delete-bin-line"></i>' })
+          buttonDelete.onclick = () => {
+            if (confirm('Supprimer la question ' + String(index + 1) + ' ?')) {
+              qcm.removeQuestion(index)
+              qcm.save()
+              this.showQCMQuestionsList(name, qcm)
+            }
+          }
+          questionNumero.appendChild(buttonDelete)
           const questionCommands = utils.DOM.create('div', { class: 'question-commands' })
-          const questionContainer = utils.DOM.create('div', { class: 'question', id: 'questionInList' + String(index) })
+          const questionContainer = utils.DOM.create('div', { class: 'question' + ' ' + question.displayMode, id: 'questionInList' + String(index) })
           if (!isNaN(question.textSize)) questionContainer.style.fontSize = String(question.textSize) + 'em'
           const div = utils.DOM.create('div')
           /* display mode */
@@ -299,7 +369,7 @@ const display = {
             divDropDownActions.classList.toggle('is-active')
             question.displayMode = 'imagesInAnswers'
             questionContainer.classList.remove('imageAbove', 'imageAside')
-            questionContainer.classList.add('imageInAnswers')
+            questionContainer.classList.add('imagesInAnswers')
             qcm.save()
           }
           divDropDownContent.appendChild(buttonImagesInAnswers)
@@ -316,6 +386,10 @@ const display = {
               const answerContent = utils.DOM.create('li', { class: 'answer ' + question.type })
               answerContent.innerHTML = answer.content
               if (answer.isCorrect) answerContent.classList.add('is-correct')
+              answerContent.onchange = () => {
+                answer.content = answerContent.innerHTML
+                qcm.save()
+              }
               answersContainer.appendChild(answerContent)
               this.renderLatex('questions-list-container')
             }
@@ -435,6 +509,10 @@ const display = {
           questionCommands.appendChild(div)
           const questionHeader = utils.DOM.create('header', { class: 'question-content ' + question.type })
           questionHeader.innerHTML = question.content
+          questionHeader.onchange = () => {
+            question.content = questionHeader.innerHTML
+            qcm.save()
+          }
           const answersContainer = utils.DOM.create('ol', { class: 'answers ' + question.type }) as HTMLOListElement
           const answersList = [...question.answers]
           if (question.shuffleMode) utils.array.shuffle(answersList)
@@ -465,6 +543,10 @@ const display = {
                 }
               }
             }
+            answerContent.onchange = () => {
+              answer.content = answerContent.innerHTML
+              qcm.save()
+            }
             answersContainer.appendChild(answerContent)
           }
           questionContainer.appendChild(questionHeader)
@@ -481,11 +563,29 @@ const display = {
           this.showQCMQuestionsList(name, qcm)
         }
         dom.appendChild(divImageInCenter)
+        setTimeout(() => {
+          this.calculateImageSizeInEm('questions-list')
+          this.matkeImageEditable()
+        }, 300)
+        this.setQuestionFontSize()
+        this.renderLatex('questions-list')
       } else dom.appendChild(document.createTextNode('?! Questionnaire non trouvé !?'))
     }
-    this.setQuestionFontSize()
-    setTimeout(() => { this.calculateImageSizeInEm('questions-list') }, 1000)
-    this.renderLatex('questions-list')
+  },
+  emptyQCMQuestionsList (): void {
+    const questionListName = utils.DOM.getById('question-list-name')
+    if (questionListName !== null) {
+      questionListName.innerHTML = ''
+      questionListName.appendChild(document.createTextNode('Sélectionner un QCM...'))
+    }
+    const dom = utils.DOM.getById('questions-list')
+    if (dom !== null) {
+      dom.innerHTML = `<div class="py-6 is-size-3 has-text-grey-light has-text-weight-bold is-flex">
+      <div class="is-flex is-justify-content-center is-flex-direction-column mx-4"><i
+          class="ri-arrow-left-s-line"></i></div>
+      <div>Sélectionner/Créer/Charger un qcm<br> pour voir et éditer ses questions</div>
+    </div>`
+    }
   },
   QCMNameEdit () {
     const editorQCMName = utils.DOM.getById('editor-qcm-name')
@@ -504,7 +604,7 @@ const display = {
       const qcmID = editorQCMName.dataset.id
       editorQCMName.classList.remove('editable')
       editorQCMName.contentEditable = 'false'
-      if (currentQcm !== null && qcmID === currentQcm.id) {
+      if (currentQcm !== undefined && qcmID === currentQcm.id) {
         currentQcm.name = editorQCMName.innerText
         currentQcm.save()
       }
@@ -524,7 +624,22 @@ const display = {
     utils.DOM.addClass('btn-validate-edit-qcm-name', 'is-hidden')
     utils.DOM.addClass('btn-cancel-edit-qcm-name', 'is-hidden')
   },
-  showQCMCamOptions (groups: Group[], qcms: string[][]): void {
+  QCMDelete (qcms: QcmList) {
+    if (confirm('Vous êtes sur le point de supprimer le QCM.\nConfirmer ?')) {
+      const editorQCMName = utils.DOM.getById('editor-qcm-name')
+      if (editorQCMName !== null) {
+        const qcmID = editorQCMName.dataset.id
+        if (currentQcm !== undefined && qcmID === currentQcm.id) {
+          if (qcms.deleteQcmById(qcmID)) {
+            this.showQCMList(qcms)
+            this.emptyQCMQuestionsList()
+            qcms.save()
+          }
+        }
+      }
+    }
+  },
+  showQCMCamOptions (groups: Group[], qcms: QcmList): void {
     document.querySelectorAll('.tab').forEach(el => {
       el.classList.add('is-hidden')
     })
@@ -543,7 +658,7 @@ const display = {
         option.onclick = () => { storage.set('QCMCamlatestSelectedGroup', group.name) }
         selectGroup.appendChild(option)
       }
-      for (const qcm of qcms) {
+      for (const qcm of qcms.list) {
         const option = utils.DOM.createOption({ value: qcm[0], text: qcm[1] })
         if (latestSelectedQCM === qcm[0]) option.selected = true
         option.onclick = () => { storage.set('QCMCamlatestSelectedQCM', qcm[0]) }
@@ -590,7 +705,6 @@ const display = {
       }
       this.renderLatex('qcm-container')
       this.setQCMQuestionFontSize()
-      setTimeout(() => { this.calculateImageSizeInEm('qcm-container') }, 1000)
     }
     if (group !== undefined && groupContainer !== null) {
       groupContainer.innerHTML = ''
@@ -693,7 +807,9 @@ const display = {
     const questionsContainer = document.querySelector('#questions-list > .container') as HTMLElement
     if (questionsContainer !== null) {
       const width = questionsContainer.getBoundingClientRect().width
-      questionsContainer.style.fontSize = String(width / textToQuestionWidthFactor) + 'px'
+      const pixelSize = width / textToQuestionWidthFactor
+      questionsContainer.style.fontSize = String(pixelSize) + 'px'
+      utils.image.defaultPixelSize = pixelSize
     }
   },
   setQCMQuestionFontSize (): void {
@@ -704,16 +820,44 @@ const display = {
       questionsContainer.style.fontSize = String(width / textToQuestionWidthFactor) + 'px'
     }
   },
-  calculateImageSizeInEm (elementTargetId: string): void {
+  calculateImageSizeInEm (elementTargetId: string): boolean {
+    let imageResized = false
     document.querySelectorAll('#' + elementTargetId + ' .question img').forEach(image => {
       if ((image as HTMLImageElement).style.width === '') {
         const size = utils.DOM.px2em(image as HTMLImageElement)
         if (size !== false) {
           (image as HTMLImageElement).style.width = size;
           (image as HTMLImageElement).style.height = 'auto'
+          image.dispatchEvent(new Event('change', { bubbles: true }))
+          imageResized = true
         }
       }
     })
+    return imageResized
+  },
+  matkeImageEditable (): void {
+    const images = document.querySelectorAll<HTMLImageElement>('#qm-qcm .question img')
+    for (const image of images) {
+      image.onmousedown = (e) => {
+        e.preventDefault()
+        utils.image.startResize(e, image)
+      }
+      image.onmousemove = (e) => {
+        e.preventDefault()
+        const size = utils.image.resize(e)
+        if (size !== undefined) image.style.width = size
+      }
+      image.onmouseup = (e) => {
+        if (Math.abs(parseFloat(image.style.width) - utils.image.stopResize(e)) > 0.1) {
+          image.dispatchEvent(new Event('change', { bubbles: true }))
+        }
+      }
+      image.onmouseout = (e) => {
+        if (Math.abs(parseFloat(image.style.width) - utils.image.stopResize(e)) > 0.1) {
+          image.dispatchEvent(new Event('change', { bubbles: true }))
+        }
+      }
+    }
   }
   /* ,
   peerConnected: function () {

@@ -6,6 +6,42 @@ const utils = {
       return str.replace(/&gt;/g, '>')
     }
   },
+  image: {
+    isResizing: false,
+    startX: 0,
+    startWidth: 0,
+    defaultPixelSize: 0,
+    toSmallSize (image: HTMLImageElement): void {
+      if (image.dataset.small === undefined) {
+        const canvas = document.createElement('canvas')
+        const ctx = canvas.getContext('2d')
+        canvas.width = image.naturalWidth / 10
+        canvas.height = image.naturalHeight / 10
+        if (ctx !== null) {
+          ctx.drawImage(image,
+            0, 0, image.width, image.height,
+            0, 0, canvas.width, canvas.height
+          )
+          image.src = canvas.toDataURL()
+          image.dataset.small = '1'
+        }
+      }
+    },
+    startResize (event: MouseEvent, image: HTMLImageElement): void {
+      this.isResizing = true
+      this.startX = event.clientX
+      this.startWidth = parseFloat(image.style.width)
+    },
+    resize (event: MouseEvent): string | undefined {
+      if (!this.isResizing) return
+      const newWidth = this.startWidth * this.defaultPixelSize + (event.clientX - this.startX)
+      return String(newWidth / this.defaultPixelSize) + 'em'
+    },
+    stopResize (event: Event): number {
+      this.isResizing = false
+      return this.startWidth
+    }
+  },
   array: {
     shuffle (array: any[]): void {
       for (let i = array.length - 1; i > 0; i--) {

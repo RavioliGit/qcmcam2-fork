@@ -26,6 +26,9 @@ header button {
 #students-list .student {
     width: 100%;
 }
+#students-list-commands button {
+    margin-right: 0.3em;
+}
 #groups-commands button {
     font-size: 1.5em;
 }
@@ -42,13 +45,13 @@ header button {
     border-radius: 0.5em;
 }
 
-#qcm-name-commands {
+#qcm-name-commands, #students-list-commands {
     float: right;
     padding-top: 0.75rem;
 }
 .editable {
-    background-color: cornflowerblue;
     color:darkblue;
+    border: 1px solid cornflowerblue;
 }
 
 .showCorrectAnswers .is-correct {
@@ -84,6 +87,7 @@ header button {
 .btn32 {
     width: 32px;
     height: auto;
+    vertical-align: middle;
 }
 
 .question {
@@ -173,7 +177,7 @@ header button {
     margin-top: 0.5em;
 }
 
-.question.imageAbove .answers, .question.imageInAnswers .answers {
+.question.imageAbove .answers, .question.imagesInAnswers .answers {
     display: grid;
     grid-template-columns: 45% 45%;
     column-gap: 5%;
@@ -184,14 +188,14 @@ header button {
     margin-top: 0.6em;
 }
 
-.question.imageAbove .answer, .question.imageInAnswers .answer {
+.question.imageAbove .answer, .question.imagesInAnswers .answer {
     box-sizing: border-box;
     text-align: center;
     padding: 0.2em;
     position: relative;
 }
 
-.question.imageInAnswers .answer imageAbove {
+.question.imagesInAnswers .answer imageAbove {
     width: 100%;
     height: auto;
 }
@@ -210,7 +214,7 @@ header button {
     border-radius: 1em;
 }
 
-.question.imageInAnswers .answer::before {
+.question.imagesInAnswers .answer::before {
     display: flex;
     height: 100%;
     align-items: center;
@@ -225,7 +229,7 @@ header button {
 }
 
 .showCorrectAnswers .question.imageAbove .answer.is-correct::before,
-.showCorrectAnswers .question.imageInAnswers .answer.is-correct::before {
+.showCorrectAnswers .question.imagesInAnswers .answer.is-correct::before {
     border-radius:0;
     border:0.12em solid greenyellow;
     background-color: green;
@@ -241,7 +245,10 @@ header button {
     flex-direction: row;
 }
 
-
+#qm-qcm .question img:hover {
+    outline: red 1.5px solid;
+    cursor: nwse-resize;
+}
 
 .question.colored .answer:nth-child(1){
     background-color: rgb(168, 249, 249);

@@ -3,7 +3,7 @@ import { storage } from './services/storage.js'
 import utils from './services/utils.js'
 import Group from './models/group.js'
 import language from './services/language.js'
-import Qcm from './models/qcm.js'
+import QcmsList from './models/qcmsList.js'
 
 /* TODO :
   [] gérer les boutons d'édition d'un participant
@@ -23,15 +23,15 @@ import Qcm from './models/qcm.js'
 language.getNavigatorLanguage()
 
 let groups: Group[] = []
-let qcms: string[][] = []
+const qcms = new QcmsList()
 
 const QCMCamGroups = storage.get('QCMCamGroups') as Group[]
 if (QCMCamGroups !== undefined) {
   groups = Group.remake(QCMCamGroups)
 }
 {
-  const loadedQCM = storage.get('QCMCamQcms') as string[][]
-  if (loadedQCM !== undefined) qcms = loadedQCM
+  const loadedQCM = storage.get('QCMCamQcms') as QcmsList
+  if (loadedQCM !== undefined) qcms.list = QcmsList.remake(loadedQCM)
 }
 
 window.onresize = () => { display.setQuestionFontSize(); display.setQCMQuestionFontSize() }
@@ -60,7 +60,7 @@ utils.DOM.addAction('newuserToCreate', 'click', () => { display.showTab('qm-newu
 utils.DOM.addAction('btn-open-start-qcm', 'click', () => { display.showQCMCamOptions(groups, qcms) })
 utils.DOM.addAction('close-show', 'click', () => { display.hideQCMCamOptions() })
 const importQCMFile = document.getElementById('import-qcm-file')
-if (importQCMFile !== null) importQCMFile.onchange = (event) => { openFileQCM(event) }
+if (importQCMFile !== null) importQCMFile.onchange = (event) => { openQCMFile(qcms, event) }
 const switchShowCorrectAnswers = utils.DOM.getById('switchShowCorrectAnswers') as HTMLInputElement
 if (switchShowCorrectAnswers !== null) {
   switchShowCorrectAnswers.checked = false
@@ -74,9 +74,9 @@ if (switchIsQCMColored !== null) {
   }
 }
 utils.DOM.addAction('btn-edit-qcm-name', 'click', display.QCMNameEdit)
-
 utils.DOM.addAction('btn-validate-edit-qcm-name', 'click', display.QCMValidateNameEdit)
 utils.DOM.addAction('btn-cancel-edit-qcm-name', 'click', display.QCMCancelNameEdit)
+utils.DOM.addAction('btn-qcm-delete', 'click', () => { display.QCMDelete(qcms) })
 
 const importGroupFile = document.getElementById('import-groups-file')
 if (importGroupFile !== null) importGroupFile.onchange = (event) => { openFileGroups(event) }
@@ -91,34 +91,6 @@ utils.DOM.addAction('btn-start-qcm', 'click', () => { display.startQCM(groups) }
 utils.DOM.addAction('btn-slide-next', 'click', () => { display.nextQuestion() })
 utils.DOM.addAction('btn-slide-goodAnswer', 'click', () => { display.showGoodAnswer() })
 
-function openFileQCM (event: Event): void {
-  // le fichier est un txt avec lignes au format Numero\tNom[\tclasse] ou Nom seul
-  if (event.target !== null) {
-    const input = event.target as unknown as HTMLInputElement
-    const reader = new FileReader()
-    reader.onload = function () {
-      if (typeof reader.result === 'string') {
-        if (input.files !== null) {
-          const result = Qcm.import(reader.result, input.files[0].name)
-          if (result !== undefined) {
-            result.save()
-            qcms.push([ result.id, result.name ])
-            display.showQCMList(qcms)
-            display.showQCMQuestionsList(result.name, result)
-            if (storage.isAvailable()) {
-              storage.set('QCMCamQcms', qcms)
-            }
-          }
-        }
-      }
-      display.hideModal(document.getElementById('qm-import-qcm') as Element)
-    }
-    if (input.files !== null) {
-      const file = input.files[0]
-      reader.readAsText(file)
-    }
-  }
-}
 function openFileGroups (event: Event): void {
   // le fichier est un txt avec lignes au format Numero\tNom[\tclasse] ou Nom seul
   if (event.target !== null) {
@@ -143,6 +115,38 @@ function openFileGroups (event: Event): void {
         }
       }
       display.hideModal(document.getElementById('qm-import-groups') as Element)
+    }
+    if (input.files !== null) {
+      const file = input.files[0]
+      reader.readAsText(file)
+    }
+  }
+}
+function openQCMFile (qcms: QcmsList, event: Event): void {
+  if (event.target !== null) {
+    const importModalFoot = document.querySelector('#qcm-import-qcm .has-text-danger')
+    const input = event.target as unknown as HTMLInputElement
+    const reader = new FileReader()
+    reader.onload = function () {
+      if (typeof reader.result === 'string') {
+        if (input.files !== null) {
+          const qcm = qcms.importQcm(reader.result, input.files[0].name)
+          if (qcm !== undefined) {
+            display.showQCMList(qcms)
+            display.showQCMQuestionsList(qcm.name, qcm)
+            qcms.save()
+            utils.DOM.removeClass('qm-import-qcm', 'is-active')
+          } else if (importModalFoot !== null) {
+            (importModalFoot as HTMLElement).innerText = 'Erreur de format de fichier'
+          }
+        }
+      }
+    }
+    reader.onerror = function () {
+      if (importModalFoot !== null) {
+        (importModalFoot as HTMLElement).innerText = 'Erreur de chargement'
+      }
+      return false
     }
     if (input.files !== null) {
       const file = input.files[0]

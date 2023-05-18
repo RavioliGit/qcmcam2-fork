@@ -16,12 +16,18 @@ export default class Qcm {
   private _type: qcmType
   private _questions: Question[]
   private readonly _id: string
+  private _coloredAnswers: boolean
+  private _colors: string[]
+  private _vignette: string
 
   constructor (name: string, type: qcmType, id?: string) {
     this._name = name
     this._type = type
     this._id = id === undefined ? uuidv4() : id
     this._questions = []
+    this._coloredAnswers = false
+    this._colors = [ '', '', '', '' ]
+    this._vignette = ''
   }
 
   addQuestion (question: Question): void {
@@ -102,35 +108,40 @@ export default class Qcm {
 
   static import (textContent: string, filename: string | undefined): Qcm | undefined {
     if (textContent === '') return undefined
-    const json = JSON.parse(textContent)
-    if (json !== null) {
-      if (json.name !== undefined) { // qcm v2 found
-
-      } else if (json[0] !== undefined && filename !== undefined) { // qcm v1 found
-        let count = 0
-        const qcm = new Qcm(filename.split('.').slice(0, -1).join('.'), 'qcmcam2')
-        while (json[count] !== undefined) {
-          const question = Question.importQcmV1(json[count])
-          if (question !== undefined) qcm.addQuestion(question)
-          count++
+    try {
+      const json = JSON.parse(textContent)
+      if (json !== null) {
+        if (json._type === 'qcmcam2') { // qcm v2 found
+          return Qcm.remake(json)
+        } else if (json[0] !== undefined && filename !== undefined) { // qcm v1 found
+          let count = 0
+          const qcm = new Qcm(filename.split('.').slice(0, -1).join('.'), 'qcmcam2')
+          while (json[count] !== undefined) {
+            const question = Question.importQcmV1(json[count])
+            if (question !== undefined) qcm.addQuestion(question)
+            count++
+          }
+          return qcm
         }
-        return qcm
-      }
-    } else return undefined
+      } else return undefined
+    } catch (e) {
+      alert('Fichier non pris en charge')
+      console.log('Parsing error', e)
+      return undefined
+    }
   }
 
   static remake (qcm: Qcm): Qcm {
     const newQcm = new Qcm(qcm._name, qcm._type, qcm._id)
+    newQcm.coloredAnswers = qcm._coloredAnswers
+    newQcm.colors = qcm._colors
+    newQcm.vignette = qcm._vignette
     newQcm.questions = Question.remake(qcm._questions)
     return newQcm
   }
 
   export (): string {
-    const questions = []
-    for (const question of this._questions) {
-      questions.push(question.export())
-    }
-    return JSON.stringify({ id: this._id, name: this._name, type: this._type, questions })
+    return JSON.stringify(this)
   }
 
   get name (): string {
@@ -159,5 +170,29 @@ export default class Qcm {
 
   set questions (questions: Question[]) {
     this._questions = questions
+  }
+
+  get coloredAnswers (): boolean {
+    return this._coloredAnswers
+  }
+
+  set coloredAnswers (truefalse: boolean) {
+    this._coloredAnswers = truefalse
+  }
+
+  get colors (): string[] {
+    return this._colors
+  }
+
+  set colors (arrayOfFourColors: string[]) {
+    this._colors = arrayOfFourColors
+  }
+
+  get vignette (): string {
+    return this._vignette
+  }
+
+  set vignette (base64Image: string) {
+    this._vignette = base64Image
   }
 }
