@@ -40,6 +40,45 @@ const utils = {
     stopResize (event: Event): number {
       this.isResizing = false
       return this.startWidth
+    },
+    calculateSizeInEm (elementTargetId: string): boolean {
+      let imageResized = false
+      document.querySelectorAll('#' + elementTargetId + ' .question img').forEach(image => {
+        if ((image as HTMLImageElement).style.width === '') {
+          const size = utils.DOM.px2em(image as HTMLImageElement)
+          if (size !== false) {
+            (image as HTMLImageElement).style.width = size;
+            (image as HTMLImageElement).style.height = 'auto'
+            image.dispatchEvent(new Event('change', { bubbles: true }))
+            imageResized = true
+          }
+        }
+      })
+      return imageResized
+    },
+    makeEditable (targetElementId: string): void {
+      const images = document.querySelectorAll<HTMLImageElement>('#' + targetElementId + ' .question img')
+      for (const image of images) {
+        image.onmousedown = (e) => {
+          e.preventDefault()
+          utils.image.startResize(e, image)
+        }
+        image.onmousemove = (e) => {
+          e.preventDefault()
+          const size = utils.image.resize(e)
+          if (size !== undefined) image.style.width = size
+        }
+        image.onmouseup = (e) => {
+          if (Math.abs(parseFloat(image.style.width) - utils.image.stopResize(e)) > 0.1) {
+            image.dispatchEvent(new Event('change', { bubbles: true }))
+          }
+        }
+        image.onmouseout = (e) => {
+          if (Math.abs(parseFloat(image.style.width) - utils.image.stopResize(e)) > 0.1) {
+            image.dispatchEvent(new Event('change', { bubbles: true }))
+          }
+        }
+      }
     }
   },
   array: {
@@ -236,6 +275,6 @@ interface createAnchorOptions extends createElementOptions { 'href'?: string }
 interface createInputOptions extends createElementOptions { 'value'?: string, 'id'?: string, 'type': string, 'name'?: string }
 interface createButtonOptions extends createElementOptions { 'value'?: string, 'id'?: string, 'html'?: string }
 interface createIframeOptions extends createElementOptions { 'src': string, 'height'?: number, 'width'?: number }
-type createElementType = 'div' | 'span' | 'i' | 'h1' | 'h2' | 'h3' | 'h4' | 'h5' | 'header' | 'ul' | 'ol' | 'li' | 'article' | 'select' | 'label'
+type createElementType = 'div' | 'span' | 'i' | 'h1' | 'h2' | 'h3' | 'h4' | 'h5' | 'header' | 'ul' | 'ol' | 'li' | 'article' | 'select' | 'label' | 'p' | 'footer'
 type createElementReturned = HTMLElement
 type domActionType = 'click' | 'input' | 'mouseover' | 'mouseout'

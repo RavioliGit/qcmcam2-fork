@@ -4,6 +4,7 @@ import type Student from './models/student.js'
 import Group from './models/group.js'
 import Qcm from './models/qcm.js'
 import type QcmList from './models/qcmsList.js'
+import type Question from './models/question.js'
 import storage from './services/storage.js'
 import katex from '../libs/katex/katex.js'
 
@@ -249,9 +250,11 @@ const display = {
   },
   showQCMList (qcms: QcmList): void {
     if (qcms === undefined) return
-    const dom = utils.DOM.getById('qcm-list')
-    if (dom !== null) dom.innerHTML = ''
-    for (const [ index, qcm ] of qcms.list.entries()) {
+    const dom = utils.DOM.getById('section-qcms-0')
+    if (dom !== null) {
+      dom.innerHTML = ''
+      for (const [ index, qcm ] of qcms.list.entries()) {
+      /*
       const li = utils.DOM.create('li')
       const anchor = utils.DOM.createAnchor({ text: qcm[1] })
       anchor.dataset.id = qcm[0]
@@ -265,14 +268,18 @@ const display = {
         }
         this.unActiveQCMList(); anchor.classList.add('is-active')
       }
-      li.appendChild(anchor)
-      if (dom !== null) dom.appendChild(li)
+      li.appendChild(anchor)*/
+        dom.appendChild(this.createQcmCard(qcms, index, qcm))
+      }
     }
+    this.setQCMCardsFontSize()
   },
   unActiveQCMList () {
     document.querySelectorAll('#qcm-list.menu-list > li > a').forEach(el => { el.classList.remove('is-active') })
   },
-  showQCMQuestionsList (name: string, qcm: Qcm | undefined): void {
+  showQCMQuestionsList (name: string, qcm: Qcm | undefined, qcms: QcmList): void {
+    utils.DOM.addClass('qm-qcm', 'is-hidden')
+    utils.DOM.removeClass('qm-qcm-editor', 'is-hidden')
     const editorQCMName = utils.DOM.create('span', { id: 'editor-qcm-name', text: name })
     const questionListName = utils.DOM.getById('question-list-name')
     if (questionListName !== null) {
@@ -291,6 +298,7 @@ const display = {
         const container = utils.DOM.create('div', { class: 'container' })
         for (const [ index, question ] of qcm.questions.entries()) {
           let timeOutTextSizer: undefined | number
+          const qcmId = qcms.getQcmIndex(qcm.id)
           const questionNumero = utils.DOM.create('h2', { text: 'Question n°' + String(index + 1), class: 'title has-background-grey-light p-2' })
           container.appendChild(questionNumero)
           const buttonDelete = utils.DOM.createButton({ class: 'button ml-4', html: '<i class="ri-delete-bin-line"></i>' })
@@ -298,7 +306,11 @@ const display = {
             if (confirm('Supprimer la question ' + String(index + 1) + ' ?')) {
               qcm.removeQuestion(index)
               qcm.save()
-              this.showQCMQuestionsList(name, qcm)
+              if (index === 0 && qcmId !== undefined) {
+                qcms.list[qcmId][2] = qcm.questions[0]
+                qcms.save()
+              }
+              this.showQCMQuestionsList(name, qcm, qcms)
             }
           }
           questionNumero.appendChild(buttonDelete)
@@ -337,6 +349,10 @@ const display = {
             question.displayMode = 'classic'
             questionContainer.classList.remove('imageAbove', 'imageAside', 'imageInAnswers')
             qcm.save()
+            if (index === 0 && qcmId !== undefined) {
+              qcms.list[qcmId][2] = qcm.questions[0]
+              qcms.save()
+            }
           }
           divDropDownContent.appendChild(buttonDisplayClassic)
           const buttonImage = utils.DOM.createAnchor({ class: 'dropdown-item' })
@@ -348,6 +364,10 @@ const display = {
             questionContainer.classList.remove('imageAside', 'imageInAnswers')
             questionContainer.classList.add('imageAbove')
             qcm.save()
+            if (index === 0 && qcmId !== undefined) {
+              qcms.list[qcmId][2] = qcm.questions[0]
+              qcms.save()
+            }
           }
           divDropDownContent.appendChild(buttonImage)
           const buttonImageAside = utils.DOM.createAnchor({ class: 'dropdown-item' })
@@ -359,6 +379,10 @@ const display = {
             questionContainer.classList.remove('imageAbove', 'imagesInAnswers')
             questionContainer.classList.add('imageAside')
             qcm.save()
+            if (index === 0 && qcmId !== undefined) {
+              qcms.list[qcmId][2] = qcm.questions[0]
+              qcms.save()
+            }
           }
           divDropDownContent.appendChild(buttonImageAside)
           const buttonImagesInAnswers = utils.DOM.createAnchor({ class: 'dropdown-item' })
@@ -371,6 +395,10 @@ const display = {
             questionContainer.classList.remove('imageAbove', 'imageAside')
             questionContainer.classList.add('imagesInAnswers')
             qcm.save()
+            if (index === 0 && qcmId !== undefined) {
+              qcms.list[qcmId][2] = qcm.questions[0]
+              qcms.save()
+            }
           }
           divDropDownContent.appendChild(buttonImagesInAnswers)
           /* shuffle mode */
@@ -416,7 +444,13 @@ const display = {
             if (timeOutTextSizer !== undefined) {
               timeOutTextSizer = undefined
             }
-            timeOutTextSizer = setTimeout(() => { qcm.save() }, 3000)
+            timeOutTextSizer = setTimeout(() => {
+              qcm.save()
+              if (index === 0 && qcmId !== undefined) {
+                qcms.list[qcmId][2] = qcm.questions[0]
+                qcms.save()
+              }
+            }, 3000)
           }
           const zoom1 = utils.DOM.createButton({ text: ':', class: 'button is-white' })
           zoom1.onclick = () => {
@@ -425,7 +459,13 @@ const display = {
             if (timeOutTextSizer !== undefined) {
               timeOutTextSizer = undefined
             }
-            timeOutTextSizer = setTimeout(() => { qcm.save() }, 3000)
+            timeOutTextSizer = setTimeout(() => {
+              qcm.save()
+              if (index === 0 && qcmId !== undefined) {
+                qcms.list[qcmId][2] = qcm.questions[0]
+                qcms.save()
+              }
+            }, 3000)
           }
           const zoomOut = utils.DOM.createImage({ src: 'images/zoom-out-line.svg', class: 'btn32 pointer' })
           zoomOut.onclick = () => {
@@ -434,7 +474,13 @@ const display = {
             if (timeOutTextSizer !== undefined) {
               timeOutTextSizer = undefined
             }
-            timeOutTextSizer = setTimeout(() => { qcm.save() }, 3000)
+            timeOutTextSizer = setTimeout(() => {
+              qcm.save()
+              if (index === 0 && qcmId !== undefined) {
+                qcms.list[qcmId][2] = qcm.questions[0]
+                qcms.save()
+              }
+            }, 3000)
           }
           div.appendChild(zoomOut)
           div.appendChild(zoom1)
@@ -470,7 +516,11 @@ const display = {
             buttonMoveToTop.onclick = () => {
               qcm.moveQuestionOnTop(questionId)
               qcm.save()
-              this.showQCMQuestionsList(name, qcm)
+              if (qcmId !== undefined) {
+                qcms.list[qcmId][2] = qcm.questions[0]
+                qcms.save()
+              }
+              this.showQCMQuestionsList(name, qcm, qcms)
             }
             divDropDownContent2.appendChild(buttonMoveToTop)
             const buttonMoveUp = utils.DOM.createAnchor({ class: 'dropdown-item' })
@@ -480,7 +530,11 @@ const display = {
             buttonMoveUp.onclick = () => {
               qcm.moveQuestionUp(questionId)
               qcm.save()
-              this.showQCMQuestionsList(name, qcm)
+              if (index === 1 && qcmId !== undefined) {
+                qcms.list[qcmId][2] = qcm.questions[0]
+                qcms.save()
+              }
+              this.showQCMQuestionsList(name, qcm, qcms)
             }
             divDropDownContent2.appendChild(buttonMoveUp)
           }
@@ -492,7 +546,11 @@ const display = {
             buttonMoveDown.onclick = () => {
               qcm.moveQuestionDown(questionId)
               qcm.save()
-              this.showQCMQuestionsList(name, qcm)
+              if (index === 0 && qcmId !== undefined) {
+                qcms.list[qcmId][2] = qcm.questions[0]
+                qcms.save()
+              }
+              this.showQCMQuestionsList(name, qcm, qcms)
             }
             divDropDownContent2.appendChild(buttonMoveDown)
             const buttonMoveToBottom = utils.DOM.createAnchor({ class: 'dropdown-item' })
@@ -502,7 +560,11 @@ const display = {
             buttonMoveToBottom.onclick = () => {
               qcm.moveQuestionToBottom(questionId)
               qcm.save()
-              this.showQCMQuestionsList(name, qcm)
+              if (index === 0 && qcmId !== undefined) {
+                qcms.list[qcmId][2] = qcm.questions[0]
+                qcms.save()
+              }
+              this.showQCMQuestionsList(name, qcm, qcms)
             }
             divDropDownContent2.appendChild(buttonMoveToBottom)
           }
@@ -511,6 +573,10 @@ const display = {
           questionHeader.innerHTML = question.content
           questionHeader.onchange = () => {
             question.content = questionHeader.innerHTML
+            if (index === 0 && qcmId !== undefined) {
+              qcms.list[qcmId][2] = qcm.questions[0]
+              qcms.save()
+            }
             qcm.save()
           }
           const answersContainer = utils.DOM.create('ol', { class: 'answers ' + question.type }) as HTMLOListElement
@@ -540,12 +606,20 @@ const display = {
                   if (answer.isCorrect) answerContent.classList.add('is-correct')
                   else answerContent.classList.remove('is-correct')
                   qcm.save()
+                  if (index === 0 && qcmId !== undefined) {
+                    qcms.list[qcmId][2] = qcm.questions[0]
+                    qcms.save()
+                  }
                 }
               }
             }
             answerContent.onchange = () => {
               answer.content = answerContent.innerHTML
               qcm.save()
+              if (index === 0 && qcmId !== undefined) {
+                qcms.list[qcmId][2] = qcm.questions[0]
+                qcms.save()
+              }
             }
             answersContainer.appendChild(answerContent)
           }
@@ -560,12 +634,12 @@ const display = {
         divImageInCenter.appendChild(imagePlus)
         divImageInCenter.onclick = () => {
           qcm.createQuestion('Nouvelle question')
-          this.showQCMQuestionsList(name, qcm)
+          this.showQCMQuestionsList(name, qcm, qcms)
         }
         dom.appendChild(divImageInCenter)
         setTimeout(() => {
-          this.calculateImageSizeInEm('questions-list')
-          this.matkeImageEditable()
+          utils.image.calculateSizeInEm('questions-list')
+          utils.image.makeEditable('qm-qcm-editor')
         }, 300)
         this.setQuestionFontSize()
         this.renderLatex('questions-list')
@@ -820,44 +894,95 @@ const display = {
       questionsContainer.style.fontSize = String(width / textToQuestionWidthFactor) + 'px'
     }
   },
-  calculateImageSizeInEm (elementTargetId: string): boolean {
-    let imageResized = false
-    document.querySelectorAll('#' + elementTargetId + ' .question img').forEach(image => {
-      if ((image as HTMLImageElement).style.width === '') {
-        const size = utils.DOM.px2em(image as HTMLImageElement)
-        if (size !== false) {
-          (image as HTMLImageElement).style.width = size;
-          (image as HTMLImageElement).style.height = 'auto'
-          image.dispatchEvent(new Event('change', { bubbles: true }))
-          imageResized = true
-        }
-      }
-    })
-    return imageResized
+  setQCMCardsFontSize (): void {
+    const questionsContainer = document.querySelectorAll<HTMLElement>('#qcms-list .question-container')
+    for (const questionContainer of questionsContainer) {
+      const width = questionContainer.getBoundingClientRect().width
+      const pixelSize = width / textToQuestionWidthFactor
+      questionContainer.style.fontSize = String(pixelSize) + 'px'
+      utils.image.defaultPixelSize = pixelSize
+    }
   },
-  matkeImageEditable (): void {
-    const images = document.querySelectorAll<HTMLImageElement>('#qm-qcm .question img')
-    for (const image of images) {
-      image.onmousedown = (e) => {
-        e.preventDefault()
-        utils.image.startResize(e, image)
-      }
-      image.onmousemove = (e) => {
-        e.preventDefault()
-        const size = utils.image.resize(e)
-        if (size !== undefined) image.style.width = size
-      }
-      image.onmouseup = (e) => {
-        if (Math.abs(parseFloat(image.style.width) - utils.image.stopResize(e)) > 0.1) {
-          image.dispatchEvent(new Event('change', { bubbles: true }))
-        }
-      }
-      image.onmouseout = (e) => {
-        if (Math.abs(parseFloat(image.style.width) - utils.image.stopResize(e)) > 0.1) {
-          image.dispatchEvent(new Event('change', { bubbles: true }))
-        }
+  createQcmCard (qcms: QcmList, index: number, qcmEntry: [string, string, Question]) {
+    const id = qcmEntry[0]
+    const title = qcmEntry[1]
+    const question = qcmEntry[2]
+    const article = utils.DOM.create('article', { class: 'card m-4' })
+    const divContent = utils.DOM.create('div', { class: 'card-content p-4' })
+    const divQuestionContainer = utils.DOM.create('div', { class: 'question-container' })
+    divContent.appendChild(divQuestionContainer)
+    const divQuestion = utils.DOM.create('div', { class: 'question' })
+    if (!isNaN(question.textSize)) divQuestion.style.fontSize = String(question.textSize) + 'em'
+    if (question.displayMode !== 'classic') divQuestion.classList.add(question.displayMode)
+    const questionHeader = utils.DOM.create('header', { class: 'question-content ' + question.type })
+    questionHeader.innerHTML = question.content
+    const answersContainer = utils.DOM.create('ol', { class: 'answers ' + question.type }) as HTMLOListElement
+    const answersList = [...question.answers]
+    if (question.shuffleMode) utils.array.shuffle(answersList)
+    for (const answer of answersList) {
+      const answerContent = utils.DOM.create('li', { class: 'answer ' + question.type })
+      answerContent.innerHTML = answer.content
+      if (answer.isCorrect) { answerContent.classList.add('is-correct') }
+      answersContainer.appendChild(answerContent)
+    }
+    divQuestion.appendChild(questionHeader)
+    divQuestion.appendChild(answersContainer)
+    divQuestionContainer.appendChild(divQuestion)
+    article.appendChild(divContent)
+    const divMedia = utils.DOM.create('div', { class: 'media mb-4' })
+    const divMediaLeft = utils.DOM.create('div', { class: 'media-left' })
+    const iconMedia = utils.DOM.create('i', { class: 'ri-file-line title is-3' })
+    divMediaLeft.appendChild(iconMedia)
+    divMedia.appendChild(divMediaLeft)
+    const divMediaContent = utils.DOM.create('div', { class: 'media-content' })
+    const paragraphTitle = utils.DOM.create('p', { class: 'title', text: title })
+    divMediaContent.appendChild(paragraphTitle)
+    const paragraphSubtitle = utils.DOM.create('p', { class: 'subtitle', text: 'mots clé' })
+    divMediaContent.appendChild(paragraphSubtitle)
+    divMedia.appendChild(divMediaContent)
+    article.appendChild(divMedia)
+    const footer = utils.DOM.create('footer', { class: 'card-footer' })
+    const footerEdit = utils.DOM.createAnchor({ class: 'card-footer-item' })
+    footerEdit.innerHTML = '<i class="ri-edit-line"></i>'
+    footerEdit.onclick = () => {
+      const qcmToLoad = Qcm.load(id)
+      storage.set('QCMCamlatestSelectedQCM', id)
+      if (qcmToLoad !== undefined) display.showQCMQuestionsList(title, qcmToLoad, qcms)
+      else {
+        alert('Le QCM n\'est pas disponible dans la base')
+        if (qcms.removeQcmReference(index)) this.showQCMList(qcms)
       }
     }
+    footer.appendChild(footerEdit)
+    const footerCopy = utils.DOM.createAnchor({ class: 'card-footer-item' })
+    footerCopy.innerHTML = '<i class="ri-file-copy-line"></i>'
+    footerCopy.onclick = () => {
+      const qcm = Qcm.load(id)
+      if (qcm !== undefined) {
+        const newQcm = qcm.copy()
+        newQcm.save()
+        qcms.list.push([ newQcm.id, newQcm.name, newQcm.questions[0] ])
+        qcms.save()
+        this.showQCMList(qcms)
+      }
+    }
+    footer.appendChild(footerCopy)
+    const footerDownload = utils.DOM.createAnchor({ class: 'card-footer-item' })
+    footerDownload.innerHTML = '<i class="ri-file-download-line"></i>'
+    /* TODO */
+    footer.appendChild(footerDownload)
+    const footerDelete = utils.DOM.createAnchor({ class: 'card-footer-item' })
+    footerDelete.innerHTML = '<i class="ri-delete-bin-line"></i>'
+    footerDelete.onclick = () => {
+      if (confirm('Vous allez supprimer le qcm \n' + title + '\nConfirmez-vous ?')) {
+        qcms.deleteQcmById(id)
+        qcms.save()
+        this.showQCMList(qcms)
+      }
+    }
+    footer.appendChild(footerDelete)
+    article.appendChild(footer)
+    return article
   }
   /* ,
   peerConnected: function () {

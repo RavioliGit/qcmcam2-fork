@@ -245,9 +245,18 @@ header button {
     flex-direction: row;
 }
 
-#qm-qcm .question img:hover {
+#qm-qcm-editor .question img:hover {
     outline: red 1.5px solid;
-    cursor: nwse-resize;
+    cursor: ew-resize;
+}
+
+#qcms-list section > article {
+    width: 260px;
+    display: inline-block;
+    vertical-align: top;
+}
+#qcms-list .media-content p {
+    font-size: 1em;
 }
 
 .question.colored .answer:nth-child(1){

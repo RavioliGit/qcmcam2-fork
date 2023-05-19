@@ -47,6 +47,12 @@ export default class QcmList {
     return false
   }
 
+  getQcmIndex (qcmId: string): number | undefined {
+    for (const [ key, qcm ] of this._list.entries()) {
+      if (qcm[0] === qcmId) return key
+    }
+  }
+
   static remake (qcms: QcmList): entry[] {
     const newQcms = new QcmList()
     for (const qcm of qcms._list) {

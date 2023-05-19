@@ -90,6 +90,15 @@ export default class Qcm {
     }
   }
 
+  copy (): Qcm {
+    const newQcm = new Qcm('Copie de ' + this.name, this.type)
+    newQcm.questions = this.questions
+    newQcm.coloredAnswers = this.coloredAnswers
+    newQcm.colors = this.colors
+    newQcm.vignette = this.vignette
+    return newQcm
+  }
+
   static load (id: string): Qcm | undefined {
     let qcm
     if (storage.isAvailable()) {

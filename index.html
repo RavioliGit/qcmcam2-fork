@@ -64,6 +64,9 @@
             <a href="#" class="navbar-item">
               <img src="images/flags/flag-es.png" alt="Bandera española"> Español
             </a>
+            <a href="#" class="navbar-item">
+              <img src="images/flags/Flag_of_Esperanto.svg" alt="Flago de esperanto" width="23"> Traduire
+            </a>
           </div>
         </div>
       </div>
@@ -115,20 +118,32 @@
       </div>
     </div>
   </div>
-  <div id="qm-qcm" class="is-hidden tab is-flex">
-    <aside class="menu mx-2">
-      <p class="menu-label">Vos questionnaires</p>
-      <ul class="menu-list" id="qcm-list">
-        <li>Pas de questionnaire</li>
-      </ul>
-      <p class="menu-label">Commandes</p>
-      <ul class="menu-list">
-        <li id="btn-add-qcm"><a><i class="ri-play-list-add-line"></i> Ajouter un qcm</a></li>
-        <li id="btn-import-qcm"><a><i class="ri-file-upload-line"></i> Charger un qcm</a></li>
-        <li id="btn-download-qcms"><a><i class="ri-file-download-line"></i> Télécharger</a></li>
-        <!-- <li id="btn-save-qcms"><a><i class="ri-save-line"></i> Enregistrer</a></li>-->
-      </ul>
-    </aside>
+  <div id="qm-qcm" class="is-hidden tab">
+    <nav class="navbar">
+      <div class="navbar-menu">
+        <div class="navbar-brand">
+          <div class="navbar-item"> Commandes :</div>
+        </div>
+        <div class="navbar-start">
+          <a id="btn-add-qcm" class="navbar-item"><i class="ri-play-list-add-line"></i> Ajouter un qcm</a>
+          <a id="btn-import-qcm" class="navbar-item"><i class="ri-file-upload-line"></i> Charger un qcm</a>
+          <a id="btn-download-qcms" class="navbar-item"><i class="ri-file-download-line"></i> Télécharger</a>
+          <!-- <a id="btn-save-qcms"><i class="ri-save-line"></i> Enregistrer</a>-->
+        </div>
+      </div>
+    </nav>
+    <div id="qcms-list">
+      <div class="tabs mb-0">
+        <ul>
+          <li><a>Mes questionnaires</a></li>
+          <li><a title="Ajouter une section"><i class="ri-add-line"></i></a></li>
+        </ul>
+      </div>
+      <section id="section-qcms-0">       
+      </section>
+    </div>
+  </div>
+  <div id="qm-qcm-editor" class="is-hidden tab is-flex">
     <div class="p-3 is-flex-grow-1">
       <div class="p-3" id="questions-list-container">
         <div class="is-hidden" id="qcm-name-commands">

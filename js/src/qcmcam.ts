@@ -44,12 +44,15 @@ const modals = [ 'import-groups', 'connect', 'newuser', 'import-qcm' ]
 for (const i of tabs) {
   const elem = document.getElementById('btn-' + i)
   if (elem !== null) {
-    elem.onclick = () => { display.showTab('qm-' + i); document.querySelectorAll('.navbar-item').forEach(el => { el.classList.remove('is-active') }); elem.classList.add('is-active') }
-    if (i === 'groups') {
-      // check group list
-      display.showGroupList(groups)
-    } else if (i === 'qcm') {
-      display.showQCMList(qcms)
+    elem.onclick = () => {
+      display.showTab('qm-' + i)
+      document.querySelectorAll('.navbar-item').forEach(el => { el.classList.remove('is-active') }); elem.classList.add('is-active')
+      if (i === 'groups') {
+        // check group list
+        display.showGroupList(groups)
+      } else if (i === 'qcm') {
+        display.showQCMList(qcms)
+      }
     }
   }
 }
@@ -133,7 +136,7 @@ function openQCMFile (qcms: QcmsList, event: Event): void {
           const qcm = qcms.importQcm(reader.result, input.files[0].name)
           if (qcm !== undefined) {
             display.showQCMList(qcms)
-            display.showQCMQuestionsList(qcm.name, qcm)
+            display.showQCMQuestionsList(qcm.name, qcm, qcms)
             qcms.save()
             utils.DOM.removeClass('qm-import-qcm', 'is-active')
           } else if (importModalFoot !== null) {
