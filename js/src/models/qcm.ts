@@ -86,7 +86,7 @@ export default class Qcm {
 
   save (): void {
     if (storage.isAvailable()) {
-      storage.set('QCM' + this._id, this)
+      storage.db.put('store_qcms', { data: this, uid: this._id })
     }
   }
 
@@ -99,13 +99,11 @@ export default class Qcm {
     return newQcm
   }
 
-  static load (id: string): Qcm | undefined {
-    let qcm
-    if (storage.isAvailable()) {
-      qcm = storage.get('QCM' + id)
-      if (qcm !== undefined) qcm = Qcm.remake(qcm)
-    }
-    return qcm
+  // eslint-disable-next-line @typescript-eslint/explicit-function-return-type
+  static async load (id: string) {
+    const result = await storage.db.get('store_qcms', id)
+    if (result !== undefined) return Qcm.remake(result.data)
+    else return undefined
   }
 
   static getById (qcms: Qcm[], id: string): Qcm | undefined {

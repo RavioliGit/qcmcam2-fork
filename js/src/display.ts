@@ -37,7 +37,7 @@ const display = {
         const anchor = utils.DOM.createAnchor({ text: group.name })
         anchor.dataset.id = group.name
         anchor.onclick = () => {
-          storage.set('QCMCamlatestSelectedGroup', group.name)
+          storage.db.put('store_data', { uid: 'QCMCamlatestSelectedGroup', data: group.name })
           display.showGroupStudentsList(group.name, groups)
           this.unActiveGroupList()
           anchor.classList.add('is-active')
@@ -97,7 +97,7 @@ const display = {
             groupNameContent.classList.remove('editable')
             group.name = groupNameContent.innerText
             if (storage.isAvailable()) {
-              storage.set('QCMCamGroups', groups)
+              storage.db.put('store_data', { uid: 'QCMCamGroups', data: groups })
             }
           }
           btnCancelGroupName.onclick = () => {
@@ -113,7 +113,7 @@ const display = {
                 if (group.name === id) {
                   groups.splice(index, 1)
                   if (storage.isAvailable()) {
-                    storage.set('QCMCamGroups', groups)
+                    storage.db.put('store_data', { uid: 'QCMCamGroups', data: groups })
                   }
                   this.showGroupList(groups)
                   this.resetGroupStudentsList()
@@ -271,6 +271,7 @@ const display = {
       li.appendChild(anchor)*/
         dom.appendChild(this.createQcmCard(qcms, index, qcm))
       }
+      this.renderLatex('section-qcms-0')
     }
     this.setQCMCardsFontSize()
   },
@@ -719,8 +720,8 @@ const display = {
     })
     utils.DOM.removeClass('QCMCamShow', 'is-hidden')
     utils.DOM.addClass('qm-diaporama-selection', 'is-active')
-    const latestSelectedGroup = storage.get('QCMCamlatestSelectedGroup')
-    const latestSelectedQCM = storage.get('QCMCamlatestSelectedQCM')
+    const latestSelectedGroup = storage.db.get('store_data', 'QCMCamlatestSelectedGroup')
+    const latestSelectedQCM = storage.db.get('store_data', 'QCMCamlatestSelectedQCM')
     const selectGroup = utils.DOM.getById('select-group-choice')
     const selectQCM = utils.DOM.getById('select-qcm-choice')
     if (selectGroup !== null && selectQCM !== null) {
@@ -729,13 +730,13 @@ const display = {
       for (const group of groups) {
         const option = utils.DOM.createOption({ value: group.name, text: group.name })
         if (latestSelectedGroup === group.name) option.selected = true
-        option.onclick = () => { storage.set('QCMCamlatestSelectedGroup', group.name) }
+        option.onclick = () => { storage.db.put('store_data', { uid: 'QCMCamlatestSelectedGroup', data: group.name }) }
         selectGroup.appendChild(option)
       }
       for (const qcm of qcms.list) {
         const option = utils.DOM.createOption({ value: qcm[0], text: qcm[1] })
         if (latestSelectedQCM === qcm[0]) option.selected = true
-        option.onclick = () => { storage.set('QCMCamlatestSelectedQCM', qcm[0]) }
+        option.onclick = () => { storage.db.put('store_data', { uid: 'QCMCamlatestSelectedQCM', data: qcm[0] }) }
         selectQCM.appendChild(option)
       }
     }
@@ -945,26 +946,29 @@ const display = {
     const footerEdit = utils.DOM.createAnchor({ class: 'card-footer-item' })
     footerEdit.innerHTML = '<i class="ri-edit-line"></i>'
     footerEdit.onclick = () => {
-      const qcmToLoad = Qcm.load(id)
-      storage.set('QCMCamlatestSelectedQCM', id)
-      if (qcmToLoad !== undefined) display.showQCMQuestionsList(title, qcmToLoad, qcms)
-      else {
-        alert('Le QCM n\'est pas disponible dans la base')
-        if (qcms.removeQcmReference(index)) this.showQCMList(qcms)
-      }
+      const qcm = Qcm.load(id)
+      qcm.then(e => {
+        storage.db.put('store_data', { uid: 'QCMCamlatestSelectedQCM', data: id })
+        display.showQCMQuestionsList(title, e, qcms)
+      })
+        .catch((e) => {
+          alert('Le QCM n\'est pas disponible dans la base')
+          if (qcms.removeQcmReference(index)) this.showQCMList(qcms)
+        })
     }
     footer.appendChild(footerEdit)
     const footerCopy = utils.DOM.createAnchor({ class: 'card-footer-item' })
     footerCopy.innerHTML = '<i class="ri-file-copy-line"></i>'
     footerCopy.onclick = () => {
       const qcm = Qcm.load(id)
-      if (qcm !== undefined) {
-        const newQcm = qcm.copy()
+      qcm.then(e => {
+        const newQcm = (e as Qcm).copy()
         newQcm.save()
         qcms.list.push([ newQcm.id, newQcm.name, newQcm.questions[0] ])
         qcms.save()
         this.showQCMList(qcms)
-      }
+      })
+        .catch(() => { return false })
     }
     footer.appendChild(footerCopy)
     const footerDownload = utils.DOM.createAnchor({ class: 'card-footer-item' })

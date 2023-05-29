@@ -13,7 +13,7 @@ export default class QcmList {
 
   save (): void {
     if (storage.isAvailable()) {
-      storage.set('QCMCamQcms', this)
+      storage.db.put('store_data', { uid: 'QCMCamQcms', data: this })
     }
   }
 
@@ -39,9 +39,8 @@ export default class QcmList {
       if (qcm[0] === qcmId) {
         this._list.splice(key, 1)
         if (storage.isAvailable()) {
-          storage.delete('QCM' + qcmId)
+          storage.db.remove('store_qcms', qcmId)
         }
-        return true
       }
     }
     return false

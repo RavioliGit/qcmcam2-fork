@@ -1,34 +1,35 @@
+import { openDB, type DBSchema, deleteDB, wrap, unwrap } from '../../libs/idb7.1.1.js'
+import type Question from '../models/question.js'
+import type Qcm from '../models/qcm.js'
+
+interface MyDB extends DBSchema {
+  'questionItem': {
+    uid: string
+    data: Question
+  }
+  'qcmItem': {
+    uid: string
+    data: Qcm
+  }
+  'listsItem': {
+    uid: string
+    data: any
+  }
+}
 
 export const storage = {
   isAvailable (): boolean {
-    try {
-      const x = '__storage_test__'
-      this.set(x, x)
-      this.delete(x)
-      return true
-    } catch (e) {
-      return e instanceof DOMException && (
-        // everything except Firefox
-        e.code === 22 ||
-                  // Firefox
-                  e.code === 1014 ||
-                  // test name field too, because code might not be present
-                  // everything except Firefox
-                  e.name === 'QuotaExceededError' ||
-                  // Firefox
-                  e.name === 'NS_ERROR_DOM_QUOTA_REACHED')
+    if (this.db === null) return false
+    return true
+  },
+  db: await openDB<MyDB>('db_qcmcam', 3, {
+    upgrade (db) {
+      console.log(db.objectStoreNames)
+      if (!db.objectStoreNames.contains('store_data')) db.createObjectStore('store_data', { keyPath: 'uid' })
+      if (!db.objectStoreNames.contains('store_questions'))db.createObjectStore('store_questions', { keyPath: 'uid' })
+      if (!db.objectStoreNames.contains('store_qcms'))db.createObjectStore('store_qcms', { keyPath: 'uid' })
     }
-  },
-  get (key: string) {
-    const obj = localStorage.getItem(key)
-    if (obj !== null) return JSON.parse(obj)
-  },
-  set (key: string, objet: any) {
-    localStorage.setItem(key, JSON.stringify(objet))
-  },
-  delete (key: string) {
-    localStorage.removeItem(key)
-  },
+  }),
   session: {
     get (key: sessionValueName) {
       const value = sessionStorage.getItem(key)

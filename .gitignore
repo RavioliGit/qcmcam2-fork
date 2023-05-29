@@ -25,3 +25,5 @@ dist-ssr
 
 # Files generated
 js/modules/*
+js/src/editor.js-2.27.0/*
+js/libs/idb-main/*

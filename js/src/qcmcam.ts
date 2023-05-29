@@ -25,15 +25,23 @@ language.getNavigatorLanguage()
 let groups: Group[] = []
 const qcms = new QcmsList()
 
-const QCMCamGroups = storage.get('QCMCamGroups') as Group[]
-if (QCMCamGroups !== undefined) {
-  groups = Group.remake(QCMCamGroups)
-}
-{
-  const loadedQCM = storage.get('QCMCamQcms') as QcmsList
-  if (loadedQCM !== undefined) qcms.list = QcmsList.remake(loadedQCM)
-}
+if (storage.isAvailable()) {
+  storage.db.get('store_data', 'QCMCamGroups')
+    .then(item => {
+      groups = Group.remake(item.data)
+    })
+    .catch(() => {
+      console.log('Pas de groupes')
+    })
 
+  storage.db.get('store_data', 'QCMCamQcms')
+    .then(item => {
+      qcms.list = QcmsList.remake(item.data)
+    })
+    .catch(() => {
+      console.error('Pas de Qcms')
+    })
+}
 window.onresize = () => { display.setQuestionFontSize(); display.setQCMQuestionFontSize() }
 
 /**
@@ -103,7 +111,6 @@ function openFileGroups (event: Event): void {
       if (typeof reader.result === 'string') {
         const result = Group.import(reader.result)
         if (result[0].name !== '') {
-          groups = result
           if (confirm('Voulez-vous ajouter les groupes ou remplacer l\'existant ?')) {
             // todo : renommer les noms en double
             // todo : faire des catégories
@@ -113,7 +120,9 @@ function openFileGroups (event: Event): void {
           }
           display.showGroupList(groups)
           if (storage.isAvailable()) {
-            storage.set('QCMCamGroups', result)
+            storage.db.put('store_data', { uid: 'QCMCamGroups', data: result })
+              .then(() => { console.log('Maj des groupes') })
+              .catch(() => { console.error('Erreur d\'enregistrement des groupes') })
           }
         }
       }
