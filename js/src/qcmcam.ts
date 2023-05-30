@@ -27,7 +27,7 @@ const qcms = new QcmsList()
 
 if (storage.isAvailable()) {
   storage.db.get('store_data', 'QCMCamGroups')
-    .then(item => {
+    .then((item: { data: Group[] }) => {
       groups = Group.remake(item.data)
     })
     .catch(() => {
@@ -35,7 +35,7 @@ if (storage.isAvailable()) {
     })
 
   storage.db.get('store_data', 'QCMCamQcms')
-    .then(item => {
+    .then((item: { data: QcmsList }) => {
       qcms.list = QcmsList.remake(item.data)
     })
     .catch(() => {

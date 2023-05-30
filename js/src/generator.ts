@@ -13,11 +13,14 @@ checkURLIfPrintOneUser()
 
 function getGroupFromStorageIfAny (): void {
   if (storage.isAvailable()) {
-    const QCMCamGroups = storage.get('QCMCamGroups') as Group[]
-    if (QCMCamGroups !== undefined) {
-      groups = Group.remake(QCMCamGroups)
-      populateGroupsSelect('fromMemory')
-    }
+    storage.db.get('store_data', 'QCMCamGroups')
+      .then((item: { data: Group[] }) => {
+        groups = Group.remake(item.data)
+        populateGroupsSelect('fromMemory')
+      })
+      .catch(() => {
+        console.log('Pas de groupes')
+      })
   }
 }
 /**
@@ -232,7 +235,7 @@ function openFile (event: Event): void {
           groups = result
           populateGroupsSelect('new')
           if (storage.isAvailable()) {
-            storage.set('QCMCamGroups', result)
+            storage.db.put('store_data', { uid: 'QCMCamGroups', data: result })
           }
         }
         if (groups[0].name !== 'uploaded') {
