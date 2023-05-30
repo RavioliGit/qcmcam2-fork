@@ -23,7 +23,7 @@ export const storage = {
     return true
   },
   db: await openDB<MyDB>('db_qcmcam', 3, {
-    upgrade (db) {
+    upgrade (db: IDBDatabase) {
       if (!db.objectStoreNames.contains('store_data')) db.createObjectStore('store_data', { keyPath: 'uid' })
       if (!db.objectStoreNames.contains('store_questions'))db.createObjectStore('store_questions', { keyPath: 'uid' })
       if (!db.objectStoreNames.contains('store_qcms'))db.createObjectStore('store_qcms', { keyPath: 'uid' })
