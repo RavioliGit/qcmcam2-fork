@@ -130,7 +130,7 @@ const display = {
           const divContainerStudent = utils.DOM.create('div', { class: 'columns student p-1 is-vcentered' })
           const header = utils.DOM.create('header', { class: 'column is-5', text: student.name })
           divContainerStudent.appendChild(header)
-          const divMarker = utils.DOM.create('div', { class: 'column is-2', text: 'Carte n° ' })
+          const divMarker = utils.DOM.create('div', { class: 'column is-2', text: 'Marqueur n° ' })
           const spanNumeroMarker = utils.DOM.create('span', { text: String(student.markerId) })
           divMarker.appendChild(spanNumeroMarker)
           divContainerStudent.appendChild(divMarker)
@@ -753,36 +753,34 @@ const display = {
     let group, getqcm
     if (selectGroup !== null) group = Group.getGroupByName(selectGroup.value, groups)
     if (selectQCM !== null) getqcm = Qcm.load(selectQCM.value)
-    if (getqcm !== undefined) {
+    if (getqcm !== undefined && qcmContainer !== null) {
       getqcm.then(qcm => {
-        if (qcm !== undefined && qcmContainer !== null) {
-          currentQcm = qcm
-          currentQuestion = 1
-          qcmContainer.innerHTML = ''
-          for (const [ index, question ] of qcm.questions.entries()) {
-            let defaultClass = 'question minus100'
-            if (index === 0) defaultClass = 'question slidein'
-            const questionContainer = utils.DOM.create('div', { id: 'questionContainer' + String(index), class: defaultClass })
-            if (!isNaN(question.textSize)) questionContainer.style.fontSize = String(question.textSize) + 'em'
-            if (question.displayMode !== 'classic') questionContainer.classList.add(question.displayMode)
-            const questionHeader = utils.DOM.create('header', { class: 'question-content ' + question.type })
-            questionHeader.innerHTML = question.content
-            const answersContainer = utils.DOM.create('ol', { class: 'answers ' + question.type }) as HTMLOListElement
-            const answersList = [...question.answers]
-            if (question.shuffleMode) utils.array.shuffle(answersList)
-            for (const answer of answersList) {
-              const answerContent = utils.DOM.create('li', { class: 'answer ' + question.type })
-              answerContent.innerHTML = answer.content
-              if (answer.isCorrect) { answerContent.classList.add('is-correct') }
-              answersContainer.appendChild(answerContent)
-            }
-            questionContainer.appendChild(questionHeader)
-            questionContainer.appendChild(answersContainer)
-            qcmContainer.appendChild(questionContainer)
+        currentQcm = qcm
+        currentQuestion = 1
+        qcmContainer.innerHTML = ''
+        for (const [ index, question ] of qcm.questions.entries()) {
+          let defaultClass = 'question minus100'
+          if (index === 0) defaultClass = 'question slidein'
+          const questionContainer = utils.DOM.create('div', { id: 'questionContainer' + String(index), class: defaultClass })
+          if (!isNaN(question.textSize)) questionContainer.style.fontSize = String(question.textSize) + 'em'
+          if (question.displayMode !== 'classic') questionContainer.classList.add(question.displayMode)
+          const questionHeader = utils.DOM.create('header', { class: 'question-content ' + question.type })
+          questionHeader.innerHTML = question.content
+          const answersContainer = utils.DOM.create('ol', { class: 'answers ' + question.type }) as HTMLOListElement
+          const answersList = [...question.answers]
+          if (question.shuffleMode) utils.array.shuffle(answersList)
+          for (const answer of answersList) {
+            const answerContent = utils.DOM.create('li', { class: 'answer ' + question.type })
+            answerContent.innerHTML = answer.content
+            if (answer.isCorrect) { answerContent.classList.add('is-correct') }
+            answersContainer.appendChild(answerContent)
           }
-          this.renderLatex('qcm-container')
-          this.setQCMQuestionFontSize()
+          questionContainer.appendChild(questionHeader)
+          questionContainer.appendChild(answersContainer)
+          qcmContainer.appendChild(questionContainer)
         }
+        this.renderLatex('qcm-container')
+        this.setQCMQuestionFontSize()
       }).catch(qcm => {
         return false
       })

@@ -84,6 +84,7 @@ if (switchIsQCMColored !== null) {
     else document.querySelectorAll('.question').forEach(element => { element.classList.remove('colored') })
   }
 }
+utils.DOM.addAction('btn-download-qcms', 'click', () => { qcms.export().then(blob => { console.log(blob); utils.file.download(blob, 'qcmcam-liste-des-qcm.txt') }).catch(err => { console.log(err) }) })
 utils.DOM.addAction('btn-edit-qcm-name', 'click', display.QCMNameEdit)
 utils.DOM.addAction('btn-validate-edit-qcm-name', 'click', display.QCMValidateNameEdit)
 utils.DOM.addAction('btn-cancel-edit-qcm-name', 'click', display.QCMCancelNameEdit)

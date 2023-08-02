@@ -99,10 +99,10 @@ export default class Qcm {
     return newQcm
   }
 
-  static async load (id: string): Promise<Qcm | undefined> {
+  static async load (id: string): Promise<Qcm> {
     const result = await storage.db.get('store_qcms', id)
     if (result !== undefined) return Qcm.remake(result.data)
-    else return undefined
+    else return new Qcm('Qcm vide', 'qcmcam2')
   }
 
   static getById (qcms: Qcm[], id: string): Qcm | undefined {

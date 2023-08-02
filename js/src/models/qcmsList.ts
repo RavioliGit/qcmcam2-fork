@@ -39,7 +39,7 @@ export default class QcmList {
       if (qcm[0] === qcmId) {
         this._list.splice(key, 1)
         if (storage.isAvailable()) {
-          storage.db.remove('store_qcms', qcmId)
+          storage.db.delete('store_qcms', qcmId)
         }
       }
     }
@@ -62,6 +62,16 @@ export default class QcmList {
       }
     }
     return newQcms.list
+  }
+
+  async export (): Promise<Blob> {
+    const content: { uid: string, data: QcmList, qcms: Qcm[] } = { uid: 'QCMCamQcms', data: this, qcms: [] }
+    for (const qcm of this.list) {
+      const theQcm = await Qcm.load(qcm[0])
+      content.qcms.push(theQcm)
+    }
+    const blob = new Blob([JSON.stringify(content, null, 2)], { type: 'application/json' })
+    return blob
   }
 
   get list (): entry[] {

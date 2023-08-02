@@ -89,6 +89,21 @@ const utils = {
       }
     }
   },
+  file: {
+    download (blob: Blob, fileName: string): void {
+      if (window.navigator.msSaveOrOpenBlob !== undefined) {
+        window.navigator.msSaveBlob(blob, fileName)
+      } else {
+        const anchor = window.document.createElement('a')
+        anchor.href = window.URL.createObjectURL(blob)
+        anchor.download = fileName
+        document.body.appendChild(anchor)
+        anchor.click()
+        document.body.removeChild(anchor)
+        window.URL.revokeObjectURL(anchor.href)
+      }
+    }
+  },
   forms: {
     /**
          *
