@@ -348,7 +348,7 @@ const display = {
           buttonDisplayClassic.onclick = () => {
             divDropDownActions.classList.toggle('is-active')
             question.displayMode = 'classic'
-            questionContainer.classList.remove('imageAbove', 'imageAside', 'imageInAnswers')
+            questionContainer.classList.remove('imageAbove', 'imageAside', 'imagesInAnswers')
             qcm.save()
             if (index === 0 && qcmId !== undefined) {
               qcms.list[qcmId][2] = qcm.questions[0]
@@ -362,7 +362,7 @@ const display = {
           buttonImage.onclick = () => {
             divDropDownActions.classList.toggle('is-active')
             question.displayMode = 'imageAbove'
-            questionContainer.classList.remove('imageAside', 'imageInAnswers')
+            questionContainer.classList.remove('imageAside', 'imagesInAnswers')
             questionContainer.classList.add('imageAbove')
             qcm.save()
             if (index === 0 && qcmId !== undefined) {
@@ -750,36 +750,42 @@ const display = {
     const selectQCM = utils.DOM.getById('select-qcm-choice') as HTMLSelectElement
     const qcmContainer = utils.DOM.getById('qcm-container')
     const groupContainer = utils.DOM.getById('participant-container')
-    let group, qcm
+    let group, getqcm
     if (selectGroup !== null) group = Group.getGroupByName(selectGroup.value, groups)
-    if (selectQCM !== null) qcm = Qcm.load(selectQCM.value)
-    if (qcm !== undefined && qcmContainer !== null) {
-      currentQcm = qcm
-      currentQuestion = 1
-      qcmContainer.innerHTML = ''
-      for (const [ index, question ] of qcm.questions.entries()) {
-        let defaultClass = 'question minus100'
-        if (index === 0) defaultClass = 'question slidein'
-        const questionContainer = utils.DOM.create('div', { id: 'questionContainer' + String(index), class: defaultClass })
-        if (!isNaN(question.textSize)) questionContainer.style.fontSize = String(question.textSize) + 'em'
-        if (question.displayMode !== 'classic') questionContainer.classList.add(question.displayMode)
-        const questionHeader = utils.DOM.create('header', { class: 'question-content ' + question.type })
-        questionHeader.innerHTML = question.content
-        const answersContainer = utils.DOM.create('ol', { class: 'answers ' + question.type }) as HTMLOListElement
-        const answersList = [...question.answers]
-        if (question.shuffleMode) utils.array.shuffle(answersList)
-        for (const answer of answersList) {
-          const answerContent = utils.DOM.create('li', { class: 'answer ' + question.type })
-          answerContent.innerHTML = answer.content
-          if (answer.isCorrect) { answerContent.classList.add('is-correct') }
-          answersContainer.appendChild(answerContent)
+    if (selectQCM !== null) getqcm = Qcm.load(selectQCM.value)
+    if (getqcm !== undefined) {
+      getqcm.then(qcm => {
+        if (qcm !== undefined && qcmContainer !== null) {
+          currentQcm = qcm
+          currentQuestion = 1
+          qcmContainer.innerHTML = ''
+          for (const [ index, question ] of qcm.questions.entries()) {
+            let defaultClass = 'question minus100'
+            if (index === 0) defaultClass = 'question slidein'
+            const questionContainer = utils.DOM.create('div', { id: 'questionContainer' + String(index), class: defaultClass })
+            if (!isNaN(question.textSize)) questionContainer.style.fontSize = String(question.textSize) + 'em'
+            if (question.displayMode !== 'classic') questionContainer.classList.add(question.displayMode)
+            const questionHeader = utils.DOM.create('header', { class: 'question-content ' + question.type })
+            questionHeader.innerHTML = question.content
+            const answersContainer = utils.DOM.create('ol', { class: 'answers ' + question.type }) as HTMLOListElement
+            const answersList = [...question.answers]
+            if (question.shuffleMode) utils.array.shuffle(answersList)
+            for (const answer of answersList) {
+              const answerContent = utils.DOM.create('li', { class: 'answer ' + question.type })
+              answerContent.innerHTML = answer.content
+              if (answer.isCorrect) { answerContent.classList.add('is-correct') }
+              answersContainer.appendChild(answerContent)
+            }
+            questionContainer.appendChild(questionHeader)
+            questionContainer.appendChild(answersContainer)
+            qcmContainer.appendChild(questionContainer)
+          }
+          this.renderLatex('qcm-container')
+          this.setQCMQuestionFontSize()
         }
-        questionContainer.appendChild(questionHeader)
-        questionContainer.appendChild(answersContainer)
-        qcmContainer.appendChild(questionContainer)
-      }
-      this.renderLatex('qcm-container')
-      this.setQCMQuestionFontSize()
+      }).catch(qcm => {
+        return false
+      })
     }
     if (group !== undefined && groupContainer !== null) {
       groupContainer.innerHTML = ''

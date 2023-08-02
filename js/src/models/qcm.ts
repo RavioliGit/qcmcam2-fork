@@ -99,8 +99,7 @@ export default class Qcm {
     return newQcm
   }
 
-  // eslint-disable-next-line @typescript-eslint/explicit-function-return-type
-  static async load (id: string) {
+  static async load (id: string): Promise<Qcm | undefined> {
     const result = await storage.db.get('store_qcms', id)
     if (result !== undefined) return Qcm.remake(result.data)
     else return undefined
