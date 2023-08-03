@@ -63,6 +63,13 @@ export default class Group {
 
   static import (textContent: string): Group[] {
     if (textContent === '') return []
+    try {
+      let groups = JSON.parse(textContent)
+      groups = this.remake(groups)
+      return groups
+    } catch {
+      console.log('Pas groupes json')
+    }
     const lines = textContent.split(/[\r\n]+/g)
     const importGroup: Group = new Group('Groupe importé')
     const groups: Group[] = []

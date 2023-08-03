@@ -98,6 +98,7 @@ const display = {
             group.name = groupNameContent.innerText
             if (storage.isAvailable()) {
               storage.db.put('store_data', { uid: 'QCMCamGroups', data: groups })
+              this.showGroupList(groups)
             }
           }
           btnCancelGroupName.onclick = () => {

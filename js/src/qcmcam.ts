@@ -84,12 +84,13 @@ if (switchIsQCMColored !== null) {
     else document.querySelectorAll('.question').forEach(element => { element.classList.remove('colored') })
   }
 }
-utils.DOM.addAction('btn-download-qcms', 'click', () => { qcms.export().then(blob => { console.log(blob); utils.file.download(blob, 'qcmcam-liste-des-qcm.txt') }).catch(err => { console.log(err) }) })
+utils.DOM.addAction('btn-download-qcms', 'click', () => { qcms.export().then(blob => { utils.file.download(blob, 'qcmcam-liste-des-qcm.txt') }).catch(err => { console.log(err) }) })
 utils.DOM.addAction('btn-edit-qcm-name', 'click', display.QCMNameEdit)
 utils.DOM.addAction('btn-validate-edit-qcm-name', 'click', display.QCMValidateNameEdit)
 utils.DOM.addAction('btn-cancel-edit-qcm-name', 'click', display.QCMCancelNameEdit)
 utils.DOM.addAction('btn-qcm-delete', 'click', () => { display.QCMDelete(qcms) })
 
+utils.DOM.addAction('btn-download-groups', 'click', () => { utils.file.download(new Blob([JSON.stringify(groups, null, 2)], { type: 'application/json' }), 'groupes.txt') })
 const importGroupFile = document.getElementById('import-groups-file')
 if (importGroupFile !== null) importGroupFile.onchange = (event) => { openFileGroups(event) }
 
