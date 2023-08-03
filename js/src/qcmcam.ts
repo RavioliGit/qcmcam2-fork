@@ -90,6 +90,7 @@ utils.DOM.addAction('btn-validate-edit-qcm-name', 'click', display.QCMValidateNa
 utils.DOM.addAction('btn-cancel-edit-qcm-name', 'click', display.QCMCancelNameEdit)
 utils.DOM.addAction('btn-qcm-delete', 'click', () => { display.QCMDelete(qcms) })
 
+utils.DOM.addAction('btn-add-group', 'click', () => { const group = new Group('Nom'); groups.push(group); display.showGroupStudentsList('Nom', groups) })
 utils.DOM.addAction('btn-download-groups', 'click', () => { utils.file.download(new Blob([JSON.stringify(groups, null, 2)], { type: 'application/json' }), 'groupes.txt') })
 const importGroupFile = document.getElementById('import-groups-file')
 if (importGroupFile !== null) importGroupFile.onchange = (event) => { openFileGroups(event) }
@@ -112,17 +113,33 @@ function openFileGroups (event: Event): void {
     reader.onload = function () {
       if (typeof reader.result === 'string') {
         const result = Group.import(reader.result)
-        if (result[0].name !== '') {
-          if (confirm('Voulez-vous ajouter les groupes ou remplacer l\'existant ?')) {
-            // todo : renommer les noms en double
+        if (result[0].name !== '' && groups.length > 1) {
+          if (confirm('Ok pour ajouter les groupes\nAnnuler pour remplacer les groupes.')) {
             // todo : faire des catégories
-            groups = groups.concat(result)
+            const groupsNames = []
+            for (const group of groups) {
+              groupsNames.push(group.name)
+            }
+            for (const group of result) {
+              while (groupsNames.includes(group.name)) {
+                const newName = group.name + '_1'
+                for (const aStudent of group.students) {
+                  if (aStudent.groups.includes(group.name)) {
+                    for (const [ index, value ] of aStudent.groups.entries()) {
+                      if (value === group.name) aStudent.groups[index] = newName
+                    }
+                  }
+                }
+                group.name = newName
+              }
+              groups.push(group)
+            }
           } else {
             groups = result
           }
           display.showGroupList(groups)
           if (storage.isAvailable()) {
-            storage.db.put('store_data', { uid: 'QCMCamGroups', data: result })
+            storage.db.put('store_data', { uid: 'QCMCamGroups', data: groups })
               .then(() => { console.log('Maj des groupes') })
               .catch(() => { console.error('Erreur d\'enregistrement des groupes') })
           }

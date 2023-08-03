@@ -71,6 +71,7 @@ const display = {
           groupNameH4.className = 'title has-background-grey-lighter p-3'
           groupNameH4.innerText = 'Groupe "'
           const groupNameContent = utils.DOM.create('span', { id: 'group-name-content', text: group.name })
+          let groupNameValue = group.name
           groupNameH4.appendChild(groupNameContent)
           groupNameH4.appendChild(document.createTextNode('"'))
           const divStudentsGroupCommands = utils.DOM.create('div', { id: 'students-list-commands' })
@@ -95,16 +96,42 @@ const display = {
             groupNameContent.classList.add('editable')
           }
           btnValidateGroupName.onclick = () => {
+            const groupsNames = []
+            for (const agroup of groups) {
+              groupsNames.push(agroup.name)
+            }
+            if (groupNameContent.innerText !== '') {
+              if (groupNameContent.innerText === groupNameValue) {
+                return
+              } else if (groupsNames.includes(groupNameContent.innerText)) {
+                alert('Nom de groupe déjà utilisé !')
+                return
+              } else {
+                group.name = groupNameContent.innerText
+                // mise à jour de la valeur dans les noms de groupes des élèves.
+                for (const aGroup of groups) {
+                  for (const aStudent of aGroup.students) {
+                    for (const [ index, value ] of aStudent.groups.entries()) {
+                      if (value === groupNameValue) aStudent.groups[index] = group.name
+                    }
+                  }
+                }
+                groupNameValue = group.name
+                if (storage.isAvailable()) {
+                  storage.db.put('store_data', { uid: 'QCMCamGroups', data: groups })
+                  this.showGroupList(groups)
+                  this.showGroupStudentsList(group.name, groups)
+                }
+              }
+            } else {
+              alert('Pas de nom défini')
+              return
+            }
             btnValidateGroupName.classList.add('is-hidden')
             btnCancelGroupName.classList.add('is-hidden')
             btnEditGroupName.classList.remove('is-hidden')
             groupNameContent.contentEditable = 'false'
             groupNameContent.classList.remove('editable')
-            group.name = groupNameContent.innerText
-            if (storage.isAvailable()) {
-              storage.db.put('store_data', { uid: 'QCMCamGroups', data: groups })
-              this.showGroupList(groups)
-            }
           }
           btnCancelGroupName.onclick = () => {
             btnValidateGroupName.classList.add('is-hidden')
