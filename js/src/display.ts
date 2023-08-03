@@ -1,6 +1,6 @@
 import utils from './services/utils.js'
 // import language from './services/language.js'
-import type Student from './models/student.js'
+import Student from './models/student.js'
 import Group from './models/group.js'
 import Qcm from './models/qcm.js'
 import type QcmList from './models/qcmsList.js'
@@ -74,6 +74,8 @@ const display = {
           groupNameH4.appendChild(groupNameContent)
           groupNameH4.appendChild(document.createTextNode('"'))
           const divStudentsGroupCommands = utils.DOM.create('div', { id: 'students-list-commands' })
+          const btnAddStudent = utils.DOM.createButton({ class: 'button', id: 'btn-add-student', html: '<img src="./images/plus-circle-1427-svgrepo-com.svg" style="height:1.5em">', title: 'Ajouter un participant' })
+          divStudentsGroupCommands.appendChild(btnAddStudent)
           const btnEditGroupName = utils.DOM.createButton({ class: 'button is-info', id: 'btn-edit-group-name', html: '<i class="ri-edit-line"></i>' })
           divStudentsGroupCommands.appendChild(btnEditGroupName)
           const btnValidateGroupName = utils.DOM.createButton({ class: 'button is-success is-hidden is-light', id: 'btn-validate-edit-group-name', html: '<i class="ri-checkbox-circle-line"></i>' })
@@ -82,6 +84,9 @@ const display = {
           divStudentsGroupCommands.appendChild(btnCancelGroupName)
           const btnDeleteGroup = utils.DOM.createButton({ class: 'button is-danger', id: 'btn-group-delete', html: '<i class="ri-delete-bin-line"></i>' })
           divStudentsGroupCommands.appendChild(btnDeleteGroup)
+          btnAddStudent.onclick = () => {
+            this.editNewStudent(dom, group, groups)
+          }
           btnEditGroupName.onclick = () => {
             btnValidateGroupName.classList.remove('is-hidden')
             btnCancelGroupName.classList.remove('is-hidden')
@@ -174,6 +179,8 @@ const display = {
           buttonEdit.appendChild(i)
           buttonEdit.appendChild(document.createTextNode(' Éditer'))
           buttonEdit.onclick = () => {
+            if (header.contentEditable === 'true') return false
+            let changes = false
             const name = student.name
             const markerId = student.markerId
             const groupList = student.groups
@@ -197,23 +204,27 @@ const display = {
             }
             const confirmButton = utils.DOM.createButton({ html: '<i class="ri-checkbox-circle-line"></i>', class: 'is-success button ml-3 is-outlined is-small', title: 'Valider les modifications' })
             divContainerActions.appendChild(confirmButton)
+            const cancelButton = utils.DOM.createButton({ html: '<i class="ri-close-circle-line"></i>', class: 'is-danger button ml-3 is-outlined is-small', title: 'Annuler les modifications' })
+            divContainerActions.appendChild(cancelButton)
             confirmButton.onclick = () => {
               header.contentEditable = 'false'
               header.classList.remove('has-background-link-light')
               spanNumeroMarker.innerText = String(student.markerId)
               if (header.innerText !== '') student.name = header.innerText
+              if (name !== student.name) changes = true
+              if (markerId !== student.markerId) changes = true
+              const StudentGroupList = student.groups.slice().sort()
+              if (!(groupList.length === StudentGroupList.length && groupList.slice().sort().every((value, index) => value === StudentGroupList[index]))) changes = true
               divGroup.innerText = 'groupes : ' + student.groups.join((', '))
               divContainerActions.removeChild(confirmButton)
               divContainerActions.removeChild(cancelButton)
               divGroup.removeChild(editGroupsButton)
               divGroup.removeChild(modal)
               // sauvegarde
-              /* if (storage.isAvailable()) {
-                storage.set('QCMCamGroups', groups)
-              }*/
+              if (changes && storage.isAvailable()) {
+                storage.db.put('store_data', { uid: 'QCMCamGroups', data: groups })
+              }
             }
-            const cancelButton = utils.DOM.createButton({ html: '<i class="ri-close-circle-line"></i>', class: 'is-danger button ml-3 is-outlined is-small', title: 'Annuler les modifications' })
-            divContainerActions.appendChild(cancelButton)
             cancelButton.onclick = () => {
               header.contentEditable = 'false'
               header.classList.remove('has-background-link-light')
@@ -247,6 +258,71 @@ const display = {
           }
         }
       }
+    }
+  },
+  editNewStudent (dom: HTMLElement, group: Group, groups: Group[]) {
+    const student = new Student('Nom', [group.name], 0)
+    const divContainerStudent = utils.DOM.create('div', { class: 'columns student p-1 is-vcentered' })
+    const header = utils.DOM.create('header', { class: 'column is-5', text: student.name })
+    divContainerStudent.appendChild(header)
+    const divMarker = utils.DOM.create('div', { class: 'column is-2', text: 'Marqueur n° ' })
+    const spanNumeroMarker = utils.DOM.create('span', { text: String(student.markerId) })
+    divMarker.appendChild(spanNumeroMarker)
+    divContainerStudent.appendChild(divMarker)
+    const divGroup = utils.DOM.create('div', { class: 'column is-2 is-relative', text: 'groupes : ' + student.groups.join(', ') })
+    divContainerStudent.appendChild(divGroup)
+    const divContainerActions = utils.DOM.create('div', { class: 'column' })
+    const buttonPrintMarker = utils.DOM.createAnchor({ class: 'button' })
+    const iPrint = utils.DOM.create('i', { class: 'ri-printer-line' })
+    buttonPrintMarker.appendChild(iPrint)
+    buttonPrintMarker.appendChild(document.createTextNode(' Marqueur'))
+    buttonPrintMarker.onclick = () => {
+      const fenetre = window.open('generator.html?id=' + String(student.markerId) + '&name=' + student.name)
+      if (fenetre !== null) fenetre.onclose = () => { return false }
+    }
+    divContainerActions.appendChild(buttonPrintMarker)
+    header.contentEditable = 'true'
+    spanNumeroMarker.innerHTML = ''
+    const listOfDisponibleMarkers = group.getListOfDisponibleMarkers()
+    const selectMarkerId = this.createSelect(listOfDisponibleMarkers, student.markerId)
+    selectMarkerId.classList.add('select')
+    selectMarkerId.onchange = () => { student.markerId = Number(selectMarkerId.value) }
+    spanNumeroMarker.appendChild(selectMarkerId)
+    header.classList.add('has-background-link-light')
+    const editGroupsButton = utils.DOM.createButton({ html: '<i class="ri-user-follow-line"></i>', class: 'button is-small' })
+    divGroup.appendChild(editGroupsButton)
+    const modal = this.createGroupCheckList(student, groups)
+    modal.classList.add('is-hidden', 'modal-select-student-groups')
+    divGroup.appendChild(modal)
+    editGroupsButton.onclick = () => {
+      modal.classList.toggle('is-hidden')
+    }
+    const confirmButton = utils.DOM.createButton({ html: '<i class="ri-checkbox-circle-line"></i>', class: 'is-success button ml-3 is-outlined is-small', title: 'Valider les modifications' })
+    divContainerActions.appendChild(confirmButton)
+    const cancelButton = utils.DOM.createButton({ html: '<i class="ri-close-circle-line"></i>', class: 'is-danger button ml-3 is-outlined is-small', title: 'Annuler les modifications' })
+    divContainerActions.appendChild(cancelButton)
+    confirmButton.onclick = () => {
+      if (header.innerText === 'Nom' || header.innerText === '') {
+        if (!confirm('Vous n\'avez pas donné de nom à l\'utilisateur !\nConfirmer ?')) {
+          return false
+        }
+      }
+      student.markerId = Number(selectMarkerId.value)
+      student.name = header.innerText
+      group.addStudent(student.name, student.markerId, student.groups)
+      // sauvegarde
+      if (storage.isAvailable()) {
+        storage.db.put('store_data', { uid: 'QCMCamGroups', data: groups })
+      }
+      this.showGroupStudentsList(group.name, groups)
+    }
+    cancelButton.onclick = () => {
+      dom.removeChild(divContainerStudent)
+    }
+    divContainerStudent.appendChild(divContainerActions)
+    const h4GroupName = document.querySelector('#students-list > h4')
+    if (dom !== null && h4GroupName !== null && h4GroupName.parentNode !== null) {
+      h4GroupName.parentNode.insertBefore(divContainerStudent, h4GroupName.nextSibling)
     }
   },
   showQCMList (qcms: QcmList): void {
