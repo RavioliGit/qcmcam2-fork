@@ -9,6 +9,7 @@
   <link rel="stylesheet" href="css/bulma-switch-2.0.4/dist/css/bulma-switch.min.css">
   <link rel="stylesheet" href="css/bulma-checkradio-2.1.3/dist/css/bulma-checkradio.min.css">
   <link rel="stylesheet" href="css/qcmcam.css">
+  <script src="js/libs/ckeditor5/build/ckeditor.js"></script>
   <script type="module" src="js/modules/qcmcam.js"></script>
   <!-- <script src="js/libs/peerjs.min.js" defer></script>-->
   <link rel="stylesheet" href="css/fonts/remixicon.css">
@@ -125,8 +126,8 @@
           <div class="navbar-item"> Commandes :</div>
         </div>
         <div class="navbar-start">
-          <a id="btn-add-qcm" class="navbar-item"><i class="ri-play-list-add-line"></i> Ajouter un qcm</a>
-          <a id="btn-import-qcm" class="navbar-item"><i class="ri-file-upload-line"></i> Charger un qcm</a>
+          <a id="btn-add-qcm" class="navbar-item"><i class="ri-play-list-add-line"></i> Créer un qcm</a>
+          <a id="btn-import-qcm" class="navbar-item"><i class="ri-file-upload-line"></i> Importer des qcm</a>
           <a id="btn-download-qcms" class="navbar-item"><i class="ri-file-download-line"></i> Télécharger</a>
           <!-- <a id="btn-save-qcms"><i class="ri-save-line"></i> Enregistrer</a>-->
         </div>
@@ -139,7 +140,7 @@
           <li><a title="Ajouter une section"><i class="ri-add-line"></i></a></li>
         </ul>
       </div>
-      <section id="section-qcms-0">       
+      <section id="section-qcms-0">
       </section>
     </div>
   </div>
@@ -196,7 +197,7 @@
       </div>
     </div>
   </div>
-  <div id="qm-markers" class="is-hidden tab" style="margin: 6em;">
+  <div id="qm-markers" class="is-hidden tab" style="margin: 3em;">
     <div class="columns">
       <div class="column is-one-third">
         <img src="images/markers.png" alt="4 marqueurs QCMCam">
@@ -345,7 +346,7 @@
       </div>
       <div class="column">
         <p class="block">
-          <b>QCMCam</b> est une web application (elle fonctionne depuis un navigateur internet) autonome sous licence
+          <b class="is-size-3">QCM<span style="color: #FF7214;">Cam</span></b> est une web application (elle fonctionne depuis un navigateur internet) autonome sous licence
           libre. Elle permet de créer des questionnaires à choix multiple, des questionnaires à réponse multiple,
           des VRAI/FAUX, auxquels répondent les élèves à l'aide de marqueur papier analysés par une caméra.
         </p>
@@ -353,12 +354,56 @@
           vidéo. Ce
           type d'activité ludique permet d'augmenter l'intérêt des élèves pour venir en classe et améliorer leur
           écoute.</p>
+          <h2>
+            <i class="ri-copyleft-fill qm-rel-top1"></i> Licence
+          </h2>
+          <p>
+            QCMCam est distribué sous licence <span class="w3-tag">
+              <a href="https://www.apache.org/licenses/LICENSE-2.0">apache 2.0</a>
+            </span>.
+          </p>
+      </div>
+    </div>
+    <div class="columns p-6">
+      <div class="column">
+        <h2 class="title">
+          <i class="ri-spy-line qm-rel-top1"></i> L'auteur
+        </h2>
+        <p>
+          Sébastien COGEZ est professeur de Mathématiques en collège dans les pyrénées orientales. Passionné
+          d'informatique et de partage d'outils dans l'esprit libre et open source, il développe essentiellement
+          des outils web en javascript qui se veulent autonomes. Il a quelques connaissances SQL et php qu'il a
+          utilisé pour développer MAthenpoche, ancêtre de <a href="https://labomep.sesamath.net/">Labomep</a>.
+        </p>
+      </div>
+      <div class="column is-one-quarter">
+        <img src="images/undraw_teaching_re_g7e3.svg" alt="image open source" style="max-width: 100%;">
+      </div>
+    </div>
+    <div class="columns p-6">
+      <div class="column is-one-quarter">
+        <img src="images/undraw_open_source_-1-qxw.svg" alt="image open source" style="max-width: 100%;">
+      </div>
+      <div class="column container">
+        <h2 class="title">
+          <i class="ri-git-repository-line qm-rel-top1"></i> Sources
+        </h2>
+        <p>
+          Le code source du logiciel est disponible sur la <a href="https://forge.aeif.fr/scogez/">forge gitlab
+            hébergée par l'Éducation Nationale</a> sur le compte de scogez qui développe également
+          MathsMentales. MathsMentales est une application opensource qui permet de travailler les automatismes en
+          mathématiques à l'aide de diaporamas, de fiches d'exercices, de ceintures de calcul mental que l'on crée
+          en ligne.
+        </p>
       </div>
     </div>
     <div class="content p-6 columns">
       <div class="column">
         <div class="">
           <div class="">
+            <h2 class="title">
+              <i class="ri-git-repository-line qm-rel-top1"></i> Bibliothèques open source.
+            </h2>
             <header class="">
               <h2>openCV.js</h2>
             </header>
@@ -453,47 +498,7 @@
         </div>
       </div>
       <div class="column is-one-quarter">
-        <h2>
-          <i class="ri-copyleft-fill qm-rel-top1"></i> Licence
-        </h2>
-        <p>
-          QCMCam est distribué sous licence <span class="w3-tag">
-            <a href="https://www.apache.org/licenses/LICENSE-2.0">apache 2.0</a>
-          </span>.
-        </p>
-      </div>
-    </div>
-    <div class="columns p-6">
-      <div class="column is-one-quarter">
-        <img src="images/undraw_open_source_-1-qxw.svg" alt="image open source" style="max-width: 100%;">
-      </div>
-      <div class="column container">
-        <h2 class="title">
-          <i class="ri-git-repository-line qm-rel-top1"></i> Sources
-        </h2>
-        <p>
-          Le code source du logiciel est disponible sur la <a href="https://forge.aeif.fr/scogez/">forge gitlab
-            hébergée par l'Éducation Nationale</a> sur le compte de scogez qui développe également
-          MathsMentales. MathsMentales est une application opensource qui permet de travailler les automatismes en
-          mathématiques à l'aide de diaporamas, de fiches d'exercices, de ceintures de calcul mental que l'on crée
-          en ligne.
-        </p>
-      </div>
-    </div>
-    <div class="columns p-6">
-      <div class="column">
-        <h2 class="title">
-          <i class="ri-spy-line qm-rel-top1"></i> L'auteur
-        </h2>
-        <p>
-          Sébastien COGEZ est professeur de Mathématiques en collège dans les pyrénées orientales. Passionné
-          d'informatique et de partage d'outils dans l'esprit libre et open source, il développe essentiellement
-          des outils web en javascript qui se veulent autonomes. Il a quelques connaissances SQL et php qu'il a
-          utilisé pour développer MAthenpoche, ancêtre de <a href="https://labomep.sesamath.net/">Labomep</a>.
-        </p>
-      </div>
-      <div class="column is-one-quarter">
-        <img src="images/undraw_teaching_re_g7e3.svg" alt="image open source" style="max-width: 100%;">
+        <img src="images/undraw_scientist_ft0o.svg" alt="image open source" style="max-width: 100%;">
       </div>
     </div>
   </div>
@@ -643,18 +648,19 @@
   <div class="is-hidden" id="QCMCamShow">
     <header class="closeShowButton"><button class="delete closebutton" aria-label="close" id="close-show"></button>
     </header>
-      <article id="commands-container" class="box">
-        <img title="logo QCMCam" src="images/QCMCam-logo.png" alt="logo qcmcam" class="is-pulled-left">
-        <button class="button" id="btn-slide-playPause" title="show/play/pause">show</button> <button class="button" id="btn-slide-next">next</button> <button class="button" id="btn-slide-goodAnswer">goodAnswer</button> <button class="button" id="btn-slide-stats">statistics</button>
-      </article>
-      <article id="camera-container" class="box">
-          <video id="video" autoplay muted playsinline
-            style="width:0;height:0;position:absolute;top:0;left:0;"></video>
-          <canvas id="cameraCopy" height="200"></canvas>
-      </article>
-        <div id="qcm-container" class="box">
-        </div>
-      <div id="participant-container" class="box"></div>
+    <article id="commands-container" class="box">
+      <img title="logo QCMCam" src="images/QCMCam-logo.png" alt="logo qcmcam" class="is-pulled-left">
+      <button class="button" id="btn-slide-playPause" title="show/play/pause">show</button> <button class="button"
+        id="btn-slide-next">next</button> <button class="button" id="btn-slide-goodAnswer">Réponse</button> <button
+        class="button" id="btn-slide-stats">Stats</button>
+    </article>
+    <article id="camera-container" class="box">
+      <video id="video" autoplay muted playsinline style="width:0;height:0;position:absolute;top:0;left:0;"></video>
+      <canvas id="cameraCopy" height="200"></canvas>
+    </article>
+    <div id="qcm-container" class="box">
+    </div>
+    <div id="participant-container" class="box"></div>
   </div>
   <div class="modal" id="qm-diaporama-selection">
     <div class="modal-background"></div>
@@ -680,25 +686,53 @@
         </div>
         <div class="columns">
           <div class="column">
+            Commencer
+            <div class="field">
+              &nbsp;<input type="radio" class="is-checkradio is-info" value="slider" name="qcm-start"
+                id="qcm-start-choice0" checked="checked">
+              <label for="qcm-start-choice0">au démarrage</label><br>
+              <input type="radio" class="is-checkradio is-info" value="blank" name="qcm-start" id="qcm-start-choice1">
+              <label for="qcm-start-choice1">avec une diapo vierge</label>
+            </div>
+          </div>
+          <div class="column">
+            Nombre de questions
+            <div class="field">
+              &nbsp;<input type="radio" class="is-checkradio is-info" value="0" name="qcm-slides"
+                id="qcm-slides-choice0" checked="checked">
+              <label for="qcm-slides-choice0">Toutes</label><br>
+              <input type="radio" class="is-checkradio is-info" value="extract" name="qcm-slides"
+                id="qcm-slides-choice1">
+              <label for="qcm-slides-choice1">un extrait de</label>
+              <input type="number" name="qcm-slides-number" id="qcm-slides-number" size="4" min="1" max="10" value="3">
+              questions
+            </div>
+          </div>
+        </div>
+        <div class="columns">
+          <div class="column">
             Caméra
             <div class="field">
-              &nbsp;<input type="radio" class="is-checkradio" value="webcam" name="camera-mode-choice"
+              &nbsp;<input type="radio" class="is-checkradio" value="local" name="camera-mode-choice"
                 id="camera-mode-choice0" checked="checked">
               <label for="camera-mode-choice0">Branchée à l'ordinateur</label><br>
-              <input type="radio" class="is-checkradio" value="smartphone" name="camera-mode-choice"
+              <input type="radio" class="is-checkradio" value="deported" name="camera-mode-choice"
                 id="camera-mode-choice1">
-              <label for="camera-mode-choice1">Utiliser un smartphone</label>
+              <label for="camera-mode-choice1">Déportée (smartphone...)</label>
             </div>
+            <video autoplay muted playsinline id="videotest" class="is-hidden"></video>
           </div>
           <div class="column">
             Mode
             <div class="field">
-              &nbsp;<input type="radio" class="is-checkradio" value="normal" name="qcm-mode-choice"
+              &nbsp;<input type="radio" class="is-checkradio is-success" value="normal" name="qcm-mode-choice"
                 id="qcm-mode-choice0" checked="checked">
               <label for="qcm-mode-choice0">Normal</label><br>
-              <input type="radio" class="is-checkradio" value="duelgroups" name="qcm-mode-choice" id="qcm-mode-choice1">
+              <input type="radio" class="is-checkradio is-success" value="duel" name="qcm-mode-choice"
+                id="qcm-mode-choice1">
               <label for="qcm-mode-choice1">Duel de groupe</label><br>
-              <input type="radio" class="is-checkradio" value="duel" name="qcm-mode-choice" id="qcm-mode-choice2">
+              <input type="radio" class="is-checkradio is-success" value="relai" name="qcm-mode-choice"
+                id="qcm-mode-choice2">
               <label for="qcm-mode-choice2">Duel relai</label>
             </div>
           </div>
@@ -712,6 +746,6 @@
     </div>
   </div>
   </div>
+  </div>
 </body>
-
 </html>

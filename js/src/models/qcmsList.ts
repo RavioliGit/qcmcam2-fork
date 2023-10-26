@@ -52,6 +52,16 @@ export default class QcmList {
     }
   }
 
+  updateQcm (qcm: Qcm): void {
+    for (const [ index, qcmEntry ] of this.list.entries()) {
+      if (qcm.id === qcmEntry[0]) {
+        this.list[index] = [ qcm.id, qcm.name, qcm.questions[0] ]
+        this.save()
+        break
+      }
+    }
+  }
+
   static remake (qcms: QcmList): entry[] {
     const newQcms = new QcmList()
     for (const qcm of qcms._list) {

@@ -9,10 +9,14 @@ import storage from './services/storage.js'
 import katex from '../libs/katex/katex.js'
 
 let currentQcm: Qcm | undefined
-let currentQuestion: number = 1
+let currentQuestionIndex: number = 1
 const textToQuestionWidthFactor = 27.302
-
 const display = {
+  cameraInterface (diapo: { firstSlide?: string, numberOfQuestions?: number, camera: any, mode?: string }) {
+    if (diapo.camera === 'local') {
+      utils.DOM.removeClass('videotest', 'is-hidden')
+    }
+  },
   showTab: function (id: string) {
     if (id === undefined) return
     // hide all tabs
@@ -25,8 +29,19 @@ const display = {
   showModal: function (id: string) {
     utils.DOM.addClass(id, 'is-active')
   },
+  showQuestionTab: function (id: string) {
+    let other = 'form'
+    if (id === 'form') other = 'markdown'
+    utils.DOM.addClass('modal-tab-' + other, 'is-hidden')
+    utils.DOM.removeClass('btn-tab-' + other, 'is-active')
+    utils.DOM.addClass('btn-tab-' + id, 'is-active')
+    utils.DOM.removeClass('modal-tab-' + id, 'is-hidden')
+  },
   hideModal: function (domEl: Element) {
     domEl.classList.remove('is-active')
+    if (domEl.id === 'qm-diaporama-selection') {
+      this.hideQCMCamShow()
+    }
   },
   showGroupList (groups: Group[]): void {
     if (groups.length > 0) {
@@ -100,14 +115,14 @@ const display = {
             for (const agroup of groups) {
               groupsNames.push(agroup.name)
             }
-            if (groupNameContent.innerText !== '') {
-              if (groupNameContent.innerText === groupNameValue) {
+            if (groupNameContent.textContent !== '' && groupNameContent.textContent !== null) {
+              if (groupNameContent.textContent === groupNameValue) {
                 return
-              } else if (groupsNames.includes(groupNameContent.innerText)) {
+              } else if (groupsNames.includes(groupNameContent.textContent)) {
                 alert('Nom de groupe déjà utilisé !')
                 return
               } else {
-                group.name = groupNameContent.innerText
+                group.name = groupNameContent.textContent
                 // mise à jour de la valeur dans les noms de groupes des élèves.
                 for (const aGroup of groups) {
                   for (const aStudent of aGroup.students) {
@@ -383,6 +398,7 @@ const display = {
     document.querySelectorAll('#qcm-list.menu-list > li > a').forEach(el => { el.classList.remove('is-active') })
   },
   showQCMQuestionsList (name: string, qcm: Qcm | undefined, qcms: QcmList): void {
+    const inlineEditors = []
     utils.DOM.addClass('qm-qcm', 'is-hidden')
     utils.DOM.removeClass('qm-qcm-editor', 'is-hidden')
     const editorQCMName = utils.DOM.create('span', { id: 'editor-qcm-name', text: name })
@@ -424,7 +440,7 @@ const display = {
           if (!isNaN(question.textSize)) questionContainer.style.fontSize = String(question.textSize) + 'em'
           const div = utils.DOM.create('div')
           /* display mode */
-          const divDropDownActions = utils.DOM.create('div', { class: 'dropdown' })
+          const divDropDownActions = utils.DOM.create('div', { class: 'dropdown ml-3' })
           div.appendChild(divDropDownActions)
           const divDropDownTrigger = utils.DOM.create('div', { class: 'dropdown-trigger' })
           divDropDownActions.appendChild(divDropDownTrigger)
@@ -524,8 +540,8 @@ const display = {
                 qcm.save()
               }
               answersContainer.appendChild(answerContent)
-              this.renderLatex('questions-list-container')
             }
+            this.renderLatex('questions-list-container')
           }
           div.appendChild(shuffleModeQuestion)
           div.appendChild(utils.DOM.createSwitchLabelButton('shuffleModeQuestion' + String(index), 'Mélanger'))
@@ -676,14 +692,21 @@ const display = {
           questionCommands.appendChild(div)
           const questionHeader = utils.DOM.create('header', { class: 'question-content ' + question.type })
           questionHeader.innerHTML = question.content
-          questionHeader.onchange = () => {
-            question.content = questionHeader.innerHTML
-            if (index === 0 && qcmId !== undefined) {
-              qcms.list[qcmId][2] = qcm.questions[0]
-              qcms.save()
+          InlineEditor.create(questionHeader).then(
+            editor => {
+              inlineEditors.push(editor)
+              editor.editing.view.document.on('blur', () => {
+                if (question.content !== editor.getData()) {
+                  question.content = editor.getData()
+                  qcm.save()
+                  if (index === 0 && qcmId !== undefined) {
+                    qcms.list[qcmId][2] = qcm.questions[0]
+                    qcms.save()
+                  }
+                }
+              })
             }
-            qcm.save()
-          }
+          ).catch( error => { console.error('Pb création éditeur', error) })
           const answersContainer = utils.DOM.create('ol', { class: 'answers ' + question.type }) as HTMLOListElement
           const answersList = [...question.answers]
           if (question.shuffleMode) utils.array.shuffle(answersList)
@@ -718,14 +741,21 @@ const display = {
                 }
               }
             }
-            answerContent.onchange = () => {
-              answer.content = answerContent.innerHTML
-              qcm.save()
-              if (index === 0 && qcmId !== undefined) {
-                qcms.list[qcmId][2] = qcm.questions[0]
-                qcms.save()
-              }
-            }
+            InlineEditor.create(answerContent).then(
+              editor => {
+                inlineEditors.push(editor)
+                editor.editing.view.document.on('blur', () => {
+                  if (answer.content !== editor.getData()) {
+                    answer.content = editor.getData()
+                    qcm.save()
+                    if (index === 0 && qcmId !== undefined) {
+                      qcms.list[qcmId][2] = qcm.questions[0]
+                      qcms.save()
+                    }
+                  }
+                })
+              })
+              .catch( error => { console.error('Problème initialisation éditeur.', error) })
             answersContainer.appendChild(answerContent)
           }
           questionContainer.appendChild(questionHeader)
@@ -777,7 +807,7 @@ const display = {
       utils.DOM.removeClass('btn-cancel-edit-qcm-name', 'is-hidden')
     }
   },
-  QCMValidateNameEdit () {
+  QCMValidateNameEdit (qcms: QcmList) {
     const editorQCMName = utils.DOM.getById('editor-qcm-name')
     if (editorQCMName !== null) {
       const qcmID = editorQCMName.dataset.id
@@ -786,6 +816,7 @@ const display = {
       if (currentQcm !== undefined && qcmID === currentQcm.id) {
         currentQcm.name = editorQCMName.innerText
         currentQcm.save()
+        qcms.updateQcm(currentQcm)
       }
     }
     utils.DOM.removeClass('btn-edit-qcm-name', 'is-hidden')
@@ -824,29 +855,37 @@ const display = {
     })
     utils.DOM.removeClass('QCMCamShow', 'is-hidden')
     utils.DOM.addClass('qm-diaporama-selection', 'is-active')
-    const latestSelectedGroup = storage.db.get('store_data', 'QCMCamlatestSelectedGroup')
-    const latestSelectedQCM = storage.db.get('store_data', 'QCMCamlatestSelectedQCM')
-    const selectGroup = utils.DOM.getById('select-group-choice')
-    const selectQCM = utils.DOM.getById('select-qcm-choice')
-    if (selectGroup !== null && selectQCM !== null) {
-      selectGroup.innerHTML = ''
-      selectQCM.innerHTML = ''
-      for (const group of groups) {
-        const option = utils.DOM.createOption({ value: group.name, text: group.name })
-        if (latestSelectedGroup === group.name) option.selected = true
-        option.onclick = () => { storage.db.put('store_data', { uid: 'QCMCamlatestSelectedGroup', data: group.name }) }
-        selectGroup.appendChild(option)
+    const promises = [
+      storage.db.get('store_data', 'QCMCamlatestSelectedGroup'),
+      storage.db.get('store_data', 'QCMCamlatestSelectedQCM')
+    ]
+    Promise.all(promises).then((values) => {
+      const latestSelectedGroup = values[0].data
+      const latestSelectedQCM = values[1].data
+      const selectGroup = utils.DOM.getById('select-group-choice')
+      const selectQCM = utils.DOM.getById('select-qcm-choice')
+      if (selectGroup !== null && selectQCM !== null) {
+        selectGroup.innerHTML = ''
+        selectQCM.innerHTML = ''
+        for (const group of groups) {
+          const option = utils.DOM.createOption({ value: group.name, text: group.name })
+          if (latestSelectedGroup === group.name) option.selected = true
+          option.onclick = () => { storage.db.put('store_data', { uid: 'QCMCamlatestSelectedGroup', data: group.name }) }
+          selectGroup.appendChild(option)
+        }
+        for (const qcm of qcms.list) {
+          const option = utils.DOM.createOption({ value: qcm[0], text: qcm[1] })
+          if (latestSelectedQCM === qcm[0]) option.selected = true
+          option.onclick = () => { storage.db.put('store_data', { uid: 'QCMCamlatestSelectedQCM', data: qcm[0] }) }
+          selectQCM.appendChild(option)
+        }
       }
-      for (const qcm of qcms.list) {
-        const option = utils.DOM.createOption({ value: qcm[0], text: qcm[1] })
-        if (latestSelectedQCM === qcm[0]) option.selected = true
-        option.onclick = () => { storage.db.put('store_data', { uid: 'QCMCamlatestSelectedQCM', data: qcm[0] }) }
-        selectQCM.appendChild(option)
-      }
-    }
+    }).catch(error => { console.log(error) })
   },
-  hideQCMCamOptions () {
+  hideQCMCamShow () {
     utils.DOM.addClass('QCMCamShow', 'is-hidden')
+    const qcmContainer = utils.DOM.getById('qcm-container')
+    if (qcmContainer !== null) qcmContainer.innerHTML = ''
   },
   startQCM (groups: Group[]) {
     utils.DOM.removeClass('qm-diaporama-selection', 'is-active')
@@ -860,7 +899,7 @@ const display = {
     if (getqcm !== undefined && qcmContainer !== null) {
       getqcm.then(qcm => {
         currentQcm = qcm
-        currentQuestion = 1
+        currentQuestionIndex = 1
         qcmContainer.innerHTML = ''
         for (const [ index, question ] of qcm.questions.entries()) {
           let defaultClass = 'question minus100'
@@ -884,6 +923,9 @@ const display = {
           qcmContainer.appendChild(questionContainer)
         }
         this.renderLatex('qcm-container')
+        const fin = utils.DOM.create('div', { id: 'slideEnd', class: 'question fin minus100' })
+        fin.innerHTML = 'FIN'
+        qcmContainer.appendChild(fin)
         this.setQCMQuestionFontSize()
       }).catch(qcm => {
         return false
@@ -903,30 +945,33 @@ const display = {
   },
   nextQuestion () {
     if (currentQcm !== undefined) {
-      if (currentQcm.questions.length > currentQuestion) {
-        const slide0 = document.querySelector('#qcm-container .question:nth-child(' + String(currentQuestion) + ')')
+      if (currentQcm.questions.length > currentQuestionIndex) {
+        const slide0 = document.querySelector('#qcm-container .question:nth-child(' + String(currentQuestionIndex) + ')')
         if (slide0 !== null) {
           slide0.classList.remove('slidein')
           slide0.classList.add('slideout')
         }
-        const slide1 = document.querySelector('#qcm-container .question:nth-child(' + String(currentQuestion + 1) + ')')
+        const slide1 = document.querySelector('#qcm-container .question:nth-child(' + String(currentQuestionIndex + 1) + ')')
         if (slide1 !== null) {
           slide1.classList.remove('minus100')
           slide1.classList.add('slidein')
         }
-        currentQuestion++
+        currentQuestionIndex++
       } else {
-        const slide0 = document.querySelector('#qcm-container .question:nth-child(' + String(currentQuestion) + ')')
+        const slide0 = document.querySelector('#qcm-container .question:nth-child(' + String(currentQuestionIndex) + ')')
         if (slide0 !== null) {
           slide0.classList.remove('slidein')
           slide0.classList.add('slideout', 'minus100')
         }
+        const slideEnd = document.getElementById('slideEnd')
+        slideEnd?.classList.remove('minus100')
+        slideEnd?.classList.add('slidein')
       }
     }
   },
   showGoodAnswer () {
-    if (currentQcm !== undefined && currentQuestion > 0) {
-      const slide = document.querySelector('#questionContainer' + String(currentQuestion - 1))
+    if (currentQcm !== undefined && currentQuestionIndex > 0) {
+      const slide = document.querySelector('#questionContainer' + String(currentQuestionIndex - 1))
       if (slide !== null) {
         slide.classList.toggle('showCorrectAnswers')
       }
@@ -1021,21 +1066,23 @@ const display = {
     const divQuestionContainer = utils.DOM.create('div', { class: 'question-container' })
     divContent.appendChild(divQuestionContainer)
     const divQuestion = utils.DOM.create('div', { class: 'question' })
-    if (!isNaN(question.textSize)) divQuestion.style.fontSize = String(question.textSize) + 'em'
-    if (question.displayMode !== 'classic') divQuestion.classList.add(question.displayMode)
-    const questionHeader = utils.DOM.create('header', { class: 'question-content ' + question.type })
-    questionHeader.innerHTML = question.content
-    const answersContainer = utils.DOM.create('ol', { class: 'answers ' + question.type }) as HTMLOListElement
-    const answersList = [...question.answers]
-    if (question.shuffleMode) utils.array.shuffle(answersList)
-    for (const answer of answersList) {
-      const answerContent = utils.DOM.create('li', { class: 'answer ' + question.type })
-      answerContent.innerHTML = answer.content
-      if (answer.isCorrect) { answerContent.classList.add('is-correct') }
-      answersContainer.appendChild(answerContent)
+    if (question !== undefined) {
+      if (!isNaN(question.textSize)) divQuestion.style.fontSize = String(question.textSize) + 'em'
+      if (question.displayMode !== 'classic') divQuestion.classList.add(question.displayMode)
+      const questionHeader = utils.DOM.create('header', { class: 'question-content ' + question.type })
+      questionHeader.innerHTML = question.content
+      const answersContainer = utils.DOM.create('ol', { class: 'answers ' + question.type }) as HTMLOListElement
+      const answersList = [...question.answers]
+      if (question.shuffleMode) utils.array.shuffle(answersList)
+      for (const answer of answersList) {
+        const answerContent = utils.DOM.create('li', { class: 'answer ' + question.type })
+        answerContent.innerHTML = answer.content
+        if (answer.isCorrect) { answerContent.classList.add('is-correct') }
+        answersContainer.appendChild(answerContent)
+      }
+      divQuestion.appendChild(questionHeader)
+      divQuestion.appendChild(answersContainer)
     }
-    divQuestion.appendChild(questionHeader)
-    divQuestion.appendChild(answersContainer)
     divQuestionContainer.appendChild(divQuestion)
     article.appendChild(divContent)
     const divMedia = utils.DOM.create('div', { class: 'media mb-4' })
@@ -1054,8 +1101,7 @@ const display = {
     const footerEdit = utils.DOM.createAnchor({ class: 'card-footer-item' })
     footerEdit.innerHTML = '<i class="ri-edit-line"></i>'
     footerEdit.onclick = () => {
-      const qcm = Qcm.load(id)
-      qcm.then(e => {
+      Qcm.load(id).then(e => {
         storage.db.put('store_data', { uid: 'QCMCamlatestSelectedQCM', data: id })
         display.showQCMQuestionsList(title, e, qcms)
       })
@@ -1068,8 +1114,7 @@ const display = {
     const footerCopy = utils.DOM.createAnchor({ class: 'card-footer-item' })
     footerCopy.innerHTML = '<i class="ri-file-copy-line"></i>'
     footerCopy.onclick = () => {
-      const qcm = Qcm.load(id)
-      qcm.then(e => {
+      Qcm.load(id).then(e => {
         const newQcm = (e as Qcm).copy()
         newQcm.save()
         qcms.list.push([ newQcm.id, newQcm.name, newQcm.questions[0] ])

@@ -4,6 +4,8 @@ import utils from './services/utils.js'
 import Group from './models/group.js'
 import language from './services/language.js'
 import QcmsList from './models/qcmsList.js'
+import Qcm from './models/qcm.js'
+import slider from './services/slider.js'
 
 /* TODO :
   [] gérer les boutons d'édition d'un participant
@@ -60,6 +62,9 @@ for (const i of tabs) {
         display.showGroupList(groups)
       } else if (i === 'qcm') {
         display.showQCMList(qcms)
+      } else if (i === 'openusage') {
+        slider.checkUsageButtons()
+        display.cameraInterface(slider.params())
       }
     }
   }
@@ -69,7 +74,7 @@ for (const modal of modals) {
 }
 utils.DOM.addAction('newuserToCreate', 'click', () => { display.showTab('qm-newuser') })
 utils.DOM.addAction('btn-open-start-qcm', 'click', () => { display.showQCMCamOptions(groups, qcms) })
-utils.DOM.addAction('close-show', 'click', () => { display.hideQCMCamOptions() })
+utils.DOM.addAction('close-show', 'click', () => { display.hideQCMCamShow() })
 const importQCMFile = document.getElementById('import-qcm-file')
 if (importQCMFile !== null) importQCMFile.onchange = (event) => { openQCMFile(qcms, event) }
 const switchShowCorrectAnswers = utils.DOM.getById('switchShowCorrectAnswers') as HTMLInputElement
@@ -84,9 +89,10 @@ if (switchIsQCMColored !== null) {
     else document.querySelectorAll('.question').forEach(element => { element.classList.remove('colored') })
   }
 }
+utils.DOM.addAction('btn-add-qcm', 'click', () => { const qcm = new Qcm('Titre', 'qcmcam2'); qcm.createQuestion('Question 1'); qcms.list.push([ qcm.id, qcm.name, qcm.questions[0] ]); display.showQCMQuestionsList(qcm.name, qcm, qcms) })
 utils.DOM.addAction('btn-download-qcms', 'click', () => { qcms.export().then(blob => { utils.file.download(blob, 'qcmcam-liste-des-qcm.txt') }).catch(err => { console.log(err) }) })
 utils.DOM.addAction('btn-edit-qcm-name', 'click', display.QCMNameEdit)
-utils.DOM.addAction('btn-validate-edit-qcm-name', 'click', display.QCMValidateNameEdit)
+utils.DOM.addAction('btn-validate-edit-qcm-name', 'click', () => { display.QCMValidateNameEdit(qcms) })
 utils.DOM.addAction('btn-cancel-edit-qcm-name', 'click', display.QCMCancelNameEdit)
 utils.DOM.addAction('btn-qcm-delete', 'click', () => { display.QCMDelete(qcms) })
 
@@ -104,6 +110,9 @@ for (const $close of closeModalElements) {
 utils.DOM.addAction('btn-start-qcm', 'click', () => { display.startQCM(groups) })
 utils.DOM.addAction('btn-slide-next', 'click', () => { display.nextQuestion() })
 utils.DOM.addAction('btn-slide-goodAnswer', 'click', () => { display.showGoodAnswer() })
+utils.DOM.addAction('btn-tab-form', 'click', () => { display.showQuestionTab('form') })
+utils.DOM.addAction('btn-tab-markdown', 'click', () => { display.showQuestionTab('markdown') })
+utils.DOM.addAction('btn-question-edit-validate', 'click', () => { display.saveModalQuestion() })
 
 function openFileGroups (event: Event): void {
   // le fichier est un txt avec lignes au format Numero\tNom[\tclasse] ou Nom seul

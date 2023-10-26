@@ -7,6 +7,7 @@ type displayModes = 'classic' | 'imageAbove' | 'imageAside' | 'imagesInAnswers'
 /* eslint-disable @typescript-eslint/space-before-blocks */
 export default class Question {
   private _content: string
+  private _source: string
   private _type: questionType
   private _answers: Answer[]
   private _ordered: boolean
@@ -19,6 +20,7 @@ export default class Question {
 
   constructor (content: string) {
     this._content = content
+    this._source = ''
     this._answers = []
     this._type = 'text'
     this._ordered = true
@@ -162,6 +164,14 @@ export default class Question {
 
   set answers (answers: Answer[]){
     this._answers = answers
+  }
+
+  get source (): string {
+    return this._source
+  }
+
+  set source (source: string) {
+    this._source = source
   }
 
   get content (): string {

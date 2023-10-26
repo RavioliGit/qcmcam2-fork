@@ -76,6 +76,10 @@ header button {
     cursor: pointer;
     font-weight: bold;
 }
+.answers > li > p {
+    margin: 0;
+    display: inline-block;
+}
 #question-list-name {
     margin-bottom: 0;
 }
@@ -99,6 +103,7 @@ header button {
     margin-bottom: 1em;
     overflow-y: scroll;
     font-size: 1em;
+    padding: 0.3em;
 }
 #qcm-container {
     position: relative;
@@ -110,12 +115,12 @@ header button {
     margin: auto;
     position: relative;
 }
-.question.minus100 {
+.question.minus100, .end.minus100 {
     margin-top: -100%;
     z-index: 1;
     opacity: 0;    
 }
-#qcm-container .question.slidein {
+#qcm-container .question.slidein, #qcm-container .end.slidein {
     animation-duration: 1s;
     animation-name: slidein;
     margin-top: 0;
@@ -129,6 +134,13 @@ header button {
     z-index: 1;
     opacity: 0;*/
     display: none;
+}
+
+#qcm-container .fin {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 3em;
 }
 
 #participant-container {
@@ -337,3 +349,44 @@ header button {
     top: 15px;
     width:30px;
  }
+ /* Alignment styles for images, videos and iframes in editable regions */
+
+/* Center (default) */
+[data-editable] iframe,
+[data-editable] image,
+[data-editable] [data-ce-tag=img],
+[data-editable] img,
+[data-editable] video {
+    clear: both;
+    display: block;
+    margin-left: auto;
+    margin-right: auto;
+    max-width: 100%;
+}
+
+/* Left align */
+[data-editable] .align-left {
+    clear: initial;
+    float: left;
+    margin-right: 0.5em;
+}
+
+/* Right align */
+[data-editable].align-right {
+    clear: initial;
+    float: right;
+    margin-left: 0.5em;
+}
+
+/* Alignment styles for text in editable regions */
+[data-editable] .text-center {
+    text-align: center;
+}
+
+[data-editable] .text-left {
+    text-align: left;
+}
+
+[data-editable] .text-right {
+    text-align: right;
+}
