@@ -32,12 +32,13 @@ export default class Question {
     this._textSize = 1
   }
 
-  addAnwser (answer: string): void {
+  addAnwser (answer: string): Answer {
     if (this._answers.length > 3) alert('Attention, il y a déjà 4 réponses enregistrées\nPenser à supprimer !')
     const theAnswer = new Answer(answer)
     if (!this._answers.includes(theAnswer)) {
       this._answers.push(theAnswer)
     }
+    return theAnswer
   }
 
   removeAnswer (id: number): void {

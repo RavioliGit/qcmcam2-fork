@@ -699,6 +699,7 @@ const display = {
                 if (question.content !== editor.getData()) {
                   question.content = editor.getData()
                   qcm.save()
+                  // mise à jour de l'aperçu
                   if (index === 0 && qcmId !== undefined) {
                     qcms.list[qcmId][2] = qcm.questions[0]
                     qcms.save()
@@ -734,10 +735,6 @@ const display = {
                   if (answer.isCorrect) answerContent.classList.add('is-correct')
                   else answerContent.classList.remove('is-correct')
                   qcm.save()
-                  if (index === 0 && qcmId !== undefined) {
-                    qcms.list[qcmId][2] = qcm.questions[0]
-                    qcms.save()
-                  }
                 }
               }
             }
@@ -748,6 +745,7 @@ const display = {
                   if (answer.content !== editor.getData()) {
                     answer.content = editor.getData()
                     qcm.save()
+                    // mise à jour de l'aperçu
                     if (index === 0 && qcmId !== undefined) {
                       qcms.list[qcmId][2] = qcm.questions[0]
                       qcms.save()
@@ -757,6 +755,64 @@ const display = {
               })
               .catch( error => { console.error('Problème initialisation éditeur.', error) })
             answersContainer.appendChild(answerContent)
+          }
+          // create addAnswer Button
+          if (answersList.length < 4) {
+            const divImageInCenter = utils.DOM.create('div', { class: 'has-text-centered pointer' })
+            const imagePlus = utils.DOM.createImage({ src: './images/plus-circle-1427-svgrepo-com.svg', title: 'Ajouter une question' })
+            divImageInCenter.appendChild(imagePlus)
+            answersContainer.appendChild(divImageInCenter)
+            divImageInCenter.onclick = () => {
+              const answer = question.addAnwser('')
+              answersList.push(answer)
+              const answerContent = utils.DOM.create('li', { class: 'answer ' + question.type })
+              answerContent.innerHTML = answer.content
+              if (answer.isCorrect) { answerContent.classList.add('is-correct') }
+              answerContent.onclick = (evt) => {
+                if (evt.target !== null) {
+                  const target = evt.target as HTMLElement
+                  const objBox = target.getBoundingClientRect()
+                  const offset = objBox.left
+                  const sizeIndex = parseInt(window.getComputedStyle(target, ':before').width)
+                  const x = evt.clientX
+                  if (x - offset - sizeIndex < 0) {
+                    if (!question.multipleAnswerMode) {
+                      for (const localanswer of question.answers) {
+                        if (localanswer !== answer) {
+                          localanswer.isCorrect = false
+                        }
+                      }
+                      document.querySelectorAll('#questionInList' + String(index) + ' li.answer').forEach(el => { el.classList.remove('is-correct') })
+                    }
+                    answer.isCorrect = !answer.isCorrect
+                    if (answer.isCorrect) answerContent.classList.add('is-correct')
+                    else answerContent.classList.remove('is-correct')
+                    qcm.save()
+                  }
+                }
+              }
+              InlineEditor.create(answerContent).then(
+                editor => {
+                  inlineEditors.push(editor)
+                  editor.editing.view.document.on('blur', () => {
+                    if (answer.content !== editor.getData()) {
+                      answer.content = editor.getData()
+                      qcm.save()
+                      // mise à jour de l'aperçu
+                      if (index === 0 && qcmId !== undefined) {
+                        qcms.list[qcmId][2] = qcm.questions[0]
+                        qcms.save()
+                      }
+                    }
+                  })
+                })
+                .catch( error => { console.error('Problème initialisation éditeur.', error) })
+              answersContainer.appendChild(answerContent)
+              answersContainer.removeChild(divImageInCenter)
+              if (answersList.length < 4) {
+                answersContainer.appendChild(divImageInCenter)
+              }
+            }
           }
           questionContainer.appendChild(questionHeader)
           questionContainer.appendChild(answersContainer)
@@ -769,6 +825,9 @@ const display = {
         divImageInCenter.appendChild(imagePlus)
         divImageInCenter.onclick = () => {
           qcm.createQuestion('Nouvelle question')
+          // création des deux premières questions
+          qcm.questions[qcm.questions.length - 1].addAnwser('')
+          qcm.questions[qcm.questions.length - 1].addAnwser('')
           this.showQCMQuestionsList(name, qcm, qcms)
         }
         dom.appendChild(divImageInCenter)
@@ -777,7 +836,7 @@ const display = {
           utils.image.makeEditable('qm-qcm-editor')
         }, 300)
         this.setQuestionFontSize()
-        this.renderLatex('questions-list')
+        // this.renderLatex('questions-list')
       } else dom.appendChild(document.createTextNode('?! Questionnaire non trouvé !?'))
     }
   },

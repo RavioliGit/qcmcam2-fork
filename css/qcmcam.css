@@ -80,6 +80,13 @@ header button {
     margin: 0;
     display: inline-block;
 }
+/** trucs pour empêcher les mises en formes de ck-editor **/
+.ck.ck-editor__editable_inline > :last-child {
+    margin-bottom: 0 !important;
+}
+.ck.ck-editor__editable_inline > :first-child {
+	margin-top: 0 !important;
+}
 #question-list-name {
     margin-bottom: 0;
 }
