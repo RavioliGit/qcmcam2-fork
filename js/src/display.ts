@@ -385,19 +385,37 @@ const display = {
   unActiveQCMList () {
     document.querySelectorAll('#qcm-list.menu-list > li > a').forEach(el => { el.classList.remove('is-active') })
   },
-  QCMQuestionsList (name: string, qcm: Qcm | undefined, qcms: QcmList): void {
+  QCMQuestionsList (name: string, qcm: Qcm | undefined, qcms: QcmList, index: number): void {
     this.inlineEditors = []
     utils.DOM.addClass('qm-qcm', 'is-hidden')
     utils.DOM.removeClass('qm-qcm-editor', 'is-hidden')
-    const editorQCMName = utils.DOM.create('span', { id: 'editor-qcm-name', text: name })
+    const editorQCMName = utils.DOM.create('div', { id: 'editor-qcm-name', text: name })
     const questionListName = utils.DOM.getById('question-list-name')
     if (questionListName !== null) {
       questionListName.innerHTML = ''
-      questionListName.appendChild(document.createTextNode('QCM "'))
       questionListName.appendChild(editorQCMName)
-      questionListName.appendChild(document.createTextNode('"'))
+      if (qcm !== undefined) {
+        InlineEditor.create(editorQCMName, {
+          toolbar: [ 'undo', 'redo' ]
+        }).then(
+          editor => {
+            this.inlineEditors.push(editor)
+            editor.editing.view.document.on('blur', () => {
+              const div = document.createElement('div')
+              div.innerHTML = editor.getData()
+              const text = div.innerText
+              if (qcm.name !== text) {
+                qcm.name = text
+                qcm.save()
+                qcms.list[index][1] = text
+                qcms.save()
+              }
+            })
+          }
+        ).catch( error => { console.error('Pb création éditeur', error) })
+      }
     }
-    utils.DOM.removeClass('qcm-name-commands', 'is-hidden')
+//    utils.DOM.removeClass('qcm-name-commands', 'is-hidden')
     const dom = utils.DOM.getById('questions-list')
     if (dom !== null) {
       dom.innerHTML = ''
@@ -450,7 +468,7 @@ const display = {
           qcms.save()
         }
         // TODO : ne le faire que visuellement pour ne pas recharger de la base (quand tout fonctionnel)
-        this.QCMQuestionsList(name, qcm, qcms)
+        this.QCMQuestionsList(name, qcm, qcms, index)
       }
     }
     questionNumero.appendChild(buttonDelete)
@@ -632,7 +650,7 @@ const display = {
           qcms.list[qcmId][2] = qcm.questionsList[0]
           qcms.save()
         }
-        this.QCMQuestionsList(name, qcm, qcms)
+        this.QCMQuestionsList(name, qcm, qcms, index)
       }
       divDropDownContent2.appendChild(buttonMoveToTop)
       const buttonMoveUp = utils.DOM.createAnchor({ class: 'dropdown-item' })
@@ -646,7 +664,7 @@ const display = {
           qcms.list[qcmId][2] = qcm.questionsList[0]
           qcms.save()
         }
-        this.QCMQuestionsList(name, qcm, qcms)
+        this.QCMQuestionsList(name, qcm, qcms, index)
       }
       divDropDownContent2.appendChild(buttonMoveUp)
     }
@@ -662,7 +680,7 @@ const display = {
           qcms.list[qcmId][2] = qcm.questionsList[0]
           qcms.save()
         }
-        this.QCMQuestionsList(name, qcm, qcms)
+        this.QCMQuestionsList(name, qcm, qcms, index)
       }
       divDropDownContent2.appendChild(buttonMoveDown)
       const buttonMoveToBottom = utils.DOM.createAnchor({ class: 'dropdown-item' })
@@ -676,7 +694,7 @@ const display = {
           qcms.list[qcmId][2] = qcm.questionsList[0]
           qcms.save()
         }
-        this.QCMQuestionsList(name, qcm, qcms)
+        this.QCMQuestionsList(name, qcm, qcms, index)
       }
       divDropDownContent2.appendChild(buttonMoveToBottom)
     }
@@ -1121,7 +1139,7 @@ const display = {
     footerEdit.onclick = () => {
       Qcm.load(id).then(e => {
         storage.db.put('store_data', { uid: 'QCMCamlatestSelectedQCM', data: id })
-        display.QCMQuestionsList(title, e, qcms)
+        display.QCMQuestionsList(title, e, qcms, index)
       })
         .catch((e) => {
           alert('Le QCM n\'est pas disponible dans la base')

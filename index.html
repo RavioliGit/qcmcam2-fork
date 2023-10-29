@@ -147,12 +147,12 @@
   <div id="qm-qcm-editor" class="is-hidden tab is-flex">
     <div class="p-3 is-flex-grow-1">
       <div class="p-3" id="questions-list-container">
-        <div class="is-hidden" id="qcm-name-commands">
-          <button class="button is-info" id="btn-edit-qcm-name"><i class="ri-edit-line"></i></button>
+        <div id="qcm-name-commands">
+          <!--<button class="button is-info" id="btn-edit-qcm-name"><i class="ri-edit-line"></i></button>
           <button class="button is-success is-hidden is-light" id="btn-validate-edit-qcm-name"><i
               class="ri-checkbox-circle-line"></i></button>
           <button class="button is-danger is-hidden is-light" id="btn-cancel-edit-qcm-name"><i
-              class="ri-close-circle-line"></i></button>
+              class="ri-close-circle-line"></i></button>-->
           <button class="button is-danger" id="btn-qcm-delete"><i class="ri-delete-bin-line"></i></button>
         </div>
         <h4 id="question-list-name" class="title p-3">Sélectionner un QCM...</h4>
@@ -217,23 +217,20 @@
         </div>
       </div>
     </div>
-    <div class="columns">
+    <div class="columns is-align-items-stretch">
       <div class="column is-one-third">
         <div class="card">
           <header class="card-header">
-            <h2 class="card-header-title title">Marqueurs A5</h2>
+              <h2 class="title card-header-title">Marqueurs A5</h2>
           </header>
           <div class="card-content">
             <b>Marqueurs numérotés de 1 à 30</b>
             <div class="is-small">Pour une salle de taille moyenne, notamment en profondeur, deux
               marqueurs par page imprimée.</div>
-
           </div>
-          <footer class="card-footer">
+          <footer class="card-footer is-justify-content-center p-2">
             <a href="docs/QCMCam marqueurs 1_30 - A5 sur A4.pdf">
-              <h4 class="title">
                 <i class="ri-file-download-line qm-rel-top1"></i> Télécharger
-              </h4>
             </a>
           </footer>
         </div>
@@ -248,16 +245,14 @@
             <div class="is-small">Pour une salle de taille moyenne, notamment en profondeur, deux
               marqueurs par page.</div>
           </div>
-          <footer class="card-footer">
+          <footer class="card-footer is-justify-content-center p-2">
             <a href="docs/QCMCam marqueurs 31_60 - A5 sur A4.pdf">
-              <h4 class="title">
-                <i class="ri-file-download-line qm-rel-top1"></i> Télécharger
-              </h4>
+              <i class="ri-file-download-line qm-rel-top1"></i> Télécharger
             </a>
           </footer>
         </div>
       </div>
-      <div class="colmun is-one-third">
+      <div class="column is-one-third">
         <div class="card">
           <header class="card-header">
             <h2 class="title card-header-title">Marqueurs A5++</h2>
@@ -267,17 +262,15 @@
             <div class="is-small">Pour une salle de taille moyenne, notamment en profondeur, deux
               marqueurs par page imprimée.</div>
           </div>
-          <footer class="card-footer">
+          <footer class="card-footer is-justify-content-center p-2">
             <a href="docs/QCMCam marqueurs 61_90 - A5 sur A4.pdf">
-              <h4 class="title">
-                <i class="ri-file-download-line qm-rel-top1"></i> Télécharger
-              </h4>
+              <i class="ri-file-download-line qm-rel-top1"></i> Télécharger
             </a>
           </footer>
         </div>
       </div>
     </div>
-    <div class="columns">
+    <div class="columns is-align-items-stretch">
       <div class="column is-one-third">
         <div class="card">
           <header class="card-header">
@@ -288,11 +281,9 @@
             <div class="is-small">Pour une salle de bonne taille, notamment en profondeur, un marqueur
               par page.</div>
           </div>
-          <footer class="card-footer">
+          <footer class="card-footer is-justify-content-center p-2">
             <a href="docs/QCMCam marqueurs 1_30 - A4.pdf">
-              <h4 class="title">
-                <i class="ri-file-download-line qm-rel-top1"></i> Télécharger
-              </h4>
+              <i class="ri-file-download-line qm-rel-top1"></i> Télécharger
             </a>
           </footer>
         </div>
@@ -307,11 +298,9 @@
             <div class="is-small">Pour une salle de taille moyenne, notamment en profondeur, deux
               marqueurs par page imprimée.</div>
           </div>
-          <footer class="card-footer">
+          <footer class="card-footer is-justify-content-center p-2">
             <a href="docs/QCMCam marqueurs 31_90 - A4.pdf">
-              <h4 class="title">
-                <i class="ri-file-download-line qm-rel-top1"></i> Télécharger
-              </h4>
+              <i class="ri-file-download-line qm-rel-top1"></i> Télécharger
             </a>
           </footer>
         </div>
@@ -323,15 +312,12 @@
           </header>
           <div class="card-content">
             <b>Générateur de marqueurs</b>
-            <div class="is-small">Pour les élèves distraits, pour générer un marqueur à afficher sur une
-              tablette, ou même pour imprimer directement vos marqueurs sans avoir à télécharger de
-              fichier.</div>
+            <div class="is-small">Pour les élèves distraits, afficher un marqueur sur une
+              tablette, ou générer le nombre de marqueur que l'on veut.</div>
           </div>
-          <footer class="card-footer">
+          <footer class="card-footer is-justify-content-center p-2">
             <a href="generator.html" target="_blank">
-              <h4 class="title">
-                <i class="ri-external-link-line qm-rel-top1"></i> Ouvrir
-              </h4>
+              <i class="ri-external-link-line qm-rel-top1"></i> Ouvrir
             </a>
           </footer>
         </div>
