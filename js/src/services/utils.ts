@@ -53,6 +53,8 @@ const utils = {
             imageResized = true
           }
         }
+        (image as HTMLImageElement).removeAttribute('width');
+        (image as HTMLImageElement).removeAttribute('height')
       })
       return imageResized
     },

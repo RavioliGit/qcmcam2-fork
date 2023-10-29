@@ -70,6 +70,7 @@ export default class Group {
     } catch {
       console.log('Pas groupes json')
     }
+    console.log('Import fichier texte')
     const lines = textContent.split(/[\r\n]+/g)
     const importGroup: Group = new Group('Groupe importé')
     const groups: Group[] = []

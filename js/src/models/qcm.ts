@@ -14,7 +14,7 @@ function uuidv4 (): string {
 export default class Qcm {
   private _name: string
   private _type: qcmType
-  private _questions: Question[]
+  private _questionsList: string[]
   private readonly _id: string
   private _coloredAnswers: boolean
   private _colors: string[]
@@ -24,64 +24,71 @@ export default class Qcm {
     this._name = name
     this._type = type
     this._id = id === undefined ? uuidv4() : id
-    this._questions = []
+    this._questionsList = []
     this._coloredAnswers = false
     this._colors = [ '', '', '', '' ]
     this._vignette = ''
   }
 
   addQuestion (question: Question): void {
-    this._questions.push(question)
+    this._questionsList.push(question.id)
   }
 
-  createQuestion (text: string): void {
+  createQuestion (text: string): Question {
     const question = new Question(text)
-    this._questions.push(question)
+    this._questionsList.push(question.id)
+    return question
   }
 
-  removeQuestion (id: number): Question[] {
-    if (this._questions[id] !== undefined) this._questions.splice(id, 1)
-    return this._questions
-  }
-
-  moveQuestionUp (id: number): Question[] {
-    if (this._questions[id] !== undefined || id > 0) {
-      const question = this._questions[id]
-      this._questions.splice(id, 1)
-      this._questions.splice(id - 1, 0, question)
+  removeQuestion (id: number): string[] {
+    if (this._questionsList[id] !== undefined) {
+      Question.delete(this._questionsList[id])
+      this._questionsList.splice(id, 1)
+      // supression de la question dans la base de données
     }
-    return this._questions
+    return this._questionsList
   }
 
-  moveQuestionDown (id: number): Question[] {
-    if (this._questions[id] !== undefined || id < this._questions.length - 1) {
-      const question = this._questions[id]
-      this._questions.splice(id, 1)
-      this._questions.splice(id + 1, 0, question)
+  moveQuestionUp (id: number): string[] {
+    if (this._questionsList[id] !== undefined || id > 0) {
+      const question = this._questionsList[id]
+      this._questionsList.splice(id, 1)
+      this._questionsList.splice(id - 1, 0, question)
     }
-    return this._questions
+    return this._questionsList
   }
 
-  moveQuestionOnTop (id: number): Question[] {
-    if (this._questions[id] !== undefined || id > 0) {
-      const question = this._questions[id]
-      this._questions.splice(id, 1)
-      this._questions.splice(0, 0, question)
+  moveQuestionDown (id: number): string[] {
+    if (this._questionsList[id] !== undefined || id < this._questionsList.length - 1) {
+      const question = this._questionsList[id]
+      this._questionsList.splice(id, 1)
+      this._questionsList.splice(id + 1, 0, question)
     }
-    return this._questions
+    return this._questionsList
   }
 
-  moveQuestionToBottom (id: number): Question[] {
-    if (this._questions[id] !== undefined || id < this._questions.length - 1) {
-      const question = this._questions[id]
-      this._questions.splice(id, 1)
-      this._questions.push(question)
+  moveQuestionOnTop (id: number): string[] {
+    if (this._questionsList[id] !== undefined || id > 0) {
+      const question = this._questionsList[id]
+      this._questionsList.splice(id, 1)
+      this._questionsList.splice(0, 0, question)
     }
-    return this._questions
+    return this._questionsList
   }
 
-  getQuestion (id: number): Question {
-    return this._questions[id]
+  moveQuestionToBottom (id: number): string[] {
+    if (this._questionsList[id] !== undefined || id < this._questionsList.length - 1) {
+      const question = this._questionsList[id]
+      this._questionsList.splice(id, 1)
+      this._questionsList.push(question)
+    }
+    return this._questionsList
+  }
+
+  getQuestion (id: number): Question | void {
+    Question.load(this._questionsList[id]).then(
+      question => { return question }
+    ).catch(err => { console.log('Erreur de lecture de question', err) })
   }
 
   save (): void {
@@ -92,7 +99,7 @@ export default class Qcm {
 
   copy (): Qcm {
     const newQcm = new Qcm('Copie de ' + this.name, this.type)
-    newQcm.questions = this.questions
+    newQcm.questionsList = this.questionsList
     newQcm.coloredAnswers = this.coloredAnswers
     newQcm.colors = this.colors
     newQcm.vignette = this.vignette
@@ -110,6 +117,28 @@ export default class Qcm {
       if (qcm.id === id) return qcm
     }
     return undefined
+  }
+
+  // delete the qcm from database
+  static delete (id: string): void {
+    // delete all questions
+    Qcm.load(id).then(qcm => {
+      for (const qid of qcm.questionsList) {
+        storage.db.delete('store_questions', qid)
+      }
+      if (storage.isAvailable()) {
+        storage.db.delete('store_qcms', id)
+      }
+    }).catch(err => { console.error('Erreur en supprimant le QCM', err) })
+  }
+
+  async loadQuestions (): Promise<Question[]> {
+    const questions: Question[] = []
+    for (const id of this.questionsList) {
+      const question = await Question.load(id)
+      questions.push(question)
+    }
+    return questions
   }
 
   static import (textContent: string, filename: string | undefined): Qcm | undefined {
@@ -142,7 +171,7 @@ export default class Qcm {
     newQcm.coloredAnswers = qcm._coloredAnswers
     newQcm.colors = qcm._colors
     newQcm.vignette = qcm._vignette
-    newQcm.questions = Question.remake(qcm._questions)
+    newQcm.questionsList = qcm._questionsList
     return newQcm
   }
 
@@ -170,12 +199,12 @@ export default class Qcm {
     return this._id
   }
 
-  get questions (): Question[] {
-    return this._questions
+  get questionsList (): string[] {
+    return this._questionsList
   }
 
-  set questions (questions: Question[]) {
-    this._questions = questions
+  set questionsList (questions: string[]) {
+    this._questionsList = questions
   }
 
   get coloredAnswers (): boolean {

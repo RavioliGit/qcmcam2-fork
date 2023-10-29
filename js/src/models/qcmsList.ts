@@ -2,7 +2,7 @@ import Qcm from './qcm.js'
 import storage from '../services/storage.js'
 import Question from './question.js'
 
-type entry = [string, string, Question]
+type entry = [string, string, string]
 
 export default class QcmList {
   private _list: entry[]
@@ -21,7 +21,7 @@ export default class QcmList {
     const qcm = Qcm.import(content, name)
     if (qcm !== undefined) {
       qcm.save()
-      this._list.push([ qcm.id, qcm.name, qcm.questions[0] ])
+      this._list.push([ qcm.id, qcm.name, qcm.questionsList[0] ])
       return qcm
     } else return undefined
   }
@@ -33,14 +33,13 @@ export default class QcmList {
       return true
     } else return false
   }
+  /** à revoir car il faut supprimer les questions aussi */
 
   deleteQcmById (qcmId: string): boolean {
     for (const [ key, qcm ] of this._list.entries()) {
       if (qcm[0] === qcmId) {
         this._list.splice(key, 1)
-        if (storage.isAvailable()) {
-          storage.db.delete('store_qcms', qcmId)
-        }
+        Qcm.delete(qcmId)
       }
     }
     return false
@@ -52,10 +51,19 @@ export default class QcmList {
     }
   }
 
+  async getMiniatures (): Promise<Question[]> {
+    const miniatures: Question[] = []
+    for (const datas of this._list) {
+      const question = await Question.load(datas[2])
+      miniatures.push(question)
+    }
+    return miniatures
+  }
+
   updateQcm (qcm: Qcm): void {
     for (const [ index, qcmEntry ] of this.list.entries()) {
       if (qcm.id === qcmEntry[0]) {
-        this.list[index] = [ qcm.id, qcm.name, qcm.questions[0] ]
+        this.list[index] = [ qcm.id, qcm.name, qcm.questionsList[0] ]
         this.save()
         break
       }
@@ -64,12 +72,8 @@ export default class QcmList {
 
   static remake (qcms: QcmList): entry[] {
     const newQcms = new QcmList()
-    for (const qcm of qcms._list) {
-      newQcms._list.push(qcm)
-      if (qcm[2] !== undefined) {
-        const arrayOfOnequestion = Question.remake([qcm[2]])
-        newQcms._list[newQcms._list.length - 1][2] = arrayOfOnequestion[0]
-      }
+    for (const qcmData of qcms._list) {
+      newQcms._list.push(qcmData)
     }
     return newQcms.list
   }

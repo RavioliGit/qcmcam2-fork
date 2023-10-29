@@ -1,8 +1,14 @@
+import storage from '../services/storage.js'
 import Answer from './answer.js'
 
 // a question has a content and a max of 4 answers
 type questionType = 'text' | 'questionWithMedia' | 'answersWithMedia' | 'questionAndAnswersWithMedia'
 type displayModes = 'classic' | 'imageAbove' | 'imageAside' | 'imagesInAnswers'
+
+function uuidv4 (): string {
+  return (String([1e7]) + String(-1e3) + String(-4e3) + String(-8e3) + String(-1e11)).replace(/[018]/g, c => (Number(c) ^ crypto.getRandomValues(new Uint8Array(1))[0] & 15 >> Number(c) / 4).toString(16)
+  )
+}
 
 /* eslint-disable @typescript-eslint/space-before-blocks */
 export default class Question {
@@ -13,12 +19,14 @@ export default class Question {
   private _ordered: boolean
   private _displayMode: displayModes
   private _shuffleMode: boolean
-  private _mutlipleAnswerMode: boolean
+  private _multipleAnswerMode: boolean
   private _timedMode: boolean
   private _duration: number
   private _textSize: number
+  private readonly _id: string
 
-  constructor (content: string) {
+  constructor (content: string, id?: string) {
+    this._id = id === undefined ? uuidv4() : id
     this._content = content
     this._source = ''
     this._answers = []
@@ -26,7 +34,7 @@ export default class Question {
     this._ordered = true
     this._displayMode = 'classic'
     this._shuffleMode = false
-    this._mutlipleAnswerMode = false
+    this._multipleAnswerMode = false
     this._timedMode = false
     this._duration = 0
     this._textSize = 1
@@ -68,6 +76,43 @@ export default class Question {
       ordered: this._ordered,
       answers: this.exportAnswers()
     }
+  }
+
+  save (): void {
+    if (storage.isAvailable()) {
+      storage.db.put('store_questions', { data: this, uid: this._id })
+    }
+  }
+
+  static delete (uid: string): boolean {
+    if (storage.isAvailable()) {
+      storage.db.delete('store_questions', uid)
+      return true
+    } else return false
+  }
+
+  static async load (uid: string): Promise<Question> {
+    if (storage.isAvailable()){
+      const result = await storage.db.get('store_questions', uid)
+      if (result !== undefined) {
+        return this.remake(result.data)
+      } else return new Question('Nouvelle question')
+    } else return new Question('Nouvelle question')
+  }
+
+  copy (): Question {
+    const newQuestion = new Question(this.content)
+    newQuestion.source = this.source
+    newQuestion.answers = this.answers
+    newQuestion.type = this.type
+    newQuestion.ordered = this.ordered
+    newQuestion.displayMode = this.displayMode
+    newQuestion.shuffleMode = this.shuffleMode
+    newQuestion.multipleAnswerMode = this.multipleAnswerMode
+    newQuestion.timedMode = this.timedMode
+    newQuestion.duration = this.duration
+    newQuestion.textSize = this.textSize
+    return newQuestion
   }
 
   zoomIn (): void {
@@ -113,26 +158,23 @@ export default class Question {
       for (let i = 0; i < 4; i++) {
         if (exactAnswers[i]) question._answers[i].isCorrect = true
       }
+      question.save()
       return question
     }
     return undefined
   }
 
-  static remake (questions: Question[]): Question[] {
-    const remakeQuestions = []
-    for (const question of questions){
-      const newQuestion = new Question(question._content)
-      newQuestion.answers = Answer.remake(question._answers)
-      newQuestion.type = question._type
-      newQuestion.ordered = question._ordered
-      newQuestion.shuffleMode = question._shuffleMode
-      newQuestion.displayMode = question._displayMode
-      newQuestion.multipleAnswerMode = question._mutlipleAnswerMode
-      newQuestion.duration = question._duration
-      newQuestion.textSize = question._textSize
-      remakeQuestions.push(newQuestion)
-    }
-    return remakeQuestions
+  static remake (question: Question): Question {
+    const newQuestion = new Question(question._content, question._id)
+    newQuestion.answers = Answer.remake(question._answers)
+    newQuestion.type = question._type
+    newQuestion.ordered = question._ordered
+    newQuestion.shuffleMode = question._shuffleMode
+    newQuestion.displayMode = question._displayMode
+    newQuestion.multipleAnswerMode = question._multipleAnswerMode
+    newQuestion.duration = question._duration
+    newQuestion.textSize = question._textSize
+    return newQuestion
   }
 
   private exportAnswers (): object[] {
@@ -157,6 +199,10 @@ export default class Question {
         this._answers.push(answer)
       }
     }
+  }
+
+  get id (): string {
+    return this._id
   }
 
   get answers (): Answer[] {
@@ -216,11 +262,11 @@ export default class Question {
   }
 
   set multipleAnswerMode (simpleAnswer: boolean) {
-    this._mutlipleAnswerMode = simpleAnswer
+    this._multipleAnswerMode = simpleAnswer
   }
 
   get multipleAnswerMode (): boolean {
-    return this._mutlipleAnswerMode
+    return this._multipleAnswerMode
   }
 
   set duration (duration: number) {

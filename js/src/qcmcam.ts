@@ -41,7 +41,7 @@ if (storage.isAvailable()) {
       qcms.list = QcmsList.remake(item.data)
     })
     .catch(() => {
-      console.error('Pas de Qcms')
+      console.log('Pas de Qcms')
     })
 }
 window.onresize = () => { display.setQuestionFontSize(); display.setQCMQuestionFontSize() }
@@ -59,9 +59,9 @@ for (const i of tabs) {
       document.querySelectorAll('.navbar-item').forEach(el => { el.classList.remove('is-active') }); elem.classList.add('is-active')
       if (i === 'groups') {
         // check group list
-        display.showGroupList(groups)
+        display.GroupList(groups)
       } else if (i === 'qcm') {
-        display.showQCMList(qcms)
+        display.QCMList(qcms)
       } else if (i === 'openusage') {
         slider.checkUsageButtons()
         display.cameraInterface(slider.params())
@@ -73,7 +73,7 @@ for (const modal of modals) {
   utils.DOM.addAction('btn-' + modal, 'click', () => { display.showModal('qm-' + modal) })
 }
 utils.DOM.addAction('newuserToCreate', 'click', () => { display.showTab('qm-newuser') })
-utils.DOM.addAction('btn-open-start-qcm', 'click', () => { display.showQCMCamOptions(groups, qcms) })
+utils.DOM.addAction('btn-open-start-qcm', 'click', () => { display.QCMCamOptions(groups, qcms) })
 utils.DOM.addAction('close-show', 'click', () => { display.hideQCMCamShow() })
 const importQCMFile = document.getElementById('import-qcm-file')
 if (importQCMFile !== null) importQCMFile.onchange = (event) => { openQCMFile(qcms, event) }
@@ -89,14 +89,14 @@ if (switchIsQCMColored !== null) {
     else document.querySelectorAll('.question').forEach(element => { element.classList.remove('colored') })
   }
 }
-utils.DOM.addAction('btn-add-qcm', 'click', () => { const qcm = new Qcm('Titre', 'qcmcam2'); qcm.createQuestion('Question 1'); qcms.list.push([ qcm.id, qcm.name, qcm.questions[0] ]); display.showQCMQuestionsList(qcm.name, qcm, qcms) })
+utils.DOM.addAction('btn-add-qcm', 'click', () => { const qcm = new Qcm('Titre', 'qcmcam2'); qcm.createQuestion('Question 1'); qcms.list.push([ qcm.id, qcm.name, qcm.questionsList[0] ]); display.QCMQuestionsList(qcm.name, qcm, qcms) })
 utils.DOM.addAction('btn-download-qcms', 'click', () => { qcms.export().then(blob => { utils.file.download(blob, 'qcmcam-liste-des-qcm.txt') }).catch(err => { console.log(err) }) })
 utils.DOM.addAction('btn-edit-qcm-name', 'click', display.QCMNameEdit)
 utils.DOM.addAction('btn-validate-edit-qcm-name', 'click', () => { display.QCMValidateNameEdit(qcms) })
 utils.DOM.addAction('btn-cancel-edit-qcm-name', 'click', display.QCMCancelNameEdit)
 utils.DOM.addAction('btn-qcm-delete', 'click', () => { display.QCMDelete(qcms) })
 
-utils.DOM.addAction('btn-add-group', 'click', () => { const group = new Group('Nom'); groups.push(group); display.showGroupStudentsList('Nom', groups) })
+utils.DOM.addAction('btn-add-group', 'click', () => { const group = new Group('Nom'); groups.push(group); display.GroupStudentsList('Nom', groups) })
 utils.DOM.addAction('btn-download-groups', 'click', () => { utils.file.download(new Blob([JSON.stringify(groups, null, 2)], { type: 'application/json' }), 'groupes.txt') })
 const importGroupFile = document.getElementById('import-groups-file')
 if (importGroupFile !== null) importGroupFile.onchange = (event) => { openFileGroups(event) }
@@ -112,7 +112,6 @@ utils.DOM.addAction('btn-slide-next', 'click', () => { display.nextQuestion() })
 utils.DOM.addAction('btn-slide-goodAnswer', 'click', () => { display.showGoodAnswer() })
 utils.DOM.addAction('btn-tab-form', 'click', () => { display.showQuestionTab('form') })
 utils.DOM.addAction('btn-tab-markdown', 'click', () => { display.showQuestionTab('markdown') })
-utils.DOM.addAction('btn-question-edit-validate', 'click', () => { display.saveModalQuestion() })
 
 function openFileGroups (event: Event): void {
   // le fichier est un txt avec lignes au format Numero\tNom[\tclasse] ou Nom seul
@@ -143,15 +142,15 @@ function openFileGroups (event: Event): void {
               }
               groups.push(group)
             }
-          } else {
-            groups = result
           }
-          display.showGroupList(groups)
-          if (storage.isAvailable()) {
-            storage.db.put('store_data', { uid: 'QCMCamGroups', data: groups })
-              .then(() => { console.log('Maj des groupes') })
-              .catch(() => { console.error('Erreur d\'enregistrement des groupes') })
-          }
+        } else {
+          groups = result
+        }
+        display.GroupList(groups)
+        if (storage.isAvailable()) {
+          storage.db.put('store_data', { uid: 'QCMCamGroups', data: groups })
+            .then(() => { console.log('Maj des groupes') })
+            .catch(() => { console.error('Erreur d\'enregistrement des groupes') })
         }
       }
       display.hideModal(document.getElementById('qm-import-groups') as Element)
@@ -172,8 +171,8 @@ function openQCMFile (qcms: QcmsList, event: Event): void {
         if (input.files !== null) {
           const qcm = qcms.importQcm(reader.result, input.files[0].name)
           if (qcm !== undefined) {
-            display.showQCMList(qcms)
-            display.showQCMQuestionsList(qcm.name, qcm, qcms)
+            display.QCMList(qcms)
+            display.QCMQuestionsList(qcm.name, qcm, qcms)
             qcms.save()
             utils.DOM.removeClass('qm-import-qcm', 'is-active')
           } else if (importModalFoot !== null) {
