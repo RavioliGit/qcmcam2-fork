@@ -378,9 +378,9 @@ const display = {
           dom.appendChild(this.createQcmCard(qcms, index, question))
         }
         this.renderLatex('section-qcms-0')
+        this.setQCMCardsFontSize()
       }).catch(err => { console.error('Erreur récupération miniatures', err) })
     }
-    this.setQCMCardsFontSize()
   },
   unActiveQCMList () {
     document.querySelectorAll('#qcm-list.menu-list > li > a').forEach(el => { el.classList.remove('is-active') })
@@ -1064,8 +1064,8 @@ const display = {
     }
   },
   setQCMCardsFontSize (): void {
-    const questionsContainer = document.querySelectorAll<HTMLElement>('#qcms-list .question-container')
-    for (const questionContainer of questionsContainer) {
+    const questionContainers = document.querySelectorAll<HTMLElement>('#qcms-list .question-container')
+    for (const questionContainer of questionContainers) {
       const width = questionContainer.getBoundingClientRect().width
       const pixelSize = width / textToQuestionWidthFactor
       questionContainer.style.fontSize = String(pixelSize) + 'px'

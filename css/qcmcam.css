@@ -292,9 +292,6 @@ header button {
     display: inline-block;
     vertical-align: top;
 }
-#qcms-list section > article .question {
-    font-size: 0.55em !important;
-}
 
 #qcms-list .media-content p {
     font-size: 1em;
