@@ -99,21 +99,21 @@ utils.DOM.addAction('btn-qcm-delete', 'click', () => { display.QCMDelete(qcms) }
 utils.DOM.addAction('btn-add-group', 'click', () => { const group = new Group('Nom'); groups.push(group); display.GroupStudentsList('Nom', groups) })
 utils.DOM.addAction('btn-download-groups', 'click', () => { utils.file.download(new Blob([JSON.stringify(groups, null, 2)], { type: 'application/json' }), 'groupes.txt') })
 const importGroupFile = document.getElementById('import-groups-file')
-if (importGroupFile !== null) importGroupFile.onchange = (event) => { openFileGroups(event) }
+if (importGroupFile !== null) importGroupFile.onchange = (event) => { openGroupsFile(event) }
 
 const closeModalElements = document.querySelectorAll<HTMLElement>('.closebutton, .modal-background')
 for (const $close of closeModalElements) {
   const $target = $close.closest('.modal')
   if ($target !== null) $close.onclick = () => { display.hideModal($target) }
 }
-
+// Fenêtre de configuration du diaporama
 utils.DOM.addAction('btn-start-qcm', 'click', () => { display.startQCM(groups) })
 utils.DOM.addAction('btn-slide-next', 'click', () => { display.nextQuestion() })
 utils.DOM.addAction('btn-slide-goodAnswer', 'click', () => { display.showGoodAnswer() })
 utils.DOM.addAction('btn-tab-form', 'click', () => { display.showQuestionTab('form') })
 utils.DOM.addAction('btn-tab-markdown', 'click', () => { display.showQuestionTab('markdown') })
 
-function openFileGroups (event: Event): void {
+function openGroupsFile (event: Event): void {
   // le fichier est un txt avec lignes au format Numero\tNom[\tclasse] ou Nom seul
   if (event.target !== null) {
     const input = event.target as unknown as HTMLInputElement

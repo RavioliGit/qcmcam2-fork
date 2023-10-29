@@ -916,32 +916,36 @@ const display = {
         currentQcm = qcm
         currentQuestionIndex = 1
         qcmContainer.innerHTML = ''
-        for (const [ index, question ] of qcm.questions.entries()) {
-          let defaultClass = 'question minus100'
-          if (index === 0) defaultClass = 'question slidein'
-          const questionContainer = utils.DOM.create('div', { id: 'questionContainer' + String(index), class: defaultClass })
-          if (!isNaN(question.textSize)) questionContainer.style.fontSize = String(question.textSize) + 'em'
-          if (question.displayMode !== 'classic') questionContainer.classList.add(question.displayMode)
-          const questionHeader = utils.DOM.create('header', { class: 'question-content ' + question.type })
-          questionHeader.innerHTML = question.content
-          const answersContainer = utils.DOM.create('ol', { class: 'answers ' + question.type }) as HTMLOListElement
-          const answersList = [...question.answers]
-          if (question.shuffleMode) utils.array.shuffle(answersList)
-          for (const answer of answersList) {
-            const answerContent = utils.DOM.create('li', { class: 'answer ' + question.type })
-            answerContent.innerHTML = answer.content
-            if (answer.isCorrect) { answerContent.classList.add('is-correct') }
-            answersContainer.appendChild(answerContent)
+        qcm.loadQuestions().then(
+          questions => {
+            for (const [ index, question ] of questions.entries()) {
+              let defaultClass = 'question minus100'
+              if (index === 0) defaultClass = 'question slidein'
+              const questionContainer = utils.DOM.create('div', { id: 'questionContainer' + String(index), class: defaultClass })
+              if (!isNaN(question.textSize)) questionContainer.style.fontSize = String(question.textSize) + 'em'
+              if (question.displayMode !== 'classic') questionContainer.classList.add(question.displayMode)
+              const questionHeader = utils.DOM.create('header', { class: 'question-content ' + question.type })
+              questionHeader.innerHTML = question.content
+              const answersContainer = utils.DOM.create('ol', { class: 'answers ' + question.type }) as HTMLOListElement
+              const answersList = [...question.answers]
+              if (question.shuffleMode) utils.array.shuffle(answersList)
+              for (const answer of answersList) {
+                const answerContent = utils.DOM.create('li', { class: 'answer ' + question.type })
+                answerContent.innerHTML = answer.content
+                if (answer.isCorrect) { answerContent.classList.add('is-correct') }
+                answersContainer.appendChild(answerContent)
+              }
+              questionContainer.appendChild(questionHeader)
+              questionContainer.appendChild(answersContainer)
+              qcmContainer.appendChild(questionContainer)
+            }
+            this.renderLatex('qcm-container')
+            const fin = utils.DOM.create('div', { id: 'slideEnd', class: 'question fin minus100' })
+            fin.innerHTML = 'FIN'
+            qcmContainer.appendChild(fin)
+            this.setQCMQuestionFontSize()
           }
-          questionContainer.appendChild(questionHeader)
-          questionContainer.appendChild(answersContainer)
-          qcmContainer.appendChild(questionContainer)
-        }
-        this.renderLatex('qcm-container')
-        const fin = utils.DOM.create('div', { id: 'slideEnd', class: 'question fin minus100' })
-        fin.innerHTML = 'FIN'
-        qcmContainer.appendChild(fin)
-        this.setQCMQuestionFontSize()
+        ).catch(err => { console.error('Erreur de chargement des questions.', err) })
       }).catch(qcm => {
         return false
       })
@@ -960,7 +964,7 @@ const display = {
   },
   nextQuestion () {
     if (currentQcm !== undefined) {
-      if (currentQcm.questions.length > currentQuestionIndex) {
+      if (currentQcm.questionsList.length > currentQuestionIndex) {
         const slide0 = document.querySelector('#qcm-container .question:nth-child(' + String(currentQuestionIndex) + ')')
         if (slide0 !== null) {
           slide0.classList.remove('slidein')
