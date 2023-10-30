@@ -399,7 +399,28 @@ header button {
     top: 15px;
     width:30px;
  }
- /* Alignment styles for images, videos and iframes in editable regions */
+
+/* CkEditor compatibility */
+.image-style-side, .image-style-align-right {
+    float: right
+}
+.image-style-align-left {
+    float: left;
+}
+.image-style-align-center {
+    clear: both;
+    margin: auto;
+}
+.image-style-block-align-right {
+    margin-left: auto;
+    margin-right: 0;
+}
+.image-style-block-align-left {
+    margin-left: 0;
+    margin-right: auto;
+}
+
+/* Alignment styles for images, videos and iframes in editable regions */
 
 /* Center (default) */
 [data-editable] iframe,

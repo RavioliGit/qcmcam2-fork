@@ -11,7 +11,12 @@ export default class InlineEditor extends InlineEditorBase {
             items: string[];
         };
         image: {
-            toolbar: string[];
+            toolbar: (string | {
+                name: string;
+                title: string;
+                items: string[];
+                defaultItem: string;
+            })[];
         };
         table: {
             contentToolbar: string[];

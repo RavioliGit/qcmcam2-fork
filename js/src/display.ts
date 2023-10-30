@@ -446,10 +446,10 @@ const display = {
           dom.appendChild(divImageInCenter)
           // TODO : à revoir !!! ckeditor enregistre la taille des images et les restitue après le changement :(
           setTimeout(() => {
-            utils.image.calculateSizeInEm('questions-list')
-            utils.image.makeEditable('qm-qcm-editor')
+            /** utils.image.calculateSizeInEm('questions-list')
+            utils.image.makeEditable('qm-qcm-editor') */
             this.hideModal(document.getElementById('waitAction'))
-          }, 1000)
+          }, 1200)
           this.setQuestionFontSize()
         }).catch(err => { console.error('Erreur de chargement des questions', err) })
         // this.renderLatex('questions-list')
@@ -480,10 +480,10 @@ const display = {
         container.appendChild(this.displayQuestionEditor(newQuestion, qcm.questionsList.length - 1, qcm, qcms, ''))
       }
       dom.appendChild(divImageInCenter)
-      setTimeout(() => {
+      /** setTimeout(() => {
         utils.image.calculateSizeInEm('questions-list')
         utils.image.makeEditable('qm-qcm-editor')
-      }, 300)
+      }, 300)*/
       this.setQuestionFontSize()
     }
   },
