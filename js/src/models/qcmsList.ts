@@ -35,14 +35,16 @@ export default class QcmList {
   }
   /** à revoir car il faut supprimer les questions aussi */
 
-  deleteQcmById (qcmId: string): boolean {
+  async deleteQcmById (qcmId: string): Promise<boolean> {
+    let retour = true
     for (const [ key, qcm ] of this._list.entries()) {
       if (qcm[0] === qcmId) {
         this._list.splice(key, 1)
-        Qcm.delete(qcmId)
+        retour = await Qcm.delete(qcmId)
+        break
       }
     }
-    return false
+    return retour
   }
 
   getQcmIndex (qcmId: string): number | undefined {
@@ -53,9 +55,13 @@ export default class QcmList {
 
   async getMiniatures (): Promise<Question[]> {
     const miniatures: Question[] = []
-    for (const datas of this._list) {
-      const question = await Question.load(datas[2])
-      miniatures.push(question)
+    for (const [ index, datas ] of this._list.entries()) {
+      await Question.load(datas[2]).then(question => { miniatures.push(question) }).catch(err => {
+        console.error('Erreur de récupération de vignette', err)
+        // correction de l'erreur par suppression de la référence.
+        this._list.splice(index, 1)
+        this.save()
+      })
     }
     return miniatures
   }

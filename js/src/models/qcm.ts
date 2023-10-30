@@ -97,9 +97,12 @@ export default class Qcm {
     }
   }
 
-  copy (): Qcm {
+  async copy (): Promise<Qcm> {
     const newQcm = new Qcm('Copie de ' + this.name, this.type)
-    newQcm.questionsList = this.questionsList
+    // copie des questions
+    for (const qid of this.questionsList) {
+      await Question.load(qid).then(question => { const newQuestion = question.copy(); newQuestion.save(); return newQuestion }).then(questionCopy => { newQcm.questionsList.push(questionCopy.id) }).catch(error => { console.error(error) })
+    }
     newQcm.coloredAnswers = this.coloredAnswers
     newQcm.colors = this.colors
     newQcm.vignette = this.vignette
@@ -120,16 +123,16 @@ export default class Qcm {
   }
 
   // delete the qcm from database
-  static delete (id: string): void {
+  static async delete (id: string): Promise<boolean> {
     // delete all questions
-    Qcm.load(id).then(qcm => {
+    const retour = await Qcm.load(id).then(qcm => {
       for (const qid of qcm.questionsList) {
         storage.db.delete('store_questions', qid)
       }
-      if (storage.isAvailable()) {
-        storage.db.delete('store_qcms', id)
-      }
-    }).catch(err => { console.error('Erreur en supprimant le QCM', err) })
+      storage.db.delete('store_qcms', id)
+      return true
+    }).catch(err => { console.error('Erreur en supprimant le QCM', err); return false })
+    return retour
   }
 
   async loadQuestions (): Promise<Question[]> {

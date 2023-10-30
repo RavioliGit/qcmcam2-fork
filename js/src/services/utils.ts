@@ -4,6 +4,11 @@ const utils = {
       str = str.replace(/&amp;/g, '&')
       str = str.replace(/&lt;/g, '<')
       return str.replace(/&gt;/g, '>')
+    },
+    extractTextFromTags (str: string): string {
+      const div = document.createElement('div')
+      div.innerHTML = str
+      return div.innerText
     }
   },
   image: {

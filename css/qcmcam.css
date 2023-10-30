@@ -61,6 +61,31 @@ header button {
     border-radius:1em;
     border:0.12em solid green;
 }
+
+.absolute-left {
+    position: absolute;
+    left: 0;
+    z-index: 100;
+}
+.answer-destroy {
+    color: rgb(167, 167, 167);
+    transform: translateY(-100%);
+}
+.answer-is-good {
+    color: rgb(167, 167, 167);
+    left: 3.5%;
+    transform: translateY(-100%);
+}
+#questions-list .is-correct + .answer-is-good {
+    color: rgb(5, 192, 5);
+}
+#questions-list.showCorrectAnswers .is-correct {
+    background-color: rgb(233, 253, 213);
+}
+#questions-list.showCorrectAnswers .is-correct::before{
+    border-radius:initial;
+    border:initial;
+}
 .answers {
     counter-reset: li;
 }
@@ -73,7 +98,6 @@ header button {
     content: counter(li, upper-alpha) ". ";
     padding: 0.1em;
     margin-right: .3em;
-    cursor: pointer;
     font-weight: bold;
 }
 .answers > li > p {

@@ -56,7 +56,8 @@ for (const i of tabs) {
   if (elem !== null) {
     elem.onclick = () => {
       display.showTab('qm-' + i)
-      document.querySelectorAll('.navbar-item').forEach(el => { el.classList.remove('is-active') }); elem.classList.add('is-active')
+      document.querySelectorAll('.navbar-item').forEach(el => { el.classList.remove('is-active') })
+      elem.classList.add('is-active')
       if (i === 'groups') {
         // check group list
         display.GroupList(groups)
@@ -89,7 +90,7 @@ if (switchIsQCMColored !== null) {
     else document.querySelectorAll('.question').forEach(element => { element.classList.remove('colored') })
   }
 }
-utils.DOM.addAction('btn-add-qcm', 'click', () => { const qcm = new Qcm('Titre', 'qcmcam2'); const question = qcm.createQuestion('Question 1'); question.save(); qcms.list.push([ qcm.id, qcm.name, qcm.questionsList[0] ]); display.QCMQuestionsList(qcm.name, qcm, qcms) })
+utils.DOM.addAction('btn-add-qcm', 'click', () => { const qcm = new Qcm('Titre', 'qcmcam2'); const question = qcm.createQuestion('Question 1'); question.save(); qcms.list.push([ qcm.id, qcm.name, qcm.questionsList[0] ]); display.QCMQuestionsList(qcm.name, qcm, qcms, qcms.list.length - 1) })
 utils.DOM.addAction('btn-download-qcms', 'click', () => { qcms.export().then(blob => { utils.file.download(blob, 'qcmcam-liste-des-qcm.txt') }).catch(err => { console.log(err) }) })
 utils.DOM.addAction('btn-edit-qcm-name', 'click', display.QCMNameEdit)
 utils.DOM.addAction('btn-validate-edit-qcm-name', 'click', () => { display.QCMValidateNameEdit(qcms) })
@@ -172,7 +173,7 @@ function openQCMFile (qcms: QcmsList, event: Event): void {
           const qcm = qcms.importQcm(reader.result, input.files[0].name)
           if (qcm !== undefined) {
             display.QCMList(qcms)
-            display.QCMQuestionsList(qcm.name, qcm, qcms)
+            display.QCMQuestionsList(qcm.name, qcm, qcms, qcms.list.length - 1)
             qcms.save()
             utils.DOM.removeClass('qm-import-qcm', 'is-active')
           } else if (importModalFoot !== null) {

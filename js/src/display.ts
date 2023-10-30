@@ -5,11 +5,13 @@ import Group from './models/group.js'
 import Qcm from './models/qcm.js'
 import type QcmList from './models/qcmsList.js'
 import type Question from './models/question.js'
+import type Answer from './models/answer.js'
 import storage from './services/storage.js'
 import katex from '../libs/katex/katex.js'
 
 let currentQcm: Qcm | undefined
 let currentQuestionIndex: number = 1
+let currentQuestions: Question[]
 const textToQuestionWidthFactor = 27.302
 const display = {
   inlineEditors: [],
@@ -38,10 +40,12 @@ const display = {
     utils.DOM.addClass('btn-tab-' + id, 'is-active')
     utils.DOM.removeClass('modal-tab-' + id, 'is-hidden')
   },
-  hideModal: function (domEl: Element) {
-    domEl.classList.remove('is-active')
-    if (domEl.id === 'qm-diaporama-selection') {
-      this.hideQCMCamShow()
+  hideModal: function (domEl: Element | null) {
+    if (domEl !== null) {
+      domEl.classList.remove('is-active')
+      if (domEl.id === 'qm-diaporama-selection') {
+        this.hideQCMCamShow()
+      }
     }
   },
   GroupList (groups: Group[]): void {
@@ -386,6 +390,7 @@ const display = {
     document.querySelectorAll('#qcm-list.menu-list > li > a').forEach(el => { el.classList.remove('is-active') })
   },
   QCMQuestionsList (name: string, qcm: Qcm | undefined, qcms: QcmList, index: number): void {
+    this.showModal('waitAction')
     this.inlineEditors = []
     utils.DOM.addClass('qm-qcm', 'is-hidden')
     utils.DOM.removeClass('qm-qcm-editor', 'is-hidden')
@@ -401,9 +406,7 @@ const display = {
           editor => {
             this.inlineEditors.push(editor)
             editor.editing.view.document.on('blur', () => {
-              const div = document.createElement('div')
-              div.innerHTML = editor.getData()
-              const text = div.innerText
+              const text = utils.text.extractTextFromTags(editor.getData())
               if (qcm.name !== text) {
                 qcm.name = text
                 qcm.save()
@@ -415,7 +418,6 @@ const display = {
         ).catch( error => { console.error('Pb création éditeur', error) })
       }
     }
-//    utils.DOM.removeClass('qcm-name-commands', 'is-hidden')
     const dom = utils.DOM.getById('questions-list')
     if (dom !== null) {
       dom.innerHTML = ''
@@ -424,6 +426,7 @@ const display = {
         editorQCMName.dataset.id = qcm.id
         const container = utils.DOM.create('div', { class: 'container' })
         qcm.loadQuestions().then(questions => {
+          currentQuestions = questions
           for (const [ index, question ] of questions.entries()) {
             container.appendChild(this.displayQuestionEditor(question, index, qcm, qcms, name))
           }
@@ -445,11 +448,43 @@ const display = {
           setTimeout(() => {
             utils.image.calculateSizeInEm('questions-list')
             utils.image.makeEditable('qm-qcm-editor')
-          }, 300)
+            this.hideModal(document.getElementById('waitAction'))
+          }, 1000)
           this.setQuestionFontSize()
         }).catch(err => { console.error('Erreur de chargement des questions', err) })
         // this.renderLatex('questions-list')
       } else dom.appendChild(document.createTextNode('?! Questionnaire non trouvé !?'))
+    } else {
+      this.hideModal(document.getElementById('waitAction'))
+    }
+  },
+  refreshQuestions (qcm: Qcm, qcms: QcmList, name: string): void {
+    const dom = utils.DOM.getById('questions-list')
+    if (dom !== null) {
+      dom.innerHTML = ''
+      const container = utils.DOM.create('div', { class: 'container' })
+      for (const [ index, question ] of currentQuestions.entries()) {
+        container.appendChild(this.displayQuestionEditor(question, index, qcm, qcms, name))
+      }
+      dom.appendChild(container)
+      const divImageInCenter = utils.DOM.create('div', { class: 'has-text-centered pointer' })
+      const imagePlus = utils.DOM.createImage({ src: './images/plus-circle-1427-svgrepo-com.svg', title: 'Ajouter une question' })
+      divImageInCenter.appendChild(imagePlus)
+      divImageInCenter.onclick = () => {
+        // création des deux premières questions
+        const newQuestion = qcm.createQuestion('Nouvelle question')
+        newQuestion.addAnwser('')
+        newQuestion.addAnwser('')
+        newQuestion.save()
+        qcm.save()
+        container.appendChild(this.displayQuestionEditor(newQuestion, qcm.questionsList.length - 1, qcm, qcms, ''))
+      }
+      dom.appendChild(divImageInCenter)
+      setTimeout(() => {
+        utils.image.calculateSizeInEm('questions-list')
+        utils.image.makeEditable('qm-qcm-editor')
+      }, 300)
+      this.setQuestionFontSize()
     }
   },
   displayQuestionEditor (question: Question, index: number, qcm: Qcm, qcms: QcmList, name: string) {
@@ -467,8 +502,8 @@ const display = {
           qcms.list[qcmId][2] = qcm.questionsList[0]
           qcms.save()
         }
-        // TODO : ne le faire que visuellement pour ne pas recharger de la base (quand tout fonctionnel)
-        this.QCMQuestionsList(name, qcm, qcms, index)
+        currentQuestions?.splice(index, 1)
+        this.refreshQuestions(qcm, qcms, name)
       }
     }
     questionNumero.appendChild(buttonDelete)
@@ -546,9 +581,11 @@ const display = {
     /* shuffle mode */
     const shuffleModeQuestion = utils.DOM.createSwitchButton('shuffleModeQuestion' + String(index))
     if (question.shuffleMode) shuffleModeQuestion.checked = true
+    shuffleModeQuestion.title = 'Mélange l’ordre des réponses'
     shuffleModeQuestion.onclick = () => {
       question.shuffleMode = shuffleModeQuestion.checked
       question.save()
+      /* Mélange de l'affichage inutile.
       answersContainer.innerHTML = ''
       const answers = [...question.answers]
       if (question.shuffleMode) utils.array.shuffle(answers)
@@ -562,7 +599,7 @@ const display = {
         }
         answersContainer.appendChild(answerContent)
       }
-      this.renderLatex('questions-list-container')
+      this.renderLatex('questions-list-container')*/
     }
     div.appendChild(shuffleModeQuestion)
     div.appendChild(utils.DOM.createSwitchLabelButton('shuffleModeQuestion' + String(index), 'Mélanger'))
@@ -650,7 +687,11 @@ const display = {
           qcms.list[qcmId][2] = qcm.questionsList[0]
           qcms.save()
         }
-        this.QCMQuestionsList(name, qcm, qcms, index)
+        const thisQuestion = currentQuestions[index]
+        currentQuestions.splice(index, 1)
+        currentQuestions.splice(0, 0, thisQuestion)
+        this.refreshQuestions(qcm, qcms, name)
+        // this.QCMQuestionsList(name, qcm, qcms, index)
       }
       divDropDownContent2.appendChild(buttonMoveToTop)
       const buttonMoveUp = utils.DOM.createAnchor({ class: 'dropdown-item' })
@@ -664,7 +705,10 @@ const display = {
           qcms.list[qcmId][2] = qcm.questionsList[0]
           qcms.save()
         }
-        this.QCMQuestionsList(name, qcm, qcms, index)
+        const thisQuestion = currentQuestions[index]
+        currentQuestions.splice(index, 1)
+        currentQuestions.splice(index - 1, 0, thisQuestion)
+        this.refreshQuestions(qcm, qcms, name)
       }
       divDropDownContent2.appendChild(buttonMoveUp)
     }
@@ -680,7 +724,10 @@ const display = {
           qcms.list[qcmId][2] = qcm.questionsList[0]
           qcms.save()
         }
-        this.QCMQuestionsList(name, qcm, qcms, index)
+        const thisQuestion = currentQuestions[index]
+        currentQuestions.splice(index, 1)
+        currentQuestions.splice(index + 1, 0, thisQuestion)
+        this.refreshQuestions(qcm, qcms, name)
       }
       divDropDownContent2.appendChild(buttonMoveDown)
       const buttonMoveToBottom = utils.DOM.createAnchor({ class: 'dropdown-item' })
@@ -694,7 +741,10 @@ const display = {
           qcms.list[qcmId][2] = qcm.questionsList[0]
           qcms.save()
         }
-        this.QCMQuestionsList(name, qcm, qcms, index)
+        const thisQuestion = currentQuestions[index]
+        currentQuestions.splice(index, 1)
+        currentQuestions.push(thisQuestion)
+        this.refreshQuestions(qcm, qcms, name)
       }
       divDropDownContent2.appendChild(buttonMoveToBottom)
     }
@@ -712,104 +762,125 @@ const display = {
         })
       }
     ).catch( error => { console.error('Pb création éditeur', error) })
-    const answersContainer = utils.DOM.create('ol', { class: 'answers ' + question.type }) as HTMLOListElement
-    const answersList = [...question.answers]
-    if (question.shuffleMode) utils.array.shuffle(answersList)
-    for (const answer of answersList) {
-      const answerContent = utils.DOM.create('li', { class: 'answer ' + question.type })
-      answerContent.innerHTML = answer.content
-      if (answer.isCorrect) { answerContent.classList.add('is-correct') }
-      answerContent.onclick = (evt) => {
-        if (evt.target !== null) {
-          const target = evt.target as HTMLElement
-          const objBox = target.getBoundingClientRect()
-          const offset = objBox.left
-          const sizeIndex = parseInt(window.getComputedStyle(target, ':before').width)
-          const x = evt.clientX
-          if (x - offset - sizeIndex < 0) {
-            if (!question.multipleAnswerMode) {
-              for (const localanswer of question.answers) {
-                if (localanswer !== answer) {
-                  localanswer.isCorrect = false
-                }
-              }
-              document.querySelectorAll('#questionInList' + String(index) + ' li.answer').forEach(el => { el.classList.remove('is-correct') })
-            }
-            answer.isCorrect = !answer.isCorrect
-            if (answer.isCorrect) answerContent.classList.add('is-correct')
-            else answerContent.classList.remove('is-correct')
-            question.save()
-          }
+    const addAnswerButton = utils.DOM.create('div', { class: 'has-text-centered pointer is-hidden' })
+    const imagePlus = utils.DOM.createImage({ src: './images/plus-circle-1427-svgrepo-com.svg', title: 'Ajouter une question' })
+    addAnswerButton.appendChild(imagePlus)
+    addAnswerButton.onclick = () => {
+      const answerDestroy = utils.DOM.create('div', { class: 'absolute-left is-clickable answer-destroy' })
+      answerDestroy.innerHTML = '<i class="ri-delete-bin-6-line"></i>'
+      answerDestroy.onclick = () => {
+        const list = [...answersContainer.children]
+        const indexOfAnswer = list.indexOf(answerContent) / 3
+        question.removeAnswer(indexOfAnswer)
+        answersContainer.removeChild(answerDestroy)
+        answersContainer.removeChild(answerContent)
+        answersContainer.removeChild(answerIsGood)
+        answersList.splice(indexOfAnswer, 1)
+        question.save()
+        if (list.length === 12) {
+          addAnswerButton.classList.remove('is-hidden')
         }
+      }
+      const newAnswer = question.addAnwser('')
+      answersList.push(newAnswer)
+      const answerContent = utils.DOM.create('li', { class: 'answer ' + question.type })
+      answerContent.innerHTML = newAnswer.content
+      const answerIsGood = utils.DOM.create('div', { class: 'absolute-left is-clickable answer-is-good' })
+      answerIsGood.innerHTML = '<i class="ri-checkbox-line"></i>'
+      answerIsGood.onclick = () => {
+        if (!question.multipleAnswerMode) {
+          for (const localanswer of question.answers) {
+            if (localanswer !== newAnswer) {
+              localanswer.isCorrect = false
+            }
+          }
+          document.querySelectorAll('#questionInList' + String(index) + ' li.answer').forEach(el => { el.classList.remove('is-correct') })
+        }
+        newAnswer.isCorrect = !newAnswer.isCorrect
+        if (newAnswer.isCorrect) answerContent.classList.add('is-correct')
+        else answerContent.classList.remove('is-correct')
+        question.save()
       }
       InlineEditor.create(answerContent).then(
         editor => {
           this.inlineEditors.push(editor)
           editor.editing.view.document.on('blur', () => {
-            if (answer.content !== editor.getData()) {
-              answer.content = editor.getData()
+            if (newAnswer.content !== editor.getData()) {
+              newAnswer.content = editor.getData()
               question.save()
             }
           })
         })
         .catch( error => { console.error('Problème initialisation éditeur.', error) })
       answersContainer.appendChild(answerContent)
+      answersContainer.appendChild(answerIsGood)
+      answersContainer.appendChild(answerDestroy)
+      if (answersList.length < 4) {
+        addAnswerButton.classList.remove('is-hidden')
+      } else {
+        addAnswerButton.classList.add('is-hidden')
+      }
     }
-    // create addAnswer Button
+    const answersContainer = utils.DOM.create('ol', { class: 'answers ' + question.type + ' is-relative' }) as HTMLOListElement
+    const answersList = [...question.answers]
     if (answersList.length < 4) {
-      const divImageInCenter = utils.DOM.create('div', { class: 'has-text-centered pointer' })
-      const imagePlus = utils.DOM.createImage({ src: './images/plus-circle-1427-svgrepo-com.svg', title: 'Ajouter une question' })
-      divImageInCenter.appendChild(imagePlus)
-      answersContainer.appendChild(divImageInCenter)
-      divImageInCenter.onclick = () => {
-        const answer = question.addAnwser('')
-        answersList.push(answer)
-        const answerContent = utils.DOM.create('li', { class: 'answer ' + question.type })
-        answerContent.innerHTML = answer.content
-        if (answer.isCorrect) { answerContent.classList.add('is-correct') }
-        answerContent.onclick = (evt) => {
-          if (evt.target !== null) {
-            const target = evt.target as HTMLElement
-            const objBox = target.getBoundingClientRect()
-            const offset = objBox.left
-            const sizeIndex = parseInt(window.getComputedStyle(target, ':before').width)
-            const x = evt.clientX
-            if (x - offset - sizeIndex < 0) {
-              if (!question.multipleAnswerMode) {
-                for (const localanswer of question.answers) {
-                  if (localanswer !== answer) {
-                    localanswer.isCorrect = false
-                  }
-                }
-                document.querySelectorAll('#questionInList' + String(index) + ' li.answer').forEach(el => { el.classList.remove('is-correct') })
-              }
-              answer.isCorrect = !answer.isCorrect
-              if (answer.isCorrect) answerContent.classList.add('is-correct')
-              else answerContent.classList.remove('is-correct')
-              question.save()
-            }
-          }
-        }
-        InlineEditor.create(answerContent).then(
-          editor => {
-            this.inlineEditors.push(editor)
-            editor.editing.view.document.on('blur', () => {
-              if (answer.content !== editor.getData()) {
-                answer.content = editor.getData()
-                question.save()
-              }
-            })
-          })
-          .catch( error => { console.error('Problème initialisation éditeur.', error) })
-        answersContainer.appendChild(answerContent)
-        answersContainer.removeChild(divImageInCenter)
-        if (answersList.length < 4) {
-          answersContainer.appendChild(divImageInCenter)
+      addAnswerButton.classList.remove('is-hidden')
+    }
+    // if (question.shuffleMode) utils.array.shuffle(answersList)
+    for (const answer of answersList) {
+      const answerContent = utils.DOM.create('li', { class: 'answer ' + question.type })
+      answerContent.innerHTML = answer.content
+      const answerDestroy = utils.DOM.create('div', { class: 'absolute-left is-clickable answer-destroy' })
+      answerDestroy.innerHTML = '<i class="ri-delete-bin-6-line"></i>'
+      answerDestroy.onclick = () => {
+        const list = [...answersContainer.children]
+        const indexOfAnswer = list.indexOf(answerContent) / 3
+        question.removeAnswer(indexOfAnswer)
+        answersContainer.removeChild(answerDestroy)
+        answersContainer.removeChild(answerContent)
+        answersContainer.removeChild(answerIsGood)
+        answersList.splice(indexOfAnswer, 1)
+        question.save()
+        if (list.length === 12) {
+          addAnswerButton.classList.remove('is-hidden')
         }
       }
+      const answerIsGood = utils.DOM.create('div', { class: 'absolute-left is-clickable answer-is-good' })
+      answerIsGood.innerHTML = '<i class="ri-checkbox-line"></i>'
+      answerIsGood.onclick = () => {
+        if (!question.multipleAnswerMode) {
+          for (const localanswer of question.answers) {
+            if (localanswer !== answer) {
+              localanswer.isCorrect = false
+            }
+          }
+          document.querySelectorAll('#questionInList' + String(index) + ' li.answer').forEach(el => { el.classList.remove('is-correct') })
+        }
+        answer.isCorrect = !answer.isCorrect
+        if (answer.isCorrect) answerContent.classList.add('is-correct')
+        else answerContent.classList.remove('is-correct')
+        question.save()
+      }
+      if (answer.isCorrect) { answerContent.classList.add('is-correct') }
+      InlineEditor.create(answerContent).then(
+        editor => {
+          this.inlineEditors.push(editor)
+          editor.editing.view.document.on('blur', () => {
+            const textToSave = editor.getData()
+            if (answer.content !== textToSave) {
+              answer.content = textToSave
+              question.save()
+            }
+          })
+        })
+        .catch( error => { console.error('Problème initialisation éditeur.', error) })
+      answersContainer.appendChild(answerContent)
+      answersContainer.appendChild(answerIsGood)
+      answersContainer.appendChild(answerDestroy)
     }
     questionContainer.appendChild(questionHeader)
     questionContainer.appendChild(answersContainer)
+    questionContainer.appendChild(addAnswerButton)
     container.appendChild(questionCommands)
     container.appendChild(questionContainer)
     return container
@@ -873,11 +944,11 @@ const display = {
       if (editorQCMName !== null) {
         const qcmID = editorQCMName.dataset.id
         if (currentQcm !== undefined && qcmID === currentQcm.id) {
-          if (qcms.deleteQcmById(qcmID)) {
-            this.QCMList(qcms)
-            this.emptyQCMQuestionsList()
+          qcms.deleteQcmById(qcmID).then(() => {
             qcms.save()
-          }
+            this.emptyQCMQuestionsList()
+            document.getElementById('btn-qcm')?.click()
+          }).catch(err => { console.error('Erreur de suppression de QCM', err) })
         }
       }
     }
@@ -1150,12 +1221,13 @@ const display = {
     const footerCopy = utils.DOM.createAnchor({ class: 'card-footer-item' })
     footerCopy.innerHTML = '<i class="ri-file-copy-line"></i>'
     footerCopy.onclick = () => {
-      Qcm.load(id).then(e => {
-        const newQcm = e.copy()
-        newQcm.save()
-        qcms.list.push([ newQcm.id, newQcm.name, newQcm.questionsList[0] ])
-        qcms.save()
-        this.QCMList(qcms)
+      Qcm.load(id).then(qcm => {
+        qcm.copy().then(newQcm => {
+          newQcm.save()
+          qcms.list.push([ newQcm.id, newQcm.name, newQcm.questionsList[0] ])
+          qcms.save()
+          this.QCMList(qcms)
+        }).catch(err => { console.error('Errur de copie', err) })
       })
         .catch(() => { return false })
     }

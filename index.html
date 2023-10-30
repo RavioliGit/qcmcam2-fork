@@ -16,7 +16,6 @@
   <link rel="stylesheet" href="js/libs/katex/katex.min.css">
   <title>QCMCam bienvenue</title>
 </head>
-
 <body>
   <header class="navbar is-white">
     <div class="navbar-brand">
@@ -148,18 +147,13 @@
     <div class="p-3 is-flex-grow-1">
       <div class="p-3" id="questions-list-container">
         <div id="qcm-name-commands">
-          <!--<button class="button is-info" id="btn-edit-qcm-name"><i class="ri-edit-line"></i></button>
-          <button class="button is-success is-hidden is-light" id="btn-validate-edit-qcm-name"><i
-              class="ri-checkbox-circle-line"></i></button>
-          <button class="button is-danger is-hidden is-light" id="btn-cancel-edit-qcm-name"><i
-              class="ri-close-circle-line"></i></button>-->
           <button class="button is-danger" id="btn-qcm-delete"><i class="ri-delete-bin-line"></i></button>
         </div>
         <h4 id="question-list-name" class="title p-3">Sélectionner un QCM...</h4>
         <div id="questions-list-general-commands">
           <input id="switchShowCorrectAnswers" type="checkbox" name="switchShowCorrectAnswers"
             class="switch is-rounded">
-          <label for="switchShowCorrectAnswers">Afficher les réponses correctes</label>
+          <label for="switchShowCorrectAnswers">Colorer les réponses correctes</label>
           <input id="switchIsQCMColored" type="checkbox" name="switchIsQCMColored" class="switch is-rounded is-info">
           <label for="switchIsQCMColored">Colorer les réponses</label>
         </div>
@@ -357,9 +351,10 @@
         </h2>
         <p>
           Sébastien COGEZ est professeur de Mathématiques en collège dans les pyrénées orientales. Passionné
-          d'informatique et de partage d'outils dans l'esprit libre et open source, il développe essentiellement
-          des outils web en javascript qui se veulent autonomes. Il a quelques connaissances SQL et php qu'il a
-          utilisé pour développer MAthenpoche, ancêtre de <a href="https://labomep.sesamath.net/">Labomep</a>.
+          d'informatique, il partage ses outils dans l'esprit libre et open source. Il développe essentiellement
+          des outils web en javascript qui se veulent autonomes et ne nécessitant aucune installation.
+          Il a quelques connaissances SQL et php qu'il a utilisées pour développer Mathenpoche,
+          ancêtre de <a href="https://labomep.sesamath.net/">Labomep</a>.
         </p>
       </div>
       <div class="column is-one-quarter">
@@ -374,7 +369,13 @@
         <h2 class="title">
           <i class="ri-git-repository-line qm-rel-top1"></i> Sources
         </h2>
-        <p>
+        <p class="block">
+          <b>QCM<span style="color: #FF7214;">Cam</span></b> est une webapplication codée en typeScript exporté en Vanilla script 2016, utilisant les possibilité
+          de CSS 3, HTML5 et les bases de données internes aux navigateurs : indexedDB.
+          Son développement s’est fait avec l’éditeur Visual Studio Code, Node.js, et Inkscape pour la création d’éléments
+          graphiques.
+        </p>
+        <p class="block">
           Le code source du logiciel est disponible sur la <a href="https://forge.aeif.fr/scogez/">forge gitlab
             hébergée par l'Éducation Nationale</a> sur le compte de scogez qui développe également
           MathsMentales. MathsMentales est une application opensource qui permet de travailler les automatismes en
@@ -388,7 +389,7 @@
         <div class="">
           <div class="">
             <h2 class="title">
-              <i class="ri-git-repository-line qm-rel-top1"></i> Bibliothèques open source.
+              <i class="ri-git-repository-line qm-rel-top1"></i> Bibliothèques open source
             </h2>
             <header class="">
               <h2>openCV.js</h2>
@@ -456,6 +457,11 @@
                 des illustrations SVG gratuites et
                 surtout open source. Il propose de nouvelles images régulièrement.
               </p>
+              <p>
+                Icônes animées d'attente
+                <a href="https://www.flaticon.com/fr/icones-animees-gratuite/rapport" title="rapport icônes animées">Rapport icônes animées créées par Freepik - Flaticon</a>
+                <a href="https://lordicon.com/">Icons by Lordicon.com</a>
+              </p>
             </div>
             <footer class="">
               <a href="https://undraw.co/license">
@@ -478,6 +484,43 @@
             <footer class="">
               <a href="https://github.com/Remix-Design/RemixIcon/blob/master/License">
                 <h4>Licence Apache 2.0</h4>
+              </a>
+            </footer>
+          </div>
+        </div>
+        <div class="">
+          <div class="">
+            <header class="">
+              <h2>CKEditor</h2>
+            </header>
+            <div class="">
+              <p>
+                L’éditeur inline <a href="https://ckeditor.com">CKEditor 5</a> a été compilé avec une 
+                <a href="https://github.com/isaul32/ckeditor5-math">bibliothèque
+                permettant d’éditer des formules mathématiques</a> LaTeX affichée par Katex (<a href="https://github.com/isaul32/ckeditor5-math/blob/master/LICENSE">licence ISC</a>).
+              </p>
+            </div>
+            <footer class="">
+              <a href="https://ckeditor.com/legal/ckeditor-oss-license/">
+                <h4>GNU GPL v2+</h4>
+              </a>
+            </footer>
+          </div>
+        </div>
+        <div class="">
+          <div class="">
+            <header class="">
+              <h2>Katex</h2>
+            </header>
+            <div class="">
+              <p>
+                Les formules sont affichée à l'aide de <a href="https://katex.org/">Katex</a>, une bibliothèque permettant d’afficher du LaTeX
+                sur les pages web de manière simple et rapide. Katex est à l’origine un élément créé pour la Khan Academy.
+              </p>
+            </div>
+            <footer class="">
+              <a href="https://github.com/KaTeX/KaTeX/blob/main/LICENSE">
+                <h4>MIT Licence</h4>
               </a>
             </footer>
           </div>
@@ -730,6 +773,15 @@
         </button>
       </footer>
     </div>
+  </div>
+  <div class="modal" id="waitAction">
+    <div class="modal-background"></div>
+    <div class="modal-content">
+      <p class="image">
+        <img src="images/ezgif-5-5ff9bd6048.png">
+      </p>
+    </div>
+    <button class="modal-close is-large" aria-label="close"></button>
   </div>
   </div>
   </div>
