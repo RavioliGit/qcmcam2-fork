@@ -306,11 +306,6 @@ header button {
     flex-direction: row;
 }
 
-#qm-qcm-editor .question img:hover {
-    outline: red 1.5px solid;
-    cursor: ew-resize;
-}
-
 #qcms-list section > article {
     width: 260px;
     display: inline-block;
