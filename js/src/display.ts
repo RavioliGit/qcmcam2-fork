@@ -5,8 +5,9 @@ import Group from './models/group.js'
 import Qcm from './models/qcm.js'
 import type QcmList from './models/qcmsList.js'
 import type Question from './models/question.js'
-import type Answer from './models/answer.js'
+// import type Answer from './models/answer.js'
 import storage from './services/storage.js'
+import camera from './services/camera.js'
 import katex from '../libs/katex/katex.js'
 
 let currentQcm: Qcm | undefined
@@ -181,8 +182,10 @@ const display = {
         for (let studentId: number = 0, len = students.length; studentId < len; studentId++) {
           const student = students[studentId]
           const divContainerStudent = utils.DOM.create('div', { class: 'columns student p-1 is-vcentered' })
-          const header = utils.DOM.create('header', { class: 'column is-5', text: student.name })
+          const header = utils.DOM.create('header', { class: 'column is-3', text: student.name })
           divContainerStudent.appendChild(header)
+          const header2 = utils.DOM.create('header', { class: 'column is-2', text: student.firstname })
+          divContainerStudent.appendChild(header2)
           const divMarker = utils.DOM.create('div', { class: 'column is-2', text: 'Marqueur n° ' })
           const spanNumeroMarker = utils.DOM.create('span', { text: String(student.markerId) })
           divMarker.appendChild(spanNumeroMarker)
@@ -217,7 +220,7 @@ const display = {
           buttonPrintMarker.appendChild(document.createTextNode(' Marqueur'))
           buttonPrintMarker.onclick = () => {
             divDropDownActions.classList.remove('is-active')
-            const fenetre = window.open('generator.html?id=' + String(student.markerId) + '&name=' + student.name)
+            const fenetre = window.open('generator.html?id=' + String(student.markerId) + '&name=' + student.name + (student.firstname !== '' ? ' ' + student.firstname : ''))
             if (fenetre !== null) fenetre.onclose = () => { return false }
           }
           divDropDownContent.appendChild(buttonPrintMarker)
@@ -229,10 +232,12 @@ const display = {
             if (header.contentEditable === 'true') return false
             let changes = false
             const name = student.name
+            const firstname = student.firstname
             const markerId = student.markerId
             const groupList = student.groups
             divDropDownActions.classList.remove('is-active')
             header.contentEditable = 'true'
+            header2.contentEditable = 'true'
             spanNumeroMarker.innerHTML = ''
             const listOfDisponibleMarkers = group.getListOfDisponibleMarkers()
             listOfDisponibleMarkers.unshift(0, student.markerId)
@@ -241,6 +246,7 @@ const display = {
             selectMarkerId.onchange = () => { student.markerId = Number(selectMarkerId.value) }
             spanNumeroMarker.appendChild(selectMarkerId)
             header.classList.add('has-background-link-light')
+            header2.classList.add('has-background-link-light')
             const editGroupsButton = utils.DOM.createButton({ html: '<i class="ri-user-follow-line"></i>', class: 'button is-small' })
             divGroup.appendChild(editGroupsButton)
             const modal = this.createGroupCheckList(student, groups)
@@ -256,9 +262,13 @@ const display = {
             confirmButton.onclick = () => {
               header.contentEditable = 'false'
               header.classList.remove('has-background-link-light')
+              header2.contentEditable = 'false'
+              header2.classList.remove('has-background-link-light')
               spanNumeroMarker.innerText = String(student.markerId)
               if (header.innerText !== '') student.name = header.innerText
+              if (header2.innerText !== '') student.firstname = header2.innerText
               if (name !== student.name) changes = true
+              if (firstname !== student.firstname) changes = true
               if (markerId !== student.markerId) changes = true
               const StudentGroupList = student.groups.slice().sort()
               if (!(groupList.length === StudentGroupList.length && groupList.slice().sort().every((value, index) => value === StudentGroupList[index]))) changes = true
@@ -275,8 +285,11 @@ const display = {
             cancelButton.onclick = () => {
               header.contentEditable = 'false'
               header.classList.remove('has-background-link-light')
+              header2.contentEditable = 'false'
+              header2.classList.remove('has-background-link-light')
               spanNumeroMarker.innerText = String(markerId)
               header.innerText = name
+              header2.innerText = firstname
               divGroup.innerText = 'groupes :' + groupList.join(', ')
               student.groups = groupList
               divContainerActions.removeChild(cancelButton)
@@ -307,11 +320,149 @@ const display = {
       }
     }
   },
+  GroupImportString (result: string): void {
+    const importGroup: Group = new Group('Groupe importé')
+    const groups: Group[] = []
+    const groupNames: string[] = []
+    const defaultGroupName = 'import'
+    const markersId: Record<string, number> = { import: 0 }
+    // afficher les données d'une ligne pour effectuer les rapprochements de champs
+    const selectIndexes: Record<number, string> = { 1: 'prenom', 2: 'nom', 3: 'groupe', 4: 'marqueur' }
+    const correspondances: Record<number, number> = {}
+    // prendre la première ligne
+    const lines = result.split(/[\r\n]+/g)
+    const line0 = lines[0].split(/[\t;,]/g)
+    const line1 = lines[1].split(/[\t;,]/g)
+    const selectContent = `
+    <option value=''>Choix</option>
+    <option>Prénom</option>
+    <option>NOM</option>
+    <option>groupe</option>
+    <option>marqueur</option>
+    `
+    const domImport = document.getElementById('import-2nd')
+    domImport?.classList.remove('is-hidden')
+    const table = document.createElement('table')
+    const thead = document.createElement('thead')
+    table.appendChild(thead)
+    const TR1 = document.createElement('tr')
+    thead.appendChild(TR1)
+    const TD1 = document.createElement('td')
+    TR1.appendChild(TD1)
+    const TD2 = document.createElement('td')
+    TR1.appendChild(TD2)
+    const TD3 = document.createElement('td')
+    TR1.appendChild(TD3)
+    const TR2 = document.createElement('tr')
+    thead.appendChild(TR2)
+    const TH1 = document.createElement('th')
+    TH1.innerText = 'Ligne 1'
+    const TH2 = document.createElement('th')
+    TH2.innerText = 'Ligne 2'
+    const TH3 = document.createElement('th')
+    TH3.innerText = 'Corresp.'
+    TR2.appendChild(TH1)
+    TR2.appendChild(TH2)
+    TR2.appendChild(TH3)
+    const chckbxIgnoreL0 = document.createElement('input')
+    chckbxIgnoreL0.type = 'checkbox'
+    chckbxIgnoreL0.id = 'ignorel0'
+    chckbxIgnoreL0.value = 'true'
+    chckbxIgnoreL0.title = 'ignorer'
+    TD1.appendChild(chckbxIgnoreL0)
+    const chckbxIgnoreL1 = document.createElement('input')
+    chckbxIgnoreL1.type = 'checkbox'
+    chckbxIgnoreL1.id = 'ignorel1'
+    chckbxIgnoreL1.value = 'true'
+    chckbxIgnoreL1.title = 'ignorer'
+    TD2.appendChild(chckbxIgnoreL1)
+    TD3.innerText = '<- Ignorer'
+    const tbody = document.createElement('tbody')
+    table.appendChild(tbody)
+    for (const [ index, txt ] of line0.entries()) {
+      const tr = document.createElement('tr')
+      const td0 = document.createElement('td')
+      td0.innerText = txt
+      const td1 = document.createElement('td')
+      td1.innerText = line1[index]
+      const td2 = document.createElement('td')
+      const select = document.createElement('select')
+      select.id = 'selectCorresp' + String(index)
+      select.innerHTML = selectContent
+      select.onchange = () => {
+        if (select.selectedIndex > 0) {
+          select.classList.add('green')
+          correspondances[index] = select.selectedIndex
+        } else {
+          select.classList.remove('green')
+          correspondances[index] = -1
+        }
+      }
+      td2.appendChild(select)
+      tr.appendChild(td0)
+      tr.appendChild(td1)
+      tr.appendChild(td2)
+      tbody.appendChild(tr)
+    }
+    domImport?.appendChild(table)
+    const newBtn = document.createElement('button')
+    newBtn.type = 'submit'
+    newBtn.classList.add('button', 'is-success')
+    newBtn.id = 'btn-import-students'
+    newBtn.innerText = 'Valider'
+    domImport?.appendChild(newBtn)
+    newBtn.onclick = (evt) => {
+      console.log('Import des élèves')
+      evt.preventDefault()
+      for (const [ index, line ] of lines.entries()) {
+        if (chckbxIgnoreL0.checked && index === 0) continue
+        if (chckbxIgnoreL1.checked && index === 1) continue
+        if (line === '') continue
+        const values = line.split(/[\t;,]/g)
+        const newUser: Record<string, string> = {}
+        for (const [ ind, value ] of values.entries()) {
+          if (correspondances[ind] > 0 && correspondances[ind] < 5) {
+            newUser[selectIndexes[correspondances[ind]]] = value
+          }
+        }
+        if (newUser.marqueur === undefined) {
+          let markerId = 0
+          if (newUser.groupe !== undefined) {
+            if (markersId[newUser.groupe] === undefined) {
+              markersId[newUser.groupe] = 0
+            }
+            markerId = ++markersId[newUser.groupe]
+          } else {
+            markerId = ++markersId[defaultGroupName]
+          }
+          newUser.marqueur = String(markerId)
+        }
+        if (newUser.groupe === undefined) {
+          importGroup.addStudent(newUser.nom, newUser.prenom, Number(newUser.marqueur), [defaultGroupName])
+        } else {
+          if (!groupNames.includes(newUser.groupe)) {
+            groupNames.push(newUser.groupe)
+            const group = new Group(newUser.groupe)
+            groups.push(group)
+          }
+          groups[groupNames.indexOf(newUser.groupe)].addStudent(newUser.nom, newUser.prenom, Number(newUser.marqueur), [newUser.groupe])
+        }
+      }
+      if (importGroup.size > 0) groups.push(importGroup)
+      Group.save(groups)
+      if (domImport !== null) {
+        domImport.innerHTML = `<div class="is-red">Import de ${groups.length} groupes effectué</div>`
+      }
+      this.GroupList(groups)
+    }
+  },
   editNewStudent (dom: HTMLElement, group: Group, groups: Group[]) {
-    const student = new Student('Nom', [group.name], 0)
+    const student = new Student('Nom', 'Prénom', [group.name], 0)
     const divContainerStudent = utils.DOM.create('div', { class: 'columns student p-1 is-vcentered' })
-    const header = utils.DOM.create('header', { class: 'column is-5', text: student.name })
+    const header = utils.DOM.create('header', { class: 'column is-3', text: student.name })
     divContainerStudent.appendChild(header)
+    const header2 = utils.DOM.create('header', { class: 'column is-2', text: student.firstname })
+    divContainerStudent.appendChild(header2)
     const divMarker = utils.DOM.create('div', { class: 'column is-2', text: 'Marqueur n° ' })
     const spanNumeroMarker = utils.DOM.create('span', { text: String(student.markerId) })
     divMarker.appendChild(spanNumeroMarker)
@@ -329,6 +480,7 @@ const display = {
     }
     divContainerActions.appendChild(buttonPrintMarker)
     header.contentEditable = 'true'
+    header2.contentEditable = 'true'
     spanNumeroMarker.innerHTML = ''
     const listOfDisponibleMarkers = group.getListOfDisponibleMarkers()
     const selectMarkerId = this.createSelect(listOfDisponibleMarkers, student.markerId)
@@ -336,6 +488,7 @@ const display = {
     selectMarkerId.onchange = () => { student.markerId = Number(selectMarkerId.value) }
     spanNumeroMarker.appendChild(selectMarkerId)
     header.classList.add('has-background-link-light')
+    header2.classList.add('has-background-link-light')
     const editGroupsButton = utils.DOM.createButton({ html: '<i class="ri-user-follow-line"></i>', class: 'button is-small' })
     divGroup.appendChild(editGroupsButton)
     const modal = this.createGroupCheckList(student, groups)
@@ -356,7 +509,8 @@ const display = {
       }
       student.markerId = Number(selectMarkerId.value)
       student.name = header.innerText
-      group.addStudent(student.name, student.markerId, student.groups)
+      student.firstname = header.innerText
+      group.addStudent(student.name, student.firstname, student.markerId, student.groups)
       // sauvegarde
       if (storage.isAvailable()) {
         storage.db.put('store_data', { uid: 'QCMCamGroups', data: groups })
@@ -953,12 +1107,33 @@ const display = {
       }
     }
   },
-  QCMCamOptions (groups: Group[], qcms: QcmList): void {
+  async QCMCamOptions (groups: Group[], qcms: QcmList): Promise<void> {
     document.querySelectorAll('.tab').forEach(el => {
       el.classList.add('is-hidden')
     })
+    const $selectCameraChoice = document.getElementById('selectCameraChoice') as HTMLSelectElement
     utils.DOM.removeClass('QCMCamShow', 'is-hidden')
     utils.DOM.addClass('qm-diaporama-selection', 'is-active')
+    await camera.detect().then((data) => {
+      if ($selectCameraChoice !== null) {
+        $selectCameraChoice.innerHTML = '<option>Choix de la caméra</option>'
+        if (typeof data !== 'string') {
+          data.forEach(element => {
+            const option = utils.DOM.createOption({ text: element[1], value: element[2] })
+            $selectCameraChoice.appendChild(option)
+          })
+        } else {
+          alert(data)
+        }
+        $selectCameraChoice.onchange = () => {
+          camera.setSource(Number($selectCameraChoice.value))
+          const $cameraVideo = document.getElementById('videotest') as HTMLVideoElement
+          if ($cameraVideo !== null) {
+            camera.start($cameraVideo)
+          }
+        }
+      }
+    })
     const promises = [
       storage.db.get('store_data', 'QCMCamlatestSelectedGroup'),
       storage.db.get('store_data', 'QCMCamlatestSelectedQCM')

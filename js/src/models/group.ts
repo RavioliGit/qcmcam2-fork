@@ -1,4 +1,5 @@
 import Student from './student.js'
+import { storage } from '../services/storage.js'
 
 export default class Group {
   private _name: string
@@ -11,14 +12,14 @@ export default class Group {
     this._size = 0
   }
 
-  addStudent (name: string, markerId: number, groups: string[] = [this._name]): void {
+  addStudent (name: string, firstname: string, markerId: number, groups: string[] = [this._name]): void {
     for (const student of this.students) {
       if (student.markerId === markerId) {
         console.log('Erreur de double')
         return
       }
     }
-    this.students.push(new Student(name, groups, markerId))
+    this.students.push(new Student(name, firstname, groups, markerId))
     this._size++
   }
 
@@ -61,59 +62,51 @@ export default class Group {
     return freeMarkers.sort((a, b) => a - b)
   }
 
-  static import (textContent: string): Group[] {
-    if (textContent === '') return []
+  static import (textContent: string, groups: Group[]): [Group[], true] | [ string, false] {
+    if (textContent === '') return [ '', false ]
     try {
-      let groups = JSON.parse(textContent)
-      groups = this.remake(groups)
-      return groups
-    } catch {
-      console.log('Pas groupes json')
-    }
-    console.log('Import fichier texte')
-    const lines = textContent.split(/[\r\n]+/g)
-    const importGroup: Group = new Group('Groupe importé')
-    const groups: Group[] = []
-    const groupNames: string[] = []
-    let markerId = 0
-    let name = ''
-    let groupName = 'import'
-    for (const line of lines) {
-      const fields = line.split(/\t/g)
-      switch (fields.length) {
-        case 1: { // onlyname
-          name = fields[0].trim()
-          markerId++
-          if (name !== '') importGroup.addStudent(name, markerId, [groupName])
-          break
-        }
-        case 2: { // markerid + name
-          if (Number(fields[0]) === 0) {
-            markerId = Number(fields[1])
-            name = fields[0].trim()
-          } else {
-            markerId = Number(fields[0])
-            name = fields[1].trim()
+      let groupsImported = JSON.parse(textContent)
+      groupsImported = this.remake(groupsImported)
+      if (groups.length > 1) {
+        if (confirm('Ok pour ajouter les groupes\nAnnuler pour remplacer les groupes.')) {
+          // todo : faire des catégories
+          const groupsNames = []
+          for (const group of groups) {
+            groupsNames.push(group.name)
           }
-          if (name !== '') importGroup.addStudent(name, markerId, [groupName])
-          break
-        }
-        case 3: { // markerId + name + groupName
-          markerId = Number(fields[0])
-          name = fields[1].trim()
-          groupName = fields[2].trim()
-          if (!groupNames.includes(groupName)) {
-            groupNames.push(groupName)
-            const group = new Group(groupName)
+          for (const group of groupsImported) {
+            while (groupsNames.includes(group.name)) {
+              const newName = String(group.name) + '_1'
+              for (const aStudent of group.students) {
+                // eslint-disable-next-line @typescript-eslint/strict-boolean-expressions
+                if (aStudent.groups.includes(group.name)) {
+                  for (const [ index, value ] of aStudent.groups.entries()) {
+                    if (value === group.name) aStudent.groups[index] = newName
+                  }
+                }
+              }
+              group.name = newName
+            }
             groups.push(group)
           }
-          groups[groupNames.indexOf(groupName)].addStudent(name, markerId, [groupName])
-          break
         }
+      } else {
+        groups = groupsImported
       }
+      this.save(groups)
+      return [ groupsImported, true ]
+    } catch {
+      console.log('Pas groupes json')
+      return [ textContent, false ]
     }
-    if (importGroup.size > 0) groups.push(importGroup)
-    return groups
+  }
+
+  static save (groups: Group[]): void {
+    if (storage.isAvailable()) {
+      storage.db.put('store_data', { uid: 'QCMCamGroups', data: groups })
+        .then(() => { console.log('Maj des groupes') })
+        .catch(() => { console.error('Erreur d\'enregistrement des groupes') })
+    }
   }
 
   static remake (groups: Group[]): Group[] {

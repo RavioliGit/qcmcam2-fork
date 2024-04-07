@@ -121,40 +121,17 @@ function openGroupsFile (event: Event): void {
     const reader = new FileReader()
     reader.onload = function () {
       if (typeof reader.result === 'string') {
-        const result = Group.import(reader.result)
-        if (result[0].name !== '' && groups.length > 1) {
-          if (confirm('Ok pour ajouter les groupes\nAnnuler pour remplacer les groupes.')) {
-            // todo : faire des catégories
-            const groupsNames = []
-            for (const group of groups) {
-              groupsNames.push(group.name)
-            }
-            for (const group of result) {
-              while (groupsNames.includes(group.name)) {
-                const newName = group.name + '_1'
-                for (const aStudent of group.students) {
-                  if (aStudent.groups.includes(group.name)) {
-                    for (const [ index, value ] of aStudent.groups.entries()) {
-                      if (value === group.name) aStudent.groups[index] = newName
-                    }
-                  }
-                }
-                group.name = newName
-              }
-              groups.push(group)
-            }
-          }
+        const result = Group.import(reader.result, groups)
+        if (result[1]) {
+          groups = result[0]
+          display.GroupList(groups)
+        } else if (result[0] !== '') {
+          display.GroupImportString(result[0])
         } else {
-          groups = result
-        }
-        display.GroupList(groups)
-        if (storage.isAvailable()) {
-          storage.db.put('store_data', { uid: 'QCMCamGroups', data: groups })
-            .then(() => { console.log('Maj des groupes') })
-            .catch(() => { console.error('Erreur d\'enregistrement des groupes') })
+          display.hideModal(document.getElementById('qm-import-groups') as Element)
         }
       }
-      display.hideModal(document.getElementById('qm-import-groups') as Element)
+      //
     }
     if (input.files !== null) {
       const file = input.files[0]

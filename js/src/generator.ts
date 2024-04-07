@@ -135,7 +135,7 @@ function checkURLIfPrintOneUser (): void {
   const name = urlParams.get('name')
   if (id !== null && name !== null) {
     const instantGroup = new Group('instant')
-    instantGroup.addStudent(name, Number(id))
+    instantGroup.addStudent(name, '', Number(id))
     generateMarker([instantGroup], lettersColor, Number(id), false, true)
   }
 }

@@ -1,11 +1,13 @@
 
 export default class Student {
   private _name: string
+  private _firstname: string
   private _groups: string[]
   private _markerId: number
 
-  constructor (name: string, groups: string[], markerId: number) {
+  constructor (name: string, firstname: string, groups: string[], markerId: number) {
     this._name = name
+    this._firstname = firstname
     this._groups = groups
     this._markerId = markerId > 0 ? markerId : 0
   }
@@ -28,7 +30,7 @@ export default class Student {
   static remake (students: Student[]): Student[] {
     const newStudents = []
     for (const student of students) {
-      newStudents.push(new Student(student._name, student._groups, student._markerId))
+      newStudents.push(new Student(student._name, student._firstname, student._groups, student._markerId))
     }
     return newStudents
   }
@@ -39,6 +41,14 @@ export default class Student {
 
   set name (name) {
     this._name = name
+  }
+
+  get firstname (): string {
+    return this._firstname
+  }
+
+  set firstname (firstname) {
+    this._firstname = firstname
   }
 
   get groups (): string[] {

@@ -177,7 +177,7 @@
         <p class="menu-label">Commandes</p>
         <ul class="menu-list">
           <li id="btn-add-group"><a><i class="ri-play-list-add-line"></i> Ajouter un groupe</a></li>
-          <li id="btn-import-groups"><a><i class="ri-file-upload-line"></i> Charger un fichier</a></li>
+          <li id="btn-import-groups"><a><i class="ri-file-upload-line"></i> Importer des groupes</a></li>
           <li id="btn-download-groups"><a><i class="ri-file-download-line"></i> Télécharger</a></li>
           <!--<li id="btn-save-groups"><a><i class="ri-save-line"></i> Enregistrer</a></li>-->
         </ul>
@@ -320,7 +320,7 @@
   </div>
   </div>
   <div id="qm-openusage" class="is-hidden tab">
-    <div class="columns p-6">
+    <div class="columns p-6" style="margin: 6em;">
       <div class="column is-one-quarter">
         <img src="images/QCMCam-logobig.png" alt="Logo QCMCam">
       </div>
@@ -344,7 +344,7 @@
           </p>
       </div>
     </div>
-    <div class="columns p-6">
+    <div class="columns p-6" style="margin: 6em;">
       <div class="column">
         <h2 class="title">
           <i class="ri-spy-line qm-rel-top1"></i> L'auteur
@@ -361,7 +361,7 @@
         <img src="images/undraw_teaching_re_g7e3.svg" alt="image open source" style="max-width: 100%;">
       </div>
     </div>
-    <div class="columns p-6">
+    <div class="columns p-6" style="margin: 6em;">
       <div class="column is-one-quarter">
         <img src="images/undraw_open_source_-1-qxw.svg" alt="image open source" style="max-width: 100%;">
       </div>
@@ -376,15 +376,15 @@
           graphiques.
         </p>
         <p class="block">
-          Le code source du logiciel est disponible sur la <a href="https://forge.aeif.fr/scogez/">forge gitlab
-            hébergée par l'Éducation Nationale</a> sur le compte de scogez qui développe également
+          Le code source du logiciel est disponible sur la <a href="https://forge.apps.education.fr/sebastien.cogez">forge gitlab
+            hébergée par l'Éducation Nationale</a> sur le compte de sebastien.cogez qui développe également
           MathsMentales. MathsMentales est une application opensource qui permet de travailler les automatismes en
           mathématiques à l'aide de diaporamas, de fiches d'exercices, de ceintures de calcul mental que l'on crée
-          en ligne.
+          en ligne et d'autres déclinaisons.
         </p>
       </div>
     </div>
-    <div class="content p-6 columns">
+    <div class="content p-6 columns" style="margin: 6em;">
       <div class="column">
         <div class="">
           <div class="">
@@ -634,6 +634,9 @@
         <label class="w3-small">Données copiées/collées</label>
         <input type="text" id="import-groups-text" class="input" placeholder="Coller ici les données">
       </section>
+      <section id="import-2nd" class="modal-card-body is-hidden">
+        2de Étape de l'import
+      </section>
       <footer class="modal-card-foot">
         <a href="forgotpassword.html">Importer des groupes ?</a>
       </footer>
@@ -749,7 +752,12 @@
                 id="camera-mode-choice1">
               <label for="camera-mode-choice1">Déportée (smartphone...)</label>
             </div>
-            <video autoplay muted playsinline id="videotest" class="is-hidden"></video>
+            <div>
+              Camera : <select id="selectCameraChoice"></select>
+            </div>
+            <video autoplay muted playsinline id="videotest" class="is-hidden">
+              Image de la caméra
+            </video>
           </div>
           <div class="column">
             Mode

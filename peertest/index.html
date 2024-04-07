@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <script src="../js/libs/peerjs.min.js"></script>
+  </head>
+  <body>
+Id de connexion : <input type="text" id="mypeerId"><br>
+Se connecter à : <input type="text" id="connectToID"> <input type="button" id="Connect" value="Connecter"><br>
+Message <input type="text" id="textToSend"> <input type="button" value="Envoyer" id="Send"><br>
+<textarea name="Echanges" id="Echanges" cols="60" rows="10"></textarea>
+<script>
+    let lastMessage = '';
+    let lastPeerId = null;
+    const $Echanges = document.getElementById('Echanges'), $message = document.getElementById('textToSend');
+    let connexion = null
+const peer = new Peer({
+config: {
+    'iceServers': [
+        { urls: 'stun.framasoft.org:3478'}//,
+     //{ urls: 'turns:freestun.tel:5350', username:'free', credential: 'free' }
+     ]
+},
+debug : 3
+})
+peer.on('open', function(id){
+    console.log('My peer ID is : '+id)
+    if (peer.id === null) {
+        console.log('Received null id from peer open');
+        peer.id = lastPeerId;
+    } else {
+        lastPeerId = peer.id;
+    }
+    document.getElementById('mypeerId').value = id
+    $Echanges.value = ''
+})
+peer.on('connection', function(conn){
+    // Allow only a single connection
+    if (connexion && connexion.open) {
+        conn.on('open', function() {
+            conn.send("Already connected to another client");
+            setTimeout(function() { conn.close(); }, 500);
+        });
+        return;
+    }
+    connexion = conn;
+    console.log('Connecté avec un pair')
+    connexion.on('open', function(){
+        connexion.on('data', function(data){
+                $Echanges.value += 'reçu : ' + data + '\n'
+        })
+    })
+})
+peer.on('disconnected', function(){
+    console.log('Perte de connexion')
+    // Workaround for peer.reconnect deleting previous id
+    peer.id = lastPeerId;
+    peer._lastServerId = lastPeerId;
+    peer.reconnect();
+})
+peer.on('close', function() {
+    connexion = null;
+    status.innerHTML = "Connection destroyed. Please refresh";
+    console.log('Connection destroyed');
+});
+peer.on('error', function(err){
+    console.log('Erreur : '+err)
+})
+document.getElementById('Connect').onclick = ()=>{
+    let destinationId = document.getElementById('connectToID').value
+    console.log('Tentative de connexion avec '+destinationId)
+    if( destinationId !== '') {
+        connexion = peer.connect(destinationId)
+        connexion.on('open', function(){
+            connexion.send('Hello')
+            connexion.on('data', function(data){
+                $Echanges.value += 'reçu : ' + data + '\n'
+            })
+        })
+    }
+}
+document.getElementById('Send').onclick = ()=>{
+    if(connexion !== undefined){
+        if($message.value !== lastMessage){
+            lastMessage = $message.value
+            connexion.send(lastMessage)
+            $Echanges.value += 'envoi : '+lastMessage + '\n'
+        }
+    }
+}
+</script>
+
+  </body>
+  </html>
