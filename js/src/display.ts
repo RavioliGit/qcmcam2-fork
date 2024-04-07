@@ -1141,25 +1141,43 @@ const display = {
     Promise.all(promises).then((values) => {
       const latestSelectedGroup = values[0].data
       const latestSelectedQCM = values[1].data
-      const selectGroup = utils.DOM.getById('select-group-choice')
-      const selectQCM = utils.DOM.getById('select-qcm-choice')
-      if (selectGroup !== null && selectQCM !== null) {
-        selectGroup.innerHTML = ''
-        selectQCM.innerHTML = ''
+      const $selectGroup = utils.DOM.getById('select-group-choice')
+      const $selectQCM = utils.DOM.getById('select-qcm-choice')
+      if ($selectGroup !== null && $selectQCM !== null) {
+        $selectGroup.innerHTML = ''
+        $selectQCM.innerHTML = ''
         for (const group of groups) {
           const option = utils.DOM.createOption({ value: group.name, text: group.name })
           if (latestSelectedGroup === group.name) option.selected = true
           option.onclick = () => { storage.db.put('store_data', { uid: 'QCMCamlatestSelectedGroup', data: group.name }) }
-          selectGroup.appendChild(option)
+          $selectGroup.appendChild(option)
         }
         for (const qcm of qcms.list) {
           const option = utils.DOM.createOption({ value: qcm[0], text: qcm[1] })
           if (latestSelectedQCM === qcm[0]) option.selected = true
           option.onclick = () => { storage.db.put('store_data', { uid: 'QCMCamlatestSelectedQCM', data: qcm[0] }) }
-          selectQCM.appendChild(option)
+          $selectQCM.appendChild(option)
         }
       }
-    }).catch(error => { console.log(error) })
+    }).catch(error => {
+      console.log(error)
+      const $selectGroup = utils.DOM.getById('select-group-choice')
+      const $selectQCM = utils.DOM.getById('select-qcm-choice')
+      if ($selectGroup !== null && $selectQCM !== null) {
+        $selectGroup.innerHTML = ''
+        $selectQCM.innerHTML = ''
+        for (const group of groups) {
+          const option = utils.DOM.createOption({ value: group.name, text: group.name })
+          option.onclick = () => { storage.db.put('store_data', { uid: 'QCMCamlatestSelectedGroup', data: group.name }) }
+          $selectGroup.appendChild(option)
+        }
+        for (const qcm of qcms.list) {
+          const option = utils.DOM.createOption({ value: qcm[0], text: qcm[1] })
+          option.onclick = () => { storage.db.put('store_data', { uid: 'QCMCamlatestSelectedQCM', data: qcm[0] }) }
+          $selectQCM.appendChild(option)
+        }
+      }
+    })
   },
   hideQCMCamShow () {
     utils.DOM.addClass('QCMCamShow', 'is-hidden')
