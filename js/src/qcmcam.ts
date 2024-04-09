@@ -74,7 +74,7 @@ for (const modal of modals) {
   utils.DOM.addAction('btn-' + modal, 'click', () => { display.showModal('qm-' + modal) })
 }
 utils.DOM.addAction('newuserToCreate', 'click', () => { display.showTab('qm-newuser') })
-utils.DOM.addAction('btn-open-start-qcm', 'click', () => { display.QCMCamOptions(groups, qcms) })
+utils.DOM.addAction('btn-open-start-qcm', 'click', () => { display.QCMCamOptions(groups, qcms).catch(err => { console.log(err) }) })
 utils.DOM.addAction('close-show', 'click', () => { display.hideQCMCamShow() })
 const importQCMFile = document.getElementById('import-qcm-file')
 if (importQCMFile !== null) importQCMFile.onchange = (event) => { openQCMFile(qcms, event) }

@@ -230,9 +230,9 @@ function openFile (event: Event): void {
     const reader = new FileReader()
     reader.onload = function () {
       if (typeof reader.result === 'string') {
-        const result = Group.import(reader.result)
-        if (result[0].name !== '') {
-          groups = result
+        const result = Group.import(reader.result, [])
+        if (result[1]) {
+          groups = result[0]
           populateGroupsSelect('new')
           if (storage.isAvailable()) {
             storage.db.put('store_data', { uid: 'QCMCamGroups', data: result })

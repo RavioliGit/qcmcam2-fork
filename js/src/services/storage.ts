@@ -1,4 +1,4 @@
-import { openDB, type DBSchema, deleteDB, wrap, unwrap } from '../../libs/idb7.1.1.js'
+import { openDB, type DBSchema } from '../../libs/idb7.1.1.js'
 import type Question from '../models/question.js'
 import type Qcm from '../models/qcm.js'
 

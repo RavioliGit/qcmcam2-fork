@@ -8,7 +8,9 @@ import type Question from './models/question.js'
 // import type Answer from './models/answer.js'
 import storage from './services/storage.js'
 import camera from './services/camera.js'
-import katex from '../libs/katex/katex.js'
+import detection from './services/markerdetection.js'
+// @ts-expect-error fichier hors compilation
+import katex from '../libs/katex/katex.min.js'
 
 let currentQcm: Qcm | undefined
 let currentQuestionIndex: number = 1
@@ -557,7 +559,7 @@ const display = {
         InlineEditor.create(editorQCMName, {
           toolbar: [ 'undo', 'redo' ]
         }).then(
-          editor => {
+          (editor: any) => {
             this.inlineEditors.push(editor)
             editor.editing.view.document.on('blur', () => {
               const text = utils.text.extractTextFromTags(editor.getData())
@@ -569,7 +571,7 @@ const display = {
               }
             })
           }
-        ).catch( error => { console.error('Pb création éditeur', error) })
+        ).catch((error: any) => { console.error('Pb création éditeur', error) })
       }
     }
     const dom = utils.DOM.getById('questions-list')
@@ -915,7 +917,7 @@ const display = {
           }
         })
       }
-    ).catch( error => { console.error('Pb création éditeur', error) })
+    ).catch((error: any) => { console.error('Pb création éditeur', error) })
     const addAnswerButton = utils.DOM.create('div', { class: 'has-text-centered pointer is-hidden' })
     const imagePlus = utils.DOM.createImage({ src: './images/plus-circle-1427-svgrepo-com.svg', title: 'Ajouter une question' })
     addAnswerButton.appendChild(imagePlus)
@@ -965,7 +967,7 @@ const display = {
             }
           })
         })
-        .catch( error => { console.error('Problème initialisation éditeur.', error) })
+        .catch((error: any) => { console.error('Problème initialisation éditeur.', error) })
       answersContainer.appendChild(answerContent)
       answersContainer.appendChild(answerIsGood)
       answersContainer.appendChild(answerDestroy)
@@ -1027,7 +1029,7 @@ const display = {
             }
           })
         })
-        .catch( error => { console.error('Problème initialisation éditeur.', error) })
+        .catch((error: any) => { console.error('Problème initialisation éditeur.', error) })
       answersContainer.appendChild(answerContent)
       answersContainer.appendChild(answerIsGood)
       answersContainer.appendChild(answerDestroy)
@@ -1113,13 +1115,15 @@ const display = {
     })
     const $selectCameraChoice = document.getElementById('selectCameraChoice') as HTMLSelectElement
     utils.DOM.removeClass('QCMCamShow', 'is-hidden')
+    const groupContainer = utils.DOM.getById('participant-container')
+    if (groupContainer !== null) groupContainer.innerHTML = ''
     utils.DOM.addClass('qm-diaporama-selection', 'is-active')
     await camera.detect().then((data) => {
       if ($selectCameraChoice !== null) {
-        $selectCameraChoice.innerHTML = '<option>Choix de la caméra</option>'
+        $selectCameraChoice.innerHTML = '<option value="-1">Pas de caméra</option>'
         if (typeof data !== 'string') {
           data.forEach(element => {
-            const option = utils.DOM.createOption({ text: element[1], value: element[2] })
+            const option = utils.DOM.createOption({ text: element[1], value: String(element[2]) })
             $selectCameraChoice.appendChild(option)
           })
         } else {
@@ -1190,6 +1194,10 @@ const display = {
     const selectQCM = utils.DOM.getById('select-qcm-choice') as HTMLSelectElement
     const qcmContainer = utils.DOM.getById('qcm-container')
     const groupContainer = utils.DOM.getById('participant-container')
+    if (camera.isReady) {
+      const videoElement = utils.DOM.getById('videotest') as HTMLVideoElement
+      detection.start(videoElement)
+    }
     let group, getqcm
     if (selectGroup !== null) group = Group.getGroupByName(selectGroup.value, groups)
     if (selectQCM !== null) getqcm = Qcm.load(selectQCM.value)
@@ -1228,12 +1236,11 @@ const display = {
             this.setQCMQuestionFontSize()
           }
         ).catch(err => { console.error('Erreur de chargement des questions.', err) })
-      }).catch(qcm => {
+      }).catch(() => {
         return false
       })
     }
     if (group !== undefined && groupContainer !== null) {
-      groupContainer.innerHTML = ''
       for (const [ index, student ] of group.students.entries()) {
         const studentContainer = utils.DOM.create('article', { id: 'studentContainer' + String(index), class: 'student' })
         const studentMarker = utils.DOM.create('div', { id: 'marker' + String(student.markerId), class: 'markerid', text: String(student.markerId) })
@@ -1431,9 +1438,9 @@ const display = {
     footer.appendChild(footerDownload)
     const footerDelete = utils.DOM.createAnchor({ class: 'card-footer-item' })
     footerDelete.innerHTML = '<i class="ri-delete-bin-line"></i>'
-    footerDelete.onclick = () => {
+    footerDelete.onclick = async () => {
       if (confirm('Vous allez supprimer le qcm \n' + title + '\nConfirmez-vous ?')) {
-        qcms.deleteQcmById(id)
+        await qcms.deleteQcmById(id)
         qcms.save()
         this.QCMList(qcms)
       }

@@ -98,17 +98,13 @@ const utils = {
   },
   file: {
     download (blob: Blob, fileName: string): void {
-      if (window.navigator.msSaveOrOpenBlob !== undefined) {
-        window.navigator.msSaveBlob(blob, fileName)
-      } else {
-        const anchor = window.document.createElement('a')
-        anchor.href = window.URL.createObjectURL(blob)
-        anchor.download = fileName
-        document.body.appendChild(anchor)
-        anchor.click()
-        document.body.removeChild(anchor)
-        window.URL.revokeObjectURL(anchor.href)
-      }
+      const anchor = window.document.createElement('a')
+      anchor.href = window.URL.createObjectURL(blob)
+      anchor.download = fileName
+      document.body.appendChild(anchor)
+      anchor.click()
+      document.body.removeChild(anchor)
+      window.URL.revokeObjectURL(anchor.href)
     }
   },
   forms: {
@@ -184,38 +180,16 @@ const utils = {
         objet.addEventListener(action, fonction)
       }
     },
-    createImage (options?: createImageOptions): HTMLImageElement {
-      const image = document.createElement('img')
+    createAnchor (options?: createAnchorOptions): HTMLAnchorElement {
+      const anchor = document.createElement('a')
       if (options !== undefined) {
-        if (options.src !== undefined) image.src = options.src
-        if (options.class !== undefined) image.className = options.class
-        if (options.title !== undefined) image.title = options.title
-        if (options.alt !== undefined) image.alt = options.alt
+        if (options.class !== undefined) anchor.className = options.class
+        if (options.text !== undefined) anchor.innerText = options.text
+        if (options.title !== undefined) anchor.title = options.title
+        if (options.id !== undefined) anchor.id = options.id
+        if (options.href !== undefined) anchor.href = options.href
       }
-      return image
-    },
-    createOption (options?: createButtonOptions): HTMLOptionElement {
-      const option = document.createElement('option')
-      if (options !== undefined) {
-        if (options.class !== undefined) option.className = options.class
-        if (options.text !== undefined) option.innerText = options.text
-        if (options.title !== undefined) option.title = options.title
-        if (options.value !== undefined) option.value = options.value
-        if (options.id !== undefined) option.id = options.id
-        if (options.html !== undefined) option.innerHTML = options.html
-      }
-      return option
-    },
-    createInput (options: createInputOptions): HTMLInputElement {
-      const input = document.createElement('input')
-      input.type = options.type
-      if (options.class !== undefined) input.className = options.class
-      if (options.text !== undefined) input.innerText = options.text
-      if (options.title !== undefined) input.title = options.title
-      if (options.value !== undefined) input.value = options.value
-      if (options.id !== undefined) input.id = options.id
-      if (options.name !== undefined) input.name = options.name
-      return input
+      return anchor
     },
     createButton (options?: createButtonOptions): HTMLButtonElement {
       const button = document.createElement('button')
@@ -229,16 +203,9 @@ const utils = {
       }
       return button
     },
-    createAnchor (options?: createAnchorOptions): HTMLAnchorElement {
-      const anchor = document.createElement('a')
-      if (options !== undefined) {
-        if (options.class !== undefined) anchor.className = options.class
-        if (options.text !== undefined) anchor.innerText = options.text
-        if (options.title !== undefined) anchor.title = options.title
-        if (options.id !== undefined) anchor.id = options.id
-        if (options.href !== undefined) anchor.href = options.href
-      }
-      return anchor
+    createCanvas (): HTMLCanvasElement {
+      const canvas = document.createElement('canvas')
+      return canvas
     },
     createIframe (options: createIframeOptions): HTMLIFrameElement {
       const iframe = document.createElement('iframe')
@@ -249,6 +216,39 @@ const utils = {
       if (options.width !== undefined) iframe.width = String(options.width)
       if (options.height !== undefined) iframe.height = String(options.height)
       return iframe
+    },
+    createImage (options?: createImageOptions): HTMLImageElement {
+      const image = document.createElement('img')
+      if (options !== undefined) {
+        if (options.src !== undefined) image.src = options.src
+        if (options.class !== undefined) image.className = options.class
+        if (options.title !== undefined) image.title = options.title
+        if (options.alt !== undefined) image.alt = options.alt
+      }
+      return image
+    },
+    createInput (options: createInputOptions): HTMLInputElement {
+      const input = document.createElement('input')
+      input.type = options.type
+      if (options.class !== undefined) input.className = options.class
+      if (options.text !== undefined) input.innerText = options.text
+      if (options.title !== undefined) input.title = options.title
+      if (options.value !== undefined) input.value = options.value
+      if (options.id !== undefined) input.id = options.id
+      if (options.name !== undefined) input.name = options.name
+      return input
+    },
+    createOption (options?: createButtonOptions): HTMLOptionElement {
+      const option = document.createElement('option')
+      if (options !== undefined) {
+        if (options.class !== undefined) option.className = options.class
+        if (options.text !== undefined) option.innerText = options.text
+        if (options.title !== undefined) option.title = options.title
+        if (options.value !== undefined) option.value = options.value
+        if (options.id !== undefined) option.id = options.id
+        if (options.html !== undefined) option.innerHTML = options.html
+      }
+      return option
     },
     createSwitchButton (id: string, colorClass: string = ''): HTMLInputElement {
       return utils.DOM.createInput({ type: 'checkbox', id, name: id, class: 'switch is-rounded ' + colorClass })
