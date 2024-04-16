@@ -22,11 +22,19 @@ export const storage = {
     if (this.db === null) return false
     return true
   },
-  db: await openDB<MyDB>('db_qcmcam', 3, {
-    upgrade (db: IDBDatabase) {
-      if (!db.objectStoreNames.contains('store_data')) db.createObjectStore('store_data', { keyPath: 'uid' })
-      if (!db.objectStoreNames.contains('store_questions'))db.createObjectStore('store_questions', { keyPath: 'uid' })
-      if (!db.objectStoreNames.contains('store_qcms'))db.createObjectStore('store_qcms', { keyPath: 'uid' })
+  db: await openDB<MyDB>('db_qcmcam', 5, {
+    upgrade (db: IDBDatabase, oldversion: number, newversion) {
+      console.log(oldversion)
+      switch (oldversion) {
+        case 0:
+          if (!db.objectStoreNames.contains('store_data')) db.createObjectStore('store_data', { keyPath: 'uid' })
+          if (!db.objectStoreNames.contains('store_questions'))db.createObjectStore('store_questions', { keyPath: 'uid' })
+          if (!db.objectStoreNames.contains('store_qcms'))db.createObjectStore('store_qcms', { keyPath: 'uid' })
+          if (!db.objectStoreNames.contains('store_settings'))db.createObjectStore('store_settings', { keyPath: 'uid' })
+          break
+        case 4:
+          if (!db.objectStoreNames.contains('store_settings'))db.createObjectStore('store_settings', { keyPath: 'uid' })
+      }
     }
   }),
   session: {

@@ -372,6 +372,10 @@ header button {
     text-align: center;
     width:15%
  }
+ #participant-container .student .markerid.hasVoted {
+    background-color: rgb(114, 114, 241);
+    color: aliceblue;
+ }
  #participant-container .student .studentname {
     width: 80%;
     overflow: hidden;

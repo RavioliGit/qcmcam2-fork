@@ -33,7 +33,7 @@ AR.Marker = function(id, corners){
   this.corners = corners;
 };
 
-AR.Detector = function(){
+AR.Detector = function(array){
   this.grey = new CV.Image();
   this.thres = new CV.Image();
   this.homography = new CV.Image();
@@ -42,11 +42,12 @@ AR.Detector = function(){
   this.polys = [];
   this.candidates = [];
   this.typeCode = 4;
+  this.hammingArray = array
 };
 
-AR.Detector.prototype.setCode = function(nb){
-  if([3,4].indexOf(nb) > -1)
-    this.typeCode = nb
+AR.Detector.prototype.setCode = function(array){
+  this.typeCode = array[0].length
+  this.hammingArray = array
 }
 
 AR.Detector.prototype.detect = function(image){
@@ -217,10 +218,8 @@ AR.Detector.prototype.getMarker = function(imageSrc, candidate){
 
 AR.Detector.prototype.hammingDistance = function(bits){
     // 0 est noir, 1 est blanc
-  var theIds = {5: [[1,0,0,0,0], [1,0,1,1,1], [0,1,0,0,1], [0,1,1,1,0]],
-  4 : [[0,0,1,0], [0,0,1,1], [1,1,1,0], [1,0,1,1]], 3:[ [0,1,0], [0,0,1], [1,1,0], [1,1,1] ]},
-      dist = 0, sum, minSum, i, j, k;
-      var ids = theIds[this.typeCode];
+      let dist = 0, sum, minSum, i, j, k;
+      let ids = this.hammingArray;
   for (i = 0; i < this.typeCode; ++ i){
     minSum = Infinity;
     

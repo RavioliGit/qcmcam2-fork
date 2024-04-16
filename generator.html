@@ -8,6 +8,9 @@
     <link rel="stylesheet" href="css/fonts/remixicon.css">
     <title>Générateur de marqueurs Aruko 4 bits</title>
     <style>
+      #png-container {
+        margin: 2em;
+      }
         @media print {
             .noprint,
             .noprint * {
@@ -19,6 +22,9 @@
                 padding:0;
                 margin:0
             }
+            #png-container {
+              margin: 0
+            }
         }
 
         * {
@@ -26,8 +32,7 @@
         }
     </style>
   </head>
-  <body class="w3-center">
-    <div class="noprint">
+  <body class="w3-center"><div class="noprint">
       <div class="w3-dropdown-hover w3-left">
         <button class="w3-button">
           <i class="ri-earth-line"></i> Langue
@@ -53,7 +58,13 @@
       <a href="../index.html">
         <img src="../css/img/QCMCam-logo.png" alt="logo QCMCam">
       </a>
-      <h1 style="font-size:1.3em; text-align:center;" class="noprint"></h1>Générateur de marqueurs Aruco 4 bits</h1>
+      <h1 style="font-size:1.3em; text-align:center;" class="noprint"></h1>Générateur de marqueurs Aruco</h1>
+      <input type="radio" class="radio" name="model" id="model0" value="p4">
+      <label for="model0">4 bits</label>
+      <input type="radio" class="radio" name="model" id="model1" value="p3">
+      <label for="model1">3 bits</label>
+      <input type="radio" class="radio" name="model" id="model2" value="p4n" checked>
+      <label for="model2">4 bits (moins d'encre)</label>
       <br>
       <div class="btn-switch">
         <input type="radio" value="yes" id="wnyes" name="withname"
@@ -125,7 +136,7 @@
       <div id="log"></div>
     </div>
     <div id="markercanvas" style="display: none;"></div>
-    <div id="png-container" style="margin:2em;" title="Clic droit copier pour coller dans un document."></div>
+    <div id="png-container" title="Clic droit copier pour coller dans un document."></div>
   </body>
 
 </html>

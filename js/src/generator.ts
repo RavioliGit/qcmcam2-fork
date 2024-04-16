@@ -1,7 +1,7 @@
 import utils from './services/utils.js'
 import Group from './models/group.js'
 import storage from './services/storage.js'
-import { correspondances, generateMarker } from './services/marker.js'
+import { correspondances, generateMarker, changeMarkers } from './services/marker.js'
 
 let lettersColor = '#E0E0E0'
 let groups: Group[]
@@ -10,6 +10,7 @@ getGroupFromStorageIfAny()
 initializeForms()
 addInteractionsToDom()
 checkURLIfPrintOneUser()
+generateRange()
 
 function getGroupFromStorageIfAny (): void {
   if (storage.isAvailable()) {
@@ -105,7 +106,7 @@ function addInteractionsToDom (): void {
   // buttons simple/range of markers
   utils.DOM.addAction('myes', 'input', () => { displaySelector() })
   utils.DOM.addAction('mno', 'input', () => { displaySelector() })
-  // buttons simple/range of markers
+  // buttons size of markers
   utils.DOM.addAction('mppyes', 'input', () => { setPrintFormat() })
   utils.DOM.addAction('mppno', 'input', () => { setPrintFormat() })
   // color setter
@@ -127,6 +128,10 @@ function addInteractionsToDom (): void {
       generateMarker(groups, lettersColor, Number(utils.forms.getValue('mid')))
     }
   })
+  // change markersType
+  utils.DOM.addAction('model0', 'click', () => { changeMarkers('p4'); generateRange() })
+  utils.DOM.addAction('model1', 'click', () => { changeMarkers('p3'); generateRange() })
+  utils.DOM.addAction('model2', 'click', () => { changeMarkers('p4n'); generateRange() })
 }
 
 function checkURLIfPrintOneUser (): void {
@@ -193,16 +198,12 @@ function setPrintFormat (): void {
 
 function setLettersColor (HTMLHexColor: string): void {
   lettersColor = HTMLHexColor
-  if (utils.forms.getRadioValue('markers') === 'no') {
-    generateRange()
-  } else {
-    generateMarker(groups, lettersColor, Number(utils.forms.getValue('mid')))
-  }
+  generateRange()
 }
 
 function generateRange (): void {
   if (utils.forms.getRadioValue('markers') !== 'no') {
-    generateMarker(groups, lettersColor)
+    generateMarker(groups, lettersColor, Number(utils.forms.getValue('mid')))
     return
   }
   const pngcont: null | HTMLElement = document.getElementById('png-container')

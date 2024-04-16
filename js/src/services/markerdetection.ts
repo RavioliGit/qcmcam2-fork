@@ -1,206 +1,67 @@
 import utils from './utils.js'
+import storage from './storage.js'
+import { markerOptions, associations } from './marker.js'
 // @ts-expect-error fichier hors compilation
 import AR from '../../libs/aruco.js'
 
-const detector = new AR.Detector()
+let markersId = associations.p4n
+
+const detector = new AR.Detector(markerOptions.p4n)
 let videoReady = false
+let videoSource: HTMLVideoElement
 const canvas = utils.DOM.getById('cameraCopy') as HTMLCanvasElement
 // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
 const context = canvas.getContext('2d')!
-let tictoc = 0
-const markersId: Record<string, Record<number, number>> = {
-  p4: {
-    106: 1,
-    107: 2,
-    110: 3,
-    111: 4,
-    122: 5,
-    123: 6,
-    126: 7,
-    127: 8,
-    142: 16,
-    154: 9,
-    155: 10,
-    158: 11,
-    159: 12,
-    166: 13,
-    167: 14,
-    169: 15,
-    170: 16,
-    171: 17,
-    173: 18,
-    174: 19,
-    175: 20,
-    182: 21,
-    183: 22,
-    185: 23,
-    186: 24,
-    187: 25,
-    189: 26,
-    190: 27,
-    191: 28,
-    218: 29,
-    219: 30,
-    222: 31,
-    223: 32,
-    230: 33,
-    231: 34,
-    233: 35,
-    234: 36,
-    235: 37,
-    237: 38,
-    238: 39,
-    239: 40,
-    246: 41,
-    247: 42,
-    249: 43,
-    250: 44,
-    251: 45,
-    254: 46,
-    43: 47,
-    46: 48,
-    47: 49,
-    58: 50,
-    59: 51,
-    62: 52,
-    91: 53,
-    94: 54,
-    102: 55,
-    103: 56,
-    105: 57,
-    109: 58,
-    118: 59,
-    121: 60,
-    42: 61,
-    63:62,
-    90:63,
-    95:64,
-    119:65,
-    125:66,
-    138:67,
-    139:68,
-    217:69,
-    143:70,
-    150:71,
-    151:72,
-    153:73,
-    157:74,
-    162:75,
-    163:76,
-    165:77,
-    168:78,
-    172:79,
-    178:80,
-    179:81,
-    181:82,
-    184:83,
-    188:84,
-    202:85,
-    203:86,
-    206:87,
-    207:88,
-    214:89,
-    215:90,
-    217:91,
-    221:92,
-    226:93,
-    227:94,
-    229:95,
-    232:96,
-    236:97,
-    242:98,
-    243:99,
-    245:100,
-    248:101,
-    252:102,
-    78:103,
-    98:104,
-    99:105,
-    108:106,
-    114:107,
-    115:108,
-    120:109,
-    135:110,
-    137:111,
-    141:112,
-    146:113,
-    147:114,
-    152:115,
-    156:116,
-    164:117,
-    177:118,
-    180:119,
-    198:120,
-    205:121,
-    211:122,
-    216:123,
-    220:124,
-    228:125
-  },
-  p3: {
-    1: 1,
-    2: 2,
-    4: 3,
-    5: 4,
-    6: 5,
-    7: 6,
-    8: 7,
-    10: 8,
-    11: 9,
-    13: 10,
-    16: 11,
-    17: 12,
-    18: 13,
-    19: 14,
-    20: 15,
-    21: 16,
-    27: 17,
-    28: 18,
-    30: 19,
-    32: 20,
-    33: 21,
-    34: 22,
-    35: 23,
-    36: 24,
-    38: 25,
-    39: 26,
-    40: 27,
-    42: 28,
-    45: 29,
-    49: 30,
-    50: 31,
-    52: 32,
-    54: 33,
-    55: 34,
-    56: 35,
-    57: 36,
-    59: 37
+
+if (storage.isAvailable()) {
+  const result = await storage.db.get('store_settings', 'markertype')
+  if (result !== undefined) {
+    markersId = associations[result.data]
+    detector.setCode(markerOptions[result.data])
   }
 }
-let markersIdUsed = markersId.p4
 
 const detection = {
   setMarkersType (id: string) {
-    if (id in markersId) {
-      markersIdUsed = markersId[id]
-      if (id === 'p4') detector.setTypeCode(4)
-      else detector.setTypeCode(3)
+    if (id in markerOptions) { // p4, p3, p4n
+      markersId = associations[id]
+      detector.setCode(markersId)
     }
+    if (storage.isAvailable()) storage.db.put('store_settings', { data: id, uid: 'markertype' })
   },
-  detect () {
-    // detect all makers
-
-  },
-  start (videoSource: HTMLVideoElement) {
-    this.tick(videoSource)
+  start (source: HTMLVideoElement): boolean {
+    if (source === undefined) return false
+    videoSource = source
+    return true
   },
   stop () {
-    if (tictoc > 0) {
-      clearTimeout(tictoc)
-      tictoc = 0
-    }
+    videoReady = false
   },
-  drawMarkers (markers) {
+  detectAnswers (markers: any[]) {
+    const answers: Record<number, string> = {}
+    for (let i = 0; i < markers.length; i++) {
+      const corners = markers[i].corners
+      let reponse = ''
+      const dx = corners[0].x - corners[2].x
+      const dy = corners[0].y - corners[2].y
+      if (dx > 0) {
+        if (dy > 0) {
+          reponse = 'C'
+        } else if (dy < 0) {
+          reponse = 'D'
+        }
+      } else if (dx < 0) {
+        if (dy > 0) {
+          reponse = 'B'
+        } else if (dy < 0) {
+          reponse = 'A'
+        }
+      }
+      answers[markersId[markers[i].id]] = reponse
+    }
+    return answers
+  },
+  drawMarkers (markers: any[]) {
     let corners, corner, i, j, x, y, xmax, ymax
     context.strokeStyle = 'red'
     context.textAlign = 'center'
@@ -231,14 +92,14 @@ const detection = {
       context.fillStyle = 'white'
       context.lineWidth = 1
       context.font = String(Math.max((ymax - y) / 2)) + 'px Arial' // defaut : 25 px
-      if (markersIdUsed[markers[i].id] !== undefined) {
-        context.fillText(String(markersIdUsed[markers[i].id]), (x + xmax) / 2, (y + ymax) / 2)
+      if (markersId[markers[i].id] !== undefined) {
+        context.fillText(String(markersId[markers[i].id]), (x + xmax) / 2, (y + ymax) / 2)
       } else {
         context.fillText('# ' + String(markers[i].id) + ' #', (x + xmax) / 2, (y + ymax) / 2)
       }
     }
   },
-  tick (videoSource: HTMLVideoElement) {
+  detect () {
     let ok = false
     // copie la vidéo dans une image.
     if (videoSource.readyState === 4) {
@@ -261,8 +122,8 @@ const detection = {
       const imageData = context.getImageData(0, 0, canvas.width, canvas.height)
       const markers = detector.detect(imageData)
       this.drawMarkers(markers)
+      return this.detectAnswers(markers)
     }
-    tictoc = setTimeout(() => { this.tick(videoSource) }, 100)
   }
 }
 

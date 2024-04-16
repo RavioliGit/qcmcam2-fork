@@ -11,6 +11,17 @@ const utils = {
       return div.innerText
     }
   },
+  object: {
+    getLength (obj: Record<any, any> | undefined): number {
+      if (obj === undefined) return 0
+      let count = 0
+      // eslint-disable-next-line no-unused-vars
+      for (const i in obj) {
+        count++
+      }
+      return count
+    }
+  },
   image: {
     isResizing: false,
     startX: 0,
@@ -138,6 +149,15 @@ const utils = {
     setValue: function (id: string, value: string): void {
       const domElement = document.getElementById(id) as HTMLInputElement
       if (domElement !== null) domElement.value = value
+    },
+    checkRadioValue: function (name: string, value: string) {
+      const radios = document.getElementsByName(name) as NodeListOf<HTMLInputElement>
+      for (const radio of radios) {
+        if (radio.value === value) {
+          radio.checked = true
+          break
+        }
+      }
     }
   },
   DOM: {

@@ -9,13 +9,17 @@ import type Question from './models/question.js'
 import storage from './services/storage.js'
 import camera from './services/camera.js'
 import detection from './services/markerdetection.js'
+import Votes from './models/votes.js'
 // @ts-expect-error fichier hors compilation
 import katex from '../libs/katex/katex.min.js'
 
 let currentQcm: Qcm | undefined
 let currentQuestionIndex: number = 1
 let currentQuestions: Question[]
+let votes: Votes
+
 const textToQuestionWidthFactor = 27.302
+let tictoc: number | null = null
 const display = {
   inlineEditors: [],
   cameraInterface (diapo: { firstSlide?: string, numberOfQuestions?: number, camera: any, mode?: string }) {
@@ -1188,59 +1192,93 @@ const display = {
     const qcmContainer = utils.DOM.getById('qcm-container')
     if (qcmContainer !== null) qcmContainer.innerHTML = ''
   },
+  startDectection (): void {
+    votes.setQuestion(currentQuestionIndex - 1, currentQuestions[currentQuestionIndex - 1])
+    if (tictoc !== null) {
+      clearInterval(tictoc)
+      tictoc = null
+    }
+    tictoc = setInterval(() => {
+      const mks: Record<number, string> | undefined = detection.detect()
+      if (utils.object.getLength(mks) > 0 && mks !== undefined) {
+        votes.analyseAnswers(mks)
+        this.slideMarkerSetAnswerState()
+      }
+    }, 97)
+  },
+  stopDetection (): void {
+    detection.stop()
+    console.log(votes)
+    if (tictoc !== null) clearInterval(tictoc)
+    tictoc = null
+  },
   startQCM (groups: Group[]) {
     utils.DOM.removeClass('qm-diaporama-selection', 'is-active')
     const selectGroup = utils.DOM.getById('select-group-choice') as HTMLSelectElement
     const selectQCM = utils.DOM.getById('select-qcm-choice') as HTMLSelectElement
-    const qcmContainer = utils.DOM.getById('qcm-container')
-    const groupContainer = utils.DOM.getById('participant-container')
+    let startDectectionWithCamera = false
     if (camera.isReady) {
       const videoElement = utils.DOM.getById('videotest') as HTMLVideoElement
-      detection.start(videoElement)
+      startDectectionWithCamera = detection.start(videoElement)
     }
     let group, getqcm
     if (selectGroup !== null) group = Group.getGroupByName(selectGroup.value, groups)
     if (selectQCM !== null) getqcm = Qcm.load(selectQCM.value)
-    if (getqcm !== undefined && qcmContainer !== null) {
+    if (getqcm !== undefined) {
       getqcm.then(qcm => {
         currentQcm = qcm
         currentQuestionIndex = 1
-        qcmContainer.innerHTML = ''
         qcm.loadQuestions().then(
           questions => {
-            for (const [ index, question ] of questions.entries()) {
-              let defaultClass = 'question minus100'
-              if (index === 0) defaultClass = 'question slidein'
-              const questionContainer = utils.DOM.create('div', { id: 'questionContainer' + String(index), class: defaultClass })
-              if (!isNaN(question.textSize)) questionContainer.style.fontSize = String(question.textSize) + 'em'
-              if (question.displayMode !== 'classic') questionContainer.classList.add(question.displayMode)
-              const questionHeader = utils.DOM.create('header', { class: 'question-content ' + question.type })
-              questionHeader.innerHTML = question.content
-              const answersContainer = utils.DOM.create('ol', { class: 'answers ' + question.type }) as HTMLOListElement
-              const answersList = [...question.answers]
-              if (question.shuffleMode) utils.array.shuffle(answersList)
-              for (const answer of answersList) {
-                const answerContent = utils.DOM.create('li', { class: 'answer ' + question.type })
-                answerContent.innerHTML = answer.content
-                if (answer.isCorrect) { answerContent.classList.add('is-correct') }
-                answersContainer.appendChild(answerContent)
-              }
-              questionContainer.appendChild(questionHeader)
-              questionContainer.appendChild(answersContainer)
-              qcmContainer.appendChild(questionContainer)
-            }
-            this.renderLatex('qcm-container')
-            const fin = utils.DOM.create('div', { id: 'slideEnd', class: 'question fin minus100' })
-            fin.innerHTML = 'FIN'
-            qcmContainer.appendChild(fin)
-            this.setQCMQuestionFontSize()
+            currentQuestions = questions
+            this.slidePopulate(questions)
+            // démarrer la détection ne peut commencer avant
+            if (startDectectionWithCamera) this.startDectection()
           }
         ).catch(err => { console.error('Erreur de chargement des questions.', err) })
       }).catch(() => {
         return false
       })
     }
-    if (group !== undefined && groupContainer !== null) {
+    if (group !== undefined) {
+      this.slideGroupPopulate(group)
+      this.slideMarkersReset()
+    }
+    votes = new Votes()
+  },
+  slidePopulate (questions: Question[]) {
+    const qcmContainer = utils.DOM.getById('qcm-container')
+    if (qcmContainer !== null) qcmContainer.innerHTML = ''
+    for (const [ index, question ] of questions.entries()) {
+      let defaultClass = 'question minus100'
+      if (index === 0) defaultClass = 'question slidein'
+      const questionContainer = utils.DOM.create('div', { id: 'questionContainer' + String(index), class: defaultClass })
+      if (!isNaN(question.textSize)) questionContainer.style.fontSize = String(question.textSize) + 'em'
+      if (question.displayMode !== 'classic') questionContainer.classList.add(question.displayMode)
+      const questionHeader = utils.DOM.create('header', { class: 'question-content ' + question.type })
+      questionHeader.innerHTML = question.content
+      const answersContainer = utils.DOM.create('ol', { class: 'answers ' + question.type }) as HTMLOListElement
+      const answersList = [...question.answers]
+      if (question.shuffleMode) utils.array.shuffle(answersList)
+      for (const answer of answersList) {
+        const answerContent = utils.DOM.create('li', { class: 'answer ' + question.type })
+        answerContent.innerHTML = answer.content
+        if (answer.isCorrect) { answerContent.classList.add('is-correct') }
+        answersContainer.appendChild(answerContent)
+      }
+      questionContainer.appendChild(questionHeader)
+      questionContainer.appendChild(answersContainer)
+      qcmContainer?.appendChild(questionContainer)
+    }
+    this.renderLatex('qcm-container')
+    const fin = utils.DOM.create('div', { id: 'slideEnd', class: 'question fin minus100' })
+    fin.innerHTML = 'FIN'
+    qcmContainer?.appendChild(fin)
+    this.setQCMQuestionFontSize()
+  },
+  slideGroupPopulate (group: Group) {
+    const groupContainer = utils.DOM.getById('participant-container')
+    if (groupContainer !== null) {
       for (const [ index, student ] of group.students.entries()) {
         const studentContainer = utils.DOM.create('article', { id: 'studentContainer' + String(index), class: 'student' })
         const studentMarker = utils.DOM.create('div', { id: 'marker' + String(student.markerId), class: 'markerid', text: String(student.markerId) })
@@ -1248,6 +1286,20 @@ const display = {
         studentContainer.appendChild(studentMarker)
         studentContainer.appendChild(studentName)
         groupContainer.appendChild(studentContainer)
+      }
+    }
+  },
+  slideMarkersReset () {
+    document.querySelectorAll('.markerid').forEach(el => {
+      el.className = 'markerid'
+    })
+  },
+  slideMarkerSetAnswerState () {
+    for (const id in votes.markersAnswers) {
+      if (votes.markersAnswers[id][currentQuestionIndex - 1] !== undefined) {
+        if (votes.markersAnswers[id][currentQuestionIndex - 1].value.length > 0) {
+          utils.DOM.addClass('marker' + id, 'hasVoted')
+        }
       }
     }
   },
@@ -1265,6 +1317,13 @@ const display = {
           slide1.classList.add('slidein')
         }
         currentQuestionIndex++
+        if (currentQuestionIndex <= currentQuestions.length) {
+          this.slideMarkersReset()
+          this.startDectection()
+        } else {
+          detection.stop()
+          clearInterval(tictoc)
+        }
       } else {
         const slide0 = document.querySelector('#qcm-container .question:nth-child(' + String(currentQuestionIndex) + ')')
         if (slide0 !== null) {

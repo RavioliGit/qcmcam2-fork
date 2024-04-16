@@ -6,6 +6,7 @@ import language from './services/language.js'
 import QcmsList from './models/qcmsList.js'
 import Qcm from './models/qcm.js'
 import slider from './services/slider.js'
+import detection from './services/markerdetection.js'
 
 /* TODO :
   [] gérer les boutons d'édition d'un participant
@@ -49,7 +50,7 @@ window.onresize = () => { display.setQuestionFontSize(); display.setQCMQuestionF
 /**
  * Comportement des boutons de la page d'accueil
  */
-const tabs = [ 'start', 'markers', 'openusage', 'qcm', 'groups' ]
+const tabs = [ 'start', 'markers', 'openusage', 'qcm', 'groups', 'settings' ]
 const modals = [ 'import-groups', 'connect', 'newuser', 'import-qcm' ]
 for (const i of tabs) {
   const elem = document.getElementById('btn-' + i)
@@ -110,9 +111,22 @@ for (const $close of closeModalElements) {
 // Fenêtre de configuration du diaporama
 utils.DOM.addAction('btn-start-qcm', 'click', () => { display.startQCM(groups) })
 utils.DOM.addAction('btn-slide-next', 'click', () => { display.nextQuestion() })
+utils.DOM.addAction('btn-slide-stop', 'click', () => { display.stopDetection() })
 utils.DOM.addAction('btn-slide-goodAnswer', 'click', () => { display.showGoodAnswer() })
 utils.DOM.addAction('btn-tab-form', 'click', () => { display.showQuestionTab('form') })
 utils.DOM.addAction('btn-tab-markdown', 'click', () => { display.showQuestionTab('markdown') })
+
+// réglages
+// change markersType
+utils.DOM.addAction('model0', 'click', () => { detection.setMarkersType('p4') })
+utils.DOM.addAction('model1', 'click', () => { detection.setMarkersType('p3') })
+utils.DOM.addAction('model2', 'click', () => { detection.setMarkersType('p4n') })
+if (storage.isAvailable()) {
+  const result = await storage.db.get('store_settings', 'markertype')
+  if (result !== undefined) {
+    utils.forms.checkRadioValue('markermodel', result.data)
+  }
+}
 
 function openGroupsFile (event: Event): void {
   // le fichier est un txt avec lignes au format Numero\tNom[\tclasse] ou Nom seul

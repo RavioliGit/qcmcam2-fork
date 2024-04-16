@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html><head>
+        <meta http-equiv="content-type" content="text/html; charset=UTF-8">
+        <meta charset="utf-8">
+        <meta name="format-detection" content="telephone=no">
+        <meta name="viewport" content="user-scalable=no, initial-scale=1, maximum-scale=1, minimum-scale=1, width=device-width">
+        <title>JS-Aruco Markers</title>
+        <style type="text/css">
+            canvas {
+                margin: 5px;
+                /*float: left;*/
+                display: inline-block;
+            }
+        </style>
+    </head>
+    <body>
+	<div>
+	<p>
+	Les marqueurs sont fabriqués à partir de 4 lignes de carrés blancs ou noirs. 1 signifie blanc, 0 signifie noir.
+	Sur ces lignes, seuls les carreaux de début et de fin sont pris en compte pour donner les numéros aux cartes.
+	Voici le code que doit donc suivre les 4 lignes utilisées : 0 _ _ 0, 0 _ _ 1, 1 _ _ 0 et 1 _ _ 1 le _ peut être un 0 ou un 1.</p>
+	<p>L'idée est d'avoir le plus de cartes différentes possibles. Elles doivent différer par rotation. Cet outil me permet de visualiser rapidement les cartes valides.</p>
+	<p>En faisant varier les _, il s'avère qu'il y a quelques combinaisons qui permettent de générer 256 cartes différentes (le maximum) :<br>
+	Par exemple : 0010, 0011, 1110, 1011 qui a été choisi en premier choix.
+	Cependant, j'aimerais un jeu de cartes comportant le plus de blancs pour des économies d'impression.
+	Je pencherais vers 0010 0101 1110 1111 qui génère 231 cartes distinctes, dont 51 ont au moins 12 carrés blancs (et 127 au moins 10). Cela veut dire que je devrai informer mes utilisateurs du jeu employé, ou leur laisser le choix entre un jeu sur 3 bits, l'ancien 4 bits et le nouveau...
+	<br>
+	Certains choix ne donnent aucune carte viable.</p>
+	<p>Tester d'autres combinaisons (avec au moins 5 carrés blancs dans les lignes) :
+	<section id='testbuttons'></section>
+	</p>
+	</div>
+        <div id="statistiques"></div>
+        <div id="markers">
+        </div>
+        <script type="text/javascript" src="js/cv.js"></script>
+        <script src="js/aruco4x4.js" type="text/javascript"></script>
+        <script type="text/javascript" src="js/marker4x4.js"></script>
+        <script type="text/javascript">
+			const sectionButtons = document.getElementById('testbuttons')
+            function flip_index(kPel, width, height) {
+                var i = Math.floor(kPel / width);
+                var j = kPel % width;
+                var jFlip = width - j - 1;
+                var kFlip = i * width + jFlip;
+                return kFlip;
+            }
+            function drawCorner(ctx, marker, numero) {
+                // dessine le coin supérieur gauche du marqueur
+                var corner = marker.corners[0];
+                if (numero === 0 && (corner.x !== 14 || corner.y !== 14))
+                    ctx.fillStyle = 'red';
+                if (numero === 1 && (corner.x !== 175 || corner.y !== 14))
+                    ctx.fillStyle = 'red';
+                if (numero === 2 && (corner.x !== 175 || corner.y !== 175))
+                    ctx.fillStyle = 'red';
+                if (numero === 3 && (corner.x !== 14 || corner.y !== 175))
+                    ctx.fillStyle = 'red';
+                ctx.fillRect(corner.x - 3, corner.y - 3, corner.x + 3, corner.y + 3);
+            }
+			function compareCornerPosition(position, corner) {
+				let ret = true
+				if (position === 1 ){
+					if(corner.x !== 175 || corner.y !== 14) ret = false
+				} else if (position === 2 ){
+					if(corner.x !== 175 || corner.y !== 175) ret = false
+				} else if (position === 3 ){
+					if(corner.x !== 14 || corner.y !== 175) ret = false
+				}
+				return ret
+			}
+			function makeReadable (markers_opts){
+				let chaine = []
+				for(const o of markers_opts){
+					chaine.push('['+o.join(',')+']')
+				}
+				return chaine.join(' ')
+			}
+            window.onload = () => {
+				generate()
+				for(let i=0; i<256; i++){
+					const chaine = padDigits(i.toString(2), 8)
+					if(chaine.split('1').length > 5){
+						const btn = document.createElement('button')
+						
+						btn.innerHTML = chaine;
+						btn.onclick = () => {
+							markers_opts = [[0,Number(chaine[0]),Number(chaine[1]),0], [0,Number(chaine[2]),Number(chaine[3]),1], [1,Number(chaine[4]),Number(chaine[5]),0], [1,Number(chaine[6]),Number(chaine[7]),1]]
+							console.log(markers_opts)
+							generate()
+						}
+						sectionButtons.appendChild(btn)
+					}
+				}
+			}
+			
+			function generate() {
+                const valides = [[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[],[]];
+                let compteur = 1;
+				let total = 0;
+                const div = document.getElementById("markers");
+				div.innerHTML = ''
+                var detector = new AR.Detector();
+                var width = 160, height = 160;
+
+                var i = 0;
+                var limit = Math.pow(4, 4);
+
+                var hash = location.hash.replace("#", '');
+                if (hash.length >= 1) {
+                    i = parseInt(hash);
+                    limit = parseInt(hash) + 1;
+                }
+
+                while (i < limit) {
+                    let detectedId, blancs, canvas, ok = true;
+                    [canvas, blancs] = makeMarker(i, width, height);
+                    const ctx = canvas.getContext('2d');
+                    markers0 = detector.detect(ctx.getImageData(0, 0, canvas.width, canvas.height));
+                    div.appendChild(canvas);
+                    // on fait tourner le marker
+                    const cr1 = document.createElement('canvas');
+                    cr1.setAttribute('width', canvas.width);
+                    cr1.setAttribute('height', canvas.height);
+                    const ctxcr1 = cr1.getContext('2d');
+                    ctxcr1.save();
+                    ctxcr1.translate(canvas.width / 2, canvas.height / 2);
+                    ctxcr1.rotate(Math.PI / 2);
+                    ctxcr1.drawImage(canvas, -canvas.width / 2, -canvas.height / 2);
+                    ctxcr1.restore();
+                    markers1 = detector.detect(ctxcr1.getImageData(0, 0, canvas.width, canvas.height));
+                    div.appendChild(cr1);
+                    const cr2 = document.createElement('canvas');
+                    cr2.setAttribute('width', canvas.width);
+                    cr2.setAttribute('height', canvas.height);
+                    const ctxcr2 = cr2.getContext('2d');
+                    ctxcr2.save();
+                    ctxcr2.translate(canvas.width / 2, canvas.height / 2);
+                    ctxcr2.rotate(Math.PI);
+                    ctxcr2.drawImage(canvas, -canvas.width / 2, -canvas.height / 2);
+                    ctxcr2.restore();
+                    markers2 = detector.detect(ctxcr2.getImageData(0, 0, canvas.width, canvas.height));
+                    div.appendChild(cr2);
+                    const cr3 = document.createElement('canvas');
+                    cr3.setAttribute('width', canvas.width);
+                    cr3.setAttribute('height', canvas.height);
+                    const ctxcr3 = cr3.getContext('2d');
+                    ctxcr3.save();
+                    ctxcr3.translate(canvas.width / 2, canvas.height / 2);
+                    ctxcr3.rotate(-Math.PI / 2);
+                    ctxcr3.drawImage(canvas, -canvas.width / 2, -canvas.height / 2);
+                    ctxcr3.restore();
+                    markers3 = detector.detect(ctxcr3.getImageData(0, 0, canvas.width, canvas.height));
+                    div.appendChild(cr3);
+                    div.appendChild(document.createElement("br"));
+                    const toutok = [1,1,1,1];
+                    if (markers0[0] !== undefined) {
+                        ctx.font = "bold 10px sans-serif";
+                        ctx.fillStyle = 'green';
+                        detectedId = markers0[0].id;
+                        ctx.fillText("id: " + markers0[0].id, 10, 10);
+                        drawCorner(ctx, markers0[0], 0);
+                        ctx.font = "bold 40px arial";
+                        if(blancs >=11)ctx.fillStyle = 'orange';
+                        else ctx.fillStyle = 'blue';
+                        ctx.textAlign = "center";
+                        ctx.textBaseline = "middle";
+                        ctx.fillText(blancs, 90, 90);
+                    }
+                    if (markers1[0] !== undefined) {
+                        ctxcr1.font = "bold 10px sans-serif";
+                        if (markers1[0].id !== detectedId){
+                            ok = false;
+                            toutok[1] = 0;
+                        } else if(!compareCornerPosition(1, markers1[0].corners[0])) {
+                            toutok[1] = 0;
+							ok = false
+						}
+                        if (ok)
+                            ctxcr1.fillStyle = 'green';
+                        else
+                            ctxcr1.fillStyle = 'red';
+                        ctxcr1.fillText("id: " + markers1[0].id, 10, 10);
+                        drawCorner(ctxcr1, markers1[0], 1);
+                    }
+                    if (markers2[0] !== undefined) {
+                        ctxcr2.font = "bold 10px sans-serif";
+                        if (markers2[0].id !== detectedId){
+                            ok = false;
+                            toutok[2] = 0;
+                        } else if(!compareCornerPosition(2, markers2[0].corners[0])) {
+                            toutok[2] = 0;
+							ok = false
+						}
+                        if (ok)
+                            ctxcr2.fillStyle = 'green';
+                        else
+                            ctxcr2.fillStyle = 'red';
+                        ctxcr2.fillText("id: " + markers2[0].id, 10, 10);
+                        drawCorner(ctxcr2, markers2[0], 2);
+                    }
+                    if (markers3[0] !== undefined) {
+                        ctxcr3.font = "bold 10px sans-serif";
+                        if (markers3[0].id !== detectedId){
+                            ok = false;
+                            toutok[3] = 0;
+                        } else if(!compareCornerPosition(3, markers3[0].corners[0])) {
+                            toutok[3] = 0;
+							ok = false
+						}
+                        if (ok)
+                            ctxcr3.fillStyle = 'green';
+                        else
+                            ctxcr3.fillStyle = 'red';
+                        ctxcr3.fillText("id: " + markers3[0].id, 10, 10);
+                        drawCorner(ctxcr3, markers3[0], 3);
+                    }
+					// on compte les marqueurs avec au moins 11 blancs
+                    if(toutok.indexOf(0)<0){
+                        valides[blancs].push(detectedId);
+                    }
+					if(ok) total++;
+                    i++;
+                }
+                const content = document.getElementById("statistiques")
+				content.innerHTML = "<h1>Total : "+total+" marqueurs valides pour "+makeReadable(markers_opts)+"</h1>";
+				// pour json
+				const ul = document.createElement('ul')
+				ul.innerHTML = 'Pour copier/coller dans un json'
+				content.appendChild(ul);
+				let assocs = []
+				let count = 1;
+				let totalCarresBlancs = 0
+				let totalMarqueurs = 0
+                for(let j = valides.length-1; j>=0; j--){
+					const len = valides[j].length
+					if (len > 0 ){
+						for(let k=0; k<len; k++){
+							assocs.push(valides[j][k]+":"+count);
+							count++;
+						}
+						let li = document.createElement('li')
+						li.innerHTML = j+' blancs ×<b>'+len+'</b> marqueurs (total='+(totalMarqueurs += len)+') '+assocs.join(',')+'</li>'
+						ul.appendChild(li)
+						totalCarresBlancs += j*len
+						assocs = []
+					}
+                }
+				content.innerHTML += '<b>'+totalCarresBlancs+'</b> blancs (non imprimés)'
+            };
+        </script>
+    </body></html>

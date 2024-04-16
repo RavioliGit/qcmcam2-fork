@@ -35,6 +35,7 @@
         <a class="navbar-item" id="btn-groups"><i class="ri-file-chart-line"></i> Stats</a>
         <a class="navbar-item" id="btn-open-start-qcm"><i class="ri-play-line"></i> Démarrer</a>
         <a class="navbar-item" id="btn-markers">Marqueurs</a>
+        <a class="navbar-item" id="btn-settings" title="Réglages"><i class="ri-settings-3-line"></i></a>
         <a class="navbar-item" id="btn-openusage">Usage libre</a>
       </div>
       <div class="navbar-end">
@@ -276,7 +277,7 @@
               par page.</div>
           </div>
           <footer class="card-footer is-justify-content-center p-2">
-            <a href="docs/QCMCam marqueurs 1_30 - A4.pdf">
+            <a href="docs/QCMCam cartes 1_30 light - A4.pdf">
               <i class="ri-file-download-line qm-rel-top1"></i> Télécharger
             </a>
           </footer>
@@ -317,6 +318,16 @@
         </div>
       </div>
     </div>
+  </div>
+  <div id="qm-settings" class="is-hidden tab p-3">
+    <h1 class="title">Réglages</h1>
+    Choix des "cartes" de vote :<br>
+    <input type="radio" class="radio" name="markermodel" id="model0" value="p4">
+      <label for="model0">4 bits</label> - cartes utilisées avec la v1 de QCMcam (256 différentes possibles)<br>
+      <input type="radio" class="radio" name="markermodel" id="model1" value="p3">
+      <label for="model1">3 bits</label> - Seulement 37 cartes disponibles, mais plus lisibles par la camera<br>
+      <input type="radio" class="radio" name="markermodel" id="model2" value="p4n" checked>
+      <label for="model2">4 bits</label> - nouveau jeu de cartes, utilisant moins d'encre que la V1 (231 différentes possibles).
   </div>
   </div>
   <div id="qm-openusage" class="is-hidden tab">
@@ -682,8 +693,9 @@
     </header>
     <article id="commands-container" class="box">
       <img title="logo QCMCam" src="images/QCMCam-logo.png" alt="logo qcmcam" class="is-pulled-left">
-      <button class="button" id="btn-slide-playPause" title="show/play/pause">show</button> <button class="button"
-        id="btn-slide-next">next</button> <button class="button" id="btn-slide-goodAnswer">Réponse</button> <button
+      <button class="button" id="btn-slide-playPause" title="show/play/pause">Démarrer</button> <button class="button"
+        id="btn-slide-next">Suivante</button> <button class="button" id="btn-slide-goodAnswer">Réponse</button>
+        <button class="button" id="btn-slide-stop">Stop</button> <button
         class="button" id="btn-slide-stats">Stats</button>
     </article>
     <article id="camera-container" class="box">
