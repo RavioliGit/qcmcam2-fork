@@ -46,6 +46,10 @@ AR.Detector = function(array){
 };
 
 AR.Detector.prototype.setCode = function(array){
+  if(array[0] === undefined) {
+    console.warn(array)
+    return false
+  }
   this.typeCode = array[0].length
   this.hammingArray = array
 }

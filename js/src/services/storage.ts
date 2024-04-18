@@ -15,6 +15,10 @@ interface MyDB extends DBSchema {
     uid: string
     data: any
   }
+  'settingsItem': {
+    uid: string
+    data: any
+  }
 }
 
 export const storage = {
@@ -23,8 +27,8 @@ export const storage = {
     return true
   },
   db: await openDB<MyDB>('db_qcmcam', 5, {
-    upgrade (db: IDBDatabase, oldversion: number, newversion) {
-      console.log(oldversion)
+    upgrade (db: IDBDatabase, oldversion: number, newversion: number) {
+      console.log(oldversion, newversion)
       switch (oldversion) {
         case 0:
           if (!db.objectStoreNames.contains('store_data')) db.createObjectStore('store_data', { keyPath: 'uid' })

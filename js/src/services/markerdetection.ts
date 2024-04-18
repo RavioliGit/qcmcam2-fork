@@ -24,7 +24,7 @@ if (storage.isAvailable()) {
 const detection = {
   setMarkersType (id: string) {
     if (id in markerOptions) { // p4, p3, p4n
-      markersId = associations[id]
+      markersId = markerOptions[id]
       detector.setCode(markersId)
     }
     if (storage.isAvailable()) storage.db.put('store_settings', { data: id, uid: 'markertype' })
