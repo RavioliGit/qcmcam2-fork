@@ -14,5 +14,8 @@
     "eslint-plugin-promise": "^6.1.1",
     "standard-version": "^9.5.0",
     "typescript": "^5.0.4"
+  },
+  "dependencies": {
+    "chart.js": "^4.4.2"
   }
 }

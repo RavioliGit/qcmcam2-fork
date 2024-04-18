@@ -20,7 +20,7 @@ let votes: Votes
 
 const textToQuestionWidthFactor = 27.302
 let tictoc: number | null = null
-const display = {
+const display: Display = {
   inlineEditors: [],
   cameraInterface (diapo: { firstSlide?: string, numberOfQuestions?: number, camera: any, mode?: string }) {
     if (diapo.camera === 'local') {
@@ -190,9 +190,9 @@ const display = {
           const divContainerStudent = utils.DOM.create('div', { class: 'columns student p-1 is-vcentered' })
           const header = utils.DOM.create('header', { class: 'column is-3', text: student.name })
           divContainerStudent.appendChild(header)
-          const header2 = utils.DOM.create('header', { class: 'column is-2', text: student.firstname })
+          const header2 = utils.DOM.create('header', { class: 'column is-3', text: student.firstname })
           divContainerStudent.appendChild(header2)
-          const divMarker = utils.DOM.create('div', { class: 'column is-2', text: 'Marqueur n° ' })
+          const divMarker = utils.DOM.create('div', { class: 'column is-2', text: 'Carte n° ' })
           const spanNumeroMarker = utils.DOM.create('span', { text: String(student.markerId) })
           divMarker.appendChild(spanNumeroMarker)
           divContainerStudent.appendChild(divMarker)
@@ -242,6 +242,7 @@ const display = {
             const markerId = student.markerId
             const groupList = student.groups
             divDropDownActions.classList.remove('is-active')
+            divDropDownActions.classList.add('is-hidden')
             header.contentEditable = 'true'
             header2.contentEditable = 'true'
             spanNumeroMarker.innerHTML = ''
@@ -278,11 +279,12 @@ const display = {
               if (markerId !== student.markerId) changes = true
               const StudentGroupList = student.groups.slice().sort()
               if (!(groupList.length === StudentGroupList.length && groupList.slice().sort().every((value, index) => value === StudentGroupList[index]))) changes = true
+              divGroup.removeChild(editGroupsButton)
+              divGroup.removeChild(modal)
               divGroup.innerText = 'groupes : ' + student.groups.join((', '))
               divContainerActions.removeChild(confirmButton)
               divContainerActions.removeChild(cancelButton)
-              divGroup.removeChild(editGroupsButton)
-              divGroup.removeChild(modal)
+              divDropDownActions.classList.remove('is-hidden')
               // sauvegarde
               if (changes && storage.isAvailable()) {
                 storage.db.put('store_data', { uid: 'QCMCamGroups', data: groups })
@@ -296,12 +298,13 @@ const display = {
               spanNumeroMarker.innerText = String(markerId)
               header.innerText = name
               header2.innerText = firstname
+              divGroup.removeChild(editGroupsButton)
+              divGroup.removeChild(modal)
               divGroup.innerText = 'groupes :' + groupList.join(', ')
               student.groups = groupList
               divContainerActions.removeChild(cancelButton)
               divContainerActions.removeChild(confirmButton)
-              divGroup.removeChild(editGroupsButton)
-              divGroup.removeChild(modal)
+              divDropDownActions.classList.remove('is-hidden')
             }
           }
           divDropDownContent.appendChild(buttonEdit)
@@ -546,7 +549,7 @@ const display = {
       }).catch(err => { console.error('Erreur récupération miniatures', err) })
     }
   },
-  unActiveQCMList () {
+  unActiveQCMList (): void {
     document.querySelectorAll('#qcm-list.menu-list > li > a').forEach(el => { el.classList.remove('is-active') })
   },
   QCMQuestionsList (name: string, qcm: Qcm | undefined, qcms: QcmList, index: number): void {
@@ -592,7 +595,7 @@ const display = {
           }
           dom.appendChild(container)
           const divImageInCenter = utils.DOM.create('div', { class: 'has-text-centered pointer' })
-          const imagePlus = utils.DOM.createImage({ src: './images/plus-circle-1427-svgrepo-com.svg', title: 'Ajouter une question' })
+          const imagePlus = utils.DOM.createImage({ src: './images/plus-circle-1427-svgrepo-com.svg', title: 'Ajouter une réponse' })
           divImageInCenter.appendChild(imagePlus)
           divImageInCenter.onclick = () => {
             // création des deux premières questions
@@ -1045,6 +1048,49 @@ const display = {
     container.appendChild(questionContainer)
     return container
   },
+  statisticsDisplay (): void {
+    // Affiche les statistiques enregistrées pour le qcm en cours.
+    // répartition par question
+    if (currentQcm === undefined) return
+    const $container = utils.DOM.getById('qm-statistics')
+    if ($container !== null) $container.innerHTML = ''
+    for (const [ index, question ] of currentQuestions.entries()) {
+      this.questionStatistics(question, index)
+    }
+    // Affichage
+  },
+  questionStatistics (question: Question, index: number): void {
+    // Affiche les stats pour la question en cours
+    // récupère les réponses fournies pour la question
+    const stats = votes.getAnswersOfQuestion(index)
+    if (utils.object.getLength(stats) > 0) {
+      const title = utils.DOM.create('h3', { text: 'Question n°' + String(index + 1) })
+      const divStats = utils.DOM.createCanvas()
+      const $container = utils.DOM.getById('qm-statistics')
+      if ($container !== null) {
+        $container.appendChild(title)
+        $container.appendChild(divStats)
+        const data = {
+          type: 'bar',
+          data: {
+            labels: [ 'A', 'B', 'C', 'D' ],
+            datasets: [{
+              label: 'Réponses question ' + String(index),
+              backgroundColor: [ '#3e95cd', '#8e5ea2', '#3cba9f', '#e8c3b9' ],
+              data: [
+                stats.A !== undefined ? stats.A : 0,
+                stats.B !== undefined ? stats.B : 0,
+                stats.C !== undefined ? stats.C : 0,
+                stats.D !== undefined ? stats.D : 0
+              ]
+            }]
+          }
+        }
+        const chart = new Chart(divStats, data)
+        if (chart === null) console.warn('Impossible de créer le graphique.', index + 1, question)
+      }
+    }
+  },
   emptyQCMQuestionsList (): void {
     const questionListName = utils.DOM.getById('question-list-name')
     if (questionListName !== null) {
@@ -1192,7 +1238,7 @@ const display = {
     const qcmContainer = utils.DOM.getById('qcm-container')
     if (qcmContainer !== null) qcmContainer.innerHTML = ''
   },
-  startDectection (): void {
+  startDetection (): void {
     votes.setQuestion(currentQuestionIndex - 1, currentQuestions[currentQuestionIndex - 1])
     if (tictoc !== null) {
       clearInterval(tictoc)
@@ -1208,7 +1254,6 @@ const display = {
   },
   stopDetection (): void {
     detection.stop()
-    console.log(votes)
     if (tictoc !== null) clearInterval(tictoc)
     tictoc = null
   },
@@ -1233,7 +1278,7 @@ const display = {
             currentQuestions = questions
             this.slidePopulate(questions)
             // démarrer la détection ne peut commencer avant
-            if (startDectectionWithCamera) this.startDectection()
+            if (startDectectionWithCamera) this.startDetection()
           }
         ).catch(err => { console.error('Erreur de chargement des questions.', err) })
       }).catch(() => {
@@ -1289,7 +1334,7 @@ const display = {
       }
     }
   },
-  slideMarkersReset () {
+  slideMarkersReset (): void {
     document.querySelectorAll('.markerid').forEach(el => {
       el.className = 'markerid'
     })
@@ -1319,10 +1364,10 @@ const display = {
         currentQuestionIndex++
         if (currentQuestionIndex <= currentQuestions.length) {
           this.slideMarkersReset()
-          this.startDectection()
+          this.startDetection()
         } else {
           detection.stop()
-          clearInterval(tictoc)
+          if (tictoc !== null) clearInterval(tictoc)
         }
       } else {
         const slide0 = document.querySelector('#qcm-container .question:nth-child(' + String(currentQuestionIndex) + ')')
@@ -1428,6 +1473,18 @@ const display = {
     const id = qcms.list[index][0]
     const title = qcms.list[index][1]
     const article = utils.DOM.create('article', { class: 'card m-4' })
+    const divMedia = utils.DOM.create('div', { class: 'media mb-4' })
+    const divMediaLeft = utils.DOM.create('div', { class: 'media-left' })
+    const iconMedia = utils.DOM.create('i', { class: 'ri-file-line title is-3' })
+    divMediaLeft.appendChild(iconMedia)
+    divMedia.appendChild(divMediaLeft)
+    const divMediaContent = utils.DOM.create('div', { class: 'media-content' })
+    const paragraphTitle = utils.DOM.create('p', { class: 'title', text: title })
+    divMediaContent.appendChild(paragraphTitle)
+    const paragraphSubtitle = utils.DOM.create('p', { class: 'subtitle', text: 'mots clé' })
+    divMediaContent.appendChild(paragraphSubtitle)
+    divMedia.appendChild(divMediaContent)
+    article.appendChild(divMedia)
     const divContent = utils.DOM.create('div', { class: 'card-content p-4' })
     const divQuestionContainer = utils.DOM.create('div', { class: 'question-container' })
     divContent.appendChild(divQuestionContainer)
@@ -1451,18 +1508,6 @@ const display = {
     }
     divQuestionContainer.appendChild(divQuestion)
     article.appendChild(divContent)
-    const divMedia = utils.DOM.create('div', { class: 'media mb-4' })
-    const divMediaLeft = utils.DOM.create('div', { class: 'media-left' })
-    const iconMedia = utils.DOM.create('i', { class: 'ri-file-line title is-3' })
-    divMediaLeft.appendChild(iconMedia)
-    divMedia.appendChild(divMediaLeft)
-    const divMediaContent = utils.DOM.create('div', { class: 'media-content' })
-    const paragraphTitle = utils.DOM.create('p', { class: 'title', text: title })
-    divMediaContent.appendChild(paragraphTitle)
-    const paragraphSubtitle = utils.DOM.create('p', { class: 'subtitle', text: 'mots clé' })
-    divMediaContent.appendChild(paragraphSubtitle)
-    divMedia.appendChild(divMediaContent)
-    article.appendChild(divMedia)
     const footer = utils.DOM.create('footer', { class: 'card-footer' })
     const footerEdit = utils.DOM.createAnchor({ class: 'card-footer-item' })
     footerEdit.innerHTML = '<i class="ri-edit-line"></i>'
@@ -1493,7 +1538,16 @@ const display = {
     footer.appendChild(footerCopy)
     const footerDownload = utils.DOM.createAnchor({ class: 'card-footer-item' })
     footerDownload.innerHTML = '<i class="ri-file-download-line"></i>'
-    /* TODO */
+    footerDownload.onclick = async () => {
+      const qcm = await Qcm.load(id)
+      const content = await qcm.export()
+      const blob = new Blob([JSON.stringify(content, null, 2)], { type: 'application/json' })
+      try {
+        utils.file.download(blob, qcm.name + '.txt')
+      } catch (err) {
+        console.warn('oupsi export qcm !', err)
+      }
+    }
     footer.appendChild(footerDownload)
     const footerDelete = utils.DOM.createAnchor({ class: 'card-footer-item' })
     footerDelete.innerHTML = '<i class="ri-delete-bin-line"></i>'
@@ -1523,6 +1577,51 @@ const display = {
   showQRCode: function (peerId: string): void {
     // do nothing now
   }*/
+}
+
+interface Display {
+  inlineEditors: any[]
+  showTab: (arg0: string) => void
+  QCMCamOptions: (arg0: Group[], arg1: QcmList) => Promise<any>
+  showQuestionTab: (arg0: string) => void
+  showModal: (arg0: string) => void
+  hideModal: (arg0: Element | null) => void
+  GroupList: (arg0: Group[]) => void
+  GroupImportString: (arg0: string) => void
+  GroupStudentsList: (arg0: string, arg1: Group[]) => void
+  unActiveGroupList: () => void
+  editNewStudent: (arg0: HTMLElement, arg1: Group, arg2: Group[]) => void
+  createSelect: (arg0: number[], arg1: number) => any
+  createGroupCheckList: (arg0: Student, arg1: Group[]) => any
+  displayQuestionEditor: (arg0: Question, arg1: number, arg2: Qcm, arg3: QcmList, arg4: string) => any
+  refreshQuestions: (arg0: Qcm, arg1: QcmList, arg2: string) => void
+  renderLatex: (arg0: string) => void
+  QCMList: (arg0: QcmList) => void
+  unActiveQCMList: () => void
+  QCMNameEdit: () => void
+  QCMValidateNameEdit: (arg0: QcmList) => void
+  QCMCancelNameEdit: () => void
+  QCMQuestionsList: (arg0: string, arg1: Qcm, arg2: QcmList, arg3: number) => void
+  emptyQCMQuestionsList: () => void
+  QCMDelete: (arg0: QcmList) => void
+  resetGroupStudentsList: () => void
+  cameraInterface: (arg0: { firstSlide: string, numberOfQuestions: number, camera: string, mode: string }) => void
+  slidePopulate: (arg0: Question[]) => void
+  createQcmCard: (arg0: QcmList, arg1: number, arg2: Question) => any
+  setQuestionFontSize: () => void
+  setQCMQuestionFontSize: () => void
+  setQCMCardsFontSize: () => void
+  slideGroupPopulate: (arg0: Group) => void
+  startQCM: (arg0: Group[]) => void
+  hideQCMCamShow: () => void
+  slideMarkerSetAnswerState: () => void
+  nextQuestion: () => void
+  startDetection: () => void
+  stopDetection: () => void
+  showGoodAnswer: () => void
+  slideMarkersReset: () => void
+  statisticsDisplay: () => void
+  questionStatistics: (question: Question, index: number) => void
 }
 
 export { display as default }

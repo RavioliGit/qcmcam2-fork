@@ -50,8 +50,8 @@ window.onresize = () => { display.setQuestionFontSize(); display.setQCMQuestionF
 /**
  * Comportement des boutons de la page d'accueil
  */
-const tabs = [ 'start', 'markers', 'openusage', 'qcm', 'groups', 'settings' ]
-const modals = [ 'import-groups', 'connect', 'newuser', 'import-qcm' ]
+const tabs = [ 'start', 'markers', 'openusage', 'qcm', 'groups', 'statistics' ]
+const modals = [ 'import-groups', 'connect', 'newuser', 'import-qcm', 'settings' ]
 for (const i of tabs) {
   const elem = document.getElementById('btn-' + i)
   if (elem !== null) {
@@ -67,6 +67,8 @@ for (const i of tabs) {
       } else if (i === 'openusage') {
         slider.checkUsageButtons()
         display.cameraInterface(slider.params())
+      } else if (i === 'statistics') {
+        display.statisticsDisplay()
       }
     }
   }
@@ -161,14 +163,23 @@ function openQCMFile (qcms: QcmsList, event: Event): void {
     reader.onload = function () {
       if (typeof reader.result === 'string') {
         if (input.files !== null) {
-          const qcm = qcms.importQcm(reader.result, input.files[0].name)
-          if (qcm !== undefined) {
-            display.QCMList(qcms)
-            display.QCMQuestionsList(qcm.name, qcm, qcms, qcms.list.length - 1)
-            qcms.save()
-            utils.DOM.removeClass('qm-import-qcm', 'is-active')
-          } else if (importModalFoot !== null) {
-            (importModalFoot as HTMLElement).innerText = 'Erreur de format de fichier'
+          const result = JSON.parse(reader.result)
+          if (result.uid !== undefined) {
+            if (qcms.importQcmList(reader.result, input.files[0].name)) {
+              utils.DOM.removeClass('qm-import-qcm', 'is-active')
+            } else {
+              (importModalFoot as HTMLElement).innerText = 'Erreur d\'import'
+            }
+          } else {
+            const qcm = qcms.importQcm(reader.result, input.files[0].name)
+            if (qcm !== undefined) {
+              display.QCMList(qcms)
+              display.QCMQuestionsList(qcm.name, qcm, qcms, qcms.list.length - 1)
+              qcms.save()
+              utils.DOM.removeClass('qm-import-qcm', 'is-active')
+            } else if (importModalFoot !== null) {
+              (importModalFoot as HTMLElement).innerText = 'Erreur de format de fichier'
+            }
           }
         }
       }

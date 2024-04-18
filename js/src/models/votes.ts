@@ -105,6 +105,23 @@ export default class Votes {
     }
   }
 
+  getAnswersOfQuestion (id: number): Record<string, number> {
+    const records: Record<string, number> = {}
+    for (const markerId in this._markerAnswers) {
+      if (this._markerAnswers[markerId][id] !== undefined) {
+        const answers = this._markerAnswers[markerId][id].value
+        for (const letter of answers) {
+          if (records[letter] === undefined) {
+            records[letter] = 1
+          } else {
+            records[letter]++
+          }
+        }
+      }
+    }
+    return records
+  }
+
   get markersAnswers (): Record<number, Record<number, voteRecord>> {
     return this._markerAnswers
   }

@@ -2,6 +2,7 @@ import Qcm from './qcm.js'
 import storage from '../services/storage.js'
 import Question from './question.js'
 
+// [ qcm Id, qcm Name, qcm 1rst question Id ]
 type entry = [string, string, string]
 
 export default class QcmList {
@@ -24,6 +25,29 @@ export default class QcmList {
       this._list.push([ qcm.id, qcm.name, qcm.questionsList[0] ])
       return qcm
     } else return undefined
+  }
+
+  importQcmList (textContent: string, filename: string): boolean {
+    if (textContent === '') return false
+    try {
+      const json = JSON.parse(textContent)
+      console.log(json)
+      if (json.uid === 'QCMCamQcms') {
+        for (const entry of json.data._list) {
+          // entrée déjà dans la liste
+          if (this.list.filter(o => o[1] === entry[0]).length === 1) continue
+          this._list.push(entry)
+        }
+        this.save()
+        for (const qcm of json.qcms) {
+          Qcm.import(qcm, qcm._name)
+        }
+        return true
+      } else return false
+    } catch (e) {
+      console.warn('Erreur d\'import de la liste des qcms de ' + filename)
+      return false
+    }
   }
 
   removeQcmReference (id: number): boolean {
@@ -88,7 +112,7 @@ export default class QcmList {
     const content: { uid: string, data: QcmList, qcms: Qcm[] } = { uid: 'QCMCamQcms', data: this, qcms: [] }
     for (const qcm of this.list) {
       const theQcm = await Qcm.load(qcm[0])
-      content.qcms.push(theQcm)
+      content.qcms.push(await theQcm.export())
     }
     const blob = new Blob([JSON.stringify(content, null, 2)], { type: 'application/json' })
     return blob

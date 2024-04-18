@@ -6,7 +6,7 @@ import storage from '../services/storage.js'
 // qcmcam1 devra être converti en questionnaire qcmcam2
 type qcmType = 'qcmcam1' | 'markdown' | 'qcmcam2'
 
-function uuidv4 (): string {
+function uuidv4(): string {
   return (String([1e7]) + String(-1e3) + String(-4e3) + String(-8e3) + String(-1e11)).replace(/[018]/g, c => (Number(c) ^ crypto.getRandomValues(new Uint8Array(1))[0] & 15 >> Number(c) / 4).toString(16)
   )
 }
@@ -20,27 +20,27 @@ export default class Qcm {
   private _colors: string[]
   private _vignette: string
 
-  constructor (name: string, type: qcmType, id?: string) {
+  constructor(name: string, type: qcmType, id?: string) {
     this._name = name
     this._type = type
     this._id = id === undefined ? uuidv4() : id
     this._questionsList = []
     this._coloredAnswers = false
-    this._colors = [ '', '', '', '' ]
+    this._colors = ['', '', '', '']
     this._vignette = ''
   }
 
-  addQuestion (question: Question): void {
+  addQuestion(question: Question): void {
     this._questionsList.push(question.id)
   }
 
-  createQuestion (text: string): Question {
+  createQuestion(text: string): Question {
     const question = new Question(text)
     this._questionsList.push(question.id)
     return question
   }
 
-  removeQuestion (id: number): string[] {
+  removeQuestion(id: number): string[] {
     if (this._questionsList[id] !== undefined) {
       Question.delete(this._questionsList[id])
       this._questionsList.splice(id, 1)
@@ -49,7 +49,7 @@ export default class Qcm {
     return this._questionsList
   }
 
-  moveQuestionUp (id: number): string[] {
+  moveQuestionUp(id: number): string[] {
     if (this._questionsList[id] !== undefined || id > 0) {
       const question = this._questionsList[id]
       this._questionsList.splice(id, 1)
@@ -58,7 +58,7 @@ export default class Qcm {
     return this._questionsList
   }
 
-  moveQuestionDown (id: number): string[] {
+  moveQuestionDown(id: number): string[] {
     if (this._questionsList[id] !== undefined || id < this._questionsList.length - 1) {
       const question = this._questionsList[id]
       this._questionsList.splice(id, 1)
@@ -67,7 +67,7 @@ export default class Qcm {
     return this._questionsList
   }
 
-  moveQuestionOnTop (id: number): string[] {
+  moveQuestionOnTop(id: number): string[] {
     if (this._questionsList[id] !== undefined || id > 0) {
       const question = this._questionsList[id]
       this._questionsList.splice(id, 1)
@@ -76,7 +76,7 @@ export default class Qcm {
     return this._questionsList
   }
 
-  moveQuestionToBottom (id: number): string[] {
+  moveQuestionToBottom(id: number): string[] {
     if (this._questionsList[id] !== undefined || id < this._questionsList.length - 1) {
       const question = this._questionsList[id]
       this._questionsList.splice(id, 1)
@@ -85,19 +85,19 @@ export default class Qcm {
     return this._questionsList
   }
 
-  getQuestion (id: number): Question | void {
+  getQuestion(id: number): Question | void {
     Question.load(this._questionsList[id]).then(
       question => { return question }
-    ).catch(err => { console.log('Erreur de lecture de question', err) })
+    ).catch(err => { console.warn('Erreur de lecture de question', err) })
   }
 
-  save (): void {
+  save(): void {
     if (storage.isAvailable()) {
       storage.db.put('store_qcms', { data: this, uid: this._id })
     }
   }
 
-  async copy (): Promise<Qcm> {
+  async copy(): Promise<Qcm> {
     const newQcm = new Qcm('Copie de ' + this.name, this.type)
     // copie des questions
     for (const qid of this.questionsList) {
@@ -109,13 +109,13 @@ export default class Qcm {
     return newQcm
   }
 
-  static async load (id: string): Promise<Qcm> {
+  static async load(id: string): Promise<Qcm> {
     const result = await storage.db.get('store_qcms', id)
     if (result !== undefined) return Qcm.remake(result.data)
     else return new Qcm('Qcm vide', 'qcmcam2')
   }
 
-  static getById (qcms: Qcm[], id: string): Qcm | undefined {
+  static getById(qcms: Qcm[], id: string): Qcm | undefined {
     for (const qcm of qcms) {
       if (qcm.id === id) return qcm
     }
@@ -123,7 +123,7 @@ export default class Qcm {
   }
 
   // delete the qcm from database
-  static async delete (id: string): Promise<boolean> {
+  static async delete(id: string): Promise<boolean> {
     // delete all questions
     const retour = await Qcm.load(id).then(qcm => {
       for (const qid of qcm.questionsList) {
@@ -135,7 +135,7 @@ export default class Qcm {
     return retour
   }
 
-  async loadQuestions (): Promise<Question[]> {
+  async loadQuestions(): Promise<Question[]> {
     const questions: Question[] = []
     for (const id of this.questionsList) {
       const question = await Question.load(id)
@@ -144,32 +144,47 @@ export default class Qcm {
     return questions
   }
 
-  static import (textContent: string, filename: string | undefined): Qcm | undefined {
-    if (textContent === '') return undefined
+  static import (thingToImport: string | importedObject, filename: string | undefined): Qcm {
+    if (thingToImport === '') return new Qcm('Qcm Vide', 'qcmcam2')
     try {
-      const json = JSON.parse(textContent)
-      if (json !== null) {
-        if (json._type === 'qcmcam2') { // qcm v2 found
-          return Qcm.remake(json)
-        } else if (json[0] !== undefined && filename !== undefined) { // qcm v1 found
-          let count = 0
-          const qcm = new Qcm(filename.split('.').slice(0, -1).join('.'), 'qcmcam2')
-          while (json[count] !== undefined) {
-            const question = Question.importQcmV1(json[count])
-            if (question !== undefined) qcm.addQuestion(question)
-            count++
+      if (typeof thingToImport === 'object') {
+        if (thingToImport.type === 'qcmcam2') {
+          Qcm.remake(thingToImport.qcm).save()
+          for (const question of thingToImport.questions) {
+            Question.remake(question).save()
           }
-          return qcm
         }
-      } else return undefined
+      } else {
+        const json = JSON.parse(thingToImport)
+        if (json !== null) {
+          if (json.type === 'qcmcam2') {
+            const qcm = Qcm.remake(json.qcm)
+            qcm.save()
+            for (const question of json.questions) {
+              Question.remake(question).save()
+            }
+            return qcm
+          } else if (json[0] !== undefined && filename !== undefined) { // qcm v1 found
+            let count = 0
+            const qcm = new Qcm(filename.split('.').slice(0, -1).join('.'), 'qcmcam2')
+            while (json[count] !== undefined) {
+              const question = Question.importQcmV1(json[count])
+              if (question !== undefined) qcm.addQuestion(question)
+              count++
+            }
+            return qcm
+          }
+        }
+      }
     } catch (e) {
-      alert('Fichier non pris en charge')
+      console.warn('Fichier non pris en charge')
       console.log('Parsing error', e)
-      return undefined
+      return new Qcm('Qcm Vide', 'qcmcam2')
     }
+    return new Qcm('Qcm Vide', 'qcmcam2')
   }
 
-  static remake (qcm: Qcm): Qcm {
+  static remake(qcm: Qcm): Qcm {
     const newQcm = new Qcm(qcm._name, qcm._type, qcm._id)
     newQcm.coloredAnswers = qcm._coloredAnswers
     newQcm.colors = qcm._colors
@@ -178,59 +193,67 @@ export default class Qcm {
     return newQcm
   }
 
-  export (): string {
-    return JSON.stringify(this)
+  async export(): Promise<any> {
+    const questions = await this.loadQuestions()
+    const returnObj = { qcm: this, type: 'qcmcam2', questions }
+    return returnObj
   }
 
-  get name (): string {
+  get name(): string {
     return this._name
   }
 
-  set name (name) {
+  set name(name) {
     this._name = name
   }
 
-  get type (): qcmType {
+  get type(): qcmType {
     return this._type
   }
 
-  set type (type: qcmType) {
+  set type(type: qcmType) {
     this._type = type
   }
 
-  get id (): string {
+  get id(): string {
     return this._id
   }
 
-  get questionsList (): string[] {
+  get questionsList(): string[] {
     return this._questionsList
   }
 
-  set questionsList (questions: string[]) {
+  set questionsList(questions: string[]) {
     this._questionsList = questions
   }
 
-  get coloredAnswers (): boolean {
+  get coloredAnswers(): boolean {
     return this._coloredAnswers
   }
 
-  set coloredAnswers (truefalse: boolean) {
+  set coloredAnswers(truefalse: boolean) {
     this._coloredAnswers = truefalse
   }
 
-  get colors (): string[] {
+  get colors(): string[] {
     return this._colors
   }
 
-  set colors (arrayOfFourColors: string[]) {
+  set colors(arrayOfFourColors: string[]) {
     this._colors = arrayOfFourColors
   }
 
-  get vignette (): string {
+  get vignette(): string {
     return this._vignette
   }
 
-  set vignette (base64Image: string) {
+  set vignette(base64Image: string) {
     this._vignette = base64Image
   }
+}
+
+interface importedObject {
+  type: string
+  qcm: Qcm
+  questions: any[]
 }

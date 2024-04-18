@@ -108,9 +108,8 @@ const detection = {
         if (canvas !== null) {
           canvas.width = videoSource.videoWidth
           canvas.height = videoSource.videoHeight
-          canvas.style.width = '320px'
-          const hauteurImage = Math.round(320 * videoSource.videoHeight / videoSource.videoWidth)
-          canvas.style.height = String(hauteurImage) + 'px'
+          canvas.style.aspectRatio = utils.image.getAspectRatio(Number(canvas.width), Number(canvas.height))
+          canvas.style.height = '100%'
         }
       }
       if (canvas.width > 0) {

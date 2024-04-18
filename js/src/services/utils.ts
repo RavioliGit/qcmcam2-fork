@@ -14,11 +14,7 @@ const utils = {
   object: {
     getLength (obj: Record<any, any> | undefined): number {
       if (obj === undefined) return 0
-      let count = 0
-      // eslint-disable-next-line no-unused-vars
-      for (const i in obj) {
-        count++
-      }
+      const count = Object.keys(obj).length
       return count
     }
   },
@@ -27,6 +23,20 @@ const utils = {
     startX: 0,
     startWidth: 0,
     defaultPixelSize: 0,
+    getAspectRatio (width: number, height: number): string {
+      function mdc (w: number, h: number): number {
+        let resto: number
+        if (w < h) [ w, h ] = [ h, w ]
+        do {
+          resto = w % h
+          w = h
+          h = resto
+        } while (resto !== 0)
+        return w
+      }
+      const gcd = mdc(width, height)
+      return String(width / gcd) + ' / ' + String(height / gcd)
+    },
     toSmallSize (image: HTMLImageElement): void {
       if (image.dataset.small === undefined) {
         const canvas = document.createElement('canvas')

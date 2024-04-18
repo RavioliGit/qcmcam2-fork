@@ -339,12 +339,29 @@ header button {
     background-color: white;
     z-index: 35;
     display: grid;
-    grid-template-areas:
-        'commands camera names'
-        'questions questions names';
     gap: 1.25rem;
+    grid-template-areas:
+        'commands camera names2'
+        'questions questions names2';
     grid-template-rows: 120px auto;
     grid-template-columns: auto 360px 200px;
+}
+
+#QCMCamShow.duel {
+    grid-template-areas:
+        'names1 commands camera names2'
+        'names1 questions questions names2';
+    grid-template-rows: 120px auto;
+    grid-template-columns: 200px auto 360px 200px;
+}
+
+#participant-container0 {
+    display: none;
+}
+
+#QCMCamShow.duel #participant-container0 {
+    grid-area: names1;
+    display: unset;
 }
 
 #commands-container {
@@ -357,7 +374,7 @@ header button {
     grid-area: questions;
 }
 #participant-container {
-    grid-area: names;
+    grid-area: names2;
 }
 .height80 {
     height: 120px;
