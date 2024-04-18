@@ -19,3 +19,9 @@ QCMCam 2 est sous licence Apache 2.0
 
 # Développement
 Voir [le wiki](https://forge.aeif.fr/scogez/qcmcam2/-/wikis/home)
+
+Pour le tester :
+- cloner le dépot
+- npm install
+- npm run tsc
+- lancer un serveur (extention Live Server de VSCode par exemple)
