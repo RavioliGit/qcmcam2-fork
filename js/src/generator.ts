@@ -104,11 +104,19 @@ function addInteractionsToDom (): void {
   utils.DOM.addAction('wnyes', 'input', () => { displayList() })
   utils.DOM.addAction('wnno', 'input', () => { displayList() })
   // buttons simple/range of markers
-  utils.DOM.addAction('myes', 'input', () => { displaySelector() })
+  utils.DOM.addAction('myes', 'input', () => {
+    utils.DOM.getById('mppyes')?.click()
+    displaySelector()
+  })
   utils.DOM.addAction('mno', 'input', () => { displaySelector() })
   // buttons size of markers
-  utils.DOM.addAction('mppyes', 'input', () => { setPrintFormat() })
-  utils.DOM.addAction('mppno', 'input', () => { setPrintFormat() })
+  utils.DOM.addAction('mppyes', 'input', () => {
+    setPrintFormat()
+  })
+  utils.DOM.addAction('mppno', 'input', () => {
+    utils.DOM.getById('mno')?.click()
+    setPrintFormat()
+  })
   // color setter
   const colorsetter = utils.DOM.getById('colorsetter')
   if (colorsetter !== null) colorsetter.onchange = (evt) => { if (evt.target !== null) setLettersColor((evt.target as HTMLInputElement).value) }
