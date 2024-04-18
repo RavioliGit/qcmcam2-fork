@@ -25,3 +25,5 @@ Pour le tester :
 - npm install
 - npm run tsc
 - lancer un serveur (extention Live Server de VSCode par exemple)
+
+Ou plus simplement, rendez-vous sur le site de développement : https://q2.qcmcam.net
