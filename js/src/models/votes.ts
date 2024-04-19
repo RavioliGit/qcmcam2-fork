@@ -122,6 +122,13 @@ export default class Votes {
     return records
   }
 
+  static remake (voteObject: any): any {
+    const votes = new Votes()
+    votes._markerAnswers = voteObject._markerAnswers
+    votes._questionNumber = voteObject._questionNumber
+    return votes
+  }
+
   get markersAnswers (): Record<number, Record<number, voteRecord>> {
     return this._markerAnswers
   }

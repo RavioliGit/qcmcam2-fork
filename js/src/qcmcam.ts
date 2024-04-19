@@ -114,6 +114,7 @@ for (const $close of closeModalElements) {
 utils.DOM.addAction('btn-start-qcm', 'click', () => { display.startQCM(groups) })
 utils.DOM.addAction('btn-slide-next', 'click', () => { display.nextQuestion() })
 utils.DOM.addAction('btn-slide-stop', 'click', () => { display.stopDetection() })
+utils.DOM.addAction('btn-slide-stats', 'click', () => { display.displayStatsOfAnswers() })
 utils.DOM.addAction('btn-slide-goodAnswer', 'click', () => { display.showGoodAnswer() })
 utils.DOM.addAction('btn-tab-form', 'click', () => { display.showQuestionTab('form') })
 utils.DOM.addAction('btn-tab-markdown', 'click', () => { display.showQuestionTab('markdown') })

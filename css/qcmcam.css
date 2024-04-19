@@ -355,6 +355,15 @@ header button {
     grid-template-columns: 200px auto 360px 200px;
 }
 
+#QCMCamShow .message {
+    position: absolute;
+    width: 50%;
+    z-index: 150;
+    left: 50%;
+    transform: translate(-50%);
+    top: 8em;
+    cursor: move;
+}
 #participant-container0 {
     display: none;
 }

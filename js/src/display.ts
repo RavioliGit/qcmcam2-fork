@@ -17,6 +17,7 @@ let currentQcm: Qcm | undefined
 let currentQuestionIndex: number = 1
 let currentQuestions: Question[]
 let votes: Votes
+let dectectionWithCamera = false
 
 const textToQuestionWidthFactor = 27.302
 let tictoc: number | null = null
@@ -1048,34 +1049,66 @@ const display: Display = {
     container.appendChild(questionContainer)
     return container
   },
-  statisticsDisplay (): void {
+  // eslint-disable-next-line @typescript-eslint/no-misused-promises
+  async statisticsDisplay () {
     // Affiche les statistiques enregistrées pour le qcm en cours.
+    if (votes === undefined) {
+      const voteObject = localStorage.getItem('votes')
+      if (voteObject !== null) {
+        votes = Votes.remake(JSON.parse(voteObject))
+      } else {
+        console.warn('questionStatistics', 'Pas de données à afficher')
+        return
+      }
+    }
     // répartition par question
-    if (currentQcm === undefined) return
-    const $container = utils.DOM.getById('qm-statistics')
-    if ($container !== null) $container.innerHTML = ''
-    for (const [ index, question ] of currentQuestions.entries()) {
-      this.questionStatistics(question, index)
+    if (currentQcm === undefined) {
+      const qcmId = await storage.db.get('store_data', 'QCMCamlatestSelectedQCM')
+      if (qcmId !== undefined) {
+        currentQcm = await Qcm.load(qcmId.data)
+        currentQuestions = await currentQcm.loadQuestions()
+        if (currentQuestions.length === 0) {
+          console.warn('statisticsDisplay', 'Problème de récupération des questions')
+          return
+        }
+      } else {
+        console.warn('statisticsDisplay', 'Pas de dernier Qcm')
+        return
+      }
+    }
+    const $container = utils.DOM.getById('stats-container')
+    if ($container !== null) {
+      $container.innerHTML = ''
+      for (const [ index, question ] of currentQuestions.entries()) {
+        this.questionStatistics(question, index, $container)
+      }
+      display.renderLatex('stats-container')
+    } else {
+      console.warn('statisticsDisplay', 'Pas de container pour afficher les stats')
     }
     // Affichage
   },
-  questionStatistics (question: Question, index: number): void {
+  questionStatistics (index, container, question?): void {
     // Affiche les stats pour la question en cours
     // récupère les réponses fournies pour la question
     const stats = votes.getAnswersOfQuestion(index)
     if (utils.object.getLength(stats) > 0) {
-      const title = utils.DOM.create('h3', { text: 'Question n°' + String(index + 1) })
-      const divStats = utils.DOM.createCanvas()
-      const $container = utils.DOM.getById('qm-statistics')
-      if ($container !== null) {
-        $container.appendChild(title)
-        $container.appendChild(divStats)
+      if (container !== null) {
+        const article = utils.DOM.create('article', { class: 'cell' })
+        if (question !== undefined) {
+          const divEnonce = utils.DOM.create('div')
+          divEnonce.innerHTML = question.content
+          article.appendChild(divEnonce)
+        }
+        const divStats = utils.DOM.createCanvas()
+        article.appendChild(divStats)
+        container.appendChild(article)
         const data = {
           type: 'bar',
           data: {
             labels: [ 'A', 'B', 'C', 'D' ],
             datasets: [{
-              label: 'Réponses question ' + String(index),
+              label: 'Réponses question ' + String(index + 1),
               backgroundColor: [ '#3e95cd', '#8e5ea2', '#3cba9f', '#e8c3b9' ],
               data: [
                 stats.A !== undefined ? stats.A : 0,
@@ -1089,6 +1122,29 @@ const display: Display = {
         const chart = new Chart(divStats, data)
         if (chart === null) console.warn('Impossible de créer le graphique.', index + 1, question)
       }
+    } else {
+      console.warn('questionStatistics', 'Pas de stats à afficher')
+    }
+  },
+  displayStatsOfAnswers () {
+    const $containerSlide = utils.DOM.getById('QCMCamShow')
+    const $container = utils.DOM.create('div', { class: 'message absolute' })
+    const divheader = utils.DOM.create('div', { class: 'message-header' })
+    const p = utils.DOM.create('p', { text: 'Réponses à la question' })
+    const b = utils.DOM.createButton({ class: 'delete' })
+    b.ariaLabel = 'delete'
+    b.onclick = () => {
+      $containerSlide?.removeChild($container)
+    }
+    $container.appendChild(divheader)
+    divheader.appendChild(p)
+    divheader.appendChild(b)
+    const divbody = utils.DOM.create('div', { class: 'message-body' })
+    $container.appendChild(divbody)
+    if ($containerSlide !== null) {
+      $containerSlide.appendChild($container)
+      utils.DOM.dragElement($container)
+      this.questionStatistics(currentQuestionIndex - 1, divbody)
     }
   },
   emptyQCMQuestionsList (): void {
@@ -1256,15 +1312,16 @@ const display: Display = {
     detection.stop()
     if (tictoc !== null) clearInterval(tictoc)
     tictoc = null
+    localStorage.setItem('votes', JSON.stringify(votes))
   },
   startQCM (groups: Group[]) {
     utils.DOM.removeClass('qm-diaporama-selection', 'is-active')
     const selectGroup = utils.DOM.getById('select-group-choice') as HTMLSelectElement
     const selectQCM = utils.DOM.getById('select-qcm-choice') as HTMLSelectElement
-    let startDectectionWithCamera = false
+    dectectionWithCamera = false
     if (camera.isReady) {
       const videoElement = utils.DOM.getById('videotest') as HTMLVideoElement
-      startDectectionWithCamera = detection.start(videoElement)
+      dectectionWithCamera = detection.start(videoElement)
     }
     let group, getqcm
     if (selectGroup !== null) group = Group.getGroupByName(selectGroup.value, groups)
@@ -1278,7 +1335,7 @@ const display: Display = {
             currentQuestions = questions
             this.slidePopulate(questions)
             // démarrer la détection ne peut commencer avant
-            if (startDectectionWithCamera) this.startDetection()
+            if (dectectionWithCamera) this.startDetection()
           }
         ).catch(err => { console.error('Erreur de chargement des questions.', err) })
       }).catch(() => {
@@ -1362,14 +1419,10 @@ const display: Display = {
           slide1.classList.add('slidein')
         }
         currentQuestionIndex++
-        if (currentQuestionIndex <= currentQuestions.length) {
-          this.slideMarkersReset()
-          this.startDetection()
-        } else {
-          detection.stop()
-          if (tictoc !== null) clearInterval(tictoc)
-        }
+        this.slideMarkersReset()
+        if (dectectionWithCamera) this.startDetection()
       } else {
+        if (dectectionWithCamera) this.stopDetection()
         const slide0 = document.querySelector('#qcm-container .question:nth-child(' + String(currentQuestionIndex) + ')')
         if (slide0 !== null) {
           slide0.classList.remove('slidein')
@@ -1621,7 +1674,8 @@ interface Display {
   showGoodAnswer: () => void
   slideMarkersReset: () => void
   statisticsDisplay: () => void
-  questionStatistics: (question: Question, index: number) => void
+  questionStatistics: (index: number, container: HTMLElement, question?: Question) => void
+  displayStatsOfAnswers: () => void
 }
 
 export { display as default }
