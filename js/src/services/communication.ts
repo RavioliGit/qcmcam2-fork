@@ -11,10 +11,11 @@ export const communication = {
   interval: 0,
   stopSessionRequest: false,
   peer: new Peer(),
+  pile: [],
   start: () => {
     communication.peer = new Peer()
     communication.peer.on('open', function (id: string) {
-      const peerId = id
+      communication.peerId = id
       display.showQRCode(communication.peerId)
       communication.peer.on('connection', function (conn: any) {
         display.peerConnected()
@@ -52,7 +53,7 @@ export const communication = {
     })
     communication.peer.on('disconnected', function () {
       utils.DOM.text('cameras-list', language.dictionary.messages.deconnectionSmartphone)
-      if (communication.interval) { clearInterval(communication.interval) }
+      if (communication.interval > 0) { clearInterval(communication.interval) }
       if (communication.peerId !== '') {
         console.log('Déconnexion, tentative de reconnexion')
         communication.peer.id = communication.peerId
@@ -61,7 +62,7 @@ export const communication = {
       }
     })
     communication.peer.on('close', function () {
-      if (communication.interval) { clearInterval(communication.interval) }
+      if (communication.interval > 0) { clearInterval(communication.interval) }
       communication.peerId = ''
       communication.peerConnexion = null
       utils.DOM.text('cameras-list', language.dictionary.messages.connexionclosed)

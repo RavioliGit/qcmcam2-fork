@@ -5,12 +5,37 @@ import { correspondances, generateMarker, changeMarkers } from './services/marke
 
 let lettersColor = '#E0E0E0'
 let groups: Group[]
+let markersIdType = 'p4'
+
+if (storage.isAvailable()) {
+  const result = await storage.db.get('store_settings', 'markertype')
+  if (result !== undefined && markersIdType !== result.data) {
+    markersIdType = result.data
+    if (markersIdType === 'p4') document.getElementById('model0').checked = true
+    else if (markersIdType === 'p3') document.getElementById('model1').checked = true
+    else if (markersIdType === 'p4n') document.getElementById('model2').checked = true
+    // on récupère le type de carte
+    changeMarkers(result.data)
+  } else {
+    // on enregistre le type de carte
+    setMarkersType(String(markersIdType))
+  }
+}
 
 getGroupFromStorageIfAny()
 initializeForms()
 addInteractionsToDom()
 checkURLIfPrintOneUser()
-generateRange()
+
+function setMarkersType (type: string): void {
+  if (type === undefined) return
+  if (type === '') return
+  markersIdType = type
+  changeMarkers(type)
+  if (storage.isAvailable()) {
+    storage.db.put('store_settings', 'markertype', type)
+  }
+}
 
 function getGroupFromStorageIfAny (): void {
   if (storage.isAvailable()) {
@@ -137,9 +162,9 @@ function addInteractionsToDom (): void {
     }
   })
   // change markersType
-  utils.DOM.addAction('model0', 'click', () => { changeMarkers('p4'); generateRange() })
-  utils.DOM.addAction('model1', 'click', () => { changeMarkers('p3'); generateRange() })
-  utils.DOM.addAction('model2', 'click', () => { changeMarkers('p4n'); generateRange() })
+  utils.DOM.addAction('model0', 'click', () => { changeMarkers('p4'); setMarkersType('p4'); generateRange() })
+  utils.DOM.addAction('model1', 'click', () => { changeMarkers('p3'); setMarkersType('p3'); generateRange() })
+  utils.DOM.addAction('model2', 'click', () => { changeMarkers('p4n'); setMarkersType('p4n'); generateRange() })
 }
 
 function checkURLIfPrintOneUser (): void {
@@ -150,6 +175,8 @@ function checkURLIfPrintOneUser (): void {
     const instantGroup = new Group('instant')
     instantGroup.addStudent(name, '', Number(id))
     generateMarker([instantGroup], lettersColor, Number(id), false, true)
+  } else {
+    generateRange()
   }
 }
 

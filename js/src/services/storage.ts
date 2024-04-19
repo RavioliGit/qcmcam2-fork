@@ -26,7 +26,7 @@ export const storage = {
     if (this.db === null) return false
     return true
   },
-  db: await openDB<MyDB>('db_qcmcam', 5, {
+  db: await openDB<MyDB>('db_qcmcam2', 1, {
     upgrade (db: IDBDatabase, oldversion: number, newversion: number) {
       console.log(oldversion, newversion)
       switch (oldversion) {
@@ -36,8 +36,6 @@ export const storage = {
           if (!db.objectStoreNames.contains('store_qcms'))db.createObjectStore('store_qcms', { keyPath: 'uid' })
           if (!db.objectStoreNames.contains('store_settings'))db.createObjectStore('store_settings', { keyPath: 'uid' })
           break
-        case 4:
-          if (!db.objectStoreNames.contains('store_settings'))db.createObjectStore('store_settings', { keyPath: 'uid' })
       }
     }
   }),

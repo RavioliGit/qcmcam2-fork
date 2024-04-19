@@ -4,6 +4,7 @@ import { markerOptions, associations } from './marker.js'
 // @ts-expect-error fichier hors compilation
 import AR from '../../libs/aruco.js'
 
+let markersIdType = 'p4'
 let markersId = associations.p4n
 
 const detector = new AR.Detector(markerOptions.p4n)
@@ -15,9 +16,14 @@ const context = canvas.getContext('2d')!
 
 if (storage.isAvailable()) {
   const result = await storage.db.get('store_settings', 'markertype')
-  if (result !== undefined) {
+  if (result !== undefined && markersIdType !== result.data) {
+    markersIdType = result.data
+    // on récupère le type de carte
     markersId = associations[result.data]
     detector.setCode(markerOptions[result.data])
+  } else {
+    // on enregistre le type de carte
+    storage.db.put('store_settings', 'markertype', String(markersIdType))
   }
 }
 
