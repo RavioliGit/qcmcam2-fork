@@ -1093,7 +1093,7 @@ const display: Display = {
     if ($container !== null) {
       $container.innerHTML = ''
       for (const [ index, question ] of currentQuestions.entries()) {
-        this.questionStatistics(question, index, $container)
+        this.questionStatistics(index, $container, question)
       }
       display.renderLatex('stats-container')
     } else {
@@ -1105,6 +1105,7 @@ const display: Display = {
     // Affiche les stats pour la question en cours
     // récupère les réponses fournies pour la question
     const stats = votes.getAnswersOfQuestion(index)
+    console.log(index)
     if (utils.object.getLength(stats) > 0) {
       if (container !== null) {
         const article = utils.DOM.create('article', { class: 'cell' })
@@ -1116,13 +1117,22 @@ const display: Display = {
         const divStats = utils.DOM.createCanvas()
         article.appendChild(divStats)
         container.appendChild(article)
+        const colors = [ '#3e95cd', '#3e95cd', '#3e95cd', '#3e95cd' ]
+        let count = 0
+        if (question === undefined) question = currentQuestions[currentQuestionIndex - 1]
+        question?.answers.forEach(answer => {
+          if (answer.isCorrect) {
+            colors[count] = '#3cba9f'
+          }
+          count++
+        })
         const data = {
           type: 'bar',
           data: {
             labels: [ 'A', 'B', 'C', 'D' ],
             datasets: [{
               label: 'Réponses question ' + String(index + 1),
-              backgroundColor: [ '#3e95cd', '#8e5ea2', '#3cba9f', '#e8c3b9' ],
+              backgroundColor: colors,
               data: [
                 stats.A !== undefined ? stats.A : 0,
                 stats.B !== undefined ? stats.B : 0,
