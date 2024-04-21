@@ -15,7 +15,7 @@ export default class Group {
   addStudent (name: string, firstname: string, markerId: number, groups: string[] = [this._name]): void {
     for (const student of this.students) {
       if (student.markerId === markerId) {
-        console.log('Erreur de double')
+        console.log('Erreur de double', student, markerId)
         return
       }
     }

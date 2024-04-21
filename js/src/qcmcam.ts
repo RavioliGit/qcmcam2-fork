@@ -105,7 +105,7 @@ utils.DOM.addAction('btn-download-groups', 'click', () => { utils.file.download(
 const importGroupFile = document.getElementById('import-groups-file')
 if (importGroupFile !== null) importGroupFile.onchange = (event) => { openGroupsFile(event) }
 const importGroupText = utils.DOM.getById('import-groups-text')
-if (importGroupText !== null) importGroupText.onchange = (event) => { if (event.target !== null) display.GroupImportString(event.target.value) }
+if (importGroupText !== null) importGroupText.oninput = (event) => { if (event.target !== null) display.GroupImportString(event.target.value, groups) }
 
 const closeModalElements = document.querySelectorAll<HTMLElement>('.closebutton, .modal-background')
 for (const $close of closeModalElements) {
@@ -145,7 +145,7 @@ function openGroupsFile (event: Event): void {
           groups = result[0]
           display.GroupList(groups)
         } else if (result[0] !== '') {
-          display.GroupImportString(result[0])
+          display.GroupImportString(result[0], groups)
         } else {
           display.hideModal(document.getElementById('qm-import-groups') as Element)
         }

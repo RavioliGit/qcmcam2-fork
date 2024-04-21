@@ -330,10 +330,21 @@ const display: Display = {
       }
     }
   },
-  GroupImportString (result: string): void {
+  GroupImportString (result: string, groups: Group[]): void {
+    if (result === '') return
     const importGroup: Group = new Group('Groupe importé')
-    const groups: Group[] = []
+    let groupNumber = 0
+    let userNumber = 0
     const groupNames: string[] = []
+    if (groups.length > 0) {
+      if (!confirm('Ok pour ajouter les groupes\nAnnuler pour remplacer les groupes.')) {
+        groups = []
+      } else {
+        for (const group of groups) {
+          groupNames.push(group.name)
+        }
+      }
+    }
     const defaultGroupName = 'import'
     const markersId: Record<string, number> = { import: 0 }
     // afficher les données d'une ligne pour effectuer les rapprochements de champs
@@ -352,6 +363,7 @@ const display: Display = {
     `
     const domImport = document.getElementById('import-2nd')
     domImport?.classList.remove('is-hidden')
+    if (domImport !== null) domImport.innerHTML = ''
     const table = document.createElement('table')
     const thead = document.createElement('thead')
     table.appendChild(thead)
@@ -422,7 +434,6 @@ const display: Display = {
     newBtn.innerText = 'Valider'
     domImport?.appendChild(newBtn)
     newBtn.onclick = (evt) => {
-      console.log('Import des élèves')
       evt.preventDefault()
       for (const [ index, line ] of lines.entries()) {
         if (chckbxIgnoreL0.checked && index === 0) continue
@@ -432,7 +443,7 @@ const display: Display = {
         const newUser: Record<string, string> = {}
         for (const [ ind, value ] of values.entries()) {
           if (correspondances[ind] > 0 && correspondances[ind] < 5) {
-            newUser[selectIndexes[correspondances[ind]]] = value
+            newUser[selectIndexes[correspondances[ind]]] = value.trim()
           }
         }
         if (newUser.marqueur === undefined) {
@@ -451,17 +462,19 @@ const display: Display = {
           importGroup.addStudent(newUser.nom, newUser.prenom, Number(newUser.marqueur), [defaultGroupName])
         } else {
           if (!groupNames.includes(newUser.groupe)) {
+            groupNumber++
             groupNames.push(newUser.groupe)
             const group = new Group(newUser.groupe)
             groups.push(group)
           }
           groups[groupNames.indexOf(newUser.groupe)].addStudent(newUser.nom, newUser.prenom, Number(newUser.marqueur), [newUser.groupe])
+          userNumber++
         }
       }
       if (importGroup.size > 0) groups.push(importGroup)
       Group.save(groups)
       if (domImport !== null) {
-        domImport.innerHTML = `<div class="is-red">Import de ${groups.length} groupes effectué</div>`
+        domImport.innerHTML = `<div class="is-red">Import d${groupNumber > 1 ? 'e ' : '’'}${groupNumber} groupe${groupNumber > 1 ? 's' : ''} et de ${userNumber} élèves effectué</div>`
       }
       this.GroupList(groups)
     }
@@ -1640,7 +1653,7 @@ interface Display {
   showModal: (arg0: string) => void
   hideModal: (arg0: Element | null) => void
   GroupList: (arg0: Group[]) => void
-  GroupImportString: (arg0: string) => void
+  GroupImportString: (arg0: string, groups: Group[]) => void
   GroupStudentsList: (arg0: string, arg1: Group[]) => void
   unActiveGroupList: () => void
   editNewStudent: (arg0: HTMLElement, arg1: Group, arg2: Group[]) => void
