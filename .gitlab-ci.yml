@@ -1,0 +1,15 @@
+image: node: 16
+
+stages:
+  - build
+  - deploy
+
+build:
+  script:
+    - npm install
+    - npm run build
+
+deploy:
+  script:
+    -npm run tsc
+    -npm run deploy

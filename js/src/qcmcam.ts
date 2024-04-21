@@ -104,6 +104,8 @@ utils.DOM.addAction('btn-add-group', 'click', () => { const group = new Group('N
 utils.DOM.addAction('btn-download-groups', 'click', () => { utils.file.download(new Blob([JSON.stringify(groups, null, 2)], { type: 'application/json' }), 'groupes.txt') })
 const importGroupFile = document.getElementById('import-groups-file')
 if (importGroupFile !== null) importGroupFile.onchange = (event) => { openGroupsFile(event) }
+const importGroupText = utils.DOM.getById('import-groups-text')
+if (importGroupText !== null) importGroupText.onchange = (event) => { if (event.target !== null) display.GroupImportString(event.target.value) }
 
 const closeModalElements = document.querySelectorAll<HTMLElement>('.closebutton, .modal-background')
 for (const $close of closeModalElements) {
