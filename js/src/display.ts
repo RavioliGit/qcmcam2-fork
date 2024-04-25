@@ -1105,7 +1105,6 @@ const display: Display = {
     // Affiche les stats pour la question en cours
     // récupère les réponses fournies pour la question
     const stats = votes.getAnswersOfQuestion(index)
-    console.log(index)
     if (utils.object.getLength(stats) > 0) {
       if (container !== null) {
         const article = utils.DOM.create('article', { class: 'cell' })
@@ -1118,11 +1117,12 @@ const display: Display = {
         article.appendChild(divStats)
         container.appendChild(article)
         const colors = [ '#3e95cd', '#3e95cd', '#3e95cd', '#3e95cd' ]
+        const colorsGoodAnswers = ['#3e95cd', '#3e95cd', '#3e95cd', '#3e95cd' ]
         let count = 0
         if (question === undefined) question = currentQuestions[currentQuestionIndex - 1]
         question?.answers.forEach(answer => {
           if (answer.isCorrect) {
-            colors[count] = '#3cba9f'
+            colorsGoodAnswers[count] = '#3cba9f'
           }
           count++
         })
@@ -1144,6 +1144,14 @@ const display: Display = {
         }
         const chart = new Chart(divStats, data)
         if (chart === null) console.warn('Impossible de créer le graphique.', index + 1, question)
+        const buttonShowGood = utils.DOM.createButton({ text: 'Révéler', class: 'is-centered button' })
+        article.appendChild(buttonShowGood)
+        buttonShowGood.onclick = () => {
+          if (chart !== null) {
+            chart.data.datasets[0].backgroundColor = colorsGoodAnswers
+            chart.update()
+          }
+        }
       }
     } else {
       console.warn('questionStatistics', 'Pas de stats à afficher')
