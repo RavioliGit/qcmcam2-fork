@@ -143,7 +143,7 @@ function addLettersAndStudentsNames (canvas: HTMLCanvasElement, markerId: number
     if (i === ((positionIndice + 1) % 4) && (group !== undefined)) {
       const user = group.getStudentById(markerId)
       if (user !== undefined) {
-        const userName = user.name.slice(0, 20)
+        const userName = (user.firstname + ' ' + user.name).trim().slice(0, 20)
         ctx.textAlign = 'end'
         ctx.font = 'bold 20px sans-serif'
         ctx.fillText(userName, 670, 65)
