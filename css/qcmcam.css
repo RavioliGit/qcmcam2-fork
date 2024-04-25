@@ -402,6 +402,10 @@ header button {
     background-color: rgb(114, 114, 241);
     color: aliceblue;
  }
+ #participant-container .student .markerid.hasgood {
+    background-color: rgb(5, 192, 5);
+    color: aliceblue;
+ }
  #participant-container .student .studentname {
     width: 80%;
     overflow: hidden;

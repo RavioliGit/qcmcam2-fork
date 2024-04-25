@@ -1,4 +1,12 @@
 const utils = {
+  numberToLetter (listOfNumbers: number[]): string[] {
+    const letters = [ 'A', 'B', 'C', 'D' ]
+    const answers = []
+    for (const i of listOfNumbers) {
+      answers.push(letters[i])
+    }
+    return answers
+  },
   text: {
     decodeHtmlEntity (str: string): string {
       str = str.replace(/&amp;/g, '&')
@@ -115,6 +123,24 @@ const utils = {
         const j: number = Math.floor(Math.random() * (i + 1));
         [ array[i], array[j] ] = [ array[j], array[i] ]
       }
+    },
+    areEqual (array1: any[], array2: any[]) {
+      let equal = true
+      for (const val of array1) {
+        if (!array2.includes(val)) {
+          equal = false
+        }
+        if (!equal) break
+      }
+      if (equal) {
+        for (const val of array2) {
+          if (!array1.includes(val)) {
+            equal = false
+          }
+          if (!equal) break
+        }
+      }
+      return equal
     }
   },
   file: {

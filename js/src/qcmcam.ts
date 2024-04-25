@@ -132,6 +132,7 @@ if (storage.isAvailable()) {
     utils.forms.checkRadioValue('markermodel', result.data)
   }
 }
+utils.DOM.addAction('showGoodAnswers', 'click', () => {display.showGoodAnswersOfStudents() })
 
 function openGroupsFile (event: Event): void {
   // le fichier est un txt avec lignes au format Numero\tNom[\tclasse] ou Nom seul

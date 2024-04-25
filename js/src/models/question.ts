@@ -69,6 +69,14 @@ export default class Question {
     this.moveAnswer(id, 'movedown')
   }
 
+  getGoodAnswer (): number[] {
+    const goodAnswers = []
+    for (let i = 0; i < this._answers.length; i++) {
+      if (this._answers[i].isCorrect) goodAnswers.push(i)
+    }
+    return goodAnswers
+  }
+
   export (): object {
     return {
       content: this._content,

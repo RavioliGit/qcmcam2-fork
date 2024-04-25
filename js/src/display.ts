@@ -18,6 +18,8 @@ let currentQuestionIndex: number = 1
 let currentQuestions: Question[]
 let votes: Votes
 let dectectionWithCamera = false
+let currentGroup: Group | undefined
+let goodAnswers: string[] = []
 
 const textToQuestionWidthFactor = 27.302
 let tictoc: number | null = null
@@ -1122,7 +1124,7 @@ const display: Display = {
         if (question === undefined) question = currentQuestions[currentQuestionIndex - 1]
         question?.answers.forEach(answer => {
           if (answer.isCorrect) {
-            colorsGoodAnswers[count] = '#3cba9f'
+            colorsGoodAnswers[count] = '#adff2f'
           }
           count++
         })
@@ -1155,6 +1157,17 @@ const display: Display = {
       }
     } else {
       console.warn('questionStatistics', 'Pas de stats à afficher')
+    }
+  },
+  showGoodAnswersOfStudents (): void {
+    if (currentGroup === undefined) return
+    for (const id in votes.markersAnswers) {
+      if (votes.markersAnswers[id][currentQuestionIndex - 1] !== undefined) {
+        const goodAnswers = utils.numberToLetter(currentQuestions[currentQuestionIndex - 1].getGoodAnswer())
+        if (utils.array.areEqual(votes.markersAnswers[id][currentQuestionIndex - 1].value, goodAnswers)) {
+          utils.DOM.addClass('marker' + id, 'hasgood')
+        }
+      }
     }
   },
   displayStatsOfAnswers () {
@@ -1252,7 +1265,7 @@ const display: Display = {
     })
     const $selectCameraChoice = document.getElementById('selectCameraChoice') as HTMLSelectElement
     utils.DOM.removeClass('QCMCamShow', 'is-hidden')
-    const groupContainer = utils.DOM.getById('participant-container')
+    const groupContainer = utils.DOM.getById('participant-list')
     if (groupContainer !== null) groupContainer.innerHTML = ''
     utils.DOM.addClass('qm-diaporama-selection', 'is-active')
     await camera.detect().then((data) => {
@@ -1309,7 +1322,7 @@ const display: Display = {
         $selectQCM.innerHTML = ''
         for (const group of groups) {
           const option = utils.DOM.createOption({ value: group.name, text: group.name })
-          option.onclick = () => { storage.db.put('store_data', { uid: 'QCMCamlatestSelectedGroup', data: group.name }) }
+          option.onclick = () => { storage.db.put('store_data', { uid: 'QCMCamlatestSelectedGroup', data: group.name })}
           $selectGroup.appendChild(option)
         }
         for (const qcm of qcms.list) {
@@ -1410,8 +1423,9 @@ const display: Display = {
     this.setQCMQuestionFontSize()
   },
   slideGroupPopulate (group: Group) {
-    const groupContainer = utils.DOM.getById('participant-container')
+    const groupContainer = utils.DOM.getById('participant-list')
     if (groupContainer !== null) {
+      currentGroup = group
       for (const [ index, student ] of group.students.entries()) {
         const studentContainer = utils.DOM.create('article', { id: 'studentContainer' + String(index), class: 'student' })
         const studentMarker = utils.DOM.create('div', { id: 'marker' + String(student.markerId), class: 'markerid', text: String(student.markerId) })
@@ -1706,6 +1720,7 @@ interface Display {
   slideMarkersReset: () => void
   statisticsDisplay: () => void
   questionStatistics: (index: number, container: HTMLElement, question?: Question) => void
+  showGoodAnswersOfStudents: () => void
   displayStatsOfAnswers: () => void
 }
 
