@@ -114,6 +114,7 @@ for (const $close of closeModalElements) {
 }
 // Fenêtre de configuration du diaporama
 utils.DOM.addAction('btn-start-qcm', 'click', () => { display.startQCM(groups) })
+utils.DOM.addAction('btn-slide-playPause', 'click', () => { display.startDetection() })
 utils.DOM.addAction('btn-slide-next', 'click', () => { display.nextQuestion() })
 utils.DOM.addAction('btn-slide-stop', 'click', () => { display.stopDetection() })
 utils.DOM.addAction('btn-slide-stats', 'click', () => { display.displayStatsOfAnswers() })

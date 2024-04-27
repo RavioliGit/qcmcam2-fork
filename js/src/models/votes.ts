@@ -38,9 +38,7 @@ export default class Votes {
     if (this._markerAnswers[id][this._questionNumber] === undefined) {
       this._markerAnswers[id][this._questionNumber] = {
         value: [],
-        nbvotes: 0,
         timestamp,
-        newvalue: false,
         temporaryValue: value,
         vues: 1,
         history: []
@@ -67,36 +65,29 @@ export default class Votes {
       if (markerAnswers.vues > this._minVues && this._question !== undefined) {
         // le nombre de vues est suffisant, on valide la réponse.
         if (!this._question.multipleAnswerMode && !markerAnswers.value.includes(value)) {
-          if (markerAnswers.nbvotes === 0) {
+          if (markerAnswers.history.length === 0) {
+            // vote non encore pris en compte, on l'ajoute
             markerAnswers.value.push(value)
             markerAnswers.history.push([ value, '+' ])
-            markerAnswers.nbvotes++
           } else if (markerAnswers.timestamp + this._simpleInterval < timestamp) {
+            // un vote existait, on le remplace et on annonce que c'est un nouveau vote (historique +)
             markerAnswers.value[0] = value
-            markerAnswers.nbvotes++
             markerAnswers.timestamp = timestamp
-            markerAnswers.newvalue = true
             markerAnswers.history.push([ value, '+' ])
           }
-        } else if (this._question.multipleAnswerMode) {
-          // pas encore assez de votes, on comptabilise le nombre de vues dans le temps
-          if (markerAnswers.nbvotes === 0) {
+        } else if (this._question.multipleAnswerMode) { // qcm à réponse multiple uniquement
+          if (markerAnswers.history.length === 0) {
             markerAnswers.value.push(value)
-            markerAnswers.newvalue = true
-            markerAnswers.nbvotes++
             markerAnswers.timestamp = timestamp
             markerAnswers.history.push([ value, '+' ])
           } else if (markerAnswers.timestamp + this._multiInterval < timestamp) {
             markerAnswers.vues = 1
-            markerAnswers.nbvotes++
             markerAnswers.timestamp = timestamp
             if (!markerAnswers.value.includes(value)) {
               markerAnswers.value.push(value)
-              markerAnswers.newvalue = true
               markerAnswers.history.push([ value, '+' ])
             } else {
               markerAnswers.value = markerAnswers.value.filter(o => o !== value)
-              markerAnswers.newvalue = false
               markerAnswers.history.push([ value, '-' ])
             }
           }
@@ -136,9 +127,7 @@ export default class Votes {
 
 interface voteRecord {
   value: string[]
-  nbvotes: number
   timestamp: number
-  newvalue: boolean
   temporaryValue: string
   vues: number
   history: Array<[string, string]>

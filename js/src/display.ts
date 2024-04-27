@@ -14,12 +14,18 @@ import Votes from './models/votes.js'
 import katex from '../libs/katex/katex.min.js'
 
 let currentQcm: Qcm | undefined
+let currentQcm2: Qcm | undefined
 let currentQuestionIndex: number = 1
+let currentQuestionIndex2: number = 1
 let currentQuestions: Question[]
+let currentQuestions2: Question[]
 let votes: Votes
+let votes2: Votes
 let dectectionWithCamera = false
 let currentGroup: Group | undefined
+let currentGroup2: Group | undefined
 let goodAnswers: string[] = []
+let qcmChoice: number[] = []
 
 const textToQuestionWidthFactor = 27.302
 let tictoc: number | null = null
@@ -1109,17 +1115,19 @@ const display: Display = {
     const stats = votes.getAnswersOfQuestion(index)
     if (utils.object.getLength(stats) > 0) {
       if (container !== null) {
-        const article = utils.DOM.create('article', { class: 'cell' })
+        const article = utils.DOM.create('article', { class: 'cell has-text-centered' })
         if (question !== undefined) {
           const divEnonce = utils.DOM.create('div')
           divEnonce.innerHTML = question.content
           article.appendChild(divEnonce)
         }
-        const divStats = utils.DOM.createCanvas()
-        article.appendChild(divStats)
+        const canvasContainer = utils.DOM.create('div', { class: 'square' })
+        const canvasStats = utils.DOM.createCanvas()
+        canvasContainer.appendChild(canvasStats)
+        article.appendChild(canvasContainer)
         container.appendChild(article)
         const colors = [ '#3e95cd', '#3e95cd', '#3e95cd', '#3e95cd' ]
-        const colorsGoodAnswers = ['#3e95cd', '#3e95cd', '#3e95cd', '#3e95cd' ]
+        const colorsGoodAnswers = [ '#3e95cd', '#3e95cd', '#3e95cd', '#3e95cd' ]
         let count = 0
         if (question === undefined) question = currentQuestions[currentQuestionIndex - 1]
         question?.answers.forEach(answer => {
@@ -1142,11 +1150,15 @@ const display: Display = {
                 stats.D !== undefined ? stats.D : 0
               ]
             }]
+          },
+          options: {
+            responsive: true,
+            indexAxis: 'y'
           }
         }
-        const chart = new Chart(divStats, data)
+        const chart = new Chart(canvasStats, data)
         if (chart === null) console.warn('Impossible de créer le graphique.', index + 1, question)
-        const buttonShowGood = utils.DOM.createButton({ text: 'Révéler', class: 'is-centered button' })
+        const buttonShowGood = utils.DOM.createButton({ text: 'Révéler', class: 'button' })
         article.appendChild(buttonShowGood)
         buttonShowGood.onclick = () => {
           if (chart !== null) {
@@ -1340,6 +1352,7 @@ const display: Display = {
   },
   startDetection (): void {
     votes.setQuestion(currentQuestionIndex - 1, currentQuestions[currentQuestionIndex - 1])
+    utils.DOM.removeClass('cameraCopy', 'inactiv')
     if (tictoc !== null) {
       clearInterval(tictoc)
       tictoc = null
@@ -1354,12 +1367,12 @@ const display: Display = {
   },
   stopDetection (): void {
     detection.stop()
+    utils.DOM.addClass('cameraCopy', 'inactiv')
     if (tictoc !== null) clearInterval(tictoc)
     tictoc = null
     localStorage.setItem('votes', JSON.stringify(votes))
   },
   startQCM (groups: Group[]) {
-    utils.DOM.removeClass('qm-diaporama-selection', 'is-active')
     const selectGroup = utils.DOM.getById('select-group-choice') as HTMLSelectElement
     const selectQCM = utils.DOM.getById('select-qcm-choice') as HTMLSelectElement
     dectectionWithCamera = false
@@ -1367,34 +1380,96 @@ const display: Display = {
       const videoElement = utils.DOM.getById('videotest') as HTMLVideoElement
       dectectionWithCamera = detection.start(videoElement)
     }
-    let group, getqcm
-    if (selectGroup !== null) group = Group.getGroupByName(selectGroup.value, groups)
-    if (selectQCM !== null) getqcm = Qcm.load(selectQCM.value)
-    if (getqcm !== undefined) {
-      getqcm.then(qcm => {
-        currentQcm = qcm
-        currentQuestionIndex = 1
-        qcm.loadQuestions().then(
-          questions => {
-            currentQuestions = questions
-            this.slidePopulate(questions)
-            // démarrer la détection ne peut commencer avant
-            if (dectectionWithCamera) this.startDetection()
-          }
-        ).catch(err => { console.error('Erreur de chargement des questions.', err) })
-      }).catch(() => {
-        return false
-      })
+    let group, group2
+    const qcmIds = []
+    const groupIds = []
+    if (selectGroup !== null) {
+      for (const option of selectGroup.options) {
+        if (option.selected) {
+          groupIds.push(option.value)
+        }
+      }
+      if (groupIds.length > 2) {
+        alert('Trop de groupes sélectionnés')
+        return
+      } else {
+        if (groupIds[0] !== undefined) {
+          group = Group.getGroupByName(groupIds[0], groups)
+        }
+        if (groupIds[1] !== undefined) {
+          group2 = Group.getGroupByName(groupIds[1], groups)
+        }
+      }
+    }
+    if (selectQCM !== null) {
+      for (const option of selectQCM.options) {
+        if (option.selected) {
+          qcmIds.push(option.value)
+        }
+      }
+      if (qcmIds.length > 2) {
+        alert('Trop de qcm sélectionnés')
+        return
+      }
+    }
+    if (qcmIds[0] !== undefined) {
+      utils.DOM.removeClass('QCMCamShow', 'double')
+      const getqcm = Qcm.load(qcmIds[0])
+      // TODO : deux qcm possibles, en parallèle
+      if (getqcm !== undefined) {
+        getqcm.then(qcm => {
+          currentQcm = qcm
+          currentQuestionIndex = 1
+          qcm.loadQuestions().then(
+            questions => {
+              currentQuestions = questions
+              this.slidePopulate(questions)
+              // démarrer la détection ne peut commencer avant
+              if (dectectionWithCamera) this.startDetection()
+            }
+          ).catch(err => { console.error('Erreur de chargement des questions.', err) })
+        }).catch(() => {
+          return false
+        })
+      }
+      votes = new Votes()
+    }
+    if (qcmIds[1] !== undefined) {
+      utils.DOM.addClass('QCMCamShow', 'double')
+      const getqcm = Qcm.load(qcmIds[1])
+      // TODO : deux qcm possibles, en parallèle
+      if (getqcm !== undefined) {
+        getqcm.then(qcm => {
+          currentQcm = qcm
+          currentQuestionIndex = 1
+          qcm.loadQuestions().then(
+            questions => {
+              currentQuestions2 = questions
+              this.slidePopulate(questions, '0')
+              // démarrer la détection ne peut commencer avant
+            }
+          ).catch(err => { console.error('Erreur de chargement des questions.', err) })
+        }).catch(() => {
+          return false
+        })
+      }
+      votes2 = new Votes()
     }
     if (group !== undefined) {
       this.slideGroupPopulate(group)
       this.slideMarkersReset()
     }
-    votes = new Votes()
+    if (group2 !== undefined) {
+      this.slideGroupPopulate(group2, '0')
+      this.slideMarkersReset('0')
+    }
+    utils.DOM.removeClass('qm-diaporama-selection', 'is-active')
   },
-  slidePopulate (questions: Question[]) {
-    const qcmContainer = utils.DOM.getById('qcm-container')
-    if (qcmContainer !== null) qcmContainer.innerHTML = ''
+  slidePopulate (questions: Question[], second = '') {
+    const qcmContainer = utils.DOM.getById('qcm-container' + second)
+    if (qcmContainer !== null) {
+      qcmContainer.innerHTML = ''
+    }
     for (const [ index, question ] of questions.entries()) {
       let defaultClass = 'question minus100'
       if (index === 0) defaultClass = 'question slidein'
@@ -1416,36 +1491,50 @@ const display: Display = {
       questionContainer.appendChild(answersContainer)
       qcmContainer?.appendChild(questionContainer)
     }
-    this.renderLatex('qcm-container')
+    this.renderLatex('qcm-container' + second)
     const fin = utils.DOM.create('div', { id: 'slideEnd', class: 'question fin minus100' })
     fin.innerHTML = 'FIN'
     qcmContainer?.appendChild(fin)
     this.setQCMQuestionFontSize()
   },
-  slideGroupPopulate (group: Group) {
-    const groupContainer = utils.DOM.getById('participant-list')
+  slideGroupPopulate (group: Group, second = '') {
+    const groupContainer = utils.DOM.getById('participant-list' + second)
     if (groupContainer !== null) {
+      if (second !== '') groupContainer.classList.remove('is-hidden')
       currentGroup = group
       for (const [ index, student ] of group.students.entries()) {
         const studentContainer = utils.DOM.create('article', { id: 'studentContainer' + String(index), class: 'student' })
         const studentMarker = utils.DOM.create('div', { id: 'marker' + String(student.markerId), class: 'markerid', text: String(student.markerId) })
-        const studentName = utils.DOM.create('div', { class: 'studentname', text: student.name })
+        const studentName = utils.DOM.create('div', { class: 'studentname', text: (student.firstname + ' ' + student.name).trim() })
         studentContainer.appendChild(studentMarker)
         studentContainer.appendChild(studentName)
         groupContainer.appendChild(studentContainer)
       }
     }
   },
-  slideMarkersReset (): void {
-    document.querySelectorAll('.markerid').forEach(el => {
+  slideMarkersReset (second = ''): void {
+    document.querySelectorAll('#participant-list' + second + ' .markerid').forEach(el => {
       el.className = 'markerid'
     })
   },
   slideMarkerSetAnswerState () {
     for (const id in votes.markersAnswers) {
-      if (votes.markersAnswers[id][currentQuestionIndex - 1] !== undefined) {
-        if (votes.markersAnswers[id][currentQuestionIndex - 1].value.length > 0) {
-          utils.DOM.addClass('marker' + id, 'hasVoted')
+      const answer = votes.markersAnswers[id][currentQuestionIndex - 1]
+      if (answer !== undefined) {
+        const lastVote = answer.history[answer.history.length - 1]
+        if (lastVote === undefined) continue
+        const marker = utils.DOM.getById('marker' + id)
+        if (marker !== null) {
+          if (votes.markersAnswers[id][currentQuestionIndex - 1].value.length > 0) {
+            utils.DOM.addClass('marker' + id, 'hasVoted')
+          }
+          if (answer.history.length > 1 && marker.dataset.vote !== lastVote[0]) {
+            let classVote = ('addVote')
+            if (lastVote[1] === '-') classVote = 'removeVote'
+            utils.DOM.addClass('marker' + id, classVote)
+            setTimeout(() => { utils.DOM.removeClass('marker' + id, classVote) }, 3000)
+          }
+          marker.dataset.vote = lastVote[0]
         }
       }
     }
@@ -1551,7 +1640,13 @@ const display: Display = {
     }
   },
   setQCMQuestionFontSize (): void {
-    const questionsContainer = document.querySelector('#qcm-container') as HTMLElement
+    let questionsContainer = document.querySelector('#qcm-container') as HTMLElement
+    if (questionsContainer !== null) {
+      const boundingBox = questionsContainer.getBoundingClientRect()
+      const width = Math.min(boundingBox.width - 40, (boundingBox.height - 60) * 4 / 3)
+      questionsContainer.style.fontSize = String(width / textToQuestionWidthFactor) + 'px'
+    }
+    questionsContainer = document.querySelector('#qcm-container0') as HTMLElement
     if (questionsContainer !== null) {
       const boundingBox = questionsContainer.getBoundingClientRect()
       const width = Math.min(boundingBox.width - 40, (boundingBox.height - 60) * 4 / 3)
@@ -1704,12 +1799,12 @@ interface Display {
   QCMDelete: (arg0: QcmList) => void
   resetGroupStudentsList: () => void
   cameraInterface: (arg0: { firstSlide: string, numberOfQuestions: number, camera: string, mode: string }) => void
-  slidePopulate: (arg0: Question[]) => void
+  slidePopulate: (arg0: Question[], arg1?: string) => void
   createQcmCard: (arg0: QcmList, arg1: number, arg2: Question) => any
   setQuestionFontSize: () => void
   setQCMQuestionFontSize: () => void
   setQCMCardsFontSize: () => void
-  slideGroupPopulate: (arg0: Group) => void
+  slideGroupPopulate: (arg0: Group, arg1?: string) => void
   startQCM: (arg0: Group[]) => void
   hideQCMCamShow: () => void
   slideMarkerSetAnswerState: () => void
@@ -1717,7 +1812,7 @@ interface Display {
   startDetection: () => void
   stopDetection: () => void
   showGoodAnswer: () => void
-  slideMarkersReset: () => void
+  slideMarkersReset: (arg0?: string) => void
   statisticsDisplay: () => void
   questionStatistics: (index: number, container: HTMLElement, question?: Question) => void
   showGoodAnswersOfStudents: () => void

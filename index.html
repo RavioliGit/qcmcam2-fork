@@ -713,7 +713,10 @@
   <div id="QCMCamShow" class="is-hidden">
     <header class="closeShowButton"><button class="delete closebutton" aria-label="close" id="close-show"></button>
     </header>
-    <div id="participant-container0" class="box"></div>
+    <div id="participant-container0" class="box">
+      <button class="button" id="showGoodAnswers0">👌</button>
+      <div id="participant-list0"></div>
+    </div>
     <article id="commands-container" class="box has-text-centered">
       <button class="button" id="btn-slide-playPause" title="show/play/pause">Démarrer</button> <button class="button"
         id="btn-slide-next">Suivante</button> <button class="button" id="btn-slide-goodAnswer">Réponse</button>
@@ -724,6 +727,8 @@
       <img title="logo QCMCam" src="images/QCMCam-logo.png" alt="logo qcmcam" class="is-pulled-left">
       <canvas id="cameraCopy"></canvas>
     </article>
+    <div id="qcm-container0" class="box">
+    </div>
     <div id="qcm-container" class="box">
     </div>
     <div id="participant-container" class="box">
@@ -743,13 +748,13 @@
           <div class="column is-one-quarter has-text-centered">
             <h4 class="title">Groupe</h4>
             <select name="group-choice" class="select is-primary is-multiple" id="select-group-choice" size="5"
-              style="width: 50%; overflow: hidden;">
+              style="width: 50%; overflow: hidden;" multiple="multiple">
             </select>
           </div>
           <div class="column has-text-centered">
             <h4 class="title">QCM</h4>
             <select name="qcm-choice" class="select is-info is-multiple" id="select-qcm-choice" size="5"
-              style="width: 95%;">
+              style="width: 95%;" multiple="multiple">
             </select>
           </div>
         </div>

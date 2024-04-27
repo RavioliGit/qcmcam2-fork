@@ -26,6 +26,12 @@ header button {
 #students-list .student {
     width: 100%;
 }
+
+#QCMCamShow.double .student {
+    width: 30%;
+    display: inline-block;
+}
+
 #students-list-commands button {
     margin-right: 0.3em;
 }
@@ -339,37 +345,51 @@ header button {
     background-color: white;
     z-index: 35;
     display: grid;
-    gap: 1.25rem;
+    column-gap: 1.25rem;
     grid-template-areas:
-        'commands camera names2'
-        'questions questions names2';
+        'commands camera names'
+        'questions questions names';
     grid-template-rows: 120px auto;
     grid-template-columns: auto 360px 200px;
 }
 
+#cameraCopy.inactiv {
+    opacity: 0.4;
+}
+
 #QCMCamShow.duel {
     grid-template-areas:
-        'names1 commands camera names2'
-        'names1 questions questions names2';
+        'names0 commands camera names'
+        'names0 questions questions names';
     grid-template-rows: 120px auto;
     grid-template-columns: 200px auto 360px 200px;
 }
 
+#QCMCamShow.double {
+    grid-template-areas:
+        'commands camera'
+        'questions0 questions'
+        'names0 names';
+    grid-template-rows: 120px 39vw auto;
+    grid-template-columns: 48% 48%;
+}
+
 #QCMCamShow .message {
     position: absolute;
-    width: 50%;
+    width: 30%;
     z-index: 150;
     left: 50%;
     transform: translate(-50%);
     top: 8em;
     cursor: move;
 }
+
 #participant-container0 {
     display: none;
 }
 
-#QCMCamShow.duel #participant-container0 {
-    grid-area: names1;
+#QCMCamShow.duel #participant-container0, #QCMCamShow.double #participant-container0 {
+    grid-area: names0;
     display: unset;
 }
 
@@ -379,34 +399,72 @@ header button {
 #camera-container {
     grid-area: camera;
 }
+#qcm-container0 {
+    display: none;
+}
+#QCMCamShow.double #qcm-container0 {
+    grid-area: questions0;
+    display: unset;
+}
 #qcm-container {
     grid-area: questions;
 }
 #participant-container {
-    grid-area: names2;
+    grid-area: names;
 }
 .height80 {
     height: 120px;
 }
- #participant-container .student > div {
+ #participant-container .student > div, #participant-container0 .student > div {
     display: inline-block;
     vertical-align: middle;
  }
- #participant-container .student .markerid {
+ #participant-container .student .markerid, #participant-container0 .student .markerid {
     margin-right: 5%;
     border: 1px solid gray;
     text-align: center;
-    width:15%
+    width:15%;
+    position: relative;
  }
- #participant-container .student .markerid.hasVoted {
-    background-color: rgb(114, 114, 241);
+ #participant-container .student .markerid.hasVoted, #participant-container0 .student .markerid.hasVoted {
+    background-color: #49C6E5;
     color: aliceblue;
  }
- #participant-container .student .markerid.hasgood {
+ #participant-container .student .markerid.addVote::before, #participant-container0 .student .markerid.addVote::before {
+    content: " + ";
+    background-color: #00BD9D;
+    color: #FFFBFA;
+    font-weight: bold;
+    position: absolute;
+    top: -0.3em;
+    right:-0.5em;
+    width: 1em;
+    height: 1em;
+    text-align: center;
+    border: 1px solid #49C6E5;
+    border-radius: 0.5em;
+    line-height: 0.8em;
+ }
+ #participant-container .student .markerid.removeVote::before, #participant-container0 .student .markerid.removeVote::before {
+    content: " - ";
+    background-color: #8BD7D2;
+    color: rgb(4, 1, 1);
+    font-weight: bold;
+    position: absolute;
+    top: -0.3em;
+    right:-0.5em;
+    width: 1em;
+    height: 1em;
+    text-align: center;
+    border: 1px solid rgb(17, 40, 174);
+    border-radius: 0.5em;
+    line-height: 0.8em;
+ }
+ #participant-container .student .markerid.hasgood, #participant-container0 .student .markerid.hasgood {
     background-color: rgb(5, 192, 5);
     color: aliceblue;
  }
- #participant-container .student .studentname {
+ #participant-container .student .studentname, #participant-container0 .student .studentname {
     width: 80%;
     overflow: hidden;
     white-space: nowrap;
