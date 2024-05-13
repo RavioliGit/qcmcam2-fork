@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <script src="../../js/libs/peerjs.min.js"></script>
+  <script src="../js/qrious.min.js"></script>
+  </head>
+  <body>
+  <h1>Test de communication internavigateurs utilisant un serveur google sans identification.</h1>
+Id de connexion : <input type="text" id="mypeerId" size="60"><br>
+Se connecter à : <input type="text" id="connectToID"> <input type="button" id="Connect" value="Connecter"><br>
+Message <input type="text" id="textToSend"> <input type="button" value="Envoyer" id="Send"><br>
+<textarea name="Echanges" id="Echanges" cols="60" rows="10"></textarea><br />
+<canvas id="qr"></canvas>
+<script>
+
+    let lastMessage = '';
+    let lastPeerId = null;
+    const $Echanges = document.getElementById('Echanges'), $message = document.getElementById('textToSend');
+    let connexion = null
+    let peer = null
+    const qr = new QRious({
+          element: document.getElementById('qr'),
+          size: 400
+        });
+
+(async function() {
+        const response = 
+  await fetch("https://qcmcam.metered.live/api/v1/turn/credentials?apiKey=35c6939171ac45772579f9932ad1c9811c15");
+
+// Saving the response in the iceServers array
+const iceServers = await response.json();
+peer = new Peer({
+config: {
+    'iceServers': iceServers /*[
+	 //{ urls: "stun:stun.l.google.com:19302" },
+	 {
+            urls: 'turn:openrelay.metered.ca:80',
+            username: 'openrelayproject',
+            credentials: 'openrelayproject'
+        }
+        //{ urls: 'stun.framasoft.org:3478'}//,
+     //{ urls: 'turns:freestun.tel:5350', username:'free', credential: 'free' }
+     ]*/
+},
+debug : 1
+});
+peer.on('open', function(id){
+    console.log('My peer ID is : '+id)
+    if (peer.id === null) {
+        console.log('Received null id from peer open');
+        peer.id = lastPeerId;
+    } else {
+        lastPeerId = peer.id;
+    }
+    document.getElementById('mypeerId').value = id
+    qr.value = 'https://q2.qcmcam.net/recherche/peertest/?ct='+id
+    $Echanges.value = ''
+    const urlParams = new URLSearchParams(window.location.search);
+    const peerIDtoConnect = urlParams.get('ct');
+    if (peerIDtoConnect !== null) {
+        connexion = peer.connect(peerIDtoConnect)
+        connexion.on('open', function(){
+            connexion.send('Hello')
+            connexion.on('data', function(data){
+                $Echanges.value += 'reçu : ' + data + '\n'
+            })
+        })
+    }
+})
+peer.on('connection', function(conn){
+    // Allow only a single connection
+    if (connexion && connexion.open) {
+        conn.on('open', function() {
+            conn.send("Already connected to another client");
+            setTimeout(function() { conn.close(); }, 500);
+        });
+        return;
+    }
+    connexion = conn;
+    console.log('Connecté avec un pair')
+    connexion.on('open', function(){
+        connexion.on('data', function(data){
+                $Echanges.value += 'reçu : ' + data + '\n'
+        })
+    })
+})
+peer.on('disconnected', function(){
+    console.log('Perte de connexion')
+    // Workaround for peer.reconnect deleting previous id
+    peer.id = lastPeerId;
+    peer._lastServerId = lastPeerId;
+    peer.reconnect();
+})
+peer.on('close', function() {
+    connexion = null;
+    status.innerHTML = "Connection destroyed. Please refresh";
+    console.log('Connection destroyed');
+});
+peer.on('error', function(err){
+    console.log('Erreur : '+err)
+})
+      })();
+
+
+document.getElementById('Connect').onclick = ()=>{
+    let destinationId = document.getElementById('connectToID').value
+    console.log('Tentative de connexion avec '+destinationId)
+    if( destinationId !== '') {
+        connexion = peer.connect(destinationId)
+        connexion.on('open', function(){
+            connexion.send('Hello')
+            connexion.on('data', function(data){
+                $Echanges.value += 'reçu : ' + data + '\n'
+            })
+        })
+    }
+}
+document.getElementById('Send').onclick = ()=>{
+    if(connexion !== undefined){
+        if($message.value !== lastMessage){
+            lastMessage = $message.value
+            connexion.send(lastMessage)
+            $Echanges.value += 'envoi : '+lastMessage + '\n'
+        }
+    }
+}
+</script>
+
+  </body>
+  </html>

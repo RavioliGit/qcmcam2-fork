@@ -20,6 +20,7 @@ export default class Group {
       }
     }
     this.students.push(new Student(name, firstname, groups, markerId))
+    this.sortStudentByName()
     this._size++
   }
 
@@ -46,6 +47,10 @@ export default class Group {
     }
   }
 
+  sortStudentByName (): void {
+    this.students.sort((student1, student2) => student1.name.localeCompare(student2.name))
+  }
+
   getListOfDisponibleMarkers (): number[] {
     let numberMax = 0
     const freeMarkers: number[] = []
@@ -68,7 +73,7 @@ export default class Group {
       let groupsImported = JSON.parse(textContent)
       groupsImported = this.remake(groupsImported)
       if (groups.length > 1) {
-        if (confirm('Ok pour ajouter les groupes\nAnnuler pour remplacer les groupes.')) {
+        if (confirm('Ok pour ajouter les groupes\nAnnuler pour remplacer les groupes.') === true) {
           // todo : faire des catégories
           const groupsNames = []
           for (const group of groups) {

@@ -11,7 +11,7 @@ import camera from './services/camera.js'
 import detection from './services/markerdetection.js'
 import Votes from './models/votes.js'
 // @ts-expect-error fichier hors compilation
-import katex from '../libs/katex/katex.min.js'
+import katex from '../../public/js/libs/katex/katex.min.js'
 
 let currentQcm: Qcm | undefined
 let currentQcm2: Qcm | undefined

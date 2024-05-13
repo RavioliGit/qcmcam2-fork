@@ -2,7 +2,7 @@ import utils from './utils.js'
 import storage from './storage.js'
 import { markerOptions, associations } from './marker.js'
 // @ts-expect-error fichier hors compilation
-import AR from '../../libs/aruco.js'
+import AR from '../../../public/js/libs/aruco.js'
 
 let markersIdType = 'p4'
 let markersId = associations.p4n
