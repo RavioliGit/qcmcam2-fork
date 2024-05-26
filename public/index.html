@@ -5,14 +5,8 @@
   <meta charset="UTF-8">
   <meta http-equiv="X-UA-Compatible" content="IE=edge">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <link rel="stylesheet" href="css/bulma-1.0.0/css/bulma.css">
-  <link rel="stylesheet" href="css/bulma-switch-2.0.4/dist/css/bulma-switch.min.css">
-  <link rel="stylesheet" href="css/bulma-checkradio-2.1.3/dist/css/bulma-checkradio.min.css">
-  <link rel="stylesheet" href="css/qcmcam.css">
-  <script src="js/libs/ckeditor5/build/ckeditor.js"></script>
-  <script src="js/libs/katex/katex.min.js"></script>
-  <script type="module" src="js/bundle.qcmcam.js"></script>
-  <script src="js/libs/chart.umd.js"></script>
+  <link rel="stylesheet" href="css/style.css">
+  <script type="module" src="js/bundle.qcmcam.js?v=2.0.17"></script>
   <!-- <script src="js/libs/peerjs.min.js" defer></script>-->
   <link rel="stylesheet" href="css/fonts/remixicon.css">
   <link rel="stylesheet" href="js/libs/katex/katex.min.css">
@@ -296,7 +290,7 @@
               cartes par page imprimée.</div>
           </div>
           <footer class="card-footer is-justify-content-center p-2">
-            <a href="docs/QCMCam marqueurs 31_90 - A4.pdf">
+            <a href="docs/QCMCam marqueurs 31_60 - A4.pdf">
               <i class="ri-file-download-line qm-rel-top1"></i> Télécharger
             </a>
           </footer>
@@ -329,13 +323,6 @@
         <button class="delete closebutton" aria-label="close" data-modal="qm-settings"></button>
       </header>
       <div class="modal-card-body">
-        <h4 class="title is-4">Jeu de cartes distribué</h4>
-        <input type="radio" class="radio" name="markermodel" id="model0" value="p4">
-        <label for="model0">4 bits</label> - cartes utilisées avec la <b>v1 de QCMcam</b> (256 différentes possibles)<br>
-        <input type="radio" class="radio" name="markermodel" id="model1" value="p3">
-        <label for="model1">3 bits</label> - <b>Seulement 37 cartes</b> disponibles, mais plus lisibles par la camera<br>
-        <input type="radio" class="radio" name="markermodel" id="model2" value="p4n" checked>
-        <label for="model2">4 bits</label> - <b>nouveau jeu</b> de cartes, utilisant moins d'encre que la v1 (231 différentes possibles).<br>
         <h4 class="title is-4 mt-4">Changement d'avis</h4>
         <input type="radio" name="changevote" id="changeopinionyes" value="yes" checked>
         <label for="changeopinionyes">Un participant <b>peut</b> changer son vote</label><br>
@@ -564,6 +551,7 @@
   <div id="qm-statistics" class="is-hidden tab">
     <h1 class="title is-2">Statistiques des réponses données au dernier QCM</h1>
     <div id="stats-container" class="grid is-col-min-12 is-gap-2"></div>
+    <div id="scores-container"></div>
   </div>
   <div class="modal" id="qm-newuser">
     <div class="modal-background"></div>

@@ -22,9 +22,9 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
-bdd/.env
+public/bdd/.env
 
 # Files generated
-js/modules/*
-js/src/editor.js-2.27.0/*
-js/libs/idb-main/*
+src/js/*
+src/editor.js-2.27.0/*
+src/libs/idb-main/*
