@@ -1615,6 +1615,9 @@ const display: Display = {
         if (dectectionWithCamera) this.startDetection()
       } else {
         if (dectectionWithCamera) this.stopDetection()
+        // arrêt de la camera
+        const videoElement = utils.DOM.getById('videotest') as HTMLVideoElement
+        camera.stop(videoElement)
         const slide0 = document.querySelector('#qcm-container .question:nth-child(' + String(currentQuestionIndex) + ')')
         if (slide0 !== null) {
           slide0.classList.remove('slidein')

@@ -58,6 +58,14 @@ const camera = {
   setResolution (resol: number): void {
     resolution = resol
   },
+  stop (videoElement: HTMLVideoElement) {
+    if (videoElement.srcObject !== null && videoElement.srcObject instanceof MediaStream) {
+      const tracks = videoElement.srcObject.getTracks()
+      tracks.forEach((track) => track.stop())
+      videoElement.srcObject = null
+    }
+    videoElement.classList.add('is-hidden')
+  },
   start (videoElement: HTMLVideoElement) {
     // stop all remaining streams
     if (videoElement.srcObject !== null && videoElement.srcObject instanceof MediaStream) {
@@ -88,6 +96,7 @@ const camera = {
       }
     }
     navigator.mediaDevices.getUserMedia(constraints).then((stream) => {
+      console.log('Camera infos', stream.getVideoTracks()[0].getSettings())
       videoElement.srcObject = stream
       videoElement.onloadedmetadata = () => { void videoElement.play() }
       this.isReady = true
