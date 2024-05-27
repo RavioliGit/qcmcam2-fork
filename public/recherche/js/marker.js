@@ -1,6 +1,6 @@
 import AR from './aruco.js'
 
-const dicoName = 'QCMCAM_4X4_157h3'
+const dicoName = 'QCMCAM_4X4_90h4'
 const detector = new AR.Detector({ dictionaryName: dicoName })
 const dictionary = new AR.Dictionary(dicoName)
 const container = document.getElementById('markers')

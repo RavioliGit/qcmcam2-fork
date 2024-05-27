@@ -27,7 +27,7 @@ export default class Votes {
 
   analyseAnswers (answers: Record<number, string>): Record<number, Record<number, voteRecord>> {
     for (const id in answers) {
-      this.setAnswer(Number(id), answers[id])
+      this.setAnswer(Number(id) + 1, answers[id])
     }
     return this._markerAnswers
   }

@@ -73,7 +73,7 @@ async function buildGenerator () {
 async function minifyCss () {
   const listOfCss = ['src/css/bulma-1.0.0/css/bulma.css', 'src/css/bulma-checkradio-2.1.3/dist/css/bulma-checkradio.min.css', 'src/css/bulma-switch-2.0.4/dist/css/bulma-switch.min.css', 'src/css/qcmcam.css']
   return gulp.src(listOfCss)
-    .pipe(cleanCSS())
+    // .pipe(cleanCSS())
     .pipe(concat('style.css'))
     .pipe(gulp.dest('./public/css/'))
 }

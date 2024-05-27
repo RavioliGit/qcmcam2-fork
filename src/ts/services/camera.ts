@@ -1,6 +1,6 @@
 let videoSources: Array<[string, string, number]> = []
 let selectedSource = 0
-let resolution = 1280
+let resolution = 1920
 
 const camera = {
   isReady: false,

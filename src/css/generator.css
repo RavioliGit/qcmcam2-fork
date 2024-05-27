@@ -27,8 +27,8 @@
         page-break-inside: avoid;
         height: 420pt;
         border-bottom: 1pt solid #9e9e9e;
+        border-right: 1pt solid #9e9e9e;
         aspect-ratio: 1 / 1;
-        margin:auto;
     }
     #png-container:not(.twoPerPage) div {
         border-bottom: 1px solid #9e9e9e;

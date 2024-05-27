@@ -73,10 +73,11 @@ const detection = {
       context.fillStyle = 'white'
       context.lineWidth = 1
       context.font = String(Math.max((ymax - y) / 2)) + 'px Arial' // defaut : 25 px
+      // Attention, l'id du marqueur doit être augmenté de 1 pour correspondre au marqueur distribué qui est décalé de 1.
       if (markers[i].id !== undefined) {
-        context.fillText(String(markers[i].id), (x + xmax) / 2, (y + ymax) / 2)
+        context.fillText(String(Number(markers[i].id) + 1), (x + xmax) / 2, (y + ymax) / 2)
       } else {
-        context.fillText('# ' + String(markers[i].id) + ' #', (x + xmax) / 2, (y + ymax) / 2)
+        context.fillText('# ' + String(Number(markers[i].id) + 1) + ' #', (x + xmax) / 2, (y + ymax) / 2)
       }
     }
   },
