@@ -1,9 +1,2 @@
-pages:
-    stage: deploy
-    script:
-        - echo 'Hello '
-    artifacts:
-        paths:
-            - public
-    only:
-        - master
+# The Docker image that will be used to build your app
+image: qcmcam
