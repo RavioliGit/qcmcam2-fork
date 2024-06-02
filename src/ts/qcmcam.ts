@@ -113,6 +113,7 @@ for (const $close of Array.from(closeModalElements)) {
   if ($target !== null) $close.onclick = () => { display.hideModal($target) }
 }
 // Fenêtre de configuration du diaporama
+utils.DOM.addAction('btn-refresh-camera', 'click', () => { display.refreshCamera() })
 utils.DOM.addAction('btn-start-qcm', 'click', () => { display.startQCM(groups) })
 utils.DOM.addAction('btn-slide-playPause', 'click', () => { display.startDetection() })
 utils.DOM.addAction('btn-slide-next', 'click', () => { display.nextQuestion() })

@@ -2,7 +2,8 @@ import Group from '../models/group.js'
 import utils from './utils.js'
 import AR from '../libs/aruco.js'
 
-const dictionary = new AR.Dictionary('QCMCAM_4X4_90h4')
+const dictionary = new AR.Dictionary('QCMCAM_4X4_157h3')
+export const dicLength = dictionary.codeList.length
 
 export function generateMarker (groups: Group[], lettersColor: string, markerId: number | undefined = undefined, forceGroup: boolean = false): HTMLCanvasElement {
   emptyLog()
@@ -20,12 +21,11 @@ function emptyLog (): void {
 
 function formatMarkerId (markerId: number | undefined): number {
   const mid = document.getElementById('mid') as HTMLFormElement
-  const lenOfGame = dictionary.codeList.length
   if (typeof markerId !== 'number') return 0
   if (markerId === undefined && mid !== null) markerId = Number(mid.value)
-  if (Number(markerId) > lenOfGame || Number(markerId) <= 0) {
+  if (Number(markerId) > dicLength || Number(markerId) <= 0) {
     // todo : à revoir en fonction du max du modèle choisi
-    alert('Numéro non valide, il faut un nombre entre 1 et ' + String(lenOfGame))
+    alert('Numéro non valide, il faut un nombre entre 1 et ' + String(dicLength))
     return 0
   } else {
     return markerId

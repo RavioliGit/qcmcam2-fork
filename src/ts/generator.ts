@@ -1,7 +1,7 @@
 import utils from './services/utils.js'
 import Group from './models/group.js'
 import storage from './services/storage.js'
-import { generateMarker } from './services/marker.js'
+import { generateMarker, dicLength } from './services/marker.js'
 
 let lettersColor = '#E0E0E0'
 let groups: Group[]
@@ -97,6 +97,14 @@ function initializeForms (): void {
   if (markersperpage !== null) markersperpage.checked = true
   const eltColor: null | HTMLElement = utils.DOM.getById('colorsetter')
   if (eltColor !== null) { (eltColor as HTMLInputElement).value = lettersColor }
+  const minId = document.getElementById('minid') as HTMLInputElement
+  const maxId = document.getElementById('maxid') as HTMLInputElement
+  const mId = document.getElementById('mid') as HTMLInputElement
+  if (minId !== null && maxId !== null && mId !== null) {
+    minId.max = dicLength
+    maxId.max = dicLength
+    mId.max = dicLength
+  }
 }
 
 function addInteractionsToDom (): void {

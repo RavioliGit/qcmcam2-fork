@@ -1336,26 +1336,9 @@ const display: Display = {
     const groupContainer = utils.DOM.getById('participant-list')
     if (groupContainer !== null) groupContainer.innerHTML = ''
     utils.DOM.addClass('qm-diaporama-selection', 'is-active')
-    await camera.detect().then((data) => {
-      if ($selectCameraChoice !== null) {
-        $selectCameraChoice.innerHTML = '<option value="-1">Pas de caméra</option>'
-        if (typeof data !== 'string') {
-          data.forEach(element => {
-            const option = utils.DOM.createOption({ text: element[1], value: String(element[2]) })
-            $selectCameraChoice.appendChild(option)
-          })
-        } else {
-          alert(data)
-        }
-        $selectCameraChoice.onchange = () => {
-          camera.setSource(Number($selectCameraChoice.value))
-          const $cameraVideo = document.getElementById('videotest') as HTMLVideoElement
-          if ($cameraVideo !== null) {
-            camera.start($cameraVideo)
-          }
-        }
-      }
-    })
+    if ($selectCameraChoice.childNodes.length < 1) {
+      await this.refreshCamerasList($selectCameraChoice)
+    }
     const promises = [
       storage.db.store_data.get('QCMCamlatestSelectedGroup'),
       storage.db.store_data.get('QCMCamlatestSelectedQCM')
@@ -1397,6 +1380,31 @@ const display: Display = {
           const option = utils.DOM.createOption({ value: qcm[0], text: qcm[1] })
           option.onclick = () => { storage.db.store_data.put({ uid: 'QCMCamlatestSelectedQCM', data: qcm[0] }) }
           $selectQCM.appendChild(option)
+        }
+      }
+    })
+  },
+  async refreshCamerasList ($container?): Promise<void> {
+    if ($container === undefined) {
+      $container = utils.DOM.getById('selectCameraChoice') as HTMLSelectElement
+    }
+    await camera.detect().then((data) => {
+      if ($container !== null) {
+        $container.innerHTML = '<option value="-1">Pas de caméra</option>'
+        if (typeof data !== 'string') {
+          data.forEach(element => {
+            const option = utils.DOM.createOption({ text: element[1], value: String(element[2]) })
+            $container.appendChild(option)
+          })
+        } else {
+          alert(data)
+        }
+        $container.onchange = () => {
+          camera.setSource(Number($container.value))
+          const $cameraVideo = document.getElementById('videotest') as HTMLVideoElement
+          if ($cameraVideo !== null) {
+            camera.start($cameraVideo)
+          }
         }
       }
     })
@@ -1836,6 +1844,7 @@ interface Display {
   inlineEditors: any[]
   showTab: (arg0: string) => void
   QCMCamOptions: (arg0: Group[], arg1: QcmList) => Promise<any>
+  refreshCamerasList: (arg0: HTMLSelectElement) => Promise<any>
   showQuestionTab: (arg0: string) => void
   showModal: (arg0: string) => void
   hideModal: (arg0: Element | null) => void
