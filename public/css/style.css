@@ -22467,6 +22467,9 @@ header button {
     width: 100%;
 }
 
+#selectCameraChoice {
+    width: 150px;
+}
 #QCMCamShow.double .student {
     width: 30%;
     display: inline-block;
@@ -22511,7 +22514,7 @@ header button {
 .absolute-left {
     position: absolute;
     left: 0;
-    z-index: 100;
+    z-index: 10;
 }
 .answer-destroy {
     color: rgb(167, 167, 167);

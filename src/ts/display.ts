@@ -222,7 +222,7 @@ const display: Display = {
             const hisClass = divDropDownActions.classList
             const isActive = hisClass.contains('is-active')
             document.querySelectorAll('.student .dropdown.is-active').forEach(el => { el.classList.remove('is-active') })
-            if (isActive) divDropDownActions.classList.add('is-active')
+            if (!isActive) divDropDownActions.classList.add('is-active')
           }
           divDropDownTrigger.appendChild(buttonDropDownTrigger)
           const divDropDownMenu = utils.DOM.create('div', { class: 'dropdown-menu', id: 'userEdit-' + String(student.markerId) })
@@ -346,7 +346,7 @@ const display: Display = {
     let userNumber = 0
     const groupNames: string[] = []
     if (groups.length > 0) {
-      if (confirm('Ok pour ajouter les groupes\nAnnuler pour remplacer les groupes.') === false) {
+      if (confirm('Ok pour ajouter les groupes\nAnnuler pour remplacer les groupes.')) {
         groups = []
       } else {
         for (const group of groups) {
@@ -535,7 +535,7 @@ const display: Display = {
     divContainerActions.appendChild(cancelButton)
     confirmButton.onclick = () => {
       if (header.innerText === 'Nom' || header.innerText === '') {
-        if (confirm('Vous n\'avez pas donné de nom à l\'utilisateur !\nConfirmer ?') === false) {
+        if (confirm('Vous n\'avez pas donné de nom à l\'utilisateur !\nConfirmer ?')) {
           return false
         }
       }
@@ -618,11 +618,11 @@ const display: Display = {
           }
           dom.appendChild(container)
           const divImageInCenter = utils.DOM.create('div', { class: 'has-text-centered pointer' })
-          const imagePlus = utils.DOM.createImage({ src: './images/plus-circle-1427-svgrepo-com.svg', title: 'Ajouter une réponse' })
+          const imagePlus = utils.DOM.createImage({ src: './images/plus-circle-1427-svgrepo-com.svg', title: 'Ajouter une question' })
           divImageInCenter.appendChild(imagePlus)
           divImageInCenter.onclick = () => {
             // création des deux premières questions
-            const newQuestion = qcm.createQuestion('Nouvelle question')
+            const newQuestion = qcm.createQuestion('<h3>Nouvelle question</h3>')
             newQuestion.addAnwser('')
             newQuestion.addAnwser('')
             newQuestion.save()
@@ -658,7 +658,7 @@ const display: Display = {
       divImageInCenter.appendChild(imagePlus)
       divImageInCenter.onclick = () => {
         // création des deux premières questions
-        const newQuestion = qcm.createQuestion('Nouvelle question')
+        const newQuestion = qcm.createQuestion('<h3>Nouvelle question</h3>')
         newQuestion.addAnwser('')
         newQuestion.addAnwser('')
         newQuestion.save()
@@ -711,7 +711,7 @@ const display: Display = {
       const hisClass = divDropDownActions.classList
       const isActive = hisClass.contains('is-active')
       document.querySelectorAll('#questions-list-container .dropdown.is-active').forEach(el => { el.classList.remove('is-active') })
-      if (isActive) divDropDownActions.classList.add('is-active')
+      if (!isActive) divDropDownActions.classList.add('is-active')
     }
     divDropDownTrigger.appendChild(buttonDropDownTrigger)
     const divDropDownMenu = utils.DOM.create('div', { class: 'dropdown-menu', id: 'questionEdit-' + String(index) })
@@ -852,7 +852,7 @@ const display: Display = {
       const hisClass = divDropDownMoveActions.classList
       const isActive = hisClass.contains('is-active')
       document.querySelectorAll('#questions-list-container .dropdown.is-active').forEach(el => { el.classList.remove('is-active') })
-      if (isActive) divDropDownMoveActions.classList.add('is-active')
+      if (!isActive) divDropDownMoveActions.classList.add('is-active')
     }
     divDropDownTrigger2.appendChild(buttonDropDownTrigger2)
     const divDropDownMenu2 = utils.DOM.create('div', { class: 'dropdown-menu', id: 'questionMove-' + String(index) })
@@ -950,7 +950,7 @@ const display: Display = {
     ).catch((error: any) => { console.error('Pb création éditeur', error) })
     const answersContainer = utils.DOM.create('ol', { class: 'answers ' + question.type + ' is-relative' }) as HTMLOListElement
     const addAnswerButton = utils.DOM.create('div', { class: 'has-text-centered pointer is-hidden' })
-    const imagePlus = utils.DOM.createImage({ src: './images/plus-circle-1427-svgrepo-com.svg', title: 'Ajouter une question' })
+    const imagePlus = utils.DOM.createImage({ src: './images/plus-circle-1427-svgrepo-com.svg', title: 'Ajouter une réponse' })
     addAnswerButton.appendChild(imagePlus)
     addAnswerButton.onclick = () => {
       const answerDestroy = utils.DOM.create('div', { class: 'absolute-left is-clickable answer-destroy' })
@@ -1313,7 +1313,7 @@ const display: Display = {
     utils.DOM.addClass('btn-cancel-edit-qcm-name', 'is-hidden')
   },
   QCMDelete (qcms: QcmList) {
-    if (confirm('Vous êtes sur le point de supprimer le QCM.\nConfirmer ?') === true) {
+    if (confirm('Vous êtes sur le point de supprimer le QCM.\nConfirmer ?')) {
       const editorQCMName = utils.DOM.getById('editor-qcm-name')
       if (editorQCMName !== null) {
         const qcmID = editorQCMName.dataset.id
@@ -1688,7 +1688,7 @@ const display: Display = {
       dom.appendChild(checkbox)
       dom.appendChild(label)
       checkbox.onclick = () => {
-        if (checkbox.checked === true) {
+        if (checkbox.checked) {
           student.addToGroup(group.name)
           group.students.push(student)
         } else {

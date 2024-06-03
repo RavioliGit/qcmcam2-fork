@@ -164,7 +164,7 @@ function checkURLIfPrintOneUser (): void {
     if (pngContainer !== null) {
       pngContainer.innerHTML = ''
     }
-    generateRange()
+    appendPNG(generateMarker([instantGroup], lettersColor, Number(id), true))
   } else {
     generateRange()
   }
@@ -230,7 +230,7 @@ function setPrintFormat (): void {
 
 function setLettersColor (HTMLHexColor: string): void {
   lettersColor = HTMLHexColor
-  generateRange()
+  checkURLIfPrintOneUser()
 }
 
 function generateRange (): void {
