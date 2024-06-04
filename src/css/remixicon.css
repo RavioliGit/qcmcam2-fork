@@ -10,12 +10,12 @@
 */
 @font-face {
   font-family: "remixicon";
-  src: url('font/remixicon.eot?t=1708865856766'); /* IE9*/
-  src: url('font/remixicon.eot?t=1708865856766#iefix') format('embedded-opentype'), /* IE6-IE8 */
-  url("font/remixicon.woff2?t=1708865856766") format("woff2"),
-  url("font/remixicon.woff?t=1708865856766") format("woff"),
-  url('font/remixicon.ttf?t=1708865856766') format('truetype'), /* chrome, firefox, opera, Safari, Android, iOS 4.2+*/
-  url('font/remixicon.svg?t=1708865856766#remixicon') format('svg'); /* iOS 4.1- */
+  src: url('fonts/remixicon.eot?t=1708865856766'); /* IE9*/
+  src: url('fonts/remixicon.eot?t=1708865856766#iefix') format('embedded-opentype'), /* IE6-IE8 */
+  url("fonts/remixicon.woff2?t=1708865856766") format("woff2"),
+  url("fonts/remixicon.woff?t=1708865856766") format("woff"),
+  url('fonts/remixicon.ttf?t=1708865856766') format('truetype'), /* chrome, firefox, opera, Safari, Android, iOS 4.2+*/
+  url('fonts/remixicon.svg?t=1708865856766#remixicon') format('svg'); /* iOS 4.1- */
   font-display: swap;
 }
 
