@@ -703,7 +703,12 @@
     <header class="closeShowButton"><button class="delete closebutton" aria-label="close" id="close-show"></button>
     </header>
     <div id="participant-container0" class="box">
-      <button class="button" id="showGoodAnswers0">👌</button>
+      <button class="button" id="btn-showNames0" title="Montrer/cacher les noms"><i class="ri-list-ordered-2"></i></button>
+      <button class="button" id="btn-showGoodAnswers0" title="Montrer qui a juste"><i class="ri-check-line"></i></button>
+      <button class="button" id="btn-showUserAnswers0" title="Montrer les réponses"><i class="ri-mail-open-line"></i></button>
+      <button class="button" id="btn-selectOneUser0" title="Sélectionner un participant qui a répondu"><i class="ri-user-search-line"></i></button>
+      <button class="button" id="btn-selectUserHasGood0" title="Sélectionner un participant qui a juste"><i class="ri-user-follow-line"></i></button>
+      <button class="button" id="btn-selectUserHasBad0" title="Sélectionner un participant qui a faux"><i class="ri-user-unfollow-line"></i></button>
       <div id="participant-list0"></div>
     </div>
     <article id="commands-container" class="box has-text-centered">
@@ -721,7 +726,12 @@
     <div id="qcm-container" class="box">
     </div>
     <div id="participant-container" class="box">
-      <button class="button" id="showGoodAnswers">👌</button>
+      <button class="button" id="btn-showNames" title="Montrer/cacher les noms"><i class="ri-list-ordered-2"></i></button>
+      <button class="button" id="btn-showGoodAnswers" title="Montrer qui a juste"><i class="ri-check-line"></i></button>
+      <button class="button" id="btn-showUserAnswers" title="Montrer les réponses données"><i class="ri-mail-open-line"></i></button>
+      <button class="button" id="btn-selectOneUser" title="Sélectionner un participant qui a répondu"><i class="ri-user-search-line"></i></button>
+      <button class="button" id="btn-selectUserHasGood" title="Sélectionner un participant qui a juste"><i class="ri-user-follow-line"></i></button>
+      <button class="button" id="btn-selectUserHasBad" title="Sélectionner un participant qui a faux"><i class="ri-user-unfollow-line"></i></button>
       <div id="participant-list"></div>
     </div>
   </div>
@@ -735,13 +745,15 @@
       <section class="modal-card-body">
         <div class="columns">
           <div class="column is-one-quarter has-text-centered">
-            <h4 class="title">Groupe</h4>
+            <b>Groupe</b><br>
+            Deux possible<br>
             <select name="group-choice" class="select is-primary is-multiple" id="select-group-choice" size="5"
               style="width: 50%; overflow: hidden;" multiple="multiple">
             </select>
           </div>
           <div class="column has-text-centered">
-            <h4 class="title">QCM</h4>
+            <b>QCM</b><br>
+            Deux QCM possible<br>
             <select name="qcm-choice" class="select is-info is-multiple" id="select-qcm-choice" size="5"
               style="width: 95%;" multiple="multiple">
             </select>
@@ -749,7 +761,7 @@
         </div>
         <div class="columns">
           <div class="column">
-            Commencer
+            <b>Commencer</b>
             <div class="field">
               &nbsp;<input type="radio" class="is-checkradio is-info" value="slider" name="qcm-start"
                 id="qcm-start-choice0" checked="checked">
@@ -759,7 +771,7 @@
             </div>
           </div>
           <div class="column">
-            Nombre de questions
+            <b>Nombre de questions</b>
             <div class="field">
               &nbsp;<input type="radio" class="is-checkradio is-info" value="0" name="qcm-slides"
                 id="qcm-slides-choice0" checked="checked">
@@ -774,7 +786,7 @@
         </div>
         <div class="columns">
           <div class="column">
-            Caméra
+            <b>Caméra</b>
             <div class="field">
               &nbsp;<input type="radio" class="is-checkradio" value="local" name="camera-mode-choice"
                 id="camera-mode-choice0" checked="checked">
@@ -789,14 +801,14 @@
             <video autoplay muted playsinline id="videotest" class="is-hidden" style="width:150px;margin: 1em 0 0 3em;"></video>
           </div>
           <div class="column">
-            Mode
+            <b>Mode</b>
             <div class="field">
               &nbsp;<input type="radio" class="is-checkradio is-success" value="normal" name="qcm-mode-choice"
                 id="qcm-mode-choice0" checked="checked">
               <label for="qcm-mode-choice0">Normal</label><br>
               <input type="radio" class="is-checkradio is-success" value="duel" name="qcm-mode-choice"
                 id="qcm-mode-choice1">
-              <label for="qcm-mode-choice1">Duel de groupe</label><br>
+              <label for="qcm-mode-choice1">Duel de groupes</label><br>
               <input type="radio" class="is-checkradio is-success" value="relai" name="qcm-mode-choice"
                 id="qcm-mode-choice2">
               <label for="qcm-mode-choice2">Duel relai</label>

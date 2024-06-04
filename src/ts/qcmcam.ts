@@ -113,7 +113,7 @@ for (const $close of Array.from(closeModalElements)) {
   if ($target !== null) $close.onclick = () => { display.hideModal($target) }
 }
 // Fenêtre de configuration du diaporama
-utils.DOM.addAction('btn-refresh-camera', 'click', () => { display.refreshCamera() })
+utils.DOM.addAction('btn-refresh-camera', 'click', () => { display.refreshCamerasList() })
 utils.DOM.addAction('btn-start-qcm', 'click', () => { display.startQCM(groups) })
 utils.DOM.addAction('btn-slide-playPause', 'click', () => { display.startDetection() })
 utils.DOM.addAction('btn-slide-next', 'click', () => { display.nextQuestion() })
@@ -123,8 +123,11 @@ utils.DOM.addAction('btn-slide-goodAnswer', 'click', () => { display.showGoodAns
 utils.DOM.addAction('btn-tab-form', 'click', () => { display.showQuestionTab('form') })
 utils.DOM.addAction('btn-tab-markdown', 'click', () => { display.showQuestionTab('markdown') })
 
+utils.DOM.addAction('btn-showNames', 'click', () => { display.showNamesOfStudents() })
+utils.DOM.addAction('btn-showNames0', 'click', () => { display.showNamesOfStudents(0) })
+
 // réglages
-utils.DOM.addAction('showGoodAnswers', 'click', () => { display.showGoodAnswersOfStudents() })
+utils.DOM.addAction('btn-showGoodAnswers', 'click', () => { display.showGoodAnswersOfStudents() })
 
 function openGroupsFile (event: Event): void {
   // le fichier est un txt avec lignes au format Numero\tNom[\tclasse] ou Nom seul

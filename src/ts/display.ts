@@ -1182,6 +1182,7 @@ const display: Display = {
     }
   },
   groupStatistics (container, group, votes, questions): void {
+    container.innerHTML = ''
     // Affiche les stats pour le groupe
     const table = utils.DOM.create('table')
     container.appendChild(table)
@@ -1206,21 +1207,19 @@ const display: Display = {
     const td = utils.DOM.create('td', { text: student.firstname + ' ' + student.name })
     tr.appendChild(td)
     let score = 0
-    // Affiche les stats pour le participant
-    if (votes.markersAnswers[student.markerId] !== undefined) {
-      for (const id in votes.markersAnswers[student.markerId]) {
+    for (let id = 0; id < questions.length; id++) {
+      const td2 = utils.DOM.create('td')
+      if (votes.markersAnswers[student.markerId]?.[id] !== undefined) {
         const goodAnswer = utils.numberToLetter(questions[id].getGoodAnswer()).join(', ')
         const answer = votes.markersAnswers[student.markerId][id].value.sort().join(', ')
-        const td2 = utils.DOM.create('td')
         if (answer === goodAnswer) {
           score++
           td2.classList.add('good')
         }
         td2.innerHTML = answer
-        tr.appendChild(td2)
+      } else {
+        td2.innerHTML = '-'
       }
-    } else {
-      const td2 = utils.DOM.create('td', { text: 'Pas de statistiques' })
       tr.appendChild(td2)
     }
     const td3 = utils.DOM.create('td', { text: String(score) + '/' + String(questions.length) })
@@ -1444,6 +1443,8 @@ const display: Display = {
       const videoElement = utils.DOM.getById('videotest') as HTMLVideoElement
       dectectionWithCamera = detection.start(videoElement)
     }
+    utils.DOM.removeClass('QCMCamShow', 'double')
+    utils.DOM.removeClass('QCMCamShow', 'duel')
     let group1, group2
     const qcmIds = []
     const groupIds = []
@@ -1477,7 +1478,6 @@ const display: Display = {
       }
     }
     if (qcmIds[0] !== undefined) {
-      utils.DOM.removeClass('QCMCamShow', 'double')
       const getqcm = Qcm.load(qcmIds[0])
       // TODO : deux qcm possibles, en parallèle
       if (getqcm !== undefined) {
@@ -1503,7 +1503,6 @@ const display: Display = {
     if (qcmIds[1] !== undefined && group2 !== undefined) {
       utils.DOM.addClass('QCMCamShow', 'double')
       const getqcm = Qcm.load(qcmIds[1])
-      // TODO : deux qcm possibles, en parallèle
       if (getqcm !== undefined) {
         getqcm.then(qcm => {
           currentQcm = qcm
@@ -1512,7 +1511,6 @@ const display: Display = {
             questions => {
               currentQuestions2 = questions
               this.slidePopulate(questions, '0')
-              // démarrer la détection ne peut commencer avant
             }
           ).catch(err => { console.error('Erreur de chargement des questions.', err) })
         }).catch(() => {
@@ -1520,6 +1518,9 @@ const display: Display = {
         })
       }
       votes2 = new Votes(group2.name, qcmIds[1])
+    } else if (group2 !== undefined) {
+      utils.DOM.addClass('QCMCamShow', 'duel')
+      votes2 = new Votes(group2.name, qcmIds[0])
     }
     if (group1 !== undefined) {
       this.slideGroupPopulate(group1)
@@ -1566,7 +1567,6 @@ const display: Display = {
   slideGroupPopulate (group: Group, second = '') {
     const groupContainer = utils.DOM.getById('participant-list' + second)
     if (groupContainer !== null) {
-      if (second !== '') groupContainer.classList.remove('is-hidden')
       currentGroup = group
       for (const [ index, student ] of group.students.entries()) {
         const studentContainer = utils.DOM.create('article', { id: 'studentContainer' + String(index), class: 'student' })
@@ -1577,6 +1577,9 @@ const display: Display = {
         groupContainer.appendChild(studentContainer)
       }
     }
+  },
+  showNamesOfStudents (second = ''): void {
+    document.getElementById('participant-list' + second)?.classList.toggle('onlyNumbers')
   },
   slideMarkersReset (second = ''): void {
     document.querySelectorAll('#participant-list' + second + ' .markerid').forEach(el => {
@@ -1844,7 +1847,7 @@ interface Display {
   inlineEditors: any[]
   showTab: (arg0: string) => void
   QCMCamOptions: (arg0: Group[], arg1: QcmList) => Promise<any>
-  refreshCamerasList: (arg0: HTMLSelectElement) => Promise<any>
+  refreshCamerasList: (arg0?: HTMLSelectElement) => Promise<void>
   showQuestionTab: (arg0: string) => void
   showModal: (arg0: string) => void
   hideModal: (arg0: Element | null) => void
@@ -1887,6 +1890,7 @@ interface Display {
   groupStatistics: (container: HTMLElement, group: Group, votes: Votes, questions: Question[]) => void
   studentStatistics: (student: Student, votes: Votes, questions: Question[]) => HTMLElement
   showGoodAnswersOfStudents: () => void
+  showNamesOfStudents: () => void
   displayStatsOfAnswers: () => void
   showQRCode: (peerId: string) => void
   peerConnected: () => void

@@ -408,6 +408,18 @@ header button {
     display: unset;
 }
 
+#participant-list.onlyNumbers .student, #participant-list0.onlyNumbers .student {
+    display: inline-block;
+    margin: 0.2em;
+}
+#participant-list.onlyNumbers .student .studentname, #participant-list0.onlyNumbers .student .studentname {
+    display: none;
+}
+#participant-list.onlyNumbers .student .markerid, #participant-list0.onlyNumbers .student .markerid {
+    width: 1.8em;
+    font-size: x-large;
+}
+
 #commands-container {
     grid-area: commands;
 }
