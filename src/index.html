@@ -323,16 +323,21 @@
         <button class="delete closebutton" aria-label="close" data-modal="qm-settings"></button>
       </header>
       <div class="modal-card-body">
-        <h4 class="title is-4 mt-4">Changement d'avis</h4>
+        <label class="label">Changement d'avis</label>
         <input type="radio" name="changevote" id="changeopinionyes" value="yes" checked>
         <label for="changeopinionyes">Un participant <b>peut</b> changer son vote</label><br>
         <input type="radio" name="changevote" id="changeopinionno" value="no">
         <label for="changeopinionno">Un participant <b>ne peut pas</b> changer son vote</label>
-        <h4 class="title is-4 mt-4">Arrêt du scan</h4>
+        <br><br>
+        <label class="label">Arrêt du scan</label>
         <input type="radio" name="stopscan" id="stopscanyes" value="yes" checked>
         <label for="stopscanyes">Le scan par webcam <b>cesse</b> automatiquement 5 s. après le dernier vote.</label><br>
         <input type="radio" name="stopscan" id="stopscanno" value="no">
-        <label for="stopscannos">Le scan par webcam doit être <b>arrêté manuellement</b>.</label>
+        <label for="stopscanno">Le scan par webcam doit être <b>arrêté manuellement</b>.</label>
+        <br>
+        <br>
+        <label class="label">Message d'introduction du diaporama</label>
+        <input type="text" class="input is-link" id="messageFisrtSlide" placeholder="Texte d'introduction">
       </div>
     </div>
   </div>
@@ -712,18 +717,27 @@
       <div id="participant-list0"></div>
     </div>
     <article id="commands-container" class="box has-text-centered">
-      <button class="button" id="btn-slide-playPause" title="show/play/pause">Démarrer</button> <button class="button"
-        id="btn-slide-next">Suivante</button> <button class="button" id="btn-slide-goodAnswer">Réponse</button>
-        <button class="button" id="btn-slide-stop">Stop</button> <button
-        class="button" id="btn-slide-stats">Stats</button>
+      <span id="qcm-commands">
+      <button class="button" id="btn-slide-playPause" title="show/play/pause"><i class="ri-play-large-line"></i></button> <button class="has-text-weight-bold button qcm-numero" id="qcm-numero"> 1 / 5 </button> <button class="button"
+      id="btn-slide-next"><i class="ri-skip-right-line"></i></button> <button class="button" id="btn-slide-goodAnswer"><i class="ri-question-mark"></i></button>
+      <button class="button" id="btn-slide-stats"><i class="ri-bar-chart-2-line"></i></button>
+        <button class="button" id="btn-slide-stop"><i class="ri-stop-large-line"></i></button></span>
     </article>
     <article id="camera-container" class="box">
       <img title="logo QCMCam" src="images/QCMCam-logo.png" alt="logo qcmcam" class="is-pulled-left">
       <canvas id="cameraCopy"></canvas>
     </article>
-    <div id="qcm-container0" class="box">
+    <div id="qcm-commands0"><button class="button" id="btn-slide-playPause0" title="show/play/pause"><i class="ri-play-large-line"></i></button> <button class="has-text-weight-bold button" id="qcm-numero0"> 1 / 5 </button> <button class="button"
+      id="btn-slide-next0"><i class="ri-skip-right-line"></i></button> <button class="button" id="btn-slide-goodAnswer0"><i class="ri-question-mark"></i></button>
+      <button class="button" id="btn-slide-stats0"><i class="ri-bar-chart-2-line"></i></button>
+      <button class="button" id="btn-slide-stop0"><i class="ri-stop-large-line"></i></button></div>
+    <div id="qcm-container0" class="box qcm-container">
     </div>
-    <div id="qcm-container" class="box">
+    <div id="qcm-commands1"><button class="button" id="btn-slide-playPause1" title="show/play/pause"><i class="ri-play-large-line"></i></button> <button class="has-text-weight-bold button qcm-numero" id="qcm-numero1"> 1 / 5 </button> <button class="button"
+      id="btn-slide-next1"><i class="ri-skip-right-line"></i></button> <button class="button" id="btn-slide-goodAnswer1"><i class="ri-question-mark"></i></button>
+      <button class="button" id="btn-slide-stats"><i class="ri-bar-chart-2-line"></i></button>
+      <button class="button" id="btn-slide-stop1"><i class="ri-stop-large-line"></i></button></div>
+    <div id="qcm-container" class="box qcm-container">
     </div>
     <div id="participant-container" class="box">
       <button class="button" id="btn-showNames" title="Montrer/cacher les noms"><i class="ri-list-ordered-2"></i></button>

@@ -6,7 +6,7 @@
   <meta http-equiv="X-UA-Compatible" content="IE=edge">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <link rel="stylesheet" href="css/style.css">
-  <script type="module" src="js/bundle.qcmcam.js?v=2.0.28"></script>
+  <script type="module" src="js/bundle.qcmcam.js?v=2.0.34"></script>
   <!-- <script src="js/libs/peerjs.min.js" defer></script>-->
   <link rel="stylesheet" href="css/fonts/remixicon.css">
   <link rel="stylesheet" href="js/libs/katex/katex.min.css">
@@ -323,16 +323,21 @@
         <button class="delete closebutton" aria-label="close" data-modal="qm-settings"></button>
       </header>
       <div class="modal-card-body">
-        <h4 class="title is-4 mt-4">Changement d'avis</h4>
+        <label class="label">Changement d'avis</label>
         <input type="radio" name="changevote" id="changeopinionyes" value="yes" checked>
         <label for="changeopinionyes">Un participant <b>peut</b> changer son vote</label><br>
         <input type="radio" name="changevote" id="changeopinionno" value="no">
         <label for="changeopinionno">Un participant <b>ne peut pas</b> changer son vote</label>
-        <h4 class="title is-4 mt-4">Arrêt du scan</h4>
+        <br><br>
+        <label class="label">Arrêt du scan</label>
         <input type="radio" name="stopscan" id="stopscanyes" value="yes" checked>
         <label for="stopscanyes">Le scan par webcam <b>cesse</b> automatiquement 5 s. après le dernier vote.</label><br>
         <input type="radio" name="stopscan" id="stopscanno" value="no">
-        <label for="stopscannos">Le scan par webcam doit être <b>arrêté manuellement</b>.</label>
+        <label for="stopscanno">Le scan par webcam doit être <b>arrêté manuellement</b>.</label>
+        <br>
+        <br>
+        <label class="label">Message d'introduction du diaporama</label>
+        <input type="text" class="input is-link" id="messageFisrtSlide" placeholder="Texte d'introduction">
       </div>
     </div>
   </div>
@@ -703,25 +708,44 @@
     <header class="closeShowButton"><button class="delete closebutton" aria-label="close" id="close-show"></button>
     </header>
     <div id="participant-container0" class="box">
-      <button class="button" id="showGoodAnswers0">👌</button>
+      <button class="button" id="btn-showNames0" title="Montrer/cacher les noms"><i class="ri-list-ordered-2"></i></button>
+      <button class="button" id="btn-showGoodAnswers0" title="Montrer qui a juste"><i class="ri-check-line"></i></button>
+      <button class="button" id="btn-showUserAnswers0" title="Montrer les réponses"><i class="ri-mail-open-line"></i></button>
+      <button class="button" id="btn-selectOneUser0" title="Sélectionner un participant qui a répondu"><i class="ri-user-search-line"></i></button>
+      <button class="button" id="btn-selectUserHasGood0" title="Sélectionner un participant qui a juste"><i class="ri-user-follow-line"></i></button>
+      <button class="button" id="btn-selectUserHasBad0" title="Sélectionner un participant qui a faux"><i class="ri-user-unfollow-line"></i></button>
       <div id="participant-list0"></div>
     </div>
     <article id="commands-container" class="box has-text-centered">
-      <button class="button" id="btn-slide-playPause" title="show/play/pause">Démarrer</button> <button class="button"
-        id="btn-slide-next">Suivante</button> <button class="button" id="btn-slide-goodAnswer">Réponse</button>
-        <button class="button" id="btn-slide-stop">Stop</button> <button
-        class="button" id="btn-slide-stats">Stats</button>
+      <span id="qcm-commands">
+      <button class="button" id="btn-slide-playPause" title="show/play/pause"><i class="ri-play-large-line"></i></button> <button class="has-text-weight-bold button qcm-numero" id="qcm-numero"> 1 / 5 </button> <button class="button"
+      id="btn-slide-next"><i class="ri-skip-right-line"></i></button> <button class="button" id="btn-slide-goodAnswer"><i class="ri-question-mark"></i></button>
+      <button class="button" id="btn-slide-stats"><i class="ri-bar-chart-2-line"></i></button>
+        <button class="button" id="btn-slide-stop"><i class="ri-stop-large-line"></i></button></span>
     </article>
     <article id="camera-container" class="box">
       <img title="logo QCMCam" src="images/QCMCam-logo.png" alt="logo qcmcam" class="is-pulled-left">
       <canvas id="cameraCopy"></canvas>
     </article>
-    <div id="qcm-container0" class="box">
+    <div id="qcm-commands0"><button class="button" id="btn-slide-playPause0" title="show/play/pause"><i class="ri-play-large-line"></i></button> <button class="has-text-weight-bold button" id="qcm-numero0"> 1 / 5 </button> <button class="button"
+      id="btn-slide-next0"><i class="ri-skip-right-line"></i></button> <button class="button" id="btn-slide-goodAnswer0"><i class="ri-question-mark"></i></button>
+      <button class="button" id="btn-slide-stats0"><i class="ri-bar-chart-2-line"></i></button>
+      <button class="button" id="btn-slide-stop0"><i class="ri-stop-large-line"></i></button></div>
+    <div id="qcm-container0" class="box qcm-container">
     </div>
-    <div id="qcm-container" class="box">
+    <div id="qcm-commands1"><button class="button" id="btn-slide-playPause1" title="show/play/pause"><i class="ri-play-large-line"></i></button> <button class="has-text-weight-bold button qcm-numero" id="qcm-numero1"> 1 / 5 </button> <button class="button"
+      id="btn-slide-next1"><i class="ri-skip-right-line"></i></button> <button class="button" id="btn-slide-goodAnswer1"><i class="ri-question-mark"></i></button>
+      <button class="button" id="btn-slide-stats"><i class="ri-bar-chart-2-line"></i></button>
+      <button class="button" id="btn-slide-stop1"><i class="ri-stop-large-line"></i></button></div>
+    <div id="qcm-container" class="box qcm-container">
     </div>
     <div id="participant-container" class="box">
-      <button class="button" id="showGoodAnswers">👌</button>
+      <button class="button" id="btn-showNames" title="Montrer/cacher les noms"><i class="ri-list-ordered-2"></i></button>
+      <button class="button" id="btn-showGoodAnswers" title="Montrer qui a juste"><i class="ri-check-line"></i></button>
+      <button class="button" id="btn-showUserAnswers" title="Montrer les réponses données"><i class="ri-mail-open-line"></i></button>
+      <button class="button" id="btn-selectOneUser" title="Sélectionner un participant qui a répondu"><i class="ri-user-search-line"></i></button>
+      <button class="button" id="btn-selectUserHasGood" title="Sélectionner un participant qui a juste"><i class="ri-user-follow-line"></i></button>
+      <button class="button" id="btn-selectUserHasBad" title="Sélectionner un participant qui a faux"><i class="ri-user-unfollow-line"></i></button>
       <div id="participant-list"></div>
     </div>
   </div>
@@ -735,13 +759,15 @@
       <section class="modal-card-body">
         <div class="columns">
           <div class="column is-one-quarter has-text-centered">
-            <h4 class="title">Groupe</h4>
+            <b>Groupe</b><br>
+            Deux possible<br>
             <select name="group-choice" class="select is-primary is-multiple" id="select-group-choice" size="5"
               style="width: 50%; overflow: hidden;" multiple="multiple">
             </select>
           </div>
           <div class="column has-text-centered">
-            <h4 class="title">QCM</h4>
+            <b>QCM</b><br>
+            Deux QCM possible<br>
             <select name="qcm-choice" class="select is-info is-multiple" id="select-qcm-choice" size="5"
               style="width: 95%;" multiple="multiple">
             </select>
@@ -749,7 +775,7 @@
         </div>
         <div class="columns">
           <div class="column">
-            Commencer
+            <b>Commencer</b>
             <div class="field">
               &nbsp;<input type="radio" class="is-checkradio is-info" value="slider" name="qcm-start"
                 id="qcm-start-choice0" checked="checked">
@@ -759,7 +785,7 @@
             </div>
           </div>
           <div class="column">
-            Nombre de questions
+            <b>Nombre de questions</b>
             <div class="field">
               &nbsp;<input type="radio" class="is-checkradio is-info" value="0" name="qcm-slides"
                 id="qcm-slides-choice0" checked="checked">
@@ -774,7 +800,7 @@
         </div>
         <div class="columns">
           <div class="column">
-            Caméra
+            <b>Caméra</b>
             <div class="field">
               &nbsp;<input type="radio" class="is-checkradio" value="local" name="camera-mode-choice"
                 id="camera-mode-choice0" checked="checked">
@@ -789,14 +815,14 @@
             <video autoplay muted playsinline id="videotest" class="is-hidden" style="width:150px;margin: 1em 0 0 3em;"></video>
           </div>
           <div class="column">
-            Mode
+            <b>Mode</b>
             <div class="field">
               &nbsp;<input type="radio" class="is-checkradio is-success" value="normal" name="qcm-mode-choice"
                 id="qcm-mode-choice0" checked="checked">
               <label for="qcm-mode-choice0">Normal</label><br>
               <input type="radio" class="is-checkradio is-success" value="duel" name="qcm-mode-choice"
                 id="qcm-mode-choice1">
-              <label for="qcm-mode-choice1">Duel de groupe</label><br>
+              <label for="qcm-mode-choice1">Duel de groupes</label><br>
               <input type="radio" class="is-checkradio is-success" value="relai" name="qcm-mode-choice"
                 id="qcm-mode-choice2">
               <label for="qcm-mode-choice2">Duel relai</label>

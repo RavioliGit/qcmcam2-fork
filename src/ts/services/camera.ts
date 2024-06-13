@@ -96,7 +96,7 @@ const camera = {
       }
     }
     navigator.mediaDevices.getUserMedia(constraints).then((stream) => {
-      console.log('Camera infos', stream.getVideoTracks()[0].getSettings())
+      console.log('Camera infos', stream.getVideoTracks()[0].getSettings().width, stream.getVideoTracks()[0].getSettings().height)
       videoElement.srcObject = stream
       videoElement.onloadedmetadata = () => { void videoElement.play() }
       this.isReady = true

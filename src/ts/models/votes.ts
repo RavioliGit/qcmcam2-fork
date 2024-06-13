@@ -9,6 +9,7 @@ export default class Votes {
   private _question: Question | undefined
   private readonly _groupName: string
   private readonly _qcmId: string
+  private _changeOpinion: boolean
 
   constructor (groupName: string, qcmId: string) {
     this._markerAnswers = {}
@@ -18,6 +19,7 @@ export default class Votes {
     this._questionNumber = 0
     this._groupName = groupName
     this._qcmId = qcmId
+    this._changeOpinion = false
   }
 
   setQuestion (questionNumber: number, question: Question): void {
@@ -25,9 +27,9 @@ export default class Votes {
     this._question = question
   }
 
-  analyseAnswers (answers: Record<number, string>): Record<number, Record<number, voteRecord>> {
+  analyseAnswers (answers: Record<number, string>, changeOpinion: boolean): Record<number, Record<number, voteRecord>> {
     for (const id in answers) {
-      this.setAnswer(Number(id) + 1, answers[id])
+      this.setAnswer(Number(id) + 1, answers[id], changeOpinion)
     }
     return this._markerAnswers
   }
@@ -52,7 +54,7 @@ export default class Votes {
   }
 
   // todo : gérer les réponses multiples
-  setAnswer (id: number, value: string): void {
+  setAnswer (id: number, value: string, changeOpinion: boolean): void {
     const timestamp = Date.now()
     this.addMarker(id)
     const markerAnswers = this._markerAnswers[id][this._questionNumber]
@@ -73,7 +75,7 @@ export default class Votes {
             // vote non encore pris en compte, on l'ajoute
             markerAnswers.value.push(value)
             markerAnswers.history.push([ value, '+' ])
-          } else if (markerAnswers.timestamp + this._simpleInterval < timestamp) {
+          } else if (markerAnswers.timestamp + this._simpleInterval < timestamp && changeOpinion) {
             // un vote existait, on le remplace et on annonce que c'est un nouveau vote (historique +)
             markerAnswers.value[0] = value
             markerAnswers.timestamp = timestamp

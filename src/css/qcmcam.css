@@ -35,6 +35,12 @@ header button {
     display: inline-block;
 }
 
+#QCMCamShow.double .onlyNumbers .student {
+    width: inherit;
+    display: inline-block;
+}
+
+
 #students-list-commands button {
     margin-right: 0.3em;
 }
@@ -100,9 +106,10 @@ header button {
 }
 .answers > li {
     list-style-type: none;
+    position: relative;
 }
 .answers > li::before {
-    display: inline-block;
+    /*display: inline-block;*/
     counter-increment: li;
     content: counter(li, upper-alpha) ". ";
     padding: 0.1em;
@@ -110,8 +117,7 @@ header button {
     font-weight: bold;
 }
 .answers > li > p {
-    margin: 0;
-    display: inline-block;
+    all: unset;
 }
 /* Statistiques */
 #scores-container table td, #scores-container table th {
@@ -125,6 +131,16 @@ header button {
     background-color: #f2f2f2;
 }
 
+.statsbar {
+    width: 100%;
+    height: 7px;
+    background-color: #f2f2f2;
+    position: absolute;
+}
+.percentbar {
+    background-color: #3e95cd;
+    height: 100%;
+}
 /** trucs pour empêcher les mises en formes de ck-editor **/
 .ck.ck-editor__editable_inline > :last-child {
     margin-bottom: 0 !important;
@@ -158,11 +174,11 @@ header button {
     padding: 0.3em;
     overflow: auto;
 }
-#qcm-container {
+.qcm-container {
     position: relative;
     overflow: hidden;
 }
-#qcm-container .question {
+.qcm-container .question {
     max-width: 100%;
     max-height: calc(100vh - 200px - 1.5rem);
     margin: auto;
@@ -173,14 +189,14 @@ header button {
     z-index: 1;
     opacity: 0;    
 }
-#qcm-container .question.slidein, #qcm-container .end.slidein {
+.qcm-container .question.slidein, .qcm-container .end.slidein  {
     animation-duration: 1s;
     animation-name: slidein;
     margin-top: 0;
     z-index: 100;
     opacity: 1;
 }
-#qcm-container .question.slideout {
+.qcm-container .question.slideout {
     /*animation-duration: 1s;
     animation-name: slideout;
     margin-top: 100%;
@@ -189,7 +205,7 @@ header button {
     display: none;
 }
 
-#qcm-container .fin {
+.qcm-container .fin {
     display: flex;
     align-items: center;
     justify-content: center;
@@ -372,6 +388,14 @@ header button {
     opacity: 0.4;
 }
 
+#QCMCamShow:not(.double) #qcm-commands1, #QCMCamShow:not(.double) #qcm-commands0 {
+    display: none;
+}
+
+#QCMCamShow.double #qcm-commands, #QCMCamShow.double #qcm-commands {
+    display: none;
+}
+
 #QCMCamShow.duel {
     grid-template-areas:
         'names0 commands camera names'
@@ -383,9 +407,10 @@ header button {
 #QCMCamShow.double {
     grid-template-areas:
         'commands camera'
+        'commands0 commands1'
         'questions0 questions'
         'names0 names';
-    grid-template-rows: 120px 39vw auto;
+    grid-template-rows: 120px 50px 39vw auto;
     grid-template-columns: 48% 48%;
 }
 
@@ -425,6 +450,12 @@ header button {
 }
 #camera-container {
     grid-area: camera;
+}
+#qcm-commands1 {
+    grid-area: commands1;
+}
+#qcm-commands0 {
+    grid-area: commands0;
 }
 #qcm-container0 {
     display: none;
