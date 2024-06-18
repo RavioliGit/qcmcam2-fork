@@ -1146,7 +1146,8 @@ const display: Display = {
         const percent = Math.round((Number(stats.B) / total) * 100)
         const li = targetDiv.querySelector('li.answer:nth-child(2)') as HTMLLIElement
         if (li !== null) {
-          this.appendStatBar(li, colors[1], percent)}
+          this.appendStatBar(li, colors[1], percent)
+        }
       }
       if (stats.C !== undefined) {
         const percent = Math.round((Number(stats.C) / total) * 100)
@@ -1165,6 +1166,10 @@ const display: Display = {
     }
   },
   appendStatBar (li, color, percent): void {
+    const child = li.querySelector('.statsbar')
+    if (child !== null) {
+      li.removeChild(child)
+    }
     const statsBar = utils.DOM.create('div')
     statsBar.className = 'statsbar'
     const percentBar = utils.DOM.create('div')
@@ -1463,7 +1468,7 @@ const display: Display = {
     const qcmContainer = utils.DOM.getById('qcm-container')
     if (qcmContainer !== null) qcmContainer.innerHTML = ''
   },
-  startDetection (): void {
+  startDetection (second = ''): void {
     votes.setQuestion(currentQuestionIndex - 1, currentQuestions[currentQuestionIndex - 1])
     utils.DOM.removeClass('cameraCopy', 'inactiv')
     if (tictoc !== null) {
@@ -1478,14 +1483,39 @@ const display: Display = {
       }
     }, 97)
   },
-  stopDetection (): void {
+  startCallRoll (group1: Group, group2?: Group) {
+    if (tictoc !== null) {
+      clearInterval(tictoc)
+      tictoc = null
+    }
+    tictoc = setInterval(() => {
+      const mks: Record<number, string> | undefined = detection.detect()
+      if (utils.object.getLength(mks) > 0 && mks !== undefined) {
+        group1.getPresents(mks)
+        if (group2 !== undefined) group2.getPresents(mks)
+        this.callRollSetPresentState(group1, group2)
+      }
+    }, 97)
+  },
+  stopCallRoll () {
+    if (tictoc !== null) {
+      clearInterval(tictoc)
+      tictoc = null
+    }
+  },
+  stopDetection (second = ''): boolean {
+    if (!detection.isStarted()) {
+      this.startDetection(second)
+      return false
+    }
     detection.stop()
     utils.DOM.addClass('cameraCopy', 'inactiv')
     if (tictoc !== null) clearInterval(tictoc)
     tictoc = null
     localStorage.setItem('votes', JSON.stringify(votes))
+    return true
   },
-  startQCM (groups: Group[]) {
+  startQCM (groups: Group[], rollCallIsOver = false): void {
     const selectGroup = utils.DOM.getById('select-group-choice') as HTMLSelectElement
     const selectQCM = utils.DOM.getById('select-qcm-choice') as HTMLSelectElement
     dectectionWithCamera = false
@@ -1493,6 +1523,7 @@ const display: Display = {
       const videoElement = utils.DOM.getById('videotest') as HTMLVideoElement
       dectectionWithCamera = detection.start(videoElement)
     }
+    const howTostart = utils.forms.getRadioValue('qcm-start')
     utils.DOM.removeClass('QCMCamShow', 'double')
     utils.DOM.removeClass('QCMCamShow', 'duel')
     let group1, group2
@@ -1516,6 +1547,10 @@ const display: Display = {
         }
       }
     }
+    if (howTostart === 'appel' && !rollCallIsOver && group1 !== undefined) {
+      this.callRoll(group1, group2)
+      return
+    }
     if (selectQCM !== null) {
       for (const option of Array.from(selectQCM.options)) {
         if (option.selected && option.value !== '') {
@@ -1532,12 +1567,14 @@ const display: Display = {
       // TODO : deux qcm possibles, en parallèle
       if (getqcm !== undefined) {
         getqcm.then(qcm => {
+          let addCache = false
+          if (howTostart === 'hidden') addCache = true
           currentQcm = qcm
           currentQuestionIndex = 1
           qcm.loadQuestions().then(
             questions => {
               currentQuestions = questions
-              this.slidePopulate(questions)
+              this.slidePopulate(questions, '', addCache)
               // démarrer la détection ne peut commencer avant
               if (dectectionWithCamera) this.startDetection()
               const numero = document.querySelectorAll('.qcm-numero')
@@ -1561,10 +1598,12 @@ const display: Display = {
         getqcm.then(qcm => {
           currentQcm2 = qcm
           currentQuestionIndex2 = 1
+          let addCache = false
+          if (howTostart === 'hidden') addCache = true
           qcm.loadQuestions().then(
             questions => {
               currentQuestions2 = questions
-              this.slidePopulate(questions, '0')
+              this.slidePopulate(questions, '0', addCache)
               const numero = document.querySelectorAll('#qcm-numero0')
               numero.forEach(el => {
                 el.innerHTML = String(1) + ' / ' + String(questions.length)
@@ -1590,10 +1629,72 @@ const display: Display = {
     }
     utils.DOM.removeClass('qm-diaporama-selection', 'is-active')
   },
-  slidePopulate (questions: Question[], second = '') {
+  callRoll (group1: Group, group2?: Group) {
+    utils.DOM.removeClass('qm-diaporama-selection', 'is-active')
+    utils.DOM.addClass('qm-callroll', 'is-active')
+    const $presentContainer = utils.DOM.getById('presents-container')
+    const $absentContainer = utils.DOM.getById('absents-container')
+    if ($presentContainer !== null && $absentContainer !== null) {
+      $presentContainer.innerHTML = ''
+      $absentContainer.innerHTML = ''
+    }
+    if (group1 !== undefined) {
+      this.callRollPopulate(group1)
+    }
+    if (group2 !== undefined) {
+      this.callRollPopulate(group2)
+    }
+    this.startCallRoll(group1, group2)
+  },
+  callRollPopulate (group: Group) {
+    const $container = utils.DOM.getById('absents-container')
+    if ($container !== null) {
+      $container.innerHTML = ''
+      for (const student of group.students) {
+        const $containerstudent = utils.DOM.create('article', { class: 'student', id: 'student' + String(student.markerId) })
+        $containerstudent.dataset.markerId = String(student.markerId)
+        const $number = utils.DOM.create('div', { text: String(student.markerId), class: 'markerid' })
+        const $div = utils.DOM.create('div', { class: 'studentname', text: (student.firstname + ' ' + student.name).trim() })
+        $containerstudent.appendChild($number)
+        $containerstudent.appendChild($div)
+        $container.appendChild($containerstudent)
+      }
+    }
+  },
+  callRollSetPresentState (group1: Group, group2?: Group) {
+    // changer les participants présents de place
+    const $presentContainer = utils.DOM.getById('presents-container')
+    const $absentContainer = utils.DOM.getById('absents-container')
+    if ($presentContainer !== null && $absentContainer !== null) {
+      if ($absentContainer.children.length > 0) {
+        for (const absent of Array.from($absentContainer.children)) {
+          for (const student of group1.students) {
+            if ((absent as HTMLElement).dataset.markerId === String(student.markerId) && student.present) {
+              $presentContainer.appendChild(absent)
+            }
+          }
+        }
+        if (group2 !== undefined) {
+          for (const absent of Array.from($absentContainer.children)) {
+            for (const student of group2.students) {
+              if ((absent as HTMLElement).dataset.markerId === String(student.markerId) && student.present) {
+                $presentContainer.appendChild(absent)
+              }
+            }
+          }
+        }
+      } else {
+        this.stopCallRoll()
+      }
+    }
+  },
+  slidePopulate (questions: Question[], second = '', addCache = false) {
     const qcmContainer = utils.DOM.getById('qcm-container' + second)
     if (qcmContainer !== null) {
       qcmContainer.innerHTML = ''
+    }
+    if (addCache) {
+      this.slideAddCache(second)
     }
     for (const [ index, question ] of questions.entries()) {
       let defaultClass = 'question minus100'
@@ -1621,6 +1722,15 @@ const display: Display = {
     fin.innerHTML = 'FIN'
     qcmContainer?.appendChild(fin)
     this.setQCMQuestionFontSize()
+  },
+  slideAddCache (second = '') {
+    const cacheIsActiv = document.querySelector('#qcm-container' + second + ' .qcm-cache')
+    if (cacheIsActiv !== null) return
+    const qcmContainer = utils.DOM.getById('qcm-container' + second)
+    const divCache = utils.DOM.create('div', { id: 'qcm-cache' + second, class: 'qcm-cache' })
+    divCache.innerHTML = '<div><i class="ri-play-circle-line ri-5x"></i></div>'
+    divCache.onclick = () => { qcmContainer?.removeChild(divCache) }
+    qcmContainer?.appendChild(divCache)
   },
   slideGroupPopulate (group: Group, second = '') {
     const groupContainer = utils.DOM.getById('participant-list' + second)
@@ -1963,18 +2073,24 @@ interface Display {
   QCMDelete: (arg0: QcmList) => void
   resetGroupStudentsList: () => void
   cameraInterface: (arg0: { firstSlide: string, numberOfQuestions: number, camera: string, mode: string }) => void
-  slidePopulate: (arg0: Question[], arg1?: string) => void
+  slideAddCache: (arg0: string) => void
+  slidePopulate: (arg0: Question[], arg1?: string, arg2?: boolean) => void
   createQcmCard: (arg0: QcmList, arg1: number, arg2: Question) => any
   setQuestionFontSize: () => void
   setQCMQuestionFontSize: () => void
   setQCMCardsFontSize: () => void
   slideGroupPopulate: (arg0: Group, arg1?: string) => void
-  startQCM: (arg0: Group[]) => void
+  callRoll: (arg0: Group, arg1?: Group) => void
+  startCallRoll: (arg0: Group, arg1?: Group) => void
+  stopCallRoll: () => void
+  callRollSetPresentState: (arg0: Group, arg1?: Group) => void
+  callRollPopulate: (arg0: Group) => void
+  startQCM: (arg0: Group[], arg1?: boolean) => void
   hideQCMCamShow: () => void
   slideMarkerSetAnswerState: () => void
   nextQuestion: (arg0?: string) => void
   startDetection: (arg0?: string) => void
-  stopDetection: (arg0?: string) => void
+  stopDetection: (arg0?: string) => boolean
   showGoodAnswer: (arg0?: string) => void
   slideMarkersReset: (arg0?: string) => void
   statisticsDisplay: (arg0: Group[]) => void

@@ -26,7 +26,6 @@ header button {
 #students-list .student {
     width: 100%;
 }
-
 #selectCameraChoice {
     width: 150px;
 }
@@ -40,6 +39,21 @@ header button {
     display: inline-block;
 }
 
+.qcm-cache {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    background-color: rgba(246, 220, 200, 0.9);
+    backdrop-filter: blur(10px);
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 150;
+    cursor: pointer;
+}
 
 #students-list-commands button {
     margin-right: 0.3em;
@@ -134,7 +148,7 @@ header button {
 .statsbar {
     width: 100%;
     height: 7px;
-    background-color: #f2f2f2;
+    background-color: transparent;
     position: absolute;
 }
 .percentbar {
@@ -473,11 +487,11 @@ header button {
 .height80 {
     height: 120px;
 }
- #participant-container .student > div, #participant-container0 .student > div {
+ #participant-container .student > div, #participant-container0 .student > div, #presents-container .student > div, #absents-container .student > div {
     display: inline-block;
     vertical-align: middle;
  }
- #participant-container .student .markerid, #participant-container0 .student .markerid {
+ #participant-container .student .markerid, #participant-container0 .student .markerid, #presents-container .student .markerid, #absents-container .student .markerid {
     margin-right: 5%;
     border: 1px solid gray;
     text-align: center;
@@ -522,13 +536,26 @@ header button {
     background-color: rgb(5, 192, 5);
     color: aliceblue;
  }
- #participant-container .student .studentname, #participant-container0 .student .studentname {
+ #participant-container .student .studentname, #participant-container0 .student .studentname, #presents-container .student .studentname, #absents-container .student .studentname {
     width: 80%;
     overflow: hidden;
     white-space: nowrap;
     text-overflow: ellipsis;
     height: 1.5em;
  }
+ #presents-container, #absents-container {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: center;
+    padding: 0.5em;
+}
+
+#presents-container .student, #absents-container .student {
+    width: 30%;
+    margin: 0.5em;
+}
+
  .heightFlexBasis1 {
     flex-basis: calc(100vh - 200px)
  }

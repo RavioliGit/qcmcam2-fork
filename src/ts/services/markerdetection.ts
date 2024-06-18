@@ -18,6 +18,9 @@ const detection = {
   stop () {
     videoReady = false
   },
+  isStarted () {
+    return videoReady
+  },
   detectAnswers (markers: any[]) {
     const answers: Record<number, string> = {}
     for (let i = 0; i < markers.length; i++) {

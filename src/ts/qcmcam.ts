@@ -134,20 +134,34 @@ for (const $close of Array.from(closeModalElements)) {
 function launchCommand (command: string): void {
   let zero = ''
   if (command.indexOf('0') > 0) zero = '0'
-  if (command.indexOf('playPause') > 0) {
-    display.startDetection(zero)
+  if (command.indexOf('hide') > 0) {
+    display.slideAddCache(zero)
   } else if (command.indexOf('next') > 0) {
     display.nextQuestion(zero)
   } else if (command.indexOf('goodAnswer') > 0) {
     display.showGoodAnswer(zero)
   } else if (command.indexOf('stop') > 0) {
-    display.stopDetection(zero)
+    document.querySelectorAll('btn-')
+    if (display.stopDetection(zero)) {
+      if (zero === '') {
+        document.querySelectorAll('#qcm-commands .ri-stop-large-line, #qcm-commands1 .ri-stop-large-line').forEach(el => { el.classList.remove('ri-stop-large-line'); el.classList.add('ri-play-large-line') })
+      } else {
+        document.querySelectorAll('#qcm-commands0 .ri-stop-large-line').forEach(el => { el.classList.remove('ri-stop-large-line'); el.classList.add('ri-play-large-line') })
+      }
+    } else {
+      if (zero === '') {
+        document.querySelectorAll('#qcm-commands .ri-play-large-line, #qcm-commands1 .ri-play-large-line').forEach(el => { el.classList.remove('ri-play-large-line'); el.classList.add('ri-stop-large-line') })
+      } else {
+        document.querySelectorAll('#qcm-commands0 .ri-play-large-line').forEach(el => { el.classList.remove('ri-play-large-line'); el.classList.add('ri-stop-large-line') })
+      }
+    }
   } else if (command.indexOf('stats') > 0) {
     display.displayStatsOfAnswers(zero)
   }
 }
 utils.DOM.addAction('btn-refresh-camera', 'click', () => { display.refreshCamerasList() })
 utils.DOM.addAction('btn-start-qcm', 'click', () => { display.startQCM(groups) })
+utils.DOM.addAction('btn-start-qcm-after-callroll', 'click', () => { utils.DOM.removeClass('qm-callroll', 'is-active'); display.startQCM(groups, true) })
 
 utils.DOM.addAction('btn-tab-form', 'click', () => { display.showQuestionTab('form') })
 utils.DOM.addAction('btn-tab-markdown', 'click', () => { display.showQuestionTab('markdown') })
@@ -162,7 +176,6 @@ utils.DOM.addAction('btn-showGoodAnswers', 'click', () => { display.showGoodAnsw
 
 utils.DOM.addAction('changeopinionyes', 'click', () => { display.changeOpinion('yes') })
 utils.DOM.addAction('changeopinionno', 'click', () => { display.changeOpinion('no') })
-
 
 function openGroupsFile (event: Event): void {
   // le fichier est un txt avec lignes au format Numero\tNom[\tclasse] ou Nom seul

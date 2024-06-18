@@ -718,7 +718,7 @@
     </div>
     <article id="commands-container" class="box has-text-centered">
       <span id="qcm-commands">
-      <button class="button" id="btn-slide-playPause" title="show/play/pause"><i class="ri-play-large-line"></i></button> <button class="has-text-weight-bold button qcm-numero" id="qcm-numero"> 1 / 5 </button> <button class="button"
+      <button class="button" id="btn-slide-hide" title="Cacher la question"><i class="ri-prohibited-2-line"></i></button> <button class="has-text-weight-bold button qcm-numero" id="qcm-numero"> 1 / 5 </button> <button class="button"
       id="btn-slide-next"><i class="ri-skip-right-line"></i></button> <button class="button" id="btn-slide-goodAnswer"><i class="ri-question-mark"></i></button>
       <button class="button" id="btn-slide-stats"><i class="ri-bar-chart-2-line"></i></button>
         <button class="button" id="btn-slide-stop"><i class="ri-stop-large-line"></i></button></span>
@@ -727,13 +727,13 @@
       <img title="logo QCMCam" src="images/QCMCam-logo.png" alt="logo qcmcam" class="is-pulled-left">
       <canvas id="cameraCopy"></canvas>
     </article>
-    <div id="qcm-commands0"><button class="button" id="btn-slide-playPause0" title="show/play/pause"><i class="ri-play-large-line"></i></button> <button class="has-text-weight-bold button" id="qcm-numero0"> 1 / 5 </button> <button class="button"
+    <div id="qcm-commands0"><button class="button" id="btn-slide-hide0" title="Cacher la question"><i class="ri-prohibited-2-line"></i></button> <button class="has-text-weight-bold button" id="qcm-numero0"> 1 / 5 </button> <button class="button"
       id="btn-slide-next0"><i class="ri-skip-right-line"></i></button> <button class="button" id="btn-slide-goodAnswer0"><i class="ri-question-mark"></i></button>
       <button class="button" id="btn-slide-stats0"><i class="ri-bar-chart-2-line"></i></button>
       <button class="button" id="btn-slide-stop0"><i class="ri-stop-large-line"></i></button></div>
     <div id="qcm-container0" class="box qcm-container">
     </div>
-    <div id="qcm-commands1"><button class="button" id="btn-slide-playPause1" title="show/play/pause"><i class="ri-play-large-line"></i></button> <button class="has-text-weight-bold button qcm-numero" id="qcm-numero1"> 1 / 5 </button> <button class="button"
+    <div id="qcm-commands1"><button class="button" id="btn-slide-hide1" title="Cacher la question"><i class="ri-prohibited-2-line"></i></button> <button class="has-text-weight-bold button qcm-numero" id="qcm-numero1"> 1 / 5 </button> <button class="button"
       id="btn-slide-next1"><i class="ri-skip-right-line"></i></button> <button class="button" id="btn-slide-goodAnswer1"><i class="ri-question-mark"></i></button>
       <button class="button" id="btn-slide-stats"><i class="ri-bar-chart-2-line"></i></button>
       <button class="button" id="btn-slide-stop1"><i class="ri-stop-large-line"></i></button></div>
@@ -780,8 +780,10 @@
               &nbsp;<input type="radio" class="is-checkradio is-info" value="slider" name="qcm-start"
                 id="qcm-start-choice0" checked="checked">
               <label for="qcm-start-choice0">au démarrage</label><br>
-              <input type="radio" class="is-checkradio is-info" value="blank" name="qcm-start" id="qcm-start-choice1">
-              <label for="qcm-start-choice1">avec une diapo vierge</label>
+              <input type="radio" class="is-checkradio is-info" value="hidden" name="qcm-start" id="qcm-start-choice1">
+              <label for="qcm-start-choice1">diapo caché</label><br>
+              <input type="radio" class="is-checkradio is-info" name="qcm-start" id="qcm-start-choice2" value="appel">
+              <label for="qcm-start-choice2">par l'appel</label>
             </div>
           </div>
           <div class="column">
@@ -832,6 +834,26 @@
       </section>
       <footer class="modal-card-foot is-justify-content-center">
         <button class="button is-light is-large" id="btn-start-qcm">
+          <img src="images/play-circle-line.svg" alt="Play button">
+        </button>
+      </footer>
+    </div>
+  </div>
+  <div class="modal" id="qm-callroll">
+    <div class="modal-background"></div>
+    <div class="modal-card">
+      <header class="modal-card-head">
+        <p class="modal-card-title">Appel</p>
+        <button class="delete closebutton" aria-label="close" data-modal="qm-callroll"></button>
+      </header>
+      <section class="modal-card-body">
+        <label class="is-small">Présents</label>
+        <div class="columns" id="presents-container"></div>
+        <label class="is-small">Absents</label>
+        <div class="columns" id="absents-container"></div>
+      </section>
+      <footer class="modal-card-foot is-justify-content-center">
+        <button class="button is-light is-large" id="btn-start-qcm-after-callroll">
           <img src="images/play-circle-line.svg" alt="Play button">
         </button>
       </footer>

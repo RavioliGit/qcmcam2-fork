@@ -4,12 +4,14 @@ export default class Student {
   private _firstname: string
   private _groups: string[]
   private _markerId: number
+  private _present: boolean
 
   constructor (name: string, firstname: string, groups: string[], markerId: number) {
     this._name = name
     this._firstname = firstname
     this._groups = groups
     this._markerId = markerId > 0 ? markerId : 0
+    this._present = false
   }
 
   addToGroup (group: string): boolean {
@@ -65,5 +67,13 @@ export default class Student {
 
   set markerId (id) {
     this._markerId = id
+  }
+
+  get present (): boolean {
+    return this._present
+  }
+
+  set present (present) {
+    this._present = present
   }
 }

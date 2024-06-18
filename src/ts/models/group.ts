@@ -67,6 +67,14 @@ export default class Group {
     return freeMarkers.sort((a, b) => a - b)
   }
 
+  getPresents (mks: Record<number, string>): void {
+    for (const student of this._students) {
+      if (mks[student.markerId] !== undefined) {
+        student.present = true
+      }
+    }
+  }
+
   static import (textContent: string, groups: Group[]): [Group[], true] | [ string, false] {
     if (textContent === '') return [ '', false ]
     try {
