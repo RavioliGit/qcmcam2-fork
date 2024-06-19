@@ -11,7 +11,7 @@ export default class Student {
     this._firstname = firstname
     this._groups = groups
     this._markerId = markerId > 0 ? markerId : 0
-    this._present = false
+    this._present = true
   }
 
   addToGroup (group: string): boolean {

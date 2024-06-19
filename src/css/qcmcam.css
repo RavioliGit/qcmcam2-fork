@@ -23,7 +23,7 @@ header button {
 .pointer {
     cursor: pointer;
 }
-#students-list .student {
+#students-list .student, #absents-list .student, #absents-list0 .student {
     width: 100%;
 }
 #selectCameraChoice {
@@ -81,6 +81,19 @@ header button {
 .editable {
     color:darkblue;
     border: 1px solid cornflowerblue;
+}
+
+.colored .question:not(.showCorrectAnswers) .answer:nth-of-type(1), .colored .question.showCorrectAnswers .answer:not(.is-correct):nth-of-type(1) {
+    background-color: rgb(168, 249, 249);
+}
+.colored .question:not(.showCorrectAnswers) .answer:nth-of-type(2), .colored .question.showCorrectAnswers .answer:not(.is-correct):nth-of-type(2) {
+    background-color: rgb(249, 183, 216);
+}
+.colored .question:not(.showCorrectAnswers) .answer:nth-of-type(3), .colored .question.showCorrectAnswers .answer:not(.is-correct):nth-of-type(3) {
+    background-color: rgb(197, 188, 248);
+}
+.colored .question:not(.showCorrectAnswers) .answer:nth-of-type(4), .colored .question.showCorrectAnswers .answer:not(.is-correct):nth-of-type(4){
+    background-color: rgb(248, 245, 150);
 }
 
 .showCorrectAnswers .is-correct {
@@ -367,18 +380,6 @@ header button {
     font-size: 1em;
 }
 
-.question.colored .answer:nth-of-type(1){
-    background-color: rgb(168, 249, 249);
-}
-.question.colored .answer:nth-of-type(2){
-    background-color: rgb(249, 183, 216);
-}
-.question.colored .answer:nth-of-type(3){
-    background-color: rgb(197, 188, 248);
-}
-.question.colored .answer:nth-of-type(4){
-    background-color: rgb(248, 245, 150);
-}
 #QCMCamShow {
     position: absolute;
     top: 0;

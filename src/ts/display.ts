@@ -1079,6 +1079,18 @@ const display: Display = {
     container.appendChild(questionContainer)
     return container
   },
+  switchIsQCMColored (toColor) {
+    if (currentQcm === undefined) return
+    if (toColor) {
+      document.querySelectorAll('#questions-list').forEach(element => { element.classList.add('colored') })
+      currentQcm.coloredAnswers = true
+      currentQcm.save()
+    } else {
+      document.querySelectorAll('#questions-list').forEach(element => { element.classList.remove('colored') })
+      currentQcm.coloredAnswers = false
+      currentQcm.save()
+    }
+  },
   // eslint-disable-next-line @typescript-eslint/no-misused-promises
   async statisticsDisplay (groups: Group[]) {
     // Affiche les statistiques enregistrées pour le qcm en cours.
@@ -1571,10 +1583,11 @@ const display: Display = {
           if (howTostart === 'hidden') addCache = true
           currentQcm = qcm
           currentQuestionIndex = 1
+          const isColored = qcm.coloredAnswers
           qcm.loadQuestions().then(
             questions => {
               currentQuestions = questions
-              this.slidePopulate(questions, '', addCache)
+              this.slidePopulate(questions, '', addCache, isColored)
               // démarrer la détection ne peut commencer avant
               if (dectectionWithCamera) this.startDetection()
               const numero = document.querySelectorAll('.qcm-numero')
@@ -1598,12 +1611,13 @@ const display: Display = {
         getqcm.then(qcm => {
           currentQcm2 = qcm
           currentQuestionIndex2 = 1
+          const isColored = qcm.coloredAnswers
           let addCache = false
           if (howTostart === 'hidden') addCache = true
           qcm.loadQuestions().then(
             questions => {
               currentQuestions2 = questions
-              this.slidePopulate(questions, '0', addCache)
+              this.slidePopulate(questions, '0', addCache, isColored)
               const numero = document.querySelectorAll('#qcm-numero0')
               numero.forEach(el => {
                 el.innerHTML = String(1) + ' / ' + String(questions.length)
@@ -1651,6 +1665,7 @@ const display: Display = {
     if ($container !== null) {
       $container.innerHTML = ''
       for (const student of group.students) {
+        student.present = false
         const $containerstudent = utils.DOM.create('article', { class: 'student', id: 'student' + String(student.markerId) })
         $containerstudent.dataset.markerId = String(student.markerId)
         const $number = utils.DOM.create('div', { text: String(student.markerId), class: 'markerid' })
@@ -1688,10 +1703,15 @@ const display: Display = {
       }
     }
   },
-  slidePopulate (questions: Question[], second = '', addCache = false) {
+  slidePopulate (questions: Question[], second = '', addCache = false, isColored = false) {
     const qcmContainer = utils.DOM.getById('qcm-container' + second)
     if (qcmContainer !== null) {
       qcmContainer.innerHTML = ''
+      if (isColored) {
+        qcmContainer.classList.add('colored')
+      } else {
+        qcmContainer.classList.remove('colored')
+      }
     }
     if (addCache) {
       this.slideAddCache(second)
@@ -1733,9 +1753,10 @@ const display: Display = {
     qcmContainer?.appendChild(divCache)
   },
   slideGroupPopulate (group: Group, second = '') {
-    const groupContainer = utils.DOM.getById('participant-list' + second)
-    if (groupContainer !== null) {
-      groupContainer.innerHTML = ''
+    const $groupContainer = utils.DOM.getById('participant-list' + second)
+    const $absentContainer = utils.DOM.create('div', { id: 'absents-list' + second })
+    if ($groupContainer !== null) {
+      $groupContainer.innerHTML = ''
       currentGroup = group
       for (const [ index, student ] of group.students.entries()) {
         const studentContainer = utils.DOM.create('article', { id: 'studentContainer' + String(index), class: 'student' })
@@ -1743,7 +1764,16 @@ const display: Display = {
         const studentName = utils.DOM.create('div', { class: 'studentname', text: (student.firstname + ' ' + student.name).trim() })
         studentContainer.appendChild(studentMarker)
         studentContainer.appendChild(studentName)
-        groupContainer.appendChild(studentContainer)
+        if (student.present) {
+          $groupContainer.appendChild(studentContainer)
+        } else {
+          $absentContainer.appendChild(studentContainer)
+        }
+      }
+      if ($absentContainer.children.length > 0) {
+        const $header = utils.DOM.create('h3', { text: 'Absents' })
+        $absentContainer.prepend($header)
+        $groupContainer.appendChild($absentContainer)
       }
     }
   },
@@ -1842,7 +1872,7 @@ const display: Display = {
       qcmIndex = currentQuestionIndex2 - 1
       current = currentQcm2
     }
-    if (current !== undefined && qcmIndex > 0) {
+    if (current !== undefined && qcmIndex >= 0) {
       const slide = document.querySelector('#qcm-container' + second + ' #questionContainer' + String(qcmIndex))
       if (slide !== null) {
         slide.classList.toggle('showCorrectAnswers')
@@ -2071,10 +2101,11 @@ interface Display {
   QCMQuestionsList: (arg0: string, arg1: Qcm, arg2: QcmList, arg3: number) => void
   emptyQCMQuestionsList: () => void
   QCMDelete: (arg0: QcmList) => void
+  switchIsQCMColored: (arg0: boolean) => void
   resetGroupStudentsList: () => void
   cameraInterface: (arg0: { firstSlide: string, numberOfQuestions: number, camera: string, mode: string }) => void
   slideAddCache: (arg0: string) => void
-  slidePopulate: (arg0: Question[], arg1?: string, arg2?: boolean) => void
+  slidePopulate: (arg0: Question[], arg1?: string, arg2?: boolean, arg3?: boolean) => void
   createQcmCard: (arg0: QcmList, arg1: number, arg2: Question) => any
   setQuestionFontSize: () => void
   setQCMQuestionFontSize: () => void

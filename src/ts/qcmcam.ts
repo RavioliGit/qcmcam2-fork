@@ -89,8 +89,7 @@ if (switchShowCorrectAnswers !== null) {
 const switchIsQCMColored = utils.DOM.getById('switchIsQCMColored') as HTMLInputElement
 if (switchIsQCMColored !== null) {
   switchIsQCMColored.onclick = () => {
-    if (switchIsQCMColored.checked) document.querySelectorAll('.question').forEach(element => { element.classList.add('colored') })
-    else document.querySelectorAll('.question').forEach(element => { element.classList.remove('colored') })
+    display.switchIsQCMColored(switchIsQCMColored.checked)
   }
 }
 utils.DOM.addAction('btn-add-qcm', 'click', () => { const qcm = new Qcm('Titre', 'qcmcam2'); const question = qcm.createQuestion('<h3>Question 1</h3>'); question.addAnwser(''); question.addAnwser(''); question.save(); qcms.list.push([ qcm.id, qcm.name, qcm.questionsList[0] ]); display.QCMQuestionsList(qcm.name, qcm, qcms, qcms.list.length - 1) })
