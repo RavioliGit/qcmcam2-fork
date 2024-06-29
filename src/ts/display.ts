@@ -944,8 +944,10 @@ const display: Display = {
     }
     questionCommands.appendChild(div)
     const questionHeader = utils.DOM.create('header', { class: 'question-content ' + question.type })
-    questionHeader.innerHTML = question.content
-    InlineEditor.create(questionHeader).then(
+    const $divHeader = utils.DOM.create('div')
+    questionHeader.appendChild($divHeader)
+    $divHeader.innerHTML = question.content
+    InlineEditor.create($divHeader).then(
       editor => {
         this.inlineEditors.push(editor)
         editor.editing.view.document.on('blur', () => {
@@ -967,9 +969,7 @@ const display: Display = {
         const list = [...Array.from(answersContainer.children)]
         const indexOfAnswer = list.indexOf(answerContent) / 3
         question.removeAnswer(indexOfAnswer)
-        answersContainer.removeChild(answerDestroy)
         answersContainer.removeChild(answerContent)
-        answersContainer.removeChild(answerIsGood)
         answersList.splice(indexOfAnswer, 1)
         question.save()
         if (list.length === 12) {
@@ -979,7 +979,9 @@ const display: Display = {
       const newAnswer = question.addAnwser('')
       answersList.push(newAnswer)
       const answerContent = utils.DOM.create('li', { class: 'answer ' + question.type })
-      answerContent.innerHTML = newAnswer.content
+      const $divAnswerContent = utils.DOM.create('div')
+      answerContent.appendChild($divAnswerContent)
+      $divAnswerContent.innerHTML = newAnswer.content
       const answerIsGood = utils.DOM.create('div', { class: 'absolute-left is-clickable answer-is-good' })
       answerIsGood.innerHTML = '<i class="ri-checkbox-line"></i>'
       answerIsGood.onclick = () => {
@@ -996,7 +998,7 @@ const display: Display = {
         else answerContent.classList.remove('is-correct')
         question.save()
       }
-      InlineEditor.create(answerContent).then(
+      InlineEditor.create($divAnswerContent).then(
         editor => {
           this.inlineEditors.push(editor)
           editor.editing.view.document.on('blur', () => {
@@ -1008,8 +1010,8 @@ const display: Display = {
         })
         .catch((error: any) => { console.error('Problème initialisation éditeur.', error) })
       answersContainer.appendChild(answerContent)
-      answersContainer.appendChild(answerIsGood)
-      answersContainer.appendChild(answerDestroy)
+      answerContent.appendChild(answerIsGood)
+      answerContent.appendChild(answerDestroy)
       if (answersList.length < 4) {
         addAnswerButton.classList.remove('is-hidden')
       } else {
@@ -1023,16 +1025,16 @@ const display: Display = {
     // if (question.shuffleMode) utils.array.shuffle(answersList)
     for (const answer of answersList) {
       const answerContent = utils.DOM.create('li', { class: 'answer ' + question.type })
-      answerContent.innerHTML = answer.content
+      const $divAnswerContent = utils.DOM.create('div')
+      answerContent.appendChild($divAnswerContent)
+      $divAnswerContent.innerHTML = answer.content
       const answerDestroy = utils.DOM.create('div', { class: 'absolute-left is-clickable answer-destroy' })
       answerDestroy.innerHTML = '<i class="ri-delete-bin-6-line"></i>'
       answerDestroy.onclick = () => {
         const list = [...Array.from(answersContainer.children)]
         const indexOfAnswer = list.indexOf(answerContent) / 3
         question.removeAnswer(indexOfAnswer)
-        answersContainer.removeChild(answerDestroy)
         answersContainer.removeChild(answerContent)
-        answersContainer.removeChild(answerIsGood)
         answersList.splice(indexOfAnswer, 1)
         question.save()
         if (list.length === 12) {
@@ -1056,7 +1058,7 @@ const display: Display = {
         question.save()
       }
       if (answer.isCorrect) { answerContent.classList.add('is-correct') }
-      InlineEditor.create(answerContent).then(
+      InlineEditor.create($divAnswerContent).then(
         editor => {
           this.inlineEditors.push(editor)
           editor.editing.view.document.on('blur', () => {
@@ -1069,8 +1071,8 @@ const display: Display = {
         })
         .catch((error: any) => { console.error('Problème initialisation éditeur.', error) })
       answersContainer.appendChild(answerContent)
-      answersContainer.appendChild(answerIsGood)
-      answersContainer.appendChild(answerDestroy)
+      answerContent.appendChild(answerIsGood)
+      answerContent.appendChild(answerDestroy)
     }
     questionContainer.appendChild(questionHeader)
     questionContainer.appendChild(answersContainer)
@@ -1723,7 +1725,9 @@ const display: Display = {
       if (!isNaN(question.textSize)) questionContainer.style.fontSize = String(question.textSize) + 'em'
       if (question.displayMode !== 'classic') questionContainer.classList.add(question.displayMode)
       const questionHeader = utils.DOM.create('header', { class: 'question-content ' + question.type })
-      questionHeader.innerHTML = question.content
+      const $divHeader = utils.DOM.create('div')
+      $divHeader.innerHTML = question.content
+      questionHeader.appendChild($divHeader)
       const answersContainer = utils.DOM.create('ol', { class: 'answers ' + question.type }) as HTMLOListElement
       const answersList = [...question.answers]
       if (question.shuffleMode) utils.array.shuffle(answersList)
@@ -1989,13 +1993,17 @@ const display: Display = {
       if (!isNaN(question.textSize)) divQuestion.style.fontSize = String(question.textSize) + 'em'
       if (question.displayMode !== 'classic') divQuestion.classList.add(question.displayMode)
       const questionHeader = utils.DOM.create('header', { class: 'question-content ' + question.type })
-      questionHeader.innerHTML = question.content
+      const $divHeader = utils.DOM.create('div')
+      $divHeader.innerHTML = question.content
+      questionHeader.appendChild($divHeader)
       const answersContainer = utils.DOM.create('ol', { class: 'answers ' + question.type }) as HTMLOListElement
       const answersList = [...question.answers]
       if (question.shuffleMode) utils.array.shuffle(answersList)
       for (const answer of answersList) {
         const answerContent = utils.DOM.create('li', { class: 'answer ' + question.type })
-        answerContent.innerHTML = answer.content
+        const $divAnswer = utils.DOM.create('div')
+        $divAnswer.innerHTML = answer.content
+        answerContent.appendChild($divAnswer)
         if (answer.isCorrect) { answerContent.classList.add('is-correct') }
         answersContainer.appendChild(answerContent)
       }

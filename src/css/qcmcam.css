@@ -106,19 +106,22 @@ header button {
 
 .absolute-left {
     position: absolute;
-    left: 0;
+    left: -1em;
     z-index: 10;
 }
 .answer-destroy {
     color: rgb(167, 167, 167);
-    transform: translateY(-100%);
+    transform: translateY(-70%);
 }
 .answer-is-good {
     color: rgb(167, 167, 167);
-    left: 3.5%;
-    transform: translateY(-100%);
+    transform: translateY(-130%);
 }
-#questions-list .is-correct + .answer-is-good {
+.imageAbove .absolute-left, .imagesInAnswers .absolute-left {
+    left: 0;
+}
+
+#questions-list .is-correct .answer-is-good {
     color: rgb(5, 192, 5);
 }
 #questions-list.showCorrectAnswers .is-correct {
@@ -133,6 +136,11 @@ header button {
 }
 .answers > li {
     list-style-type: none;
+    position: relative;
+}
+.answer > div:first-of-type {
+    display: inline-block;
+    vertical-align: middle;
     position: relative;
 }
 .answers > li::before {
@@ -298,6 +306,31 @@ header button {
     margin-top: 0.5em;
 }
 
+.question.imageAbove, .question.imagesInAnswers {
+    display: flex;
+    flex-direction: column;
+}
+.question.imageAside {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+}
+.question.imagesInAnswers .answers {
+    flex-grow: 1;
+}
+.question.imagesInAnswers .answers .answer {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.question.imageAbove header, .question.imageAside header {
+    flex-grow: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
 .question.imageAbove .answers, .question.imagesInAnswers .answers {
     display: grid;
     grid-template-columns: 45% 45%;
@@ -316,26 +349,12 @@ header button {
     position: relative;
 }
 
-.question.imagesInAnswers .answer imageAbove {
+.question.imagesInAnswers .answer {
     width: 100%;
     height: auto;
 }
 
-.question.imageAbove .answer::before {
-    display: flex;
-    align-items: center;
-    padding: 0 0.5em 0.1em;
-    font-size: 0.8em;
-    background-color: grey;
-    color: white;
-    content: counter(li, upper-alpha);
-    position: absolute;
-    left: -8%;
-    top: -10%;
-    border-radius: 1em;
-}
-
-.question.imagesInAnswers .answer::before {
+.question.imagesInAnswers .answer::before, .question.imageAbove .answer::before {
     display: flex;
     height: 100%;
     align-items: center;
@@ -347,6 +366,7 @@ header button {
     position: absolute;
     left: -10%;
     top: 0;
+    border-radius: 0.5em 0 0 0.5em;
 }
 
 .showCorrectAnswers .question.imageAbove .answer.is-correct::before,
@@ -363,11 +383,6 @@ header button {
 
 .answer.ck.ck-editor__editable_inline {
     overflow: visible;
-}
-
-.question.imageAside {
-    display: flex;
-    flex-direction: row;
 }
 
 #qcms-list section > article {
