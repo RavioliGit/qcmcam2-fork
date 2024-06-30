@@ -625,7 +625,7 @@ const display: Display = {
             container.appendChild(this.displayQuestionEditor(question, index, qcm, qcms, name))
           }
           dom.appendChild(container)
-          const divImageInCenter = utils.DOM.create('div', { class: 'has-text-centered pointer' })
+          const divImageInCenter = utils.DOM.create('div', { class: 'has-text-centered pointer btn-add-answer' })
           const imagePlus = utils.DOM.createImage({ src: './images/plus-circle-1427-svgrepo-com.svg', title: 'Ajouter une question' })
           divImageInCenter.appendChild(imagePlus)
           divImageInCenter.onclick = () => {
@@ -661,7 +661,7 @@ const display: Display = {
         container.appendChild(this.displayQuestionEditor(question, index, qcm, qcms, name))
       }
       dom.appendChild(container)
-      const divImageInCenter = utils.DOM.create('div', { class: 'has-text-centered pointer' })
+      const divImageInCenter = utils.DOM.create('div', { class: 'has-text-centered pointer btn-add-answer' })
       const imagePlus = utils.DOM.createImage({ src: './images/plus-circle-1427-svgrepo-com.svg', title: 'Ajouter une question' })
       divImageInCenter.appendChild(imagePlus)
       divImageInCenter.onclick = () => {
@@ -688,6 +688,7 @@ const display: Display = {
     const questionNumero = utils.DOM.create('h2', { text: 'Question n°' + String(index + 1), class: 'title has-background-grey-light p-2' })
     container.appendChild(questionNumero)
     const buttonDelete = utils.DOM.createButton({ class: 'button ml-4', html: '<i class="ri-delete-bin-line"></i>' })
+    display.switchIsQCMColored(qcm.coloredAnswers)
     buttonDelete.onclick = () => {
       if (confirm('Supprimer la question ' + String(index + 1) + ' ?')) {
         qcm.removeQuestion(index)
@@ -734,7 +735,7 @@ const display: Display = {
     buttonDisplayClassic.onclick = () => {
       divDropDownActions.classList.toggle('is-active')
       question.displayMode = 'classic'
-      questionContainer.classList.remove('imageAbove', 'imageAside', 'imagesInAnswers')
+      questionContainer.classList.remove('imageAbove', 'imageAside', 'imagesInAnswers', 'answerWithoutContent')
       question.save()
     }
     divDropDownContent.appendChild(buttonDisplayClassic)
@@ -744,7 +745,7 @@ const display: Display = {
     buttonImage.onclick = () => {
       divDropDownActions.classList.toggle('is-active')
       question.displayMode = 'imageAbove'
-      questionContainer.classList.remove('imageAside', 'imagesInAnswers')
+      questionContainer.classList.remove('imageAside', 'imagesInAnswers', 'answerWithoutContent', 'classic')
       questionContainer.classList.add('imageAbove')
       question.save()
     }
@@ -755,7 +756,7 @@ const display: Display = {
     buttonImageAside.onclick = () => {
       divDropDownActions.classList.toggle('is-active')
       question.displayMode = 'imageAside'
-      questionContainer.classList.remove('imageAbove', 'imagesInAnswers')
+      questionContainer.classList.remove('imageAbove', 'imagesInAnswers', 'classic', 'answerWithoutContent')
       questionContainer.classList.add('imageAside')
       question.save()
     }
@@ -767,11 +768,23 @@ const display: Display = {
     buttonImagesInAnswers.onclick = () => {
       divDropDownActions.classList.toggle('is-active')
       question.displayMode = 'imagesInAnswers'
-      questionContainer.classList.remove('imageAbove', 'imageAside')
+      questionContainer.classList.remove('imageAbove', 'imageAside', 'answerWithoutContent', 'classic')
       questionContainer.classList.add('imagesInAnswers')
       question.save()
     }
     divDropDownContent.appendChild(buttonImagesInAnswers)
+    const buttonAnswerWithoutContent = utils.DOM.createAnchor({ class: 'dropdown-item' })
+    buttonAnswerWithoutContent.appendChild(utils.DOM.create('i', { class: 'ri-rectangle-line' }))
+    buttonAnswerWithoutContent.appendChild(document.createTextNode(' Réponses vides'))
+    buttonAnswerWithoutContent.onclick = () => {
+      divDropDownActions.classList.toggle('is-active')
+      question.displayMode = 'answerWithoutContent'
+      questionContainer.classList.remove('imageAbove', 'imageAside', 'imagesInAnswers', 'classic')
+      questionContainer.classList.add('answerWithoutContent')
+      question.save()
+    }
+    divDropDownContent.appendChild(buttonAnswerWithoutContent)
+    div.appendChild(divDropDownActions)
     /* shuffle mode */
     const shuffleModeQuestion = utils.DOM.createSwitchButton('shuffleModeQuestion' + String(index))
     if (question.shuffleMode) shuffleModeQuestion.checked = true
@@ -959,7 +972,7 @@ const display: Display = {
       }
     ).catch((error: any) => { console.error('Pb création éditeur', error) })
     const answersContainer = utils.DOM.create('ol', { class: 'answers ' + question.type + ' is-relative' }) as HTMLOListElement
-    const addAnswerButton = utils.DOM.create('div', { class: 'has-text-centered pointer is-hidden' })
+    const addAnswerButton = utils.DOM.create('div', { class: 'has-text-centered pointer is-hidden btn-add-answer' })
     const imagePlus = utils.DOM.createImage({ src: './images/plus-circle-1427-svgrepo-com.svg', title: 'Ajouter une réponse' })
     addAnswerButton.appendChild(imagePlus)
     addAnswerButton.onclick = () => {
@@ -967,12 +980,12 @@ const display: Display = {
       answerDestroy.innerHTML = '<i class="ri-delete-bin-6-line"></i>'
       answerDestroy.onclick = () => {
         const list = [...Array.from(answersContainer.children)]
-        const indexOfAnswer = list.indexOf(answerContent) / 3
+        const indexOfAnswer = list.indexOf(answerContent)
         question.removeAnswer(indexOfAnswer)
         answersContainer.removeChild(answerContent)
         answersList.splice(indexOfAnswer, 1)
         question.save()
-        if (list.length === 12) {
+        if (list.length === 4) {
           addAnswerButton.classList.remove('is-hidden')
         }
       }
@@ -1723,7 +1736,7 @@ const display: Display = {
       if (index === 0) defaultClass = 'question slidein'
       const questionContainer = utils.DOM.create('div', { id: 'questionContainer' + String(index), class: defaultClass })
       if (!isNaN(question.textSize)) questionContainer.style.fontSize = String(question.textSize) + 'em'
-      if (question.displayMode !== 'classic') questionContainer.classList.add(question.displayMode)
+      questionContainer.classList.add(question.displayMode)
       const questionHeader = utils.DOM.create('header', { class: 'question-content ' + question.type })
       const $divHeader = utils.DOM.create('div')
       $divHeader.innerHTML = question.content
@@ -1733,7 +1746,8 @@ const display: Display = {
       if (question.shuffleMode) utils.array.shuffle(answersList)
       for (const answer of answersList) {
         const answerContent = utils.DOM.create('li', { class: 'answer ' + question.type })
-        answerContent.innerHTML = answer.content
+        if (answer.content === '') answerContent.innerHTML = '<p>&nbsp;</p>'
+        else answerContent.innerHTML = answer.content
         if (answer.isCorrect) { answerContent.classList.add('is-correct') }
         answersContainer.appendChild(answerContent)
       }

@@ -22522,7 +22522,7 @@ header button {
     color:darkblue;
     border: 1px solid cornflowerblue;
 }
-
+/* couleur de fond des questions */
 .colored .question:not(.showCorrectAnswers) .answer:nth-of-type(1), .colored .question.showCorrectAnswers .answer:not(.is-correct):nth-of-type(1) {
     background-color: rgb(168, 249, 249);
 }
@@ -22535,7 +22535,7 @@ header button {
 .colored .question:not(.showCorrectAnswers) .answer:nth-of-type(4), .colored .question.showCorrectAnswers .answer:not(.is-correct):nth-of-type(4){
     background-color: rgb(248, 245, 150);
 }
-
+/* couleur des bonnes reponses */
 .showCorrectAnswers .is-correct {
     background-color: greenyellow;
 }
@@ -22543,7 +22543,7 @@ header button {
     border-radius:1em;
     border:0.12em solid green;
 }
-
+/* boutons de suppression et coche bonne réponse */
 .absolute-left {
     position: absolute;
     left: -1em;
@@ -22560,17 +22560,22 @@ header button {
 .imageAbove .absolute-left, .imagesInAnswers .absolute-left {
     left: 0;
 }
-
 #questions-list .is-correct .answer-is-good {
     color: rgb(5, 192, 5);
 }
 #questions-list.showCorrectAnswers .is-correct {
     background-color: rgb(233, 253, 213);
 }
-#questions-list.showCorrectAnswers .is-correct::before{
+/*#questions-list.showCorrectAnswers .is-correct::before{
     border-radius:initial;
     border:initial;
+}*/
+.answer > div:not(.statsbar):first-of-type {
+    display: inline-block;
+    vertical-align: middle;
+    position: relative;
 }
+/* Numérotation */
 .answers {
     counter-reset: li;
 }
@@ -22578,19 +22583,33 @@ header button {
     list-style-type: none;
     position: relative;
 }
-.answer > div:first-of-type {
-    display: inline-block;
-    vertical-align: middle;
+.question {
     position: relative;
 }
-.answers > li::before {
-    /*display: inline-block;*/
+.question:not(.answerWithoutContent) .answers > li::before {
     counter-increment: li;
     content: counter(li, upper-alpha) ". ";
     padding: 0.1em;
     margin-right: .3em;
     font-weight: bold;
 }
+.answerWithoutContent .answers > li::before {
+    counter-increment: li;
+    content: counter(li, upper-alpha);
+    text-align: center;
+    border-radius: 1em;
+    border: 0;
+    font-weight: bold;
+    position: absolute;
+    width: 100%;
+    height: 100%;
+}
+.answerWithoutContent .answers > li {
+    border: 0.3em solid rgb(167, 167, 167);
+    border-radius: 1em;
+    width: 2em;
+}
+/* Désactivation du p engendré par ckeditor */
 .answers > li > p {
     all: unset;
 }
@@ -22611,6 +22630,7 @@ header button {
     height: 7px;
     background-color: transparent;
     position: absolute;
+    bottom: 0.1em;
 }
 .percentbar {
     background-color: #3e95cd;
@@ -22717,7 +22737,7 @@ header button {
         z-index: 1;
     }
 }
-
+/* disposition des éléments de question */
 .question header h4,
 .question header h3,
 .question header h2,
@@ -22742,11 +22762,18 @@ header button {
 .question .answers {
     padding-left: 5%;
 }
+
+.question .btn-add-answer {
+    position: absolute;
+    right: 0.5em;
+    bottom: 0.5em;
+}
+
 .question:not(.imageAbove) .answer {
     margin-top: 0.5em;
 }
 
-.question.imageAbove, .question.imagesInAnswers {
+.question.imageAbove, .question.imagesInAnswers, .question.classic, .question.answerWithoutContent {
     display: flex;
     flex-direction: column;
 }
@@ -22763,12 +22790,35 @@ header button {
     align-items: center;
     justify-content: center;
 }
+.question.answerWithoutContent .answers {
+    display: flex;
+    justify-content: space-around;
+}
 
-.question.imageAbove header, .question.imageAside header {
+.question.answerWithoutContent .answers .answer {
+    flex-grow: 1;
+    margin-left:1em;
+    margin-top: 1em;
+}
+
+.question.imageAbove header, .question.imageAside header, .question.classic header, .question.answerWithoutContent header {
     flex-grow: 1;
     display: flex;
     align-items: center;
     justify-content: center;
+}
+
+#qm-qcm-editor .question header > div {
+    border:rgb(167, 167, 167) 1px solid;
+}
+
+.question.classic ol {
+    flex-grow: 1;
+    display: flex;
+    flex-direction: column;
+}
+.question.classic ol li {
+    flex-grow: 1;
 }
 
 .question.imageAbove .answers, .question.imagesInAnswers .answers {
@@ -22809,10 +22859,9 @@ header button {
     border-radius: 0.5em 0 0 0.5em;
 }
 
-.showCorrectAnswers .question.imageAbove .answer.is-correct::before,
-.showCorrectAnswers .question.imagesInAnswers .answer.is-correct::before {
-    border-radius:0;
-    border:0.12em solid greenyellow;
+.showCorrectAnswers .question .answer.is-correct::before {
+    /*border-radius:0;
+    border:0.12em solid greenyellow;*/
     background-color: green;
     color: rgb(223, 255, 192);
 }

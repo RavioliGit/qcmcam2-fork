@@ -3,7 +3,7 @@ import Answer from './answer.js'
 
 // a question has a content and a max of 4 answers
 type questionType = 'text' | 'questionWithMedia' | 'answersWithMedia' | 'questionAndAnswersWithMedia'
-type displayModes = 'classic' | 'imageAbove' | 'imageAside' | 'imagesInAnswers'
+type displayModes = 'classic' | 'imageAbove' | 'imageAside' | 'imagesInAnswers' | 'answerWithoutContent'
 
 function uuidv4 (): string {
   return (String([1e7]) + String(-1e3) + String(-4e3) + String(-8e3) + String(-1e11)).replace(/[018]/g, c => (Number(c) ^ crypto.getRandomValues(new Uint8Array(1))[0] & 15 >> Number(c) / 4).toString(16)
