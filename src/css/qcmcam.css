@@ -23,7 +23,7 @@ header button {
 .pointer {
     cursor: pointer;
 }
-#students-list .student, #absents-list .student, #absents-list0 .student {
+#students-list .student {
     width: 100%;
 }
 #selectCameraChoice {
@@ -99,9 +99,9 @@ header button {
 .showCorrectAnswers .is-correct {
     background-color: greenyellow;
 }
-.showCorrectAnswers .is-correct::before{
+.showCorrectAnswers .is-correct::before {
     border-radius:1em;
-    border:0.12em solid green;
+    /*border:0.12em solid green;*/
 }
 /* boutons de suppression et coche bonne réponse */
 .absolute-left {
@@ -245,19 +245,14 @@ header button {
     opacity: 0;    
 }
 .qcm-container .question.slidein, .qcm-container .end.slidein  {
-    animation-duration: 1s;
-    animation-name: slidein;
+    animation: slidein 1s;
     margin-top: 0;
     z-index: 100;
     opacity: 1;
 }
 .qcm-container .question.slideout {
-    /*animation-duration: 1s;
-    animation-name: slideout;
-    margin-top: 100%;
-    z-index: 1;
-    opacity: 0;*/
-    display: none;
+    animation: slideout 1s;
+    /*display: none;*/
 }
 
 .qcm-container .fin {
@@ -267,31 +262,46 @@ header button {
     font-size: 3em;
 }
 
-#participant-container {
+#QCMCamShow:not(.double) #participant-container {
     height: calc(100vh - 1.5rem);
     overflow-y: scroll;
 }
+#QCMCamShow.double #participant-container0 {
+    margin-bottom: unset;
+}
 @keyframes slidein {
-    from {
+    0% {
         opacity: 0;
         margin-top: -100%;
         z-index: 1;
     }
 
-    to {
+    50% {
+        opacity: 0;
+        margin-top: -100%;
+        z-index: 1;
+    }
+
+    100% {
         opacity: 1;
         margin-top: 0;
         z-index: 100;
     }
 }
 @keyframes slideout {
-    from {
+    0% {
         opacity: 1;
         margin-top: 0;
         z-index: 100;
     }
 
-    to {
+    50% {
+        opacity: 0;
+        margin-top: +100%;
+        z-index: 1;
+    }
+    
+    100% {
         opacity: 0;
         margin-top: +100%;
         z-index: 1;
@@ -379,6 +389,8 @@ header button {
 }
 .question.classic ol li {
     flex-grow: 1;
+    display: flex;
+    align-items: center;
 }
 
 .question.imageAbove .answers, .question.imagesInAnswers .answers {
@@ -406,7 +418,6 @@ header button {
 
 .question.imagesInAnswers .answer::before, .question.imageAbove .answer::before {
     display: flex;
-    height: 100%;
     align-items: center;
     padding: 0 0.2em 0.2em;
     font-size: 1em;
@@ -415,19 +426,27 @@ header button {
     content: counter(li, upper-alpha);
     position: absolute;
     left: -10%;
-    top: 0;
     border-radius: 0.5em 0 0 0.5em;
 }
+.question.imageAbove .answer::before {
+    height: calc(100% + 00.2em);
+    top: -0.1em;
+}
+.question.imagesInAnswers .answer::before {
+    height: 100%;
+    top: 0;
+}
 
-.showCorrectAnswers .question .answer.is-correct::before {
-    /*border-radius:0;
-    border:0.12em solid greenyellow;*/
+.showCorrectAnswers .question .answer.is-correct::before, .question.showCorrectAnswers .answer.is-correct::before {
     background-color: green;
     color: rgb(223, 255, 192);
 }
+.answerWithoutContent.showCorrectAnswers .answers > li.is-correct {
+    border: 0.3em solid greenyellow;
+}
 
 .question.imageAbove:not(.colored) .answer {
-    border: 0.1em solid rgb(210, 210, 210);
+    border: 0.1em solid grey;
 }
 
 .answer.ck.ck-editor__editable_inline {
