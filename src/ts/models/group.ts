@@ -69,7 +69,7 @@ export default class Group {
 
   getPresents (mks: Record<number, string>): void {
     for (const student of this._students) {
-      if (mks[student.markerId] !== undefined) {
+      if (mks[student.markerId - 1] !== undefined) {
         student.present = true
       }
     }
