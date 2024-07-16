@@ -328,11 +328,17 @@ header button {
 .question header h4 {
     font-size: 1.025em;
 }
+.question header > div {
+    width: 100%;
+}
 
 .question .answers {
     padding-left: 5%;
 }
 
+.question .answer > div:first-child {
+    width: calc( 100% - 1em );
+}
 .question .btn-add-answer {
     position: absolute;
     right: 0.5em;

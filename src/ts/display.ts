@@ -12,7 +12,7 @@ import detection from './services/markerdetection.js'
 import Votes from './models/votes.js'
 import Chart from './libs/chartjs/Chart.js'
 import katex from './libs/katex/katex.mjs'
-import InlineEditor from './libs/ckeditor.js'
+import InlineEditor from './libs/ckeditor5/build/ckeditor.js'
 
 let currentQcm: Qcm | undefined
 let currentQcm2: Qcm | undefined
