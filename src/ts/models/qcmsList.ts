@@ -3,7 +3,7 @@ import storage from '../services/storage.js'
 import Question from './question.js'
 
 // [ qcm Id, qcm Name, qcm 1rst question Id ]
-type entry = [string, string, string]
+type entry = [string, string, string, number]
 
 export default class QcmList {
   private _list: entry[]
@@ -22,7 +22,7 @@ export default class QcmList {
     const qcm = Qcm.import(content, name)
     if (qcm !== undefined) {
       qcm.save()
-      this._list.push([ qcm.id, qcm.name, qcm.questionsList[0] ])
+      this._list.push([ qcm.id, qcm.name, qcm.questionsList[0], qcm.questionsList.length ])
       return qcm
     } else return undefined
   }
@@ -31,7 +31,6 @@ export default class QcmList {
     if (textContent === '') return false
     try {
       const json = JSON.parse(textContent)
-      console.log(json)
       if (json.uid === 'QCMCamQcms') {
         for (const entry of json.data._list) {
           // entrée déjà dans la liste
@@ -93,7 +92,7 @@ export default class QcmList {
   updateQcm (qcm: Qcm): void {
     for (const [ index, qcmEntry ] of this.list.entries()) {
       if (qcm.id === qcmEntry[0]) {
-        this.list[index] = [ qcm.id, qcm.name, qcm.questionsList[0] ]
+        this.list[index] = [ qcm.id, qcm.name, qcm.questionsList[0], qcm.questionsList.length ]
         this.save()
         break
       }

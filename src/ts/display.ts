@@ -4,7 +4,7 @@ import Student from './models/student.js'
 import Group from './models/group.js'
 import Qcm from './models/qcm.js'
 import type QcmList from './models/qcmsList.js'
-import type Question from './models/question.js'
+import Question from './models/question.js'
 // import type Answer from './models/answer.js'
 import storage from './services/storage.js'
 import camera from './services/camera.js'
@@ -25,6 +25,8 @@ let votes2: Votes
 let dectectionWithCamera = false
 let currentGroup: Group | undefined
 let currentGroup2: Group | undefined
+let questionToCopy = ''
+let questionToCut = { question: '', QCMfrom: '', index: 0 }
 const config = {
   changeOpinion: true,
   scanAutoStop: true,
@@ -606,6 +608,7 @@ const display: Display = {
                 qcm.save()
                 qcms.list[index][1] = text
                 qcms.save()
+                qcms.updateQcm(qcm)
               }
             })
           }
@@ -635,6 +638,7 @@ const display: Display = {
             newQuestion.addAnwser('')
             newQuestion.save()
             qcm.save()
+            qcms.updateQcm(qcm)
             container.appendChild(this.displayQuestionEditor(newQuestion, qcm.questionsList.length - 1, qcm, qcms, ''))
           }
           dom.appendChild(divImageInCenter)
@@ -687,21 +691,117 @@ const display: Display = {
     let timeOutTextSizer: undefined | number
     const questionNumero = utils.DOM.create('h2', { text: 'Question n°' + String(index + 1), class: 'title has-background-grey-light p-2' })
     container.appendChild(questionNumero)
-    const buttonDelete = utils.DOM.createButton({ class: 'button ml-4', html: '<i class="ri-delete-bin-line"></i>' })
+    const buttonDelete = utils.DOM.createButton({ class: 'button ml-4 is-pulled-right', html: '<i class="ri-delete-bin-line"></i>' })
     display.switchIsQCMColored(qcm.coloredAnswers)
     buttonDelete.onclick = () => {
       if (confirm('Supprimer la question ' + String(index + 1) + ' ?')) {
         qcm.removeQuestion(index)
         qcm.save()
-        if (index === 0 && qcmId !== undefined) {
-          qcms.list[qcmId][2] = qcm.questionsList[0]
-          qcms.save()
-        }
+        qcms.updateQcm(qcm)
         currentQuestions?.splice(index, 1)
         this.refreshQuestions(qcm, qcms, name)
       }
     }
     questionNumero.appendChild(buttonDelete)
+    const buttonCancel = utils.DOM.createButton({ class: 'button ml-4 is-pulled-right has-text-danger is-hidden paste-btn', html: '<i class="ri-file-close-line"></i>' })
+    buttonCancel.title = 'Annuler la copie de question'
+    buttonCancel.onclick = () => {
+      removeCopyCutClasses()
+      questionToCopy = ''
+      questionToCut = { question: '', QCMfrom: '', index: 0 }
+    }
+    questionNumero.appendChild(buttonCancel)
+    const buttonCopy = utils.DOM.createButton({ class: 'button ml-4 is-pulled-right copy-btn', html: '<i class="ri-file-copy-line"></i>' })
+    buttonCopy.title = 'Copier la question'
+    buttonCopy.onclick = () => {
+      utils.DOM.addClass('questions-list', 'copy-mode')
+      questionContainer.classList.add('copied')
+      questionToCopy = question.id
+    }
+    questionNumero.appendChild(buttonCopy)
+    const buttonCut = utils.DOM.createButton({ class: 'button ml-4 is-pulled-right copy-btn', html: '<i class="ri-scissors-line"></i>' })
+    buttonCut.title = 'Couper la question'
+    buttonCut.onclick = () => {
+      utils.DOM.addClass('questions-list', 'copy-mode')
+      questionContainer.classList.add('cutted')
+      questionToCut = { question: question.id, QCMfrom: qcm.id, index }
+    }
+    questionNumero.appendChild(buttonCut)
+    const buttonPasteBefore = utils.DOM.createButton({ class: 'button ml-4 is-pulled-right paste-btn is-hidden', html: '<i class="ri-file-upload-line"></i>' })
+    buttonPasteBefore.title = 'Coller la question avant'
+    buttonPasteBefore.onclick = async () => {
+      if (questionToCopy !== '') {
+        const newQuestionId = await Question.duplicate(questionToCopy)
+        if (newQuestionId !== '') {
+          qcm.questionsList.splice(index, 0, newQuestionId)
+          const newQuestion = await Question.load(newQuestionId)
+          if (newQuestion !== undefined) {
+            currentQuestions?.splice(index, 0, newQuestion)
+          }
+          qcm.save()
+          qcms.updateQcm(qcm)
+          this.refreshQuestions(qcm, qcms, name)
+        }
+      } else if (questionToCut.question !== '') {
+        // insertion
+        qcm.questionsList.splice(index, 0, questionToCut.question)
+        qcm.save()
+        const thisQuestion = await Question.load(questionToCut.question)
+        if (thisQuestion !== undefined) {
+          currentQuestions?.splice(index, 0, thisQuestion)
+        }
+        qcms.updateQcm(qcm)
+        // suppression de l'ancien QCM
+        const QCMfrom = await Qcm.load(questionToCut.QCMfrom)
+        QCMfrom.questionsList.splice(questionToCut.index, 1)
+        QCMfrom.save()
+        qcms.updateQcm(QCMfrom)
+        this.refreshQuestions(qcm, qcms, name)
+        questionToCut = { question: '', QCMfrom: '', index: 0 }
+        removeCopyCutClasses()
+      }
+    }
+    questionNumero.appendChild(buttonPasteBefore)
+    const buttonPasteAfter = utils.DOM.createButton({ class: 'button ml-4 is-pulled-right paste-btn is-hidden', html: '<i class="ri-file-download-line"></i>' })
+    buttonPasteAfter.title = 'Coller la question après'
+    buttonPasteAfter.onclick = async () => {
+      if (questionToCopy !== '') {
+        const newQuestionId = await Question.duplicate(questionToCopy)
+        if (newQuestionId !== '') {
+          qcm.questionsList.splice(index + 1, 0, newQuestionId)
+          qcm.save()
+          qcms.updateQcm(qcm)
+          const newQuestion = await Question.load(newQuestionId)
+          if (newQuestion !== undefined) {
+            currentQuestions?.splice(index + 1, 0, newQuestion)
+          }
+          this.refreshQuestions(qcm, qcms, name)
+        }
+      } else if (questionToCut.question !== '') {
+        // insertion
+        qcm.questionsList.splice(index + 1, 0, questionToCut.question)
+        qcm.save()
+        const thisQuestion = await Question.load(questionToCut.question)
+        if (thisQuestion !== undefined) {
+          currentQuestions?.splice(index + 1, 0, thisQuestion)
+        }
+        qcms.updateQcm(qcm)
+        // suppression de l'ancien QCM
+        const QCMfrom = await Qcm.load(questionToCut.QCMfrom)
+        QCMfrom.questionsList.splice(questionToCut.index, 1)
+        QCMfrom.save()
+        qcms.updateQcm(QCMfrom)
+        this.refreshQuestions(qcm, qcms, name)
+        questionToCut = { question: '', QCMfrom: '', index: 0 }
+        removeCopyCutClasses()
+      }
+    }
+    function removeCopyCutClasses (): void {
+      document.querySelector('#questions-list .copied')?.classList.remove('copied')
+      document.querySelector('#questions-list .cutted')?.classList.remove('cutted')
+      utils.DOM.removeClass('questions-list', 'copy-mode')
+    }
+    questionNumero.appendChild(buttonPasteAfter)
     const questionCommands = utils.DOM.create('div', { class: 'question-commands' })
     const questionContainer = utils.DOM.create('div', { class: 'question' + ' ' + question.displayMode, id: 'questionInList' + String(index) })
     if (!isNaN(question.textSize)) questionContainer.style.fontSize = String(question.textSize) + 'em'
@@ -732,8 +832,11 @@ const display: Display = {
     const iPrint = utils.DOM.create('i', { class: 'ri-list-check' })
     buttonDisplayClassic.appendChild(iPrint)
     buttonDisplayClassic.appendChild(document.createTextNode(' liste de texte'))
+    if (question.displayMode === 'classic') buttonDisplayClassic.classList.add('is-active')
     buttonDisplayClassic.onclick = () => {
       divDropDownActions.classList.toggle('is-active')
+      unactivDropDownActionsButtons()
+      buttonDisplayClassic.classList.add('is-active')
       question.displayMode = 'classic'
       questionContainer.classList.remove('imageAbove', 'imageAside', 'imagesInAnswers', 'answerWithoutContent')
       question.save()
@@ -742,8 +845,11 @@ const display: Display = {
     const buttonImage = utils.DOM.createAnchor({ class: 'dropdown-item' })
     buttonImage.appendChild(utils.DOM.create('i', { class: 'ri-image-line' }))
     buttonImage.appendChild(document.createTextNode(' Image au dessus'))
+    if (question.displayMode === 'imageAbove') buttonImage.classList.add('is-active')
     buttonImage.onclick = () => {
       divDropDownActions.classList.toggle('is-active')
+      unactivDropDownActionsButtons()
+      buttonImage.classList.add('is-active')
       question.displayMode = 'imageAbove'
       questionContainer.classList.remove('imageAside', 'imagesInAnswers', 'answerWithoutContent', 'classic')
       questionContainer.classList.add('imageAbove')
@@ -753,8 +859,11 @@ const display: Display = {
     const buttonImageAside = utils.DOM.createAnchor({ class: 'dropdown-item' })
     buttonImageAside.appendChild(utils.DOM.create('i', { class: 'ri-indent-decrease' }))
     buttonImageAside.appendChild(document.createTextNode(' Image à gauche'))
+    if (question.displayMode === 'imageAside') buttonImageAside.classList.add('is-active')
     buttonImageAside.onclick = () => {
       divDropDownActions.classList.toggle('is-active')
+      unactivDropDownActionsButtons()
+      buttonImageAside.classList.add('is-active')
       question.displayMode = 'imageAside'
       questionContainer.classList.remove('imageAbove', 'imagesInAnswers', 'classic', 'answerWithoutContent')
       questionContainer.classList.add('imageAside')
@@ -765,8 +874,11 @@ const display: Display = {
     const i2 = utils.DOM.create('i', { class: 'ri-gallery-line' })
     buttonImagesInAnswers.appendChild(i2)
     buttonImagesInAnswers.appendChild(document.createTextNode(' Images dans les réponses'))
+    if (question.displayMode === 'imagesInAnswers') buttonImagesInAnswers.classList.add('is-active')
     buttonImagesInAnswers.onclick = () => {
       divDropDownActions.classList.toggle('is-active')
+      unactivDropDownActionsButtons()
+      buttonImagesInAnswers.classList.add('is-active')
       question.displayMode = 'imagesInAnswers'
       questionContainer.classList.remove('imageAbove', 'imageAside', 'answerWithoutContent', 'classic')
       questionContainer.classList.add('imagesInAnswers')
@@ -776,12 +888,18 @@ const display: Display = {
     const buttonAnswerWithoutContent = utils.DOM.createAnchor({ class: 'dropdown-item' })
     buttonAnswerWithoutContent.appendChild(utils.DOM.create('i', { class: 'ri-rectangle-line' }))
     buttonAnswerWithoutContent.appendChild(document.createTextNode(' Réponses vides'))
+    if (question.displayMode === 'answerWithoutContent') buttonAnswerWithoutContent.classList.add('is-active')
     buttonAnswerWithoutContent.onclick = () => {
       divDropDownActions.classList.toggle('is-active')
+      unactivDropDownActionsButtons()
+      buttonAnswerWithoutContent.classList.add('is-active')
       question.displayMode = 'answerWithoutContent'
       questionContainer.classList.remove('imageAbove', 'imageAside', 'imagesInAnswers', 'classic')
       questionContainer.classList.add('answerWithoutContent')
       question.save()
+    }
+    function unactivDropDownActionsButtons (): void {
+      [ buttonAnswerWithoutContent, buttonDisplayClassic, buttonImage, buttonImageAside, buttonImagesInAnswers ].forEach(el => { el.classList.remove('is-active') })
     }
     divDropDownContent.appendChild(buttonAnswerWithoutContent)
     div.appendChild(divDropDownActions)
@@ -792,21 +910,6 @@ const display: Display = {
     shuffleModeQuestion.onclick = () => {
       question.shuffleMode = shuffleModeQuestion.checked
       question.save()
-      /* Mélange de l'affichage inutile.
-      answersContainer.innerHTML = ''
-      const answers = [...question.answers]
-      if (question.shuffleMode) utils.array.shuffle(answers)
-      for (const answer of answers) {
-        const answerContent = utils.DOM.create('li', { class: 'answer ' + question.type })
-        answerContent.innerHTML = answer.content
-        if (answer.isCorrect) answerContent.classList.add('is-correct')
-        answerContent.onchange = () => {
-          answer.content = answerContent.innerHTML
-          question.save()
-        }
-        answersContainer.appendChild(answerContent)
-      }
-      this.renderLatex('questions-list-container')*/
     }
     div.appendChild(shuffleModeQuestion)
     div.appendChild(utils.DOM.createSwitchLabelButton('shuffleModeQuestion' + String(index), 'Mélanger'))
@@ -1357,44 +1460,7 @@ const display: Display = {
     </div>`
     }
   },
-  QCMNameEdit () {
-    const editorQCMName = utils.DOM.getById('editor-qcm-name')
-    if (editorQCMName !== null) {
-      editorQCMName.contentEditable = 'true'
-      editorQCMName.classList.add('editable')
-      editorQCMName.dataset.lastName = editorQCMName.innerText
-      utils.DOM.addClass('btn-edit-qcm-name', 'is-hidden')
-      utils.DOM.removeClass('btn-validate-edit-qcm-name', 'is-hidden')
-      utils.DOM.removeClass('btn-cancel-edit-qcm-name', 'is-hidden')
-    }
-  },
-  QCMValidateNameEdit (qcms: QcmList) {
-    const editorQCMName = utils.DOM.getById('editor-qcm-name')
-    if (editorQCMName !== null) {
-      const qcmID = editorQCMName.dataset.id
-      editorQCMName.classList.remove('editable')
-      editorQCMName.contentEditable = 'false'
-      if (currentQcm !== undefined && qcmID === currentQcm.id) {
-        currentQcm.name = editorQCMName.innerText
-        currentQcm.save()
-        qcms.updateQcm(currentQcm)
-      }
-    }
-    utils.DOM.removeClass('btn-edit-qcm-name', 'is-hidden')
-    utils.DOM.addClass('btn-validate-edit-qcm-name', 'is-hidden')
-    utils.DOM.addClass('btn-cancel-edit-qcm-name', 'is-hidden')
-  },
-  QCMCancelNameEdit () {
-    const editorQCMName = utils.DOM.getById('editor-qcm-name')
-    if (editorQCMName !== null) {
-      editorQCMName.classList.remove('editable')
-      if (editorQCMName.dataset.lastName !== undefined) editorQCMName.innerText = editorQCMName.dataset.lastName
-      editorQCMName.contentEditable = 'false'
-    }
-    utils.DOM.removeClass('btn-edit-qcm-name', 'is-hidden')
-    utils.DOM.addClass('btn-validate-edit-qcm-name', 'is-hidden')
-    utils.DOM.addClass('btn-cancel-edit-qcm-name', 'is-hidden')
-  },
+
   QCMDelete (qcms: QcmList) {
     if (confirm('Vous êtes sur le point de supprimer le QCM.\nConfirmer ?')) {
       const editorQCMName = utils.DOM.getById('editor-qcm-name')
@@ -1428,7 +1494,7 @@ const display: Display = {
       const latestSelectedGroup = values[0].data
       const latestSelectedQCM = values[1].data
       const $selectGroup = utils.DOM.getById('select-group-choice')
-      const $selectQCM = utils.DOM.getById('select-qcm-choice')
+      const $selectQCM = utils.DOM.getById('select-qcm-choice') as HTMLSelectElement
       if ($selectGroup !== null && $selectQCM !== null) {
         $selectGroup.innerHTML = ''
         $selectQCM.innerHTML = ''
@@ -1438,10 +1504,30 @@ const display: Display = {
           option.onclick = () => { storage.db.store_data.put({ uid: 'QCMCamlatestSelectedGroup', data: group.name }) }
           $selectGroup.appendChild(option)
         }
+        const $nbQuestions = utils.DOM.getById('qcm-nb-slides')
+        let nbOfQuestions = 0
         for (const qcm of qcms.list) {
           const option = utils.DOM.createOption({ value: qcm[0], text: qcm[1] })
-          if (latestSelectedQCM === qcm[0]) option.selected = true
-          option.onclick = () => { storage.db.store_data.put({ uid: 'QCMCamlatestSelectedQCM', data: qcm[0] }) }
+          option.dataset.nbOfQuestions = String(qcm[3])
+          if (latestSelectedQCM === qcm[0]) {
+            option.selected = true
+            nbOfQuestions = qcm[3]
+          }
+          if ($nbQuestions !== null) $nbQuestions.innerText = '(' + String(nbOfQuestions) + ')'
+
+          option.onclick = () => {
+            nbOfQuestions = 0
+            storage.db.store_data.put({ uid: 'QCMCamlatestSelectedQCM', data: qcm[0] })
+            // mise à jour du nombre de questions
+            if ($nbQuestions !== null) {
+              $selectQCM.querySelectorAll('option').forEach((oneOption) => {
+                if (oneOption.selected) {
+                  nbOfQuestions += Number(oneOption.dataset.nbOfQuestions)
+                }
+              })
+              $nbQuestions.innerText = '(' + String(nbOfQuestions) + ')'
+            }
+          }
           $selectQCM.appendChild(option)
         }
       }
@@ -1959,8 +2045,9 @@ const display: Display = {
   },
   setQuestionFontSize (): void {
     const questionsContainer = document.querySelector('#questions-list > .container') as HTMLElement
-    if (questionsContainer !== null) {
-      const width = questionsContainer.getBoundingClientRect().width
+    const oneQuestion = document.querySelector('#questions-list > .container .question') as HTMLElement
+    if (questionsContainer !== null && oneQuestion !== null) {
+      const width = oneQuestion.getBoundingClientRect().width
       const pixelSize = width / textToQuestionWidthFactor
       questionsContainer.style.fontSize = String(pixelSize) + 'px'
       utils.image.defaultPixelSize = pixelSize
@@ -2001,8 +2088,8 @@ const display: Display = {
     const divMediaContent = utils.DOM.create('div', { class: 'media-content' })
     const paragraphTitle = utils.DOM.create('p', { class: 'title', text: title })
     divMediaContent.appendChild(paragraphTitle)
-    const paragraphSubtitle = utils.DOM.create('p', { class: 'subtitle', text: 'mots clé' })
-    divMediaContent.appendChild(paragraphSubtitle)
+    // const paragraphSubtitle = utils.DOM.create('p', { class: 'subtitle', text: 'mots clé' })
+    // divMediaContent.appendChild(paragraphSubtitle)
     divMedia.appendChild(divMediaContent)
     article.appendChild(divMedia)
     const divContent = utils.DOM.create('div', { class: 'card-content p-4' })
@@ -2011,7 +2098,7 @@ const display: Display = {
     const divQuestion = utils.DOM.create('div', { class: 'question' })
     if (question !== undefined) {
       if (!isNaN(question.textSize)) divQuestion.style.fontSize = String(question.textSize) + 'em'
-      if (question.displayMode !== 'classic') divQuestion.classList.add(question.displayMode)
+      divQuestion.classList.add(question.displayMode)
       const questionHeader = utils.DOM.create('header', { class: 'question-content ' + question.type })
       const $divHeader = utils.DOM.create('div')
       $divHeader.innerHTML = question.content

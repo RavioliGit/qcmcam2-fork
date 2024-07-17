@@ -6,7 +6,7 @@
   <meta http-equiv="X-UA-Compatible" content="IE=edge">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <link rel="stylesheet" href="css/style.css">
-  <script type="module" src="js/bundle.qcmcam.js?v=2.0.39"></script>
+  <script type="module" src="js/bundle.qcmcam.js?v=2.0.41"></script>
   <!-- <script src="js/libs/peerjs.min.js" defer></script>-->
   <link rel="stylesheet" href="css/fonts/remixicon.css">
   <link rel="stylesheet" href="js/libs/katex/katex.min.css">
@@ -767,7 +767,7 @@
           </div>
           <div class="column has-text-centered">
             <b>QCM</b><br>
-            Deux QCM possible<br>
+            Multisélection possible<br>
             <select name="qcm-choice" class="select is-info is-multiple" id="select-qcm-choice" size="5"
               style="width: 95%;" multiple="multiple">
             </select>
@@ -791,11 +791,11 @@
             <div class="field">
               &nbsp;<input type="radio" class="is-checkradio is-info" value="0" name="qcm-slides"
                 id="qcm-slides-choice0" checked="checked">
-              <label for="qcm-slides-choice0">Toutes</label><br>
+              <label for="qcm-slides-choice0">Toutes <span id="qcm-nb-slides">(0)</span></label><br>
               <input type="radio" class="is-checkradio is-info" value="extract" name="qcm-slides"
                 id="qcm-slides-choice1">
               <label for="qcm-slides-choice1">un extrait de</label>
-              <input type="number" name="qcm-slides-number" id="qcm-slides-number" size="4" min="1" max="10" value="3">
+              <input type="number" name="qcm-slides-number" id="qcm-slides-number" size="4" min="1" max="20" value="3">
               questions
             </div>
           </div>

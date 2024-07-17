@@ -46,11 +46,13 @@ export default class Question {
     if (!this._answers.includes(theAnswer)) {
       this._answers.push(theAnswer)
     }
+    this.save()
     return theAnswer
   }
 
   removeAnswer (id: number): void {
     if (this._answers[id] !== undefined) this._answers.splice(id, 1)
+    this.save()
   }
 
   moveAnswerToTop (id: number): void {
@@ -97,6 +99,17 @@ export default class Question {
       storage.db.store_questions.delete(uid)
       return true
     } else return false
+  }
+
+  static async duplicate (uid: string): Promise<string> {
+    if (storage.isAvailable()) {
+      const newUid = uuidv4()
+      const question = await storage.db.store_questions.get(uid)
+      if (question !== undefined) {
+        storage.db.store_questions.put({ data: question.data, uid: newUid })
+        return newUid
+      } else return ''
+    } else return ''
   }
 
   static async load (uid: string): Promise<Question> {
@@ -206,6 +219,7 @@ export default class Question {
       } else if (direction === 'bottom') {
         this._answers.push(answer)
       }
+      this.save()
     }
   }
 

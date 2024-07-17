@@ -94,9 +94,6 @@ if (switchIsQCMColored !== null) {
 }
 utils.DOM.addAction('btn-add-qcm', 'click', () => { const qcm = new Qcm('Titre', 'qcmcam2'); const question = qcm.createQuestion('<h3>Question 1</h3>'); question.addAnwser(''); question.addAnwser(''); question.save(); qcms.list.push([ qcm.id, qcm.name, qcm.questionsList[0] ]); display.QCMQuestionsList(qcm.name, qcm, qcms, qcms.list.length - 1) })
 utils.DOM.addAction('btn-download-qcms', 'click', () => { qcms.export().then(blob => { utils.file.download(blob, 'qcmcam-liste-des-qcm.txt') }).catch(err => { console.log(err) }) })
-utils.DOM.addAction('btn-edit-qcm-name', 'click', display.QCMNameEdit)
-utils.DOM.addAction('btn-validate-edit-qcm-name', 'click', () => { display.QCMValidateNameEdit(qcms) })
-utils.DOM.addAction('btn-cancel-edit-qcm-name', 'click', display.QCMCancelNameEdit)
 utils.DOM.addAction('btn-qcm-delete', 'click', () => { display.QCMDelete(qcms) })
 
 utils.DOM.addAction('btn-add-group', 'click', () => { const group = new Group('Nom'); groups.push(group); display.GroupStudentsList('Nom', groups) })
