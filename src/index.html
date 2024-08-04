@@ -153,6 +153,24 @@
           <label for="switchShowCorrectAnswers">Colorer les réponses correctes</label>
           <input id="switchIsQCMColored" type="checkbox" name="switchIsQCMColored" class="switch is-rounded is-info">
           <label for="switchIsQCMColored">Colorer les réponses</label>
+          <div class="is-inline-block">
+            <div class="field is-horizontal" id="defaultColorsEditor">
+              <button class="button" id="defaultColorEditor0">Défaut
+                <span id="editorConfigColor1">A</span>
+                <span id="editorConfigColor2">B</span>
+                <span id="editorConfigColor3">C</span>
+                <span id="editorConfigColor4">D</span>
+              </button>
+              <label for="defaultColorEditor1" class="field-label">A</label>
+              <input type="color" id="defaultColorEditor1" class="input is-link" value="#a8f9f9">
+              <label for="defaultColorEditor2" class="field-label">B</label>
+              <input type="color" id="defaultColorEditor2" class="input is-link" value="#f9b7d8">
+              <label for="defaultColorEditor3" class="field-label">C</label>
+              <input type="color" id="defaultColorEditor3" class="input is-link" value="#c5bcf8">
+              <label for="defaultColorEditor4" class="field-label">D</label>
+              <input type="color" id="defaultColorEditor4" class="input is-link" value="#f8f596">
+            </div>  
+          </div>
         </div>
         <div id="questions-list">
           <div class="py-6 is-size-3 has-text-grey-light has-text-weight-bold is-flex">
@@ -324,20 +342,44 @@
       </header>
       <div class="modal-card-body">
         <label class="label">Changement d'avis</label>
-        <input type="radio" name="changevote" id="changeopinionyes" value="yes" checked>
+        <input type="radio" name="changevote" id="changeopinionyes" class="is-checkradio" value="yes" checked>
         <label for="changeopinionyes">Un participant <b>peut</b> changer son vote</label><br>
-        <input type="radio" name="changevote" id="changeopinionno" value="no">
+        <input type="radio" name="changevote" id="changeopinionno" class="is-checkradio" value="no">
         <label for="changeopinionno">Un participant <b>ne peut pas</b> changer son vote</label>
         <br><br>
         <label class="label">Arrêt du scan</label>
-        <input type="radio" name="stopscan" id="stopscanyes" value="yes" checked>
+        <input type="radio" name="stopscan" id="stopscanyes" value="yes" class="is-checkradio is-info" checked>
         <label for="stopscanyes">Le scan par webcam <b>cesse</b> automatiquement 5 s. après le dernier vote.</label><br>
-        <input type="radio" name="stopscan" id="stopscanno" value="no">
+        <input type="radio" name="stopscan" id="stopscanno" class="is-checkradio is-info" value="no">
         <label for="stopscanno">Le scan par webcam doit être <b>arrêté manuellement</b>.</label>
-        <br>
-        <br>
+        <br><br>
+        <div class="field is-horizontal">
+          <div class="is-normal is-flex">
+            <label class="label">Temps d'affichage des questions par défaut</label>
+          </div>
+          <div class="field is-inline-block mx-2">
+            <p class="control has-icons-left has-icons-right">
+              <input type="number" id="defaultTime" class="input has-text-right" min="0" max="200" title="0 = illimité" value="15">
+              <span class="icon is-left"><i class="ri-timer-line"></i></span>
+              <span class="icon is-right">s.</span>
+            </p>
+          </div>
+        </div>
         <label class="label">Message d'introduction du diaporama</label>
         <input type="text" class="input is-link" id="messageFisrtSlide" placeholder="Texte d'introduction">
+        <label class="label">Couleurs des questions par défaut</label>
+        <div class="field is-horizontal" id="defaultColors">
+          <label for="defaultColor0" class="field-label">Réinitialiser</label>
+          <button class="button" id="defaultColor0">Défaut</button>
+          <label for="defaultColor1" class="field-label">A</label>
+          <input type="color" id="defaultColor1" class="input is-link" value="#a8f9f9">
+          <label for="defaultColor2" class="field-label">B</label>
+          <input type="color" id="defaultColor2" class="input is-link" value="#f9b7d8">
+          <label for="defaultColor3" class="field-label">C</label>
+          <input type="color" id="defaultColor3" class="input is-link" value="#c5bcf8">
+          <label for="defaultColor4" class="field-label">D</label>
+          <input type="color" id="defaultColor4" class="input is-link" value="#f8f596">
+        </div>
       </div>
     </div>
   </div>

@@ -13,6 +13,7 @@ import Votes from './models/votes.js'
 import Chart from './libs/chartjs/Chart.js'
 import katex from './libs/katex/katex.mjs'
 import InlineEditor from './libs/ckeditor5/build/ckeditor.js'
+import language from './services/language.js'
 
 let currentQcm: Qcm | undefined
 let currentQcm2: Qcm | undefined
@@ -27,18 +28,46 @@ let currentGroup: Group | undefined
 let currentGroup2: Group | undefined
 let questionToCopy = ''
 let questionToCut = { question: '', QCMfrom: '', index: 0 }
-const config = {
+
+const initialColors = [ '#a8f9f9', '#f9b7d8', '#c5bcf8', '#f8f596' ]
+const config: Config = {
   changeOpinion: true,
   scanAutoStop: true,
-  startMessage: ''
+  startMessage: '',
+  language: 'fr',
+  defaultSlideTime: 15,
+  defaultColors: initialColors
 }
 // let goodAnswers: string[] = []
 // let qcmChoice: number[] = []
-
 const textToQuestionWidthFactor = 27.302
 let tictoc: number | null = null
 const display: Display = {
   inlineEditors: [],
+  restoreSettings: function (settings) {
+    if (settings.changeOpinion !== undefined) {
+      config.changeOpinion = settings.changeOpinion
+    }
+    if (settings.scanAutoStop !== undefined) {
+      config.scanAutoStop = settings.scanAutoStop
+    }
+    if (settings.startMessage !== undefined) {
+      config.startMessage = settings.startMessage
+    }
+    if (settings.language !== undefined) {
+      config.language = settings.language
+      this.setLanguage(settings.language)
+    }
+    if (settings.defaultColors !== undefined) {
+      config.defaultColors = settings.defaultColors
+      this.updateColors()
+    }
+  },
+  saveSettings: function () {
+    if (storage.isAvailable()) {
+      storage.db.store_settings.put({ uid: 'config', data: config })
+    }
+  },
   cameraInterface (diapo: { firstSlide?: string, numberOfQuestions?: number, camera: any, mode?: string }) {
     if (diapo.camera === 'local') {
       utils.DOM.removeClass('videotest', 'is-hidden')
@@ -56,8 +85,23 @@ const display: Display = {
   showModal: function (id: string) {
     utils.DOM.addClass(id, 'is-active')
   },
-  changeOpinion: function (opinionOption: string) {
+  changeOpinion: function (opinionOption) {
     config.changeOpinion = opinionOption === 'yes'
+    this.saveSettings()
+  },
+  changeAutoStopOption: function (autoStopOption) {
+    config.scanAutoStop = autoStopOption === 'yes'
+    this.saveSettings()
+  },
+  setLanguage: function (lang) {
+    config.language = lang
+    // refresh page
+    language.setLanguage(lang)
+    this.saveSettings()
+  },
+  setDefaultSlideTime: function (time) {
+    config.defaultSlideTime = Number(time)
+    this.saveSettings()
   },
   showQuestionTab: function (id: string) {
     let other = 'form'
@@ -74,6 +118,82 @@ const display: Display = {
         this.hideQCMCamShow()
       }
     }
+  },
+  resetDefaultColors () {
+    config.defaultColors = initialColors
+    this.saveSettings()
+    this.updateColors()
+  },
+  setDefaultColor (index, colorValue) {
+    config.defaultColors[index - 1] = colorValue
+    this.updateColors()
+    this.saveSettings()
+  },
+  updateColors () {
+    for (let i = 1; i < 5; i++) {
+      const colorInput = utils.DOM.getById('defaultColor' + String(i)) as HTMLInputElement
+      colorInput.value = config.defaultColors[i - 1]
+      const colorInfo = utils.DOM.getById('editorConfigColor' + String(i)) as HTMLSpanElement
+      colorInfo.style.backgroundColor = config.defaultColors[i - 1]
+    }
+  },
+  updateQCMColors () {
+    if (currentQcm === undefined) return
+    for (let i = 1; i < 5; i++) {
+      const colorInput = utils.DOM.getById('defaultColorEditor' + String(i)) as HTMLInputElement
+      if (currentQcm.colors[i - 1] !== undefined) colorInput.value = currentQcm.colors[i - 1]
+      else colorInput.value = config.defaultColors[i - 1]
+    }
+    this.setStyleSheetColor()
+  },
+  setQCMDefaultColors () {
+    if (currentQcm !== undefined) {
+      currentQcm.colors = config.defaultColors
+      this.updateQCMColors()
+      currentQcm.save()
+    }
+  },
+  setQCMAnswerColor (index, colorValue) {
+    if (currentQcm !== undefined) {
+      currentQcm.colors[index - 1] = colorValue
+      this.setStyleSheetColor()
+      currentQcm.save()
+    }
+  },
+  setStyleSheetColor (second = '') {
+    if (currentQcm === undefined) return
+    let qcm = currentQcm
+    if (second === '0' && currentQcm2 !== undefined) qcm = currentQcm2
+    let colorInput = utils.DOM.getById('styleSheetColor')
+    if (colorInput === null) {
+      colorInput = document.createElement('style')
+      colorInput.id = 'styleSheetColor'
+      document.body.appendChild(colorInput)
+    }
+    if (second === 'destroy') {
+      colorInput.innerHTML = ''
+      return
+    }
+    const style = `
+    ${Number(second) === 0 ? '#qcm-container0' : ''}.colored .question:not(.showCorrectAnswers) .answer:nth-of-type(1),
+    ${Number(second) === 0 ? '#qcm-container0' : ''}.colored .question.showCorrectAnswers .answer:not(.is-correct):nth-of-type(1) {
+    background-color: ${qcm.colors[0] !== undefined && qcm.colors[0] !== '' ? qcm.colors[0] : config.defaultColors[0]} !important;
+}
+${Number(second) === 0 ? '#qcm-container0' : ''}.colored .question:not(.showCorrectAnswers) .answer:nth-of-type(2),
+${Number(second) === 0 ? '#qcm-container0' : ''}.colored .question.showCorrectAnswers .answer:not(.is-correct):nth-of-type(2) {
+    background-color: ${qcm.colors[1] !== undefined && qcm.colors[1] !== '' ? qcm.colors[1] : config.defaultColors[1]} !important;
+}
+${Number(second) === 0 ? '#qcm-container0' : ''}.colored .question:not(.showCorrectAnswers) .answer:nth-of-type(3),
+${Number(second) === 0 ? '#qcm-container0' : ''}.colored .question.showCorrectAnswers .answer:not(.is-correct):nth-of-type(3) {
+    background-color: ${qcm.colors[2] !== undefined && qcm.colors[2] !== '' ? qcm.colors[2] : config.defaultColors[2]} !important;
+}
+${Number(second) === 0 ? '#qcm-container0' : ''}.colored .question:not(.showCorrectAnswers) .answer:nth-of-type(4),
+${Number(second) === 0 ? '#qcm-container0' : ''}.colored .question.showCorrectAnswers .answer:not(.is-correct):nth-of-type(4){
+    background-color: ${qcm.colors[3] !== undefined && qcm.colors[3] !== '' ? qcm.colors[3] : config.defaultColors[3]} !important;
+}
+    `
+    if (second === '') colorInput.innerHTML = style
+    else if (second === '0' || second === '1') colorInput.innerHTML += style
   },
   GroupList (groups: Group[]): void {
     if (groups.length > 0) {
@@ -455,8 +575,8 @@ const display: Display = {
     newBtn.onclick = (evt) => {
       evt.preventDefault()
       for (const [ index, line ] of lines.entries()) {
-        if (chckbxIgnoreL0.checked === true && index === 0) continue
-        if (chckbxIgnoreL1.checked === true && index === 1) continue
+        if (chckbxIgnoreL0.checked && index === 0) continue
+        if (chckbxIgnoreL1.checked && index === 1) continue
         if (line === '') continue
         const values = line.split(/[\t;,]/g)
         const newUser: Record<string, string> = {}
@@ -620,8 +740,15 @@ const display: Display = {
       dom.innerHTML = ''
       if (qcm !== undefined) {
         currentQcm = qcm
+        display.updateQCMColors()
         editorQCMName.dataset.id = qcm.id
         const container = utils.DOM.create('div', { class: 'container' })
+        const switchColors = utils.DOM.getById('switchIsQCMColored') as HTMLInputElement
+        if (qcm.coloredAnswers) {
+          switchColors.checked = true
+        } else {
+          switchColors.checked = false
+        }
         qcm.loadQuestions().then(questions => {
           currentQuestions = questions
           for (const [ index, question ] of questions.entries()) {
@@ -689,6 +816,7 @@ const display: Display = {
     const container = utils.DOM.create('article')
     const qcmId = qcms.getQcmIndex(qcm.id)
     let timeOutTextSizer: undefined | number
+    let timeOutSaveTimer: undefined | number
     const questionNumero = utils.DOM.create('h2', { text: 'Question n°' + String(index + 1), class: 'title has-background-grey-light p-2' })
     container.appendChild(questionNumero)
     const buttonDelete = utils.DOM.createButton({ class: 'button ml-4 is-pulled-right', html: '<i class="ri-delete-bin-line"></i>' })
@@ -814,7 +942,7 @@ const display: Display = {
     const buttonDropDownTrigger = utils.DOM.createButton({ class: 'button' })
     buttonDropDownTrigger.setAttribute('aria-haspopup', 'true')
     buttonDropDownTrigger.setAttribute('aria-controls', 'dropdown-menu')
-    buttonDropDownTrigger.appendChild(utils.DOM.create('span', { text: 'Affichage' }))
+    buttonDropDownTrigger.appendChild(utils.DOM.create('span', { text: 'Disposition' }))
     buttonDropDownTrigger.appendChild(utils.DOM.create('span', { class: 'icon is-small' }).appendChild(utils.DOM.create('i', { class: 'ri-arrow-down-s-line' })))
     buttonDropDownTrigger.onclick = () => {
       const hisClass = divDropDownActions.classList
@@ -920,13 +1048,44 @@ const display: Display = {
     div.appendChild(multipleAnswerModeQuestion)
     div.appendChild(utils.DOM.createSwitchLabelButton('multipleAnswerModeQuestion' + String(index), 'Réponse multiple'))
     /* chronometer mode */
-    const timedMode = utils.DOM.createSwitchButton('timedMode' + String(index), 'is-link')
-    if (question.timedMode) timedMode.checked = true
-    timedMode.onclick = () => { question.timedMode = timedMode.checked; question.save() }
-    div.appendChild(timedMode)
-    div.appendChild(utils.DOM.createSwitchLabelButton('timedMode' + String(index), 'Chronométrer'))
+    const divQuestionTimer = utils.DOM.create('div', { class: 'field is-inline-block mx-2 is-vertical-aligned' })
+    const pQuestionTimer = utils.DOM.create('p', { class: 'control has-icons-left has-icons-right' })
+    const questionTimer = utils.DOM.createInput({ type: 'number', value: String(question.duration), class: 'input has-text-right' })
+    if (question.duration === 0) questionTimer.classList.add('has-text-grey-light')
+    pQuestionTimer.appendChild(questionTimer)
+    divQuestionTimer.appendChild(pQuestionTimer)
+    const questionTimerIcon = utils.DOM.create('span', { class: 'icon is-left' })
+    questionTimerIcon.innerHTML = '<i class="ri-timer-line"></i>'
+    pQuestionTimer.appendChild(questionTimerIcon)
+    const questionTimerUnit = utils.DOM.create('span', { class: 'icon is-right' })
+    questionTimerUnit.innerHTML = 's.'
+    pQuestionTimer.appendChild(questionTimerUnit)
+    questionTimer.min = '0'
+    questionTimer.max = '360'
+    questionTimer.title = '0 = illimité'
+    const timeOutSaveTime = 1200
+    questionTimer.oninput = () => {
+      question.duration = Number(questionTimer.value)
+      if (question.duration === 0) {
+        questionTimer.classList.add('has-text-grey-light')
+        question.timedMode = false
+      } else {
+        questionTimer.classList.remove('has-text-grey-light')
+        question.timedMode = true
+      }
+      if (timeOutSaveTimer !== undefined) {
+        clearTimeout(timeOutSaveTimer)
+        timeOutSaveTimer = undefined
+      } else {
+        timeOutSaveTimer = setTimeout(() => {
+          question.save()
+        }, timeOutSaveTime)
+      }
+    }
+    div.appendChild(divQuestionTimer)
     /* zoom buttons */
-    const zoomIn = utils.DOM.createImage({ src: 'images/zoom-in-line.svg', class: 'btn32 pointer' })
+    const zoomIn = utils.DOM.createButton({ class: 'button is-white px-1', html: '<i class="ri-zoom-in-line is-size-5"></i>' })
+    const timeOutSaveSize = 2500
     zoomIn.onclick = () => {
       question.zoomIn()
       questionContainer.style.fontSize = String(question.textSize) + 'em'
@@ -935,9 +1094,9 @@ const display: Display = {
       }
       timeOutTextSizer = setTimeout(() => {
         question.save()
-      }, 3000)
+      }, timeOutSaveSize)
     }
-    const zoom1 = utils.DOM.createButton({ text: ':', class: 'button is-white' })
+    const zoom1 = utils.DOM.createButton({ text: '1:1', class: 'button is-white px-1' })
     zoom1.onclick = () => {
       question.textSize = 1
       questionContainer.style.fontSize = '1em'
@@ -946,9 +1105,9 @@ const display: Display = {
       }
       timeOutTextSizer = setTimeout(() => {
         question.save()
-      }, 3000)
+      }, timeOutSaveSize)
     }
-    const zoomOut = utils.DOM.createImage({ src: 'images/zoom-out-line.svg', class: 'btn32 pointer' })
+    const zoomOut = utils.DOM.createButton({ class: 'button is-white px-1', html: '<i class="ri-zoom-out-line is-size-5"></i>' })
     zoomOut.onclick = () => {
       question.zoomOut()
       questionContainer.style.fontSize = String(question.textSize) + 'em'
@@ -957,13 +1116,13 @@ const display: Display = {
       }
       timeOutTextSizer = setTimeout(() => {
         question.save()
-      }, 3000)
+      }, timeOutSaveSize)
     }
     div.appendChild(zoomOut)
     div.appendChild(zoom1)
     div.appendChild(zoomIn)
     /* div inclusion */
-    const divDropDownMoveActions = utils.DOM.create('div', { class: 'dropdown ml-3' })
+    const divDropDownMoveActions = utils.DOM.create('div', { class: 'dropdown ml-3 is-float-right' })
     div.appendChild(divDropDownMoveActions)
     const divDropDownTrigger2 = utils.DOM.create('div', { class: 'dropdown-trigger' })
     divDropDownMoveActions.appendChild(divDropDownTrigger2)
@@ -1460,7 +1619,6 @@ const display: Display = {
     </div>`
     }
   },
-
   QCMDelete (qcms: QcmList) {
     if (confirm('Vous êtes sur le point de supprimer le QCM.\nConfirmer ?')) {
       const editorQCMName = utils.DOM.getById('editor-qcm-name')
@@ -1582,13 +1740,42 @@ const display: Display = {
     if (qcmContainer !== null) qcmContainer.innerHTML = ''
   },
   startDetection (second = ''): void {
-    votes.setQuestion(currentQuestionIndex - 1, currentQuestions[currentQuestionIndex - 1])
+    let timeZero = Infinity
+    const thisQuestion = currentQuestions[currentQuestionIndex - 1]
+    votes.setQuestion(currentQuestionIndex - 1, thisQuestion)
+    if (thisQuestion.timedMode) {
+      timeZero = Date.now()
+      const $divChrono = document.querySelector('#qcm-container' + second + ' .chrono') as HTMLDivElement
+      if ($divChrono !== null) {
+        $divChrono.style.width = '100%'
+      } else {
+        const $divChronoContainer = utils.DOM.create('div', { class: 'chrono-container' })
+        const $divChrono = utils.DOM.create('div', { class: 'chrono' })
+        $divChronoContainer.appendChild($divChrono)
+        document.getElementById('qcm-container' + second)?.prepend($divChronoContainer)
+      }
+    }
     utils.DOM.removeClass('cameraCopy', 'inactiv')
     if (tictoc !== null) {
       clearInterval(tictoc)
       tictoc = null
     }
     tictoc = setInterval(() => {
+      if (thisQuestion.timedMode) {
+        const $divChrono = document.querySelector('#qcm-container' + second + ' .chrono') as HTMLDivElement
+        if (Date.now() - timeZero > thisQuestion.duration * 1000) {
+          if ($divChrono !== null) {
+            $divChrono.style.width = '0'
+          }
+          this.stopDetection(second)
+          return
+        } else {
+          if ($divChrono !== null) {
+            const timeLeft = Math.floor((thisQuestion.duration * 1000 - (Date.now() - timeZero)) * 100 / (thisQuestion.duration * 1000))
+            $divChrono.style.width = String(timeLeft) + '%'
+          }
+        }
+      }
       const mks: Record<number, string> | undefined = detection.detect()
       if (utils.object.getLength(mks) > 0 && mks !== undefined) {
         votes.analyseAnswers(mks, config.changeOpinion)
@@ -1675,6 +1862,7 @@ const display: Display = {
         return
       }
     }
+    display.setStyleSheetColor('destroy')
     if (qcmIds[0] !== undefined) {
       const getqcm = Qcm.load(qcmIds[0])
       // TODO : deux qcm possibles, en parallèle
@@ -1683,6 +1871,7 @@ const display: Display = {
           let addCache = false
           if (howTostart === 'hidden') addCache = true
           currentQcm = qcm
+          display.setStyleSheetColor('1')
           currentQuestionIndex = 1
           const isColored = qcm.coloredAnswers
           qcm.loadQuestions().then(
@@ -1690,7 +1879,7 @@ const display: Display = {
               currentQuestions = questions
               this.slidePopulate(questions, '', addCache, isColored)
               // démarrer la détection ne peut commencer avant
-              if (dectectionWithCamera) this.startDetection()
+              if (dectectionWithCamera && !addCache) this.startDetection()
               const numero = document.querySelectorAll('.qcm-numero')
               numero.forEach(el => {
                 el.innerHTML = String(1) + ' / ' + String(questions.length)
@@ -1711,6 +1900,7 @@ const display: Display = {
       if (getqcm !== undefined) {
         getqcm.then(qcm => {
           currentQcm2 = qcm
+          display.setStyleSheetColor('0')
           currentQuestionIndex2 = 1
           const isColored = qcm.coloredAnswers
           let addCache = false
@@ -1848,9 +2038,14 @@ const display: Display = {
     this.setQCMQuestionFontSize()
   },
   slideAddCache (second = '') {
-    const cacheIsActiv = document.querySelector('#qcm-container' + second + ' .qcm-cache')
-    if (cacheIsActiv !== null) return
     const qcmContainer = utils.DOM.getById('qcm-container' + second)
+    const cacheIsActiv = document.querySelector('#qcm-container' + second + ' .qcm-cache')
+    if (cacheIsActiv !== null) {
+      qcmContainer?.removeChild(cacheIsActiv)
+      // on démarre la détection quand on enlève le cache
+      this.startDetection(second)
+      return
+    }
     const divCache = utils.DOM.create('div', { id: 'qcm-cache' + second, class: 'qcm-cache' })
     divCache.innerHTML = '<div><i class="ri-play-circle-line ri-5x"></i></div>'
     divCache.onclick = () => { qcmContainer?.removeChild(divCache) }
@@ -1885,7 +2080,7 @@ const display: Display = {
     document.getElementById('participant-list' + String(second))?.classList.toggle('onlyNumbers')
   },
   showAnswersOfStudents (second = ''): void {
-    const list = document.querySelectorAll('#participant-list' + String(second) + ' .student')
+    const list = Array.from(document.querySelectorAll('#participant-list' + String(second) + ' .student'))
     for (const el of list) {
       continue
     }
@@ -1953,9 +2148,9 @@ const display: Display = {
           currentQuestionIndex2++
         }
         this.slideMarkersReset()
-        if (dectectionWithCamera) this.startDetection()
+        if (dectectionWithCamera) this.startDetection(second)
       } else {
-        if (dectectionWithCamera) this.stopDetection()
+        if (dectectionWithCamera) this.stopDetection(second)
         // arrêt de la camera
         const videoElement = utils.DOM.getById('videotest') as HTMLVideoElement
         camera.stop(videoElement)
@@ -2122,24 +2317,27 @@ const display: Display = {
     const footer = utils.DOM.create('footer', { class: 'card-footer' })
     const footerEdit = utils.DOM.createAnchor({ class: 'card-footer-item' })
     footerEdit.innerHTML = '<i class="ri-edit-line"></i>'
+    footerEdit.title = 'Modifier'
     footerEdit.onclick = () => {
       Qcm.load(id).then(e => {
         storage.db.store_data.put({ uid: 'QCMCamlatestSelectedQCM', data: id })
         display.QCMQuestionsList(title, e, qcms, index)
       })
         .catch((e) => {
-          alert('Le QCM n\'est pas disponible dans la base')
-          if (qcms.removeQcmReference(index)) this.QCMList(qcms)
+          alert('Erreur lors du chargement du QCM')
+          console.warn(e)
+          // if (qcms.removeQcmReference(index)) this.QCMList(qcms)
         })
     }
     footer.appendChild(footerEdit)
     const footerCopy = utils.DOM.createAnchor({ class: 'card-footer-item' })
     footerCopy.innerHTML = '<i class="ri-file-copy-line"></i>'
+    footerCopy.title = 'Dupliquer'
     footerCopy.onclick = () => {
       Qcm.load(id).then(qcm => {
         qcm.copy().then(newQcm => {
           newQcm.save()
-          qcms.list.push([ newQcm.id, newQcm.name, newQcm.questionsList[0] ])
+          qcms.list.push([ newQcm.id, newQcm.name, newQcm.questionsList[0], newQcm.questionsList.length ])
           qcms.save()
           this.QCMList(qcms)
         }).catch(err => { console.error('Errur de copie', err) })
@@ -2149,6 +2347,7 @@ const display: Display = {
     footer.appendChild(footerCopy)
     const footerDownload = utils.DOM.createAnchor({ class: 'card-footer-item' })
     footerDownload.innerHTML = '<i class="ri-file-download-line"></i>'
+    footerDownload.title = 'Exporter'
     footerDownload.onclick = async () => {
       const qcm = await Qcm.load(id)
       const content = await qcm.export()
@@ -2162,6 +2361,7 @@ const display: Display = {
     footer.appendChild(footerDownload)
     const footerDelete = utils.DOM.createAnchor({ class: 'card-footer-item' })
     footerDelete.innerHTML = '<i class="ri-delete-bin-line"></i>'
+    footerDelete.title = 'Supprimer'
     footerDelete.onclick = async () => {
       if (confirm('Vous allez supprimer le qcm \n' + title + '\nConfirmez-vous ?')) {
         await qcms.deleteQcmById(id)
@@ -2192,8 +2392,20 @@ const display: Display = {
 interface Display {
   inlineEditors: any[]
   showTab: (arg0: string) => void
+  restoreSettings: (arg0: Config) => void
+  saveSettings: () => void
   changeOpinion: (arg0: string) => void
+  changeAutoStopOption: (arg0: string) => void
+  setLanguage: (arg0: string) => void
+  setDefaultSlideTime: (arg0: string) => void
   QCMCamOptions: (arg0: Group[], arg1: QcmList) => Promise<any>
+  resetDefaultColors: () => void
+  setDefaultColor: (index: number, colorValue: string) => void
+  updateColors: () => void
+  updateQCMColors: () => void
+  setQCMDefaultColors: () => void
+  setQCMAnswerColor: (index: number, colorValue: string) => void
+  setStyleSheetColor: (arg0?: string) => void
   refreshCamerasList: (arg0?: HTMLSelectElement) => Promise<void>
   showQuestionTab: (arg0: string) => void
   showModal: (arg0: string) => void
@@ -2210,9 +2422,6 @@ interface Display {
   renderLatex: (arg0: string) => void
   QCMList: (arg0: QcmList) => void
   unActiveQCMList: () => void
-  QCMNameEdit: () => void
-  QCMValidateNameEdit: (arg0: QcmList) => void
-  QCMCancelNameEdit: () => void
   QCMQuestionsList: (arg0: string, arg1: Qcm, arg2: QcmList, arg3: number) => void
   emptyQCMQuestionsList: () => void
   QCMDelete: (arg0: QcmList) => void
@@ -2252,6 +2461,14 @@ interface Display {
   showQRCode: (peerId: string) => void
   peerConnected: () => void
   connectedMessage: () => void
+}
+interface Config {
+  changeOpinion: boolean
+  scanAutoStop: boolean
+  defaultSlideTime: number
+  startMessage: string
+  language: string
+  defaultColors: string[]
 }
 
 export { display as default }

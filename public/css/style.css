@@ -22442,6 +22442,11 @@ aside {
     width: 200px;
     flex-shrink: 0;
 }
+
+.is-vertical-aligned {
+    vertical-align: middle;
+}
+
 .qm-rel-top1 {
     position: relative;
     top: 0.1em;
@@ -22524,17 +22529,32 @@ header button {
 }
 /* couleur de fond des questions */
 .colored .question:not(.showCorrectAnswers) .answer:nth-of-type(1), .colored .question.showCorrectAnswers .answer:not(.is-correct):nth-of-type(1) {
-    background-color: rgb(168, 249, 249);
+    background-color: #a9f9f9;
 }
 .colored .question:not(.showCorrectAnswers) .answer:nth-of-type(2), .colored .question.showCorrectAnswers .answer:not(.is-correct):nth-of-type(2) {
-    background-color: rgb(249, 183, 216);
+    background-color: #f9b7d8;
 }
 .colored .question:not(.showCorrectAnswers) .answer:nth-of-type(3), .colored .question.showCorrectAnswers .answer:not(.is-correct):nth-of-type(3) {
-    background-color: rgb(197, 188, 248);
+    background-color: #c5bcf8;
 }
 .colored .question:not(.showCorrectAnswers) .answer:nth-of-type(4), .colored .question.showCorrectAnswers .answer:not(.is-correct):nth-of-type(4){
-    background-color: rgb(248, 245, 150);
+    background-color: #f8f596;
 }
+
+#defaultColors input, #defaultColorsEditor input {
+    width: 3em;
+}
+#defaultColors label, #defaultColorsEditor label {
+    margin-left: 0.5em;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+#defaultColorEditor0 span {
+    width: 1em;
+    height: 100%;
+}
+
 /* couleur des bonnes reponses */
 .showCorrectAnswers .is-correct {
     background-color: greenyellow;
@@ -22735,6 +22755,17 @@ header button {
     align-items: center;
     justify-content: center;
     font-size: 3em;
+}
+
+#qcm-container .chrono-container, #qcm-container1 .chrono-container {
+    position: absolute;
+    height: 0.5em;
+    width: 100%;
+}
+.chrono-container .chrono {
+    background-color: #4bb5f7;
+    height: 100%;
+    width: 100%;
 }
 
 #QCMCamShow:not(.double) #participant-container {

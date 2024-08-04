@@ -193,6 +193,7 @@ export default class Question {
     newQuestion.shuffleMode = question._shuffleMode
     newQuestion.displayMode = question._displayMode
     newQuestion.multipleAnswerMode = question._multipleAnswerMode
+    newQuestion.timedMode = question._timedMode
     newQuestion.duration = question._duration
     newQuestion.textSize = question._textSize
     return newQuestion

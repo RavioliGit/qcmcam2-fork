@@ -44,6 +44,13 @@ if (storage.isAvailable()) {
     .catch(() => {
       console.log('Pas de Qcms')
     })
+  storage.db.store_settings.get('config')
+    .then((item: { data: any }) => {
+      display.restoreSettings(item.data)
+    })
+    .catch(() => {
+      console.log('Pas de config dans la base')
+    })
 }
 window.onresize = () => { display.setQuestionFontSize(); display.setQCMQuestionFontSize() }
 
@@ -92,7 +99,18 @@ if (switchIsQCMColored !== null) {
     display.switchIsQCMColored(switchIsQCMColored.checked)
   }
 }
-utils.DOM.addAction('btn-add-qcm', 'click', () => { const qcm = new Qcm('Titre', 'qcmcam2'); const question = qcm.createQuestion('<h3>Question 1</h3>'); question.addAnwser(''); question.addAnwser(''); question.save(); qcms.list.push([ qcm.id, qcm.name, qcm.questionsList[0] ]); display.QCMQuestionsList(qcm.name, qcm, qcms, qcms.list.length - 1) })
+utils.DOM.addAction('defaultColor0', 'click', () => { display.resetDefaultColors() })
+for (let i = 1; i < 5; i++) {
+  const colorsetter = utils.DOM.getById('defaultColor' + String(i)) as HTMLInputElement
+  colorsetter.onchange = () => { display.setDefaultColor(i, colorsetter.value) }
+}
+utils.DOM.addAction('defaultColorEditor0', 'click', () => { display.setQCMDefaultColors() })
+for (let i = 1; i < 5; i++) {
+  const colorsetter = utils.DOM.getById('defaultColorEditor' + String(i)) as HTMLInputElement
+  colorsetter.onchange = () => { display.setQCMAnswerColor(i, colorsetter.value) }
+}
+
+utils.DOM.addAction('btn-add-qcm', 'click', () => { const qcm = new Qcm('Titre', 'qcmcam2'); const question = qcm.createQuestion('<h3>Question 1</h3>'); question.addAnwser(''); question.addAnwser(''); question.save(); qcms.list.push([ qcm.id, qcm.name, qcm.questionsList[0], 1 ]); display.QCMQuestionsList(qcm.name, qcm, qcms, qcms.list.length - 1) })
 utils.DOM.addAction('btn-download-qcms', 'click', () => { qcms.export().then(blob => { utils.file.download(blob, 'qcmcam-liste-des-qcm.txt') }).catch(err => { console.log(err) }) })
 utils.DOM.addAction('btn-qcm-delete', 'click', () => { display.QCMDelete(qcms) })
 
@@ -172,6 +190,13 @@ utils.DOM.addAction('btn-showGoodAnswers', 'click', () => { display.showGoodAnsw
 
 utils.DOM.addAction('changeopinionyes', 'click', () => { display.changeOpinion('yes') })
 utils.DOM.addAction('changeopinionno', 'click', () => { display.changeOpinion('no') })
+
+utils.DOM.addAction('stopscanyes', 'click', () => { display.changeAutoStopOption('yes') })
+utils.DOM.addAction('stopscanno', 'click', () => { display.changeAutoStopOption('no') })
+utils.DOM.addAction('defaultTime', 'input', () => {
+  const input = document.getElementById('defaultTime') as HTMLInputElement
+  display.setDefaultSlideTime(input.value)
+})
 
 function openGroupsFile (event: Event): void {
   // le fichier est un txt avec lignes au format Numero\tNom[\tclasse] ou Nom seul

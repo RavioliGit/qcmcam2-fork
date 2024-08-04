@@ -2,7 +2,7 @@ import Qcm from './qcm.js'
 import storage from '../services/storage.js'
 import Question from './question.js'
 
-// [ qcm Id, qcm Name, qcm 1rst question Id ]
+// [ qcm Id, qcm Name, qcm 1rst question Id, nb of questions ]
 type entry = [string, string, string, number]
 
 export default class QcmList {

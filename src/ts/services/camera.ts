@@ -61,7 +61,7 @@ const camera = {
   stop (videoElement: HTMLVideoElement) {
     if (videoElement.srcObject !== null && videoElement.srcObject instanceof MediaStream) {
       const tracks = videoElement.srcObject.getTracks()
-      tracks.forEach((track) => track.stop())
+      tracks.forEach((track) => { track.stop() })
       videoElement.srcObject = null
     }
     videoElement.classList.add('is-hidden')
@@ -70,7 +70,7 @@ const camera = {
     // stop all remaining streams
     if (videoElement.srcObject !== null && videoElement.srcObject instanceof MediaStream) {
       const tracks = videoElement.srcObject.getTracks()
-      tracks.forEach((track) => track.stop())
+      tracks.forEach((track) => { track.stop() })
       videoElement.srcObject = null
     }
     if (selectedSource < 0) {
