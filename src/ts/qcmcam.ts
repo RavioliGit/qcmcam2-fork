@@ -44,6 +44,23 @@ if (storage.isAvailable()) {
     .catch(() => {
       console.log('Pas de Qcms')
     })
+
+  // check if all QCM are in the list
+  storage.db.store_qcms.each((item: { data: any }) => {
+    // create qcm ids list from qcms.list
+    const qcmIds = qcms.list.map((qcm) => { return qcm[0] })
+    let nomoreQcms = true
+    if (!qcmIds.includes(item.data._id)) {
+      try {
+        qcms.list = [ ...qcms.list, [ item.data._id, item.data._name, item.data._questionsList[0], item.data._questionsList.length ]]
+        nomoreQcms = false
+      } catch (err) {
+        console.warn(err)
+      }
+    }
+    if (!nomoreQcms) qcms.save()
+  })
+
   storage.db.store_settings.get('config')
     .then((item: { data: any }) => {
       display.restoreSettings(item.data)
@@ -88,6 +105,10 @@ utils.DOM.addAction('btn-open-start-qcm', 'click', () => { display.QCMCamOptions
 utils.DOM.addAction('close-show', 'click', () => { display.hideQCMCamShow() })
 const importQCMFile = document.getElementById('import-qcm-file')
 if (importQCMFile !== null) importQCMFile.onchange = (event) => { openQCMFile(qcms, event) }
+const importQCMUrl = document.getElementById('import-qcm-url')
+if (importQCMUrl !== null) importQCMUrl.oninput = (event) => { importOnlineFile(qcms, event) }
+const importQCMText = document.getElementById('import-qcm-text')
+if (importQCMText !== null) importQCMText.oninput = (event) => { importQCMFromText(qcms, event) }
 const switchShowCorrectAnswers = utils.DOM.getById('switchShowCorrectAnswers') as HTMLInputElement
 if (switchShowCorrectAnswers !== null) {
   switchShowCorrectAnswers.checked = false
@@ -261,6 +282,68 @@ function openQCMFile (qcms: QcmsList, event: Event): void {
     if (input.files !== null) {
       const file = input.files[0]
       reader.readAsText(file)
+    }
+  }
+}
+function importOnlineFile (qcms: QcmsList, event: Event): void {
+  if (event.target !== null) {
+    const url = (event.target as HTMLInputElement).value
+    let testurl
+    // analyse de la validité de l'url
+    try {
+      testurl = new URL(url)
+    } catch (e) {
+      return
+    }
+    const importModalFoot = document.querySelector('#qcm-import-qcm .has-text-danger')
+    const pathName = testurl.pathname
+    const fileName = pathName.split('/').pop()
+    let nomDuFichier = window.prompt('Donnez un nom au QCM :', fileName)
+    if (nomDuFichier === null) {
+      nomDuFichier = 'QCM importé'
+    }
+    const reader = new XMLHttpRequest()
+    reader.open('GET', 'phploader.php?url=' + encodeURIComponent(url), false)
+    reader.onreadystatechange = () => {
+      if (reader.readyState === 4) {
+        if (reader.status === 200 || reader.status === 0) {
+          try {
+            const qcm = qcms.importQcm(reader.responseText, nomDuFichier)
+            if (qcm !== undefined) {
+              display.QCMList(qcms)
+              display.QCMQuestionsList(qcm.name, qcm, qcms, qcms.list.length - 1)
+              qcms.save()
+              utils.DOM.removeClass('qm-import-qcm', 'is-active')
+            } else if (importModalFoot !== null) {
+              (importModalFoot as HTMLElement).innerText = 'Erreur de format de fichier'
+            }
+          } catch (e) {
+            console.log(e)
+          }
+        }
+      }
+    }
+    reader.send(null)
+  }
+}
+function importQCMFromText (qcms: QcmsList, event: Event): void {
+  if (event.target !== null) {
+    const importModalFoot = document.querySelector('#qcm-import-qcm .has-text-danger')
+    const input = event.target as HTMLInputElement
+    if (input.value !== '') {
+      let Titre = window.prompt('Donnez un nom au QCM :')
+      if (Titre === null) {
+        Titre = 'QCM importé'
+      }
+      const qcm = qcms.importQcm(input.value, Titre)
+      if (qcm !== undefined) {
+        display.QCMList(qcms)
+        display.QCMQuestionsList(qcm.name, qcm, qcms, qcms.list.length - 1)
+        qcms.save()
+        utils.DOM.removeClass('qm-import-qcm', 'is-active')
+      } else if (importModalFoot !== null) {
+        (importModalFoot as HTMLElement).innerText = 'Erreur de format de fichier'
+      }
     }
   }
 }

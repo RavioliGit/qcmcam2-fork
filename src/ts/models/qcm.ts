@@ -166,7 +166,9 @@ export default class Qcm {
             return qcm
           } else if (json[0] !== undefined && filename !== undefined) { // qcm v1 found
             let count = 0
-            const qcm = new Qcm(filename.split('.').slice(0, -1).join('.'), 'qcmcam2')
+            let name = filename
+            if (filename.includes('.')) name = filename.split('.').slice(0, -1).join('.')
+            const qcm = new Qcm(name, 'qcmcam2')
             while (json[count] !== undefined) {
               const question = Question.importQcmV1(json[count])
               if (question !== undefined) qcm.addQuestion(question)

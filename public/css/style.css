@@ -22527,19 +22527,6 @@ header button {
     color:darkblue;
     border: 1px solid cornflowerblue;
 }
-/* couleur de fond des questions */
-.colored .question:not(.showCorrectAnswers) .answer:nth-of-type(1), .colored .question.showCorrectAnswers .answer:not(.is-correct):nth-of-type(1) {
-    background-color: #a9f9f9;
-}
-.colored .question:not(.showCorrectAnswers) .answer:nth-of-type(2), .colored .question.showCorrectAnswers .answer:not(.is-correct):nth-of-type(2) {
-    background-color: #f9b7d8;
-}
-.colored .question:not(.showCorrectAnswers) .answer:nth-of-type(3), .colored .question.showCorrectAnswers .answer:not(.is-correct):nth-of-type(3) {
-    background-color: #c5bcf8;
-}
-.colored .question:not(.showCorrectAnswers) .answer:nth-of-type(4), .colored .question.showCorrectAnswers .answer:not(.is-correct):nth-of-type(4){
-    background-color: #f8f596;
-}
 
 #defaultColors input, #defaultColorsEditor input {
     width: 3em;
@@ -22633,19 +22620,6 @@ header button {
     border-radius: 1em;
     width: 2em;
 }
-.colored .question:not(.showCorrectAnswers) .answer:nth-of-type(1), .colored .question.showCorrectAnswers.answerWithoutContent .answer:not(.is-correct):nth-of-type(1) {
-    border-color: rgb(159, 234, 234);
-}
-.colored .question:not(.showCorrectAnswers) .answer:nth-of-type(2), .colored .question.showCorrectAnswers.answerWithoutContent .answer:not(.is-correct):nth-of-type(2) {
-    border-color: rgb(223, 164, 194);
-}
-.colored .question:not(.showCorrectAnswers) .answer:nth-of-type(3), .colored .question.showCorrectAnswers.answerWithoutContent .answer:not(.is-correct):nth-of-type(3) {
-    border-color: rgb(176, 169, 220);
-}
-.colored .question:not(.showCorrectAnswers) .answer:nth-of-type(4), .colored .question.showCorrectAnswers.answerWithoutContent .answer:not(.is-correct):nth-of-type(4){
-    border-color: rgb(223, 220, 136);
-}
-
 
 /* Désactivation du p engendré par ckeditor */
 .answers > li > p {

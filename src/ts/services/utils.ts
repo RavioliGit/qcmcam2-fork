@@ -399,6 +399,6 @@ interface createAnchorOptions extends createElementOptions { 'href'?: string }
 interface createInputOptions extends createElementOptions { 'value'?: string, 'id'?: string, 'type': string, 'name'?: string }
 interface createButtonOptions extends createElementOptions { 'value'?: string, 'id'?: string, 'html'?: string }
 interface createIframeOptions extends createElementOptions { 'src': string, 'height'?: number, 'width'?: number }
-type createElementType = 'div' | 'span' | 'i' | 'h1' | 'h2' | 'h3' | 'h4' | 'h5' | 'header' | 'ul' | 'ol' | 'li' | 'article' | 'select' | 'label' | 'p' | 'footer' | 'table' | 'tbody' | 'tr' | 'td' | 'th'
+type createElementType = 'div' | 'span' | 'i' | 'h1' | 'h2' | 'h3' | 'h4' | 'h5' | 'header' | 'ul' | 'ol' | 'li' | 'section' | 'article' | 'select' | 'label' | 'p' | 'footer' | 'table' | 'tbody' | 'tr' | 'td' | 'th'
 type createElementReturned = HTMLElement
 type domActionType = 'click' | 'input' | 'mouseover' | 'mouseout'

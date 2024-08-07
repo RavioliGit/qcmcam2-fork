@@ -141,7 +141,7 @@ const display: Display = {
     if (currentQcm === undefined) return
     for (let i = 1; i < 5; i++) {
       const colorInput = utils.DOM.getById('defaultColorEditor' + String(i)) as HTMLInputElement
-      if (currentQcm.colors[i - 1] !== undefined) colorInput.value = currentQcm.colors[i - 1]
+      if (currentQcm.colors[i - 1] !== undefined && currentQcm.colors[i - 1] !== '') colorInput.value = currentQcm.colors[i - 1]
       else colorInput.value = config.defaultColors[i - 1]
     }
     this.setStyleSheetColor()
@@ -175,20 +175,20 @@ const display: Display = {
       return
     }
     const style = `
-    ${Number(second) === 0 ? '#qcm-container0' : ''}.colored .question:not(.showCorrectAnswers) .answer:nth-of-type(1),
-    ${Number(second) === 0 ? '#qcm-container0' : ''}.colored .question.showCorrectAnswers .answer:not(.is-correct):nth-of-type(1) {
+    ${second === '0' ? '#qcm-container0' : ''}.colored .question:not(.showCorrectAnswers) .answer:nth-of-type(1),
+    ${second === '0' ? '#qcm-container0' : ''}.colored .question.showCorrectAnswers .answer:not(.is-correct):nth-of-type(1) {
     background-color: ${qcm.colors[0] !== undefined && qcm.colors[0] !== '' ? qcm.colors[0] : config.defaultColors[0]} !important;
 }
-${Number(second) === 0 ? '#qcm-container0' : ''}.colored .question:not(.showCorrectAnswers) .answer:nth-of-type(2),
-${Number(second) === 0 ? '#qcm-container0' : ''}.colored .question.showCorrectAnswers .answer:not(.is-correct):nth-of-type(2) {
+${second === '0' ? '#qcm-container0' : ''}.colored .question:not(.showCorrectAnswers) .answer:nth-of-type(2),
+${second === '0' ? '#qcm-container0' : ''}.colored .question.showCorrectAnswers .answer:not(.is-correct):nth-of-type(2) {
     background-color: ${qcm.colors[1] !== undefined && qcm.colors[1] !== '' ? qcm.colors[1] : config.defaultColors[1]} !important;
 }
-${Number(second) === 0 ? '#qcm-container0' : ''}.colored .question:not(.showCorrectAnswers) .answer:nth-of-type(3),
-${Number(second) === 0 ? '#qcm-container0' : ''}.colored .question.showCorrectAnswers .answer:not(.is-correct):nth-of-type(3) {
+${second === '0' ? '#qcm-container0' : ''}.colored .question:not(.showCorrectAnswers) .answer:nth-of-type(3),
+${second === '0' ? '#qcm-container0' : ''}.colored .question.showCorrectAnswers .answer:not(.is-correct):nth-of-type(3) {
     background-color: ${qcm.colors[2] !== undefined && qcm.colors[2] !== '' ? qcm.colors[2] : config.defaultColors[2]} !important;
 }
-${Number(second) === 0 ? '#qcm-container0' : ''}.colored .question:not(.showCorrectAnswers) .answer:nth-of-type(4),
-${Number(second) === 0 ? '#qcm-container0' : ''}.colored .question.showCorrectAnswers .answer:not(.is-correct):nth-of-type(4){
+${second === '0' ? '#qcm-container0' : ''}.colored .question:not(.showCorrectAnswers) .answer:nth-of-type(4),
+${second === '0' ? '#qcm-container0' : ''}.colored .question.showCorrectAnswers .answer:not(.is-correct):nth-of-type(4){
     background-color: ${qcm.colors[3] !== undefined && qcm.colors[3] !== '' ? qcm.colors[3] : config.defaultColors[3]} !important;
 }
     `
@@ -744,10 +744,15 @@ ${Number(second) === 0 ? '#qcm-container0' : ''}.colored .question.showCorrectAn
         editorQCMName.dataset.id = qcm.id
         const container = utils.DOM.create('div', { class: 'container' })
         const switchColors = utils.DOM.getById('switchIsQCMColored') as HTMLInputElement
+        const colorEditorQCM = utils.DOM.getById('ColorEditorQCM') as HTMLElement
         if (qcm.coloredAnswers) {
           switchColors.checked = true
+          colorEditorQCM.classList.remove('is-hidden')
+          colorEditorQCM.classList.add('is-inline-block')
         } else {
           switchColors.checked = false
+          colorEditorQCM.classList.add('is-hidden')
+          colorEditorQCM.classList.remove('is-inline-block')
         }
         qcm.loadQuestions().then(questions => {
           currentQuestions = questions
@@ -1358,13 +1363,18 @@ ${Number(second) === 0 ? '#qcm-container0' : ''}.colored .question.showCorrectAn
   },
   switchIsQCMColored (toColor) {
     if (currentQcm === undefined) return
+    const colorEditorQCM = utils.DOM.getById('ColorEditorQCM') as HTMLElement
     if (toColor) {
       document.querySelectorAll('#questions-list').forEach(element => { element.classList.add('colored') })
       currentQcm.coloredAnswers = true
+      colorEditorQCM.classList.remove('is-hidden')
+      colorEditorQCM.classList.add('is-inline-block')
       currentQcm.save()
     } else {
       document.querySelectorAll('#questions-list').forEach(element => { element.classList.remove('colored') })
       currentQcm.coloredAnswers = false
+      colorEditorQCM.classList.add('is-hidden')
+      colorEditorQCM.classList.remove('is-inline-block')
       currentQcm.save()
     }
   },
@@ -1740,17 +1750,22 @@ ${Number(second) === 0 ? '#qcm-container0' : ''}.colored .question.showCorrectAn
     if (qcmContainer !== null) qcmContainer.innerHTML = ''
   },
   startDetection (second = ''): void {
+    // TODO : gérer le second
     let timeZero = Infinity
-    const thisQuestion = currentQuestions[currentQuestionIndex - 1]
-    votes.setQuestion(currentQuestionIndex - 1, thisQuestion)
+    let thisQuestion = currentQuestions[currentQuestionIndex - 1]
+    if (second === '0') {
+      thisQuestion = currentQuestions2[currentQuestionIndex2 - 1]
+      votes.setQuestion(currentQuestionIndex2 - 1, thisQuestion)
+    } else {
+      votes.setQuestion(currentQuestionIndex - 1, thisQuestion)
+    }
     if (thisQuestion.timedMode) {
-      timeZero = Date.now()
       const $divChrono = document.querySelector('#qcm-container' + second + ' .chrono') as HTMLDivElement
       if ($divChrono !== null) {
         $divChrono.style.width = '100%'
       } else {
-        const $divChronoContainer = utils.DOM.create('div', { class: 'chrono-container' })
-        const $divChrono = utils.DOM.create('div', { class: 'chrono' })
+        const $divChronoContainer = utils.DOM.create('section', { class: 'chrono-container' })
+        const $divChrono = utils.DOM.create('article', { class: 'chrono' })
         $divChronoContainer.appendChild($divChrono)
         document.getElementById('qcm-container' + second)?.prepend($divChronoContainer)
       }
@@ -1760,28 +1775,75 @@ ${Number(second) === 0 ? '#qcm-container0' : ''}.colored .question.showCorrectAn
       clearInterval(tictoc)
       tictoc = null
     }
-    tictoc = setInterval(() => {
-      if (thisQuestion.timedMode) {
+    setTimeout(() => {
+      timeZero = Date.now()
+      tictoc = setInterval(() => {
+        if (thisQuestion.timedMode) {
+          const $divChrono = document.querySelector('#qcm-container' + second + ' .chrono') as HTMLDivElement
+          if (Date.now() - timeZero > thisQuestion.duration * 1000) {
+            if ($divChrono !== null) {
+              $divChrono.style.width = '0'
+            }
+            this.stopDetection(second)
+            return
+          } else {
+            if ($divChrono !== null) {
+              const timeLeft = Math.floor((thisQuestion.duration * 1000 - (Date.now() - timeZero)) * 100 / (thisQuestion.duration * 1000))
+              $divChrono.style.width = String(timeLeft) + '%'
+            }
+          }
+        }
+        const mks: Record<number, string> | undefined = detection.detect()
+        if (utils.object.getLength(mks) > 0 && mks !== undefined) {
+          votes.analyseAnswers(mks, config.changeOpinion)
+          this.slideMarkerSetAnswerState()
+        }
+      }, 97)
+    }, 500)
+  },
+  startCountDown (second = ''): void {
+    let timeZero = Infinity
+    let thisQuestion = currentQuestions[currentQuestionIndex - 1]
+    if (second === '0') {
+      thisQuestion = currentQuestions2[currentQuestionIndex2 - 1]
+    }
+    if (!thisQuestion.timedMode) {
+      return
+    }
+    const $divChrono = document.querySelector('#qcm-container' + second + ' .chrono') as HTMLDivElement
+    if ($divChrono !== null) {
+      $divChrono.style.width = '100%'
+    } else {
+      const $divChronoContainer = utils.DOM.create('section', { class: 'chrono-container' })
+      const $divChrono = utils.DOM.create('article', { class: 'chrono' })
+      $divChronoContainer.appendChild($divChrono)
+      document.getElementById('qcm-container' + second)?.prepend($divChronoContainer)
+    }
+    if (tictoc !== null) {
+      clearInterval(tictoc)
+      tictoc = null
+    }
+    setTimeout(() => {
+      timeZero = Date.now()
+      tictoc = setInterval(() => {
         const $divChrono = document.querySelector('#qcm-container' + second + ' .chrono') as HTMLDivElement
         if (Date.now() - timeZero > thisQuestion.duration * 1000) {
           if ($divChrono !== null) {
             $divChrono.style.width = '0'
           }
-          this.stopDetection(second)
-          return
+          if (tictoc !== null) {
+            clearInterval(tictoc)
+            tictoc = null
+          }
+          this.nextQuestion(second)
         } else {
           if ($divChrono !== null) {
             const timeLeft = Math.floor((thisQuestion.duration * 1000 - (Date.now() - timeZero)) * 100 / (thisQuestion.duration * 1000))
             $divChrono.style.width = String(timeLeft) + '%'
           }
         }
-      }
-      const mks: Record<number, string> | undefined = detection.detect()
-      if (utils.object.getLength(mks) > 0 && mks !== undefined) {
-        votes.analyseAnswers(mks, config.changeOpinion)
-        this.slideMarkerSetAnswerState()
-      }
-    }, 97)
+      }, 97)
+    }, 1000)
   },
   startCallRoll (group1: Group, group2?: Group) {
     if (tictoc !== null) {
@@ -1879,7 +1941,11 @@ ${Number(second) === 0 ? '#qcm-container0' : ''}.colored .question.showCorrectAn
               currentQuestions = questions
               this.slidePopulate(questions, '', addCache, isColored)
               // démarrer la détection ne peut commencer avant
-              if (dectectionWithCamera && !addCache) this.startDetection()
+              if (dectectionWithCamera && !addCache) {
+                this.startDetection()
+              } else if (!addCache) {
+                this.startCountDown()
+              }
               const numero = document.querySelectorAll('.qcm-numero')
               numero.forEach(el => {
                 el.innerHTML = String(1) + ' / ' + String(questions.length)
@@ -2126,7 +2192,7 @@ ${Number(second) === 0 ? '#qcm-container0' : ''}.colored .question.showCorrectAn
     if (qcm !== undefined) {
       const total = qcm.questionsList.length
       if (total > current) {
-        const slide0 = document.querySelector('#qcm-container' + second + ' .question:nth-child(' + String(current) + ')')
+        const slide0 = document.querySelector('#qcm-container' + second + ' .question:nth-of-type(' + String(current) + ')')
         if (slide0 !== null) {
           slide0.classList.remove('slidein')
           slide0.classList.add('slideout')
@@ -2134,7 +2200,8 @@ ${Number(second) === 0 ? '#qcm-container0' : ''}.colored .question.showCorrectAn
             slide0.classList.add('is-hidden')
           }, 500)
         }
-        const slide1 = document.querySelector('#qcm-container' + second + ' .question:nth-child(' + String(current + 1) + ')')
+        const slide1 = document.querySelector('#qcm-container' + second + ' .question:nth-of-type(' + String(current + 1) + ')')
+        console.log(slide1)
         if (slide1 !== null) {
           slide1.classList.remove('minus100')
           slide1.classList.add('slidein')
@@ -2149,12 +2216,13 @@ ${Number(second) === 0 ? '#qcm-container0' : ''}.colored .question.showCorrectAn
         }
         this.slideMarkersReset()
         if (dectectionWithCamera) this.startDetection(second)
+        else this.startCountDown(second)
       } else {
         if (dectectionWithCamera) this.stopDetection(second)
         // arrêt de la camera
         const videoElement = utils.DOM.getById('videotest') as HTMLVideoElement
         camera.stop(videoElement)
-        const slide0 = document.querySelector('#qcm-container' + second + ' .question:nth-child(' + String(current) + ')')
+        const slide0 = document.querySelector('#qcm-container' + second + ' .question:nth-of-type(' + String(current) + ')')
         if (slide0 !== null) {
           slide0.classList.remove('slidein')
           slide0.classList.add('slideout', 'minus100')
@@ -2445,6 +2513,7 @@ interface Display {
   slideMarkerSetAnswerState: () => void
   nextQuestion: (arg0?: string) => void
   startDetection: (arg0?: string) => void
+  startCountDown: (arg0?: string) => void
   stopDetection: (arg0?: string) => boolean
   showGoodAnswer: (arg0?: string) => void
   slideMarkersReset: (arg0?: string) => void

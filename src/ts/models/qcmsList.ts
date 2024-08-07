@@ -79,12 +79,19 @@ export default class QcmList {
   async getMiniatures (): Promise<Question[]> {
     const miniatures: Question[] = []
     for (const [ index, datas ] of this._list.entries()) {
-      await Question.load(datas[2]).then(question => { miniatures.push(question) }).catch(err => {
-        console.error('Erreur de récupération de vignette', err)
-        // correction de l'erreur par suppression de la référence.
+      if (datas[2] === undefined) {
+        // le qcm ne comporte pas de question ! => suppression
+        await this.deleteQcmById(datas[0])
         this._list.splice(index, 1)
         this.save()
-      })
+      } else {
+        await Question.load(datas[2]).then(question => { miniatures.push(question) }).catch(err => {
+          console.error('Erreur de récupération de vignette', err)
+          // correction de l'erreur par suppression de la référence.
+          this._list.splice(index, 1)
+          this.save()
+        })
+      }
     }
     return miniatures
   }
