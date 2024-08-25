@@ -7,19 +7,17 @@ export default class Votes {
   private readonly _multiInterval: number
   private _questionNumber: number
   private _question: Question | undefined
-  private readonly _groupName: string
+  private readonly _groupId: number
   private readonly _qcmId: string
-  private _changeOpinion: boolean
 
-  constructor (groupName: string, qcmId: string) {
+  constructor (groupId: number, qcmId: string) {
     this._markerAnswers = {}
     this._minVues = 4
     this._simpleInterval = 1000
     this._multiInterval = 3500
     this._questionNumber = 0
-    this._groupName = groupName
+    this._groupId = groupId
     this._qcmId = qcmId
-    this._changeOpinion = false
   }
 
   setQuestion (questionNumber: number, question: Question): void {
@@ -53,7 +51,6 @@ export default class Votes {
     } return false
   }
 
-  // todo : gérer les réponses multiples
   setAnswer (id: number, value: string, changeOpinion: boolean): void {
     const timestamp = Date.now()
     this.addMarker(id)
@@ -130,8 +127,8 @@ export default class Votes {
     return this._markerAnswers
   }
 
-  get groupName (): string {
-    return this._groupName
+  get groupId (): number {
+    return this._groupId
   }
 
   get qcmId (): string {

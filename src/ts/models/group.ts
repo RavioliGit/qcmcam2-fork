@@ -1,63 +1,87 @@
 import Student from './student.js'
 import { storage } from '../services/storage.js'
 
+interface DataToSend {
+  data: Record<string, any>
+  uid?: number
+}
+
 export default class Group {
   private _name: string
-  private _students: Student[]
+  private _students: Record<number, Student>
   private _size: number
+  private _id: number
 
-  constructor (name: string) {
+  constructor (name: string, id?: number) {
     this._name = name
-    this._students = []
+    this._id = id ?? 0
+    this._students = {}
     this._size = 0
   }
 
-  addStudent (name: string, firstname: string, markerId: number, groups: string[] = [this._name]): void {
-    for (const student of this.students) {
+  async init (): Promise<void> {
+    if (this._id === 0) await this.save()
+  }
+
+  async addStudent (name: string, firstname: string, markerId: number, groups: string[] = [this._name]): Promise<number> {
+    for (const key in this.students) {
+      const student = this._students[key]
       if (student.markerId === markerId) {
-        console.log('Erreur de double', student, markerId)
-        return
+        console.warn('Erreur de double', student, markerId)
+        return 0
       }
     }
-    this.students.push(new Student(name, firstname, groups, markerId))
-    this.sortStudentByName()
+    const newStudent = new Student(name, firstname, groups, markerId)
+    await newStudent.init(this._id)
+    this.students[newStudent.id] = newStudent
+    this._size++
+    return newStudent.id
+  }
+
+  pushStudent (student: Student): void {
+    this._students[student.id] = student
     this._size++
   }
 
-  removeStudent (student: Student): void {
-    if (this._students.includes(student)) {
-      const id = this._students.indexOf(student)
+  async removeStudent (student: Student): Promise<void> {
+    if (this._students[student.id] !== undefined) {
+      const id = student.id
+      await this._students[id].removeFromGroup(this)
+      if (this._students[id].groups.length === 0) {
+        // supression de l'étudiant de la base de données
+        Student.deleteStudent(id)
+      }
       // eslint-disable-next-line @typescript-eslint/no-dynamic-delete
-      this._students.splice(id, 1)
+      delete this._students[id]
       this._size--
     }
   }
 
-  removeStudentById (id: number): void {
+  async removeStudentById (id: number): Promise<void> {
     if (this._students[id] !== undefined) {
-      // eslint-disable-next-line @typescript-eslint/no-dynamic-delete
-      this._students.splice(id, 1)
-      this._size--
+      await this.removeStudent(this._students[id])
+    }
+  }
+
+  async removeAllStudents (): Promise<void> {
+    for (const key in this._students) {
+      await this.removeStudent(this._students[key])
     }
   }
 
   getStudentById (markerId: number): Student | undefined {
-    for (const student of this.students) {
-      if (student.markerId === markerId) return student
+    for (const key in this.students) {
+      if (this._students[key].markerId === markerId) return this._students[key]
     }
-  }
-
-  sortStudentByName (): void {
-    this.students.sort((student1, student2) => student1.name.localeCompare(student2.name))
   }
 
   getListOfDisponibleMarkers (): number[] {
     let numberMax = 0
     const freeMarkers: number[] = []
     const existantMarkers: number[] = []
-    for (const student of this._students) {
-      if (numberMax < student.markerId) numberMax = student.markerId
-      existantMarkers.push(student.markerId)
+    for (const key in this._students) {
+      if (numberMax < this._students[key].markerId) numberMax = this._students[key].markerId
+      existantMarkers.push(this._students[key].markerId)
     }
     for (let int = 1; int <= numberMax; int++) {
       if (!existantMarkers.includes(int)) freeMarkers.push(int)
@@ -68,10 +92,31 @@ export default class Group {
   }
 
   getPresents (mks: Record<number, string>): void {
-    for (const student of this._students) {
-      if (mks[student.markerId - 1] !== undefined) {
-        student.present = true
+    for (const key in this._students) {
+      if (mks[this._students[key].markerId - 1] !== undefined) {
+        this._students[key].present = true
       }
+    }
+  }
+
+  static async load (id: number): Promise<Group> {
+    if (storage.isAvailable()) {
+      const data = storage.db.store_groups.get(id)
+      if (data !== undefined) {
+        return await Group.remake(data.data)
+      }
+    }
+    return new Group('Groupe inexistant')
+  }
+
+  static async deleteGroup (group: Group): Promise<void> {
+    if (storage.isAvailable()) {
+      const id = group.id
+      // suppression de tous les élèves du groupe
+      await group.removeAllStudents()
+      // suppression de tous les liens avec ces élèves
+      storage.db.links_groups_students.where('groupid').equals(id).delete()
+      storage.db.store_groups.where('uid').equals(id).delete(id)
     }
   }
 
@@ -106,7 +151,6 @@ export default class Group {
       } else {
         groups = groupsImported
       }
-      this.save(groups)
       return [ groupsImported, true ]
     } catch {
       console.log('Pas groupes json')
@@ -114,28 +158,35 @@ export default class Group {
     }
   }
 
-  static save (groups: Group[]): void {
+  async save (): Promise<void> {
     if (storage.isAvailable()) {
-      storage.db.store_data.put({ uid: 'QCMCamGroups', data: groups })
-        .then(() => { console.log('Maj des groupes') })
+      const dataToSend: DataToSend = { data: { _name: this._name, _id: this._id, _size: this._size } }
+      if (this._id !== 0) {
+        dataToSend.uid = this._id
+      }
+      console.log(dataToSend)
+      await storage.db.store_groups.put(dataToSend)
+        .then((id: number) => { console.log('Maj du groupe ' + String(id)); this._id = id })
         .catch(() => { console.error('Erreur d\'enregistrement des groupes') })
     }
   }
 
-  static remake (groups: Group[]): Group[] {
-    const remakeGroups = []
-    for (const group of groups) {
-      const newGroup = new Group(group._name)
-      newGroup.students = Student.remake(group._students)
-      newGroup.size = group._size
-      remakeGroups.push(newGroup)
+  static async remake (group: Group, id?: number): Promise<Group> {
+    const newGroup = new Group(group._name, id)
+    // récupération des students du groupe
+    newGroup.size = group._size
+    if (storage.isAvailable()) {
+      const studentsIds = await storage.db.links_groups_students.where('groupid').equals(group._id).toArray()
+      studentsIds.forEach(async (data: { studentid: number }) => {
+        newGroup._students[data.studentid] = await Student.load(data.studentid)
+      })
     }
-    return remakeGroups
+    return newGroup
   }
 
-  static getGroupByName (name: string, groups: Group[]): Group | undefined {
+  static getGroupById (id: number, groups: Group[]): Group | undefined {
     for (const group of groups) {
-      if (group._name === name) return group
+      if (group._id === id) return group
     }
   }
 
@@ -147,7 +198,19 @@ export default class Group {
     this._name = name
   }
 
-  get students (): Student[] {
+  get id (): number {
+    return this._id
+  }
+
+  get alphabeticalStudentIds (): number[] {
+    return Object.keys(this._students).sort((a, b) => this._students[Number(a)].name.localeCompare(this._students[Number(b)].name)).map((i) => Number(i))
+  }
+
+  get orderedByMarkersIdStudentsIds (): number[] {
+    return Object.keys(this._students).sort((a, b) => this._students[Number(a)].markerId - this._students[Number(b)].markerId).map((i) => Number(i))
+  }
+
+  get students (): Record<number, Student> {
     return this._students
   }
 

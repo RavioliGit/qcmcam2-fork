@@ -6,7 +6,7 @@ import language from './services/language.js'
 import QcmsList from './models/qcmsList.js'
 import Qcm from './models/qcm.js'
 import slider from './services/slider.js'
-import detection from './services/markerdetection.js'
+// import detection from './services/markerdetection.js'
 
 /* TODO :
   [] gérer les boutons d'édition d'un participant
@@ -29,12 +29,16 @@ let groups: Group[] = []
 const qcms = new QcmsList()
 
 if (storage.isAvailable()) {
-  storage.db.store_data.get('QCMCamGroups')
-    .then((item: { data: Group[] }) => {
-      groups = Group.remake(item.data)
+  storage.db.store_groups.toArray()
+    .then(async (result: Array<{ uid: number, data: Group }>) => {
+      result.forEach((element: { uid: number, data: Group }) => {
+        Group.remake(element.data, element.uid).then((group: Group) => {
+          groups.push(group)
+        }).catch(() => { console.log('Pb de chargement des groupes', element.uid) })
+      })
     })
     .catch(() => {
-      console.log('Pas de groupes')
+      console.log('Pb de chargement des groupes')
     })
 
   storage.db.store_data.get('QCMCamQcms')
@@ -74,8 +78,8 @@ window.onresize = () => { display.setQuestionFontSize(); display.setQCMQuestionF
 /**
  * Comportement des boutons de la page d'accueil
  */
-const tabs = [ 'start', 'markers', 'openusage', 'qcm', 'groups', 'statistics' ]
-const modals = [ 'import-groups', 'connect', 'newuser', 'import-qcm', 'settings' ]
+const tabs = [ 'start', 'markers', 'openusage', 'qcm', 'groups', 'statistics', 'diaporama-settings' ]
+const modals = [ 'import-groups', 'connect', 'newuser', 'import-qcm', 'settings', 'gp-maker' ]
 for (const i of tabs) {
   const elem = document.getElementById('btn-' + i)
   if (elem !== null) {
@@ -98,10 +102,17 @@ for (const i of tabs) {
   }
 }
 for (const modal of modals) {
-  utils.DOM.addAction('btn-' + modal, 'click', () => { display.showModal('qm-' + modal) })
+  if (modal !== 'gp-maker') {
+    utils.DOM.addAction('btn-' + modal, 'click', () => { display.showModal('qm-' + modal) })
+  } else {
+    utils.DOM.addAction('btn-' + modal, 'click', () => {
+      display.showModal('qm-gp-maker')
+      display.createSubgroups(groups)
+    })
+  }
 }
 utils.DOM.addAction('newuserToCreate', 'click', () => { display.showTab('qm-newuser') })
-utils.DOM.addAction('btn-open-start-qcm', 'click', () => { display.QCMCamOptions(groups, qcms).catch(err => { console.log(err) }) })
+utils.DOM.addAction('btn-open-start-qcm', 'click', () => { display.QCMCamOptions(groups, qcms).then(() => { display.showTab('qm-diaporama-settings') }).catch(err => { console.log(err) }) })
 utils.DOM.addAction('close-show', 'click', () => { display.hideQCMCamShow() })
 const importQCMFile = document.getElementById('import-qcm-file')
 if (importQCMFile !== null) importQCMFile.onchange = (event) => { openQCMFile(qcms, event) }
@@ -135,7 +146,7 @@ utils.DOM.addAction('btn-add-qcm', 'click', () => { const qcm = new Qcm('Titre',
 utils.DOM.addAction('btn-download-qcms', 'click', () => { qcms.export().then(blob => { utils.file.download(blob, 'qcmcam-liste-des-qcm.txt') }).catch(err => { console.log(err) }) })
 utils.DOM.addAction('btn-qcm-delete', 'click', () => { display.QCMDelete(qcms) })
 
-utils.DOM.addAction('btn-add-group', 'click', () => { const group = new Group('Nom'); groups.push(group); display.GroupStudentsList('Nom', groups) })
+utils.DOM.addAction('btn-add-group', 'click', () => { const group = new Group('Nom'); group.init().then(() => { groups.push(group); display.GroupStudentsList(group.id, groups) }).catch(err => { console.log(err) }) })
 utils.DOM.addAction('btn-download-groups', 'click', () => { utils.file.download(new Blob([JSON.stringify(groups, null, 2)], { type: 'application/json' }), 'groupes.txt') })
 const importGroupFile = document.getElementById('import-groups-file')
 if (importGroupFile !== null) importGroupFile.onchange = (event) => { openGroupsFile(event) }
@@ -194,6 +205,10 @@ function launchCommand (command: string): void {
     display.displayStatsOfAnswers(zero)
   }
 }
+
+utils.DOM.addAction('qcm-mode-choice0', 'click', () => { display.setQCMParameter('normal') })
+utils.DOM.addAction('qcm-mode-choice1', 'click', () => { display.setQCMParameter('double') })
+utils.DOM.addAction('qcm-mode-choice2', 'click', () => { display.setQCMParameter('duel') })
 utils.DOM.addAction('btn-refresh-camera', 'click', () => { display.refreshCamerasList() })
 utils.DOM.addAction('btn-start-qcm', 'click', () => { display.startQCM(groups) })
 utils.DOM.addAction('btn-start-qcm-after-callroll', 'click', () => { utils.DOM.removeClass('qm-callroll', 'is-active'); display.startQCM(groups, true) })

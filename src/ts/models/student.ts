@@ -1,12 +1,21 @@
+import storage from '../services/storage.js'
+import type Group from './group.js'
+
+interface dataToSend {
+  data: Student
+  uid?: number
+}
 
 export default class Student {
+  private _id: number
   private _name: string
   private _firstname: string
   private _groups: string[]
   private _markerId: number
   private _present: boolean
 
-  constructor (name: string, firstname: string, groups: string[], markerId: number) {
+  constructor (name: string, firstname: string, groups: string[], markerId: number, id?: number) {
+    this._id = id ?? 0
     this._name = name
     this._firstname = firstname
     this._groups = groups
@@ -14,27 +23,81 @@ export default class Student {
     this._present = true
   }
 
-  addToGroup (group: string): boolean {
-    if (!this._groups.includes(group)) {
-      this._groups.push(group)
+  async init (groupid: number): Promise<void> {
+    await this.save()
+    await this.saveLinkWithGroup(groupid)
+  }
+
+  async addToGroup (group: Group): Promise<boolean> {
+    if (!this._groups.includes(group.name)) {
+      this._groups.push(group.name)
+      await this.saveLinkWithGroup(group.id)
+      await this.save()
       return true
     } else return false
   }
 
-  removeFromGroup (group: string): boolean {
-    const groupid = this._groups.indexOf(group)
+  async removeFromGroup (group: Group): Promise<boolean> {
+    const groupid = this._groups.indexOf(group.name)
     if (groupid > -1) {
       this._groups.splice(groupid, 1)
+      await this.deleteLinkWithGroup(group.id)
+      await this.save()
       return true
     } else return false
   }
 
-  static remake (students: Student[]): Student[] {
-    const newStudents = []
-    for (const student of students) {
-      newStudents.push(new Student(student._name, student._firstname, student._groups, student._markerId))
+  static remake (students: Record<number, Student>): Record<number, Student> {
+    const newStudents: Record<number, Student> = {}
+    for (const key in students) {
+      const student = students[key]
+      newStudents[Number(key)] = new Student(student._name, student._firstname, student._groups, student._markerId, student._id)
     }
     return newStudents
+  }
+
+  async save (): Promise<void> {
+    if (storage.isAvailable()) {
+      const dataToSend: dataToSend = { data: this }
+      if (this._id !== 0) dataToSend.uid = this._id
+      await storage.db.store_students.put(dataToSend).then((id: number) => { this._id = id; console.log('Etudiant ' + String(this._id) + ' sauvegardé.') }).catch(() => { console.error('Erreur de sauvegarde des etudiants ') })
+    }
+  }
+
+  static async load (id: number): Promise<Student> {
+    if (storage.isAvailable()) {
+      const result = await storage.db.store_students.get(id)
+      const student = new Student(result.data._name, result.data._firstname, result.data._groups, result.data._markerId, id)
+      return student
+    }
+    console.warn('Étudiant non trouvé.')
+    return new Student('Nouvel etudiant', '', [], 0)
+  }
+
+  static deleteStudent (id: number): void {
+    if (storage.isAvailable()) {
+      storage.db.store_students.where('uid').equals(id).delete().catch(() => { console.error('Erreur avec deleteStudent ' + String(id)) })
+    }
+  }
+
+  async saveLinkWithGroup (groupId: number): Promise<void> {
+    if (groupId === 0) {
+      console.log('Lien non créé : ' + String(this._id) + ', référence au groupe nul')
+      return
+    }
+    if (storage.isAvailable()) {
+      storage.db.links_groups_students.put({ groupid: groupId, studentid: this._id }).then(() => { console.log('Élève ' + String(this._id) + ' lié au groupe ' + String(groupId)) }).catch(() => { console.error('Erreur avec saveLinkWithGroup ') })
+    }
+  }
+
+  async deleteLinkWithGroup (groupId: number): Promise<void> {
+    if (storage.isAvailable()) {
+      storage.db.links_groups_students.where('groupid').equals(groupId).and((link: { studentid: number }) => link.studentid === this._id).delete().catch(() => { console.error('Erreur avec deleteLinkWithGroup') })
+    }
+  }
+
+  get id (): number {
+    return this._id
   }
 
   get name (): string {

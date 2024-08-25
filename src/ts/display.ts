@@ -10,6 +10,7 @@ import storage from './services/storage.js'
 import camera from './services/camera.js'
 import detection from './services/markerdetection.js'
 import Votes from './models/votes.js'
+import Session from './models/session.js'
 import Chart from './libs/chartjs/Chart.js'
 import katex from './libs/katex/katex.mjs'
 import InlineEditor from './libs/ckeditor5/build/ckeditor.js'
@@ -84,6 +85,13 @@ const display: Display = {
   },
   showModal: function (id: string) {
     utils.DOM.addClass(id, 'is-active')
+    if (id === 'qm-settings') {
+      navigator.storage.estimate().then(({ usage, quota }) => {
+        const used = (usage / quota) * 100
+        const progress = document.getElementById('storagesize') as HTMLElement
+        if (progress !== null) progress.innerHTML = used.toFixed(2)
+      }).catch(() => { console.log('Error while getting storage usage') })
+    }
   },
   changeOpinion: function (opinionOption) {
     config.changeOpinion = opinionOption === 'yes'
@@ -117,6 +125,18 @@ const display: Display = {
       if (domEl.id === 'qm-diaporama-selection') {
         this.hideQCMCamShow()
       }
+    }
+  },
+  setQCMParameter: function (mode) {
+    if (mode === 'normal') {
+      utils.DOM.addClass('qcm-choice2', 'is-hidden')
+      utils.DOM.addClass('qcm-questions-choice2', 'is-hidden')
+    } else if (mode === 'double') {
+      utils.DOM.removeClass('qcm-choice2', 'is-hidden')
+      utils.DOM.removeClass('qcm-questions-choice2', 'is-hidden')
+    } else if (mode === 'duel') {
+      utils.DOM.addClass('qcm-choice2', 'is-hidden')
+      utils.DOM.addClass('qcm-questions-choice2', 'is-hidden')
     }
   },
   resetDefaultColors () {
@@ -202,10 +222,10 @@ ${second === '0' ? '#qcm-container0' : ''}.colored .question.showCorrectAnswers 
       for (const group of groups) {
         const li = utils.DOM.create('li')
         const anchor = utils.DOM.createAnchor({ text: group.name })
-        anchor.dataset.id = group.name
+        anchor.dataset.id = String(group.id)
         anchor.onclick = () => {
-          storage.db.store_data.put({ uid: 'QCMCamlatestSelectedGroup', data: group.name })
-          display.GroupStudentsList(group.name, groups)
+          storage.db.store_data.put({ uid: 'QCMCamlatestSelectedGroup', data: group.id })
+          display.GroupStudentsList(group.id, groups)
           this.unActiveGroupList()
           anchor.classList.add('is-active')
         }
@@ -225,11 +245,11 @@ ${second === '0' ? '#qcm-container0' : ''}.colored .question.showCorrectAnswers 
     </div>`
     }
   },
-  GroupStudentsList (id: string, groups: Group[]): void {
+  GroupStudentsList (id: number, groups: Group[]): void {
     if (id !== undefined) {
       const dom = utils.DOM.getById('students-list')
-      let students: Student[] = []
-      const group = Group.getGroupByName(id, groups)
+      let students: Record<number, Student> = []
+      const group = Group.getGroupById(id, groups)
       if (group !== undefined) {
         students = group.students
         if (dom !== null) {
@@ -253,7 +273,9 @@ ${second === '0' ? '#qcm-container0' : ''}.colored .question.showCorrectAnswers 
           const btnDeleteGroup = utils.DOM.createButton({ class: 'button is-danger', id: 'btn-group-delete', html: '<i class="ri-delete-bin-line"></i>' })
           divStudentsGroupCommands.appendChild(btnDeleteGroup)
           btnAddStudent.onclick = () => {
-            this.editNewStudent(dom, group, groups)
+            this.editNewStudent(dom, group, groups).then(() => {
+              console.log('editNewStudent done')
+            }).catch(err => { console.warn('editNewStudent error', err) })
           }
           btnEditGroupName.onclick = () => {
             btnValidateGroupName.classList.remove('is-hidden')
@@ -262,7 +284,7 @@ ${second === '0' ? '#qcm-container0' : ''}.colored .question.showCorrectAnswers 
             groupNameContent.contentEditable = 'true'
             groupNameContent.classList.add('editable')
           }
-          btnValidateGroupName.onclick = () => {
+          btnValidateGroupName.onclick = async () => {
             const groupsNames = []
             for (const agroup of groups) {
               groupsNames.push(agroup.name)
@@ -277,18 +299,17 @@ ${second === '0' ? '#qcm-container0' : ''}.colored .question.showCorrectAnswers 
                 group.name = groupNameContent.textContent
                 // mise à jour de la valeur dans les noms de groupes des élèves.
                 for (const aGroup of groups) {
-                  for (const aStudent of aGroup.students) {
+                  for (const key in aGroup.students) {
+                    const aStudent = aGroup.students[key]
                     for (const [ index, value ] of aStudent.groups.entries()) {
                       if (value === groupNameValue) aStudent.groups[index] = group.name
                     }
                   }
                 }
                 groupNameValue = group.name
-                if (storage.isAvailable()) {
-                  storage.db.store_data.put({ uid: 'QCMCamGroups', data: groups })
-                  this.GroupList(groups)
-                  this.GroupStudentsList(group.name, groups)
-                }
+                await group.save()
+                this.GroupList(groups)
+                this.GroupStudentsList(group.id, groups)
               }
             } else {
               alert('Pas de nom défini')
@@ -307,13 +328,18 @@ ${second === '0' ? '#qcm-container0' : ''}.colored .question.showCorrectAnswers 
             groupNameContent.contentEditable = 'false'
             groupNameContent.classList.remove('editable')
           }
-          btnDeleteGroup.onclick = () => {
+          btnDeleteGroup.onclick = async () => {
             if (confirm('Vous êtes sur le point de supprimer le groupe ' + group.name + '\nConfirmez-vous ?')) {
               for (const [ index, group ] of groups.entries()) {
-                if (group.name === id) {
+                if (group.id === id) {
+                  await Group.deleteGroup(group)
                   groups.splice(index, 1)
                   if (storage.isAvailable()) {
-                    storage.db.store_data.put({ uid: 'QCMCamGroups', data: groups })
+                    const data = []
+                    for (const agroup of groups) {
+                      data.push(agroup.id)
+                    }
+                    storage.db.store_data.put({ uid: 'QCMCamGroups', data })
                   }
                   this.GroupList(groups)
                   this.resetGroupStudentsList()
@@ -325,7 +351,8 @@ ${second === '0' ? '#qcm-container0' : ''}.colored .question.showCorrectAnswers 
           dom.appendChild(divStudentsGroupCommands)
           dom.appendChild(groupNameH4)
         }
-        for (let studentId: number = 0, len = students.length; studentId < len; studentId++) {
+        const alphabeticalStudents = group.alphabeticalStudentIds
+        for (const studentId of alphabeticalStudents) {
           const student = students[studentId]
           const divContainerStudent = utils.DOM.create('div', { class: 'columns student p-1 is-vcentered' })
           const header = utils.DOM.create('header', { class: 'column is-3', text: student.name })
@@ -406,7 +433,7 @@ ${second === '0' ? '#qcm-container0' : ''}.colored .question.showCorrectAnswers 
             divContainerActions.appendChild(confirmButton)
             const cancelButton = utils.DOM.createButton({ html: '<i class="ri-close-circle-line"></i>', class: 'is-danger button ml-3 is-outlined is-small', title: 'Annuler les modifications' })
             divContainerActions.appendChild(cancelButton)
-            confirmButton.onclick = () => {
+            confirmButton.onclick = async () => {
               header.contentEditable = 'false'
               header.classList.remove('has-background-link-light')
               header2.contentEditable = 'false'
@@ -427,8 +454,9 @@ ${second === '0' ? '#qcm-container0' : ''}.colored .question.showCorrectAnswers 
               divDropDownActions.classList.remove('is-hidden')
               // sauvegarde
               if (changes && storage.isAvailable()) {
-                storage.db.store_data.put({ uid: 'QCMCamGroups', data: groups })
+                await student.save()
               }
+              this.GroupStudentsList(group.id, groups)
             }
             cancelButton.onclick = () => {
               header.contentEditable = 'false'
@@ -452,11 +480,10 @@ ${second === '0' ? '#qcm-container0' : ''}.colored .question.showCorrectAnswers 
           const i2 = utils.DOM.create('i', { class: 'ri-user-unfollow-line' })
           buttonRemove.appendChild(i2)
           buttonRemove.appendChild(document.createTextNode(' Supprimer'))
-          buttonRemove.onclick = () => {
+          buttonRemove.onclick = async () => {
             divDropDownActions.classList.remove('is-active')
             if (confirm('Vous allez supprimer ' + student.name + '.\nConfirmez-vous ?')) {
-              student.removeFromGroup(group.name)
-              group.removeStudentById(studentId)
+              await group.removeStudentById(student.id)
               this.GroupStudentsList(id, groups)
             }
           }
@@ -471,12 +498,12 @@ ${second === '0' ? '#qcm-container0' : ''}.colored .question.showCorrectAnswers 
   },
   GroupImportString (result: string, groups: Group[]): void {
     if (result === '') return
-    const importGroup: Group = new Group('Groupe importé')
+    let importGroup: Group | undefined
     let groupNumber = 0
     let userNumber = 0
     const groupNames: string[] = []
     if (groups.length > 0) {
-      if (confirm('Ok pour ajouter les groupes\nAnnuler pour remplacer les groupes.')) {
+      if (!confirm('Ok pour ajouter les groupes\nAnnuler pour remplacer les groupes.')) {
         groups = []
       } else {
         for (const group of groups) {
@@ -572,7 +599,7 @@ ${second === '0' ? '#qcm-container0' : ''}.colored .question.showCorrectAnswers 
     newBtn.id = 'btn-import-students'
     newBtn.innerText = 'Valider'
     domImport?.appendChild(newBtn)
-    newBtn.onclick = (evt) => {
+    newBtn.onclick = async (evt) => {
       evt.preventDefault()
       for (const [ index, line ] of lines.entries()) {
         if (chckbxIgnoreL0.checked && index === 0) continue
@@ -598,28 +625,38 @@ ${second === '0' ? '#qcm-container0' : ''}.colored .question.showCorrectAnswers 
           newUser.marqueur = String(markerId)
         }
         if (newUser.groupe === undefined) {
-          importGroup.addStudent(newUser.nom, newUser.prenom, Number(newUser.marqueur), [defaultGroupName])
+          if (importGroup === undefined) {
+            importGroup = new Group('Groupe importé')
+            await importGroup.init()
+          }
+          await importGroup.addStudent(newUser.nom, newUser.prenom, Number(newUser.marqueur), [defaultGroupName])
         } else {
           if (!groupNames.includes(newUser.groupe)) {
             groupNumber++
             groupNames.push(newUser.groupe)
             const group = new Group(newUser.groupe)
+            await group.init()
+            console.log(group.id)
             groups.push(group)
           }
-          groups[groupNames.indexOf(newUser.groupe)].addStudent(newUser.nom, newUser.prenom, Number(newUser.marqueur), [newUser.groupe])
+          await groups[groupNames.indexOf(newUser.groupe)].addStudent(newUser.nom, newUser.prenom, Number(newUser.marqueur), [newUser.groupe])
           userNumber++
         }
       }
-      if (importGroup.size > 0) groups.push(importGroup)
-      Group.save(groups)
+      if (importGroup !== undefined) groups.push(importGroup)
       if (domImport !== null) {
         domImport.innerHTML = `<div class="is-red">Import d${groupNumber > 1 ? 'e ' : '’'}${groupNumber} groupe${groupNumber > 1 ? 's' : ''} et de ${userNumber} élèves effectué</div>`
+      }
+      // sauvegarde de tous les groupes
+      for (const group of groups) {
+        await group.save()
       }
       this.GroupList(groups)
     }
   },
-  editNewStudent (dom: HTMLElement, group: Group, groups: Group[]) {
+  async editNewStudent (dom: HTMLElement, group: Group, groups: Group[]): Promise<void> {
     const student = new Student('Nom', 'Prénom', [group.name], 0)
+    await student.init(group.id)
     const divContainerStudent = utils.DOM.create('div', { class: 'columns student p-1 is-vcentered' })
     const header = utils.DOM.create('header', { class: 'column is-3', text: student.name })
     divContainerStudent.appendChild(header)
@@ -642,7 +679,13 @@ ${second === '0' ? '#qcm-container0' : ''}.colored .question.showCorrectAnswers 
     }
     divContainerActions.appendChild(buttonPrintMarker)
     header.contentEditable = 'true'
+    header.onfocus = () => {
+      if (header.innerText === 'Nom') header.innerText = ''
+    }
     header2.contentEditable = 'true'
+    header2.onfocus = () => {
+      if (header2.innerText === 'Prénom') header2.innerText = ''
+    }
     spanNumeroMarker.innerHTML = ''
     const listOfDisponibleMarkers = group.getListOfDisponibleMarkers()
     const selectMarkerId = this.createSelect(listOfDisponibleMarkers, student.markerId)
@@ -650,7 +693,9 @@ ${second === '0' ? '#qcm-container0' : ''}.colored .question.showCorrectAnswers 
     selectMarkerId.onchange = () => { student.markerId = Number(selectMarkerId.value) }
     spanNumeroMarker.appendChild(selectMarkerId)
     header.classList.add('has-background-link-light')
+    header.classList.add('px-2')
     header2.classList.add('has-background-link-light')
+    header2.classList.add('px-2')
     const editGroupsButton = utils.DOM.createButton({ html: '<i class="ri-user-follow-line"></i>', class: 'button is-small' })
     divGroup.appendChild(editGroupsButton)
     const modal = this.createGroupCheckList(student, groups)
@@ -663,7 +708,7 @@ ${second === '0' ? '#qcm-container0' : ''}.colored .question.showCorrectAnswers 
     divContainerActions.appendChild(confirmButton)
     const cancelButton = utils.DOM.createButton({ html: '<i class="ri-close-circle-line"></i>', class: 'is-danger button ml-3 is-outlined is-small', title: 'Annuler les modifications' })
     divContainerActions.appendChild(cancelButton)
-    confirmButton.onclick = () => {
+    confirmButton.onclick = async () => {
       if (header.innerText === 'Nom' || header.innerText === '') {
         if (confirm('Vous n\'avez pas donné de nom à l\'utilisateur !\nConfirmer ?')) {
           return false
@@ -671,21 +716,49 @@ ${second === '0' ? '#qcm-container0' : ''}.colored .question.showCorrectAnswers 
       }
       student.markerId = Number(selectMarkerId.value)
       student.name = header.innerText
-      student.firstname = header.innerText
-      group.addStudent(student.name, student.firstname, student.markerId, student.groups)
-      // sauvegarde
-      if (storage.isAvailable()) {
-        storage.db.store_data.put({ uid: 'QCMCamGroups', data: groups })
-      }
-      this.GroupStudentsList(group.name, groups)
+      student.firstname = header2.innerText
+      await student.save()
+      group.pushStudent(student)
+      this.GroupStudentsList(group.id, groups)
     }
-    cancelButton.onclick = () => {
+    cancelButton.onclick = async () => {
+      await group.removeStudentById(student.id)
       dom.removeChild(divContainerStudent)
     }
     divContainerStudent.appendChild(divContainerActions)
     const h4GroupName = document.querySelector('#students-list > h4')
     if (dom !== null && h4GroupName !== null && h4GroupName.parentNode !== null) {
       h4GroupName.parentNode.insertBefore(divContainerStudent, h4GroupName.nextSibling)
+    }
+  },
+  createSubgroups (groups: Group[]) {
+    // vérifier qu'il n'y a qu'un groupe sélectionné
+    const groupChoice = utils.DOM.getById('group-choice') as HTMLSelectElement
+    if (groupChoice !== null) {
+      const groupIds = []
+      // nombre d'éléments sélectionnés
+      for (const option of Array.from(groupChoice.options)) {
+        if (option.selected && option.value !== '') {
+          groupIds.push(option.value)
+        }
+      }
+      if (groupIds.length > 1) {
+        alert('Veuillez selectionner un seul groupe')
+        return
+      } else {
+        // récupération des élèves du groupe
+        const group = Group.getGroupById(groupIds[0], groups)
+        // zones pour la répartition
+        const $containerA = utils.DOM.getById('gpA-container')
+        const $containerB = utils.DOM.getById('gpB-container')
+        // afficher les élèves
+        if (group !== undefined) {
+        }
+        for (const student of group.students) {
+          this.createStudent(student, groups)
+        }
+        // deux possibilités : appel avec caméra, placement manuel par simple clic
+      }
     }
   },
   QCMList (qcms: QcmList): void {
@@ -1239,9 +1312,8 @@ ${second === '0' ? '#qcm-container0' : ''}.colored .question.showCorrectAnswers 
       }
     ).catch((error: any) => { console.error('Pb création éditeur', error) })
     const answersContainer = utils.DOM.create('ol', { class: 'answers ' + question.type + ' is-relative' }) as HTMLOListElement
-    const addAnswerButton = utils.DOM.create('div', { class: 'has-text-centered pointer is-hidden btn-add-answer' })
-    const imagePlus = utils.DOM.createImage({ src: './images/plus-circle-1427-svgrepo-com.svg', title: 'Ajouter une réponse' })
-    addAnswerButton.appendChild(imagePlus)
+    const addAnswerButton = utils.DOM.create('div', { class: 'has-text-centered pointer is-hidden btn-add-answer', title: 'Ajouter une reponse' })
+    addAnswerButton.innerHTML = '<i class="ri-play-list-add-line"></i>'
     addAnswerButton.onclick = () => {
       const answerDestroy = utils.DOM.create('div', { class: 'absolute-left is-clickable answer-destroy' })
       answerDestroy.innerHTML = '<i class="ri-delete-bin-6-line"></i>'
@@ -1302,7 +1374,6 @@ ${second === '0' ? '#qcm-container0' : ''}.colored .question.showCorrectAnswers 
     if (answersList.length < 4) {
       addAnswerButton.classList.remove('is-hidden')
     }
-    // if (question.shuffleMode) utils.array.shuffle(answersList)
     for (const answer of answersList) {
       const answerContent = utils.DOM.create('li', { class: 'answer ' + question.type })
       const $divAnswerContent = utils.DOM.create('div')
@@ -1317,7 +1388,7 @@ ${second === '0' ? '#qcm-container0' : ''}.colored .question.showCorrectAnswers 
         answersContainer.removeChild(answerContent)
         answersList.splice(indexOfAnswer, 1)
         question.save()
-        if (list.length === 12) {
+        if (list.length === 4) {
           addAnswerButton.classList.remove('is-hidden')
         }
       }
@@ -1416,10 +1487,10 @@ ${second === '0' ? '#qcm-container0' : ''}.colored .question.showCorrectAnswers 
       console.warn('statisticsDisplay', 'Pas de container pour afficher les stats')
     }
     // affichage des scores des participants
-    const groupName = votes.groupName
+    const groupId = votes.groupId
     const $container2 = utils.DOM.getById('scores-container')
-    if (groupName !== undefined && $container2 !== null) {
-      const theGroup = Group.getGroupByName(groupName, groups)
+    if (groupId !== undefined && $container2 !== null) {
+      const theGroup = Group.getGroupById(groupId, groups)
       if (theGroup !== undefined) {
         this.groupStatistics($container2, theGroup, votes, currentQuestions)
       }
@@ -1557,8 +1628,8 @@ ${second === '0' ? '#qcm-container0' : ''}.colored .question.showCorrectAnswers 
     }
     const th4 = utils.DOM.create('th', { text: 'Scores' })
     tr.appendChild(th4)
-    for (const student of group.students) {
-      table.appendChild(this.studentStatistics(student, votes, questions))
+    for (const key in group.students) {
+      table.appendChild(this.studentStatistics(group.students[key], votes, questions))
     }
     container.appendChild(table)
   },
@@ -1645,12 +1716,7 @@ ${second === '0' ? '#qcm-container0' : ''}.colored .question.showCorrectAnswers 
     }
   },
   async QCMCamOptions (groups: Group[], qcms: QcmList): Promise<void> {
-    document.querySelectorAll('.tab').forEach(el => {
-      el.classList.add('is-hidden')
-    })
     const $selectCameraChoice = document.getElementById('selectCameraChoice') as HTMLSelectElement
-    utils.DOM.removeClass('QCMCamShow', 'is-hidden')
-    utils.DOM.addClass('qm-diaporama-selection', 'is-active')
     if ($selectCameraChoice.childNodes.length < 1) {
       await this.refreshCamerasList($selectCameraChoice)
     }
@@ -1663,20 +1729,26 @@ ${second === '0' ? '#qcm-container0' : ''}.colored .question.showCorrectAnswers 
       const latestSelectedQCM = values[1].data
       const $selectGroup = utils.DOM.getById('select-group-choice')
       const $selectQCM = utils.DOM.getById('select-qcm-choice') as HTMLSelectElement
+      const $selectQCM0 = utils.DOM.getById('select-qcm-choice0') as HTMLSelectElement
       if ($selectGroup !== null && $selectQCM !== null) {
         $selectGroup.innerHTML = ''
         $selectQCM.innerHTML = ''
+        $selectQCM0.innerHTML = ''
         for (const group of groups) {
-          const option = utils.DOM.createOption({ value: group.name, text: group.name })
+          const option = utils.DOM.createOption({ value: String(group.id), text: group.name })
           if (latestSelectedGroup === group.name) option.selected = true
           option.onclick = () => { storage.db.store_data.put({ uid: 'QCMCamlatestSelectedGroup', data: group.name }) }
           $selectGroup.appendChild(option)
         }
         const $nbQuestions = utils.DOM.getById('qcm-nb-slides')
+        const $nbQuestions0 = utils.DOM.getById('qcm-nb-slides0')
         let nbOfQuestions = 0
+        let nbOfQuestions0 = 0
         for (const qcm of qcms.list) {
           const option = utils.DOM.createOption({ value: qcm[0], text: qcm[1] })
+          const option0 = utils.DOM.createOption({ value: qcm[0], text: qcm[1] })
           option.dataset.nbOfQuestions = String(qcm[3])
+          option0.dataset.nbOfQuestions = String(qcm[3])
           if (latestSelectedQCM === qcm[0]) {
             option.selected = true
             nbOfQuestions = qcm[3]
@@ -1696,7 +1768,19 @@ ${second === '0' ? '#qcm-container0' : ''}.colored .question.showCorrectAnswers 
               $nbQuestions.innerText = '(' + String(nbOfQuestions) + ')'
             }
           }
+          option0.onclick = () => {
+            nbOfQuestions0 = 0
+            if ($nbQuestions0 !== null) {
+              $selectQCM0.querySelectorAll('option').forEach((oneOption) => {
+                if (oneOption.selected) {
+                  nbOfQuestions0 += Number(oneOption.dataset.nbOfQuestions)
+                }
+              })
+              $nbQuestions0.innerText = '(' + String(nbOfQuestions0) + ')'
+            }
+          }
           $selectQCM.appendChild(option)
+          $selectQCM0.appendChild(option0)
         }
       }
     }).catch(error => {
@@ -1878,6 +1962,13 @@ ${second === '0' ? '#qcm-container0' : ''}.colored .question.showCorrectAnswers 
     return true
   },
   startQCM (groups: Group[], rollCallIsOver = false): void {
+    // réécriture On va utiliser la classe Session
+    // liste des groupes sélectionnés
+
+    // liste des QCM
+
+    // génération des listes de questions avec extraction si nécessaire
+
     const selectGroup = utils.DOM.getById('select-group-choice') as HTMLSelectElement
     const selectQCM = utils.DOM.getById('select-qcm-choice') as HTMLSelectElement
     dectectionWithCamera = false
@@ -1902,10 +1993,10 @@ ${second === '0' ? '#qcm-container0' : ''}.colored .question.showCorrectAnswers 
         return
       } else {
         if (groupIds[0] !== undefined) {
-          group1 = Group.getGroupByName(groupIds[0], groups)
+          group1 = Group.getGroupById(Number(groupIds[0]), groups)
         }
         if (groupIds[1] !== undefined) {
-          group2 = Group.getGroupByName(groupIds[1], groups)
+          group2 = Group.getGroupById(Number(groupIds[1]), groups)
         }
       }
     }
@@ -1924,6 +2015,8 @@ ${second === '0' ? '#qcm-container0' : ''}.colored .question.showCorrectAnswers 
         return
       }
     }
+    display.showTab('QCMCamShow')
+
     display.setStyleSheetColor('destroy')
     if (qcmIds[0] !== undefined) {
       const getqcm = Qcm.load(qcmIds[0])
@@ -2021,7 +2114,8 @@ ${second === '0' ? '#qcm-container0' : ''}.colored .question.showCorrectAnswers 
     const $container = utils.DOM.getById('absents-container')
     if ($container !== null) {
       $container.innerHTML = ''
-      for (const student of group.students) {
+      for (const key in group.students) {
+        const student = group.students[key]
         student.present = false
         const $containerstudent = utils.DOM.create('article', { class: 'student', id: 'student' + String(student.markerId) })
         $containerstudent.dataset.markerId = String(student.markerId)
@@ -2040,7 +2134,8 @@ ${second === '0' ? '#qcm-container0' : ''}.colored .question.showCorrectAnswers 
     if ($presentContainer !== null && $absentContainer !== null) {
       if ($absentContainer.children.length > 0) {
         for (const absent of Array.from($absentContainer.children)) {
-          for (const student of group1.students) {
+          for (const key in group1.students) {
+            const student = group1.students[key]
             if ((absent as HTMLElement).dataset.markerId === String(student.markerId) && student.present) {
               $presentContainer.appendChild(absent)
             }
@@ -2048,7 +2143,8 @@ ${second === '0' ? '#qcm-container0' : ''}.colored .question.showCorrectAnswers 
         }
         if (group2 !== undefined) {
           for (const absent of Array.from($absentContainer.children)) {
-            for (const student of group2.students) {
+            for (const key in group2.students) {
+              const student = group2.students[key]
               if ((absent as HTMLElement).dataset.markerId === String(student.markerId) && student.present) {
                 $presentContainer.appendChild(absent)
               }
@@ -2123,8 +2219,10 @@ ${second === '0' ? '#qcm-container0' : ''}.colored .question.showCorrectAnswers 
     if ($groupContainer !== null) {
       $groupContainer.innerHTML = ''
       currentGroup = group
-      for (const [ index, student ] of group.students.entries()) {
-        const studentContainer = utils.DOM.create('article', { id: 'studentContainer' + String(index), class: 'student' })
+      const studentsIdsByMarkers = group.orderedByMarkersIdStudentsIds
+      for (const key of studentsIdsByMarkers) {
+        const student = group.students[key]
+        const studentContainer = utils.DOM.create('article', { id: 'studentContainer' + String(key), class: 'student' })
         const studentMarker = utils.DOM.create('div', { id: 'marker' + String(student.markerId), class: 'markerid', text: String(student.markerId) })
         const studentName = utils.DOM.create('div', { class: 'studentname', text: (student.firstname + ' ' + student.name).trim() })
         studentContainer.appendChild(studentMarker)
@@ -2201,7 +2299,6 @@ ${second === '0' ? '#qcm-container0' : ''}.colored .question.showCorrectAnswers 
           }, 500)
         }
         const slide1 = document.querySelector('#qcm-container' + second + ' .question:nth-of-type(' + String(current + 1) + ')')
-        console.log(slide1)
         if (slide1 !== null) {
           slide1.classList.remove('minus100')
           slide1.classList.add('slidein')
@@ -2294,13 +2391,13 @@ ${second === '0' ? '#qcm-container0' : ''}.colored .question.showCorrectAnswers 
       label.htmlFor = 'check' + group.name
       dom.appendChild(checkbox)
       dom.appendChild(label)
-      checkbox.onclick = () => {
+      checkbox.onclick = async () => {
         if (checkbox.checked) {
-          student.addToGroup(group.name)
-          group.students.push(student)
+          await student.addToGroup(group)
+          group.students[student.id] = student
         } else {
-          student.removeFromGroup(group.name)
-          group.removeStudent(student)
+          await student.removeFromGroup(group)
+          await group.removeStudent(student)
         }
       }
     }
@@ -2467,6 +2564,7 @@ interface Display {
   setLanguage: (arg0: string) => void
   setDefaultSlideTime: (arg0: string) => void
   QCMCamOptions: (arg0: Group[], arg1: QcmList) => Promise<any>
+  setQCMParameter: (arg0: string) => void
   resetDefaultColors: () => void
   setDefaultColor: (index: number, colorValue: string) => void
   updateColors: () => void
@@ -2480,9 +2578,10 @@ interface Display {
   hideModal: (arg0: Element | null) => void
   GroupList: (arg0: Group[]) => void
   GroupImportString: (arg0: string, groups: Group[]) => void
-  GroupStudentsList: (arg0: string, arg1: Group[]) => void
+  GroupStudentsList: (arg0: number, arg1: Group[]) => void
+  createSubgroups: (arg0: Group[]) => void
   unActiveGroupList: () => void
-  editNewStudent: (arg0: HTMLElement, arg1: Group, arg2: Group[]) => void
+  editNewStudent: (arg0: HTMLElement, arg1: Group, arg2: Group[]) => Promise<void>
   createSelect: (arg0: number[], arg1: number) => any
   createGroupCheckList: (arg0: Student, arg1: Group[]) => any
   displayQuestionEditor: (arg0: Question, arg1: number, arg2: Qcm, arg3: QcmList, arg4: string) => any

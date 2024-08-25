@@ -104,7 +104,7 @@ header button {
 
 /* couleur des bonnes reponses */
 .showCorrectAnswers .is-correct {
-    background-color: greenyellow;
+    background-color: greenyellow !important;
 }
 .showCorrectAnswers .is-correct::before {
     border-radius:1em;
@@ -138,7 +138,7 @@ header button {
     color: rgb(5, 192, 5);
 }
 #questions-list.showCorrectAnswers .is-correct {
-    background-color: rgb(233, 253, 213);
+    background-color: rgb(233, 253, 213) !important;
 }
 
 .answer > div:not(.statsbar):first-of-type {
