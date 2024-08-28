@@ -25,6 +25,8 @@ dist-ssr
 public/bdd/.env
 
 # Files generated
-src/js/*
+src/js/models/*
+src/js/services/*
+src/js/*.js
 src/editor.js-2.27.0/*
 src/libs/idb-main/*
