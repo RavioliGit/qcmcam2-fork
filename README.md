@@ -25,8 +25,8 @@ Pour le tester :
 Pour développer :
 - cloner le dépôt
 - npm install
-- modifier les fichiers dans le dossier src
 - npm run tsc pour compiler le ts en js
+- modifier les fichiers dans le dossier src si nécessaire
 - tester sur le live serveur depuis le répertoire src/
 
 Pour le déploiement :

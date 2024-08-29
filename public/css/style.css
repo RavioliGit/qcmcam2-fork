@@ -22544,7 +22544,7 @@ header button {
 
 /* couleur des bonnes reponses */
 .showCorrectAnswers .is-correct {
-    background-color: greenyellow;
+    background-color: greenyellow !important;
 }
 .showCorrectAnswers .is-correct::before {
     border-radius:1em;
@@ -22578,7 +22578,7 @@ header button {
     color: rgb(5, 192, 5);
 }
 #questions-list.showCorrectAnswers .is-correct {
-    background-color: rgb(233, 253, 213);
+    background-color: rgb(233, 253, 213) !important;
 }
 
 .answer > div:not(.statsbar):first-of-type {
@@ -23057,11 +23057,21 @@ header button {
 .height80 {
     height: 120px;
 }
- #participant-container .student > div, #participant-container0 .student > div, #presents-container .student > div, #absents-container .student > div {
+ #participant-container .student > div,
+ #participant-container0 .student > div,
+ #presents-container .student > div,
+ #absents-container .student > div,
+ #gpA-container .student > div,
+ #gpB-container .student > div {
     display: inline-block;
     vertical-align: middle;
  }
- #participant-container .student .markerid, #participant-container0 .student .markerid, #presents-container .student .markerid, #absents-container .student .markerid {
+ #participant-container .student .markerid,
+ #participant-container0 .student .markerid,
+ #presents-container .student .markerid,
+ #absents-container .student .markerid,
+ #gpA-container .student .markerid,
+ #gpB-container .student .markerid {
     margin-right: 5%;
     border: 1px solid gray;
     text-align: center;
@@ -23113,7 +23123,7 @@ header button {
     text-overflow: ellipsis;
     height: 1.5em;
  }
- #presents-container, #absents-container {
+ #presents-container, #absents-container, #gpA-container, #gpB-container {
     display: flex;
     flex-wrap: wrap;
     justify-content: center;
@@ -23121,7 +23131,10 @@ header button {
     padding: 0.5em;
 }
 
-#presents-container .student, #absents-container .student {
+#presents-container .student,
+#absents-container .student,
+#gpA-container .student,
+#gpB-container .student {
     width: 30%;
     margin: 0.5em;
 }

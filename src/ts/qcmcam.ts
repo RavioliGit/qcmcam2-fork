@@ -9,17 +9,9 @@ import slider from './services/slider.js'
 // import detection from './services/markerdetection.js'
 
 /* TODO :
-  [] gérer les boutons d'édition d'un participant
-  [] gérer les boutons de gestion de groupes
-  [] gérer les boutons de gestion de QCM
-  [] ajout manuel d'un participant
-  [] suppression d'un QCM
-  [] suppression d'un groupe
-  [] permettre d'ajouter des QCM manuellement
   [] réfléchir à l'utilité du bouton save (on peut enregistrer automatiquement)
   [] permettre de télécharger en un seul fichier QCMs et Utilisateurs
   [] permettre de faire des catégories dans le menu des QCM
-  [x] Intégrer Katex
   ...
 */
 
@@ -209,9 +201,15 @@ function launchCommand (command: string): void {
 utils.DOM.addAction('qcm-mode-choice0', 'click', () => { display.setQCMParameter('normal') })
 utils.DOM.addAction('qcm-mode-choice1', 'click', () => { display.setQCMParameter('double') })
 utils.DOM.addAction('qcm-mode-choice2', 'click', () => { display.setQCMParameter('duel') })
-utils.DOM.addAction('btn-refresh-camera', 'click', () => { display.refreshCamerasList() })
-utils.DOM.addAction('btn-start-qcm', 'click', () => { display.startQCM(groups) })
-utils.DOM.addAction('btn-start-qcm-after-callroll', 'click', () => { utils.DOM.removeClass('qm-callroll', 'is-active'); display.startQCM(groups, true) })
+
+utils.DOM.addAction('btn-maker-random', 'click', () => { display.createSubgroups(groups) })
+utils.DOM.addAction('btn-maker-callroll', 'click', () => { display.createSubgroupsByVote() })
+utils.DOM.addAction('gp-maker-cancel', 'click', () => { display.hideModal(utils.DOM.getById('qm-gp-maker')) })
+utils.DOM.addAction('gp-maker-confirm', 'click', () => { display.confirmSubGroups().catch(err => { console.log(err) }); display.hideModal(utils.DOM.getById('qm-gp-maker')) })
+
+utils.DOM.addAction('btn-refresh-camera', 'click', () => { display.refreshCamerasList().catch(err => { console.log(err) }) })
+utils.DOM.addAction('btn-start-qcm', 'click', () => { display.startQCM(groups).catch(err => { console.log(err) }) })
+utils.DOM.addAction('btn-start-qcm-after-callroll', 'click', () => { utils.DOM.removeClass('qm-callroll', 'is-active'); display.startQCM(groups, true).catch(err => { console.log(err) }) })
 
 utils.DOM.addAction('btn-tab-form', 'click', () => { display.showQuestionTab('form') })
 utils.DOM.addAction('btn-tab-markdown', 'click', () => { display.showQuestionTab('markdown') })

@@ -12,17 +12,16 @@ function uuidv4 (): string {
 
 /* eslint-disable @typescript-eslint/space-before-blocks */
 export default class Question {
-  private _content: string
-  private _source: string
-  private _type: questionType
-  private _answers: Answer[]
-  private _ordered: boolean
-  private _displayMode: displayModes
-  private _shuffleMode: boolean
-  private _multipleAnswerMode: boolean
-  private _timedMode: boolean
-  private _duration: number
-  private _textSize: number
+  private _content: string // chapeau de la question
+  private _source: string // qcmcam ou MD
+  private _type: questionType // qcmcam2
+  private _answers: Answer[] // liste des réponses
+  private _displayMode: displayModes // mise en forme graphique
+  private _shuffleMode: boolean // autoriser à melanger les résponses
+  private _multipleAnswerMode: boolean // reponse multiple ou pas
+  private _timedMode: boolean // chronomètrée ou pas
+  private _duration: number // durée en secondes du temps d'affichage de la question
+  private _textSize: number // taille du texte
   private readonly _id: string
 
   constructor (content: string, id?: string) {
@@ -31,9 +30,8 @@ export default class Question {
     this._source = ''
     this._answers = []
     this._type = 'text'
-    this._ordered = true
     this._displayMode = 'classic'
-    this._shuffleMode = false
+    this._shuffleMode = true // shuffle autorisé par défaut
     this._multipleAnswerMode = false
     this._timedMode = false
     this._duration = 0
@@ -83,7 +81,7 @@ export default class Question {
     return {
       content: this._content,
       type: this._type,
-      ordered: this._ordered,
+      shuffleMode: this._shuffleMode,
       answers: this.exportAnswers()
     }
   }
@@ -126,7 +124,6 @@ export default class Question {
     newQuestion.source = this.source
     newQuestion.answers = this.answers
     newQuestion.type = this.type
-    newQuestion.ordered = this.ordered
     newQuestion.displayMode = this.displayMode
     newQuestion.shuffleMode = this.shuffleMode
     newQuestion.multipleAnswerMode = this.multipleAnswerMode
@@ -189,7 +186,6 @@ export default class Question {
     const newQuestion = new Question(question._content, question._id)
     newQuestion.answers = Answer.remake(question._answers)
     newQuestion.type = question._type
-    newQuestion.ordered = question._ordered
     newQuestion.shuffleMode = question._shuffleMode
     newQuestion.displayMode = question._displayMode
     newQuestion.multipleAnswerMode = question._multipleAnswerMode
@@ -258,14 +254,6 @@ export default class Question {
 
   set type (type: questionType) {
     this._type = type
-  }
-
-  set ordered (ordered: boolean) {
-    this._ordered = ordered
-  }
-
-  get ordered (): boolean {
-    return this._ordered
   }
 
   set displayMode (displayMode: displayModes) {

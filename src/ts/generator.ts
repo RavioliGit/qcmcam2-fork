@@ -4,23 +4,29 @@ import storage from './services/storage.js'
 import { generateMarker, dicLength } from './services/marker.js'
 
 let lettersColor = '#E0E0E0'
-let groups: Group[]
+let groups: Group[] = []
 const pngContainer: null | HTMLElement = document.getElementById('png-container')
 
-getGroupFromStorageIfAny()
+await getGroupFromStorageIfAny()
 initializeForms()
 addInteractionsToDom()
-checkURLIfPrintOneUser()
+await checkURLIfPrintOneUser()
 
-function getGroupFromStorageIfAny (): void {
+async function getGroupFromStorageIfAny (): Promise<void> {
   if (storage.isAvailable()) {
-    storage.db.store_data.get('QCMCamGroups')
-      .then((item: { data: Group[] }) => {
-        groups = Group.remake(item.data)
-        populateGroupsSelect('fromMemory')
+    storage.db.store_groups.toArray()
+      .then(async (result: Array<{ uid: number, data: Group }>) => {
+        for (const element of result) {
+          await Group.remake(element.data, element.uid).then(async (group: Group) => {
+            groups.push(group)
+          }).catch((err) => {
+            console.log('Pb de chargement du groupe', element.uid, err)
+          })
+        }
+        if (groups.length > 0) populateGroupsSelect('fromMemory')
       })
       .catch(() => {
-        console.log('Pas de groupes')
+        console.log('Pb de chargement des groupes')
       })
   }
 }
@@ -74,7 +80,7 @@ function populateWithGroupsOptions (classesSelectElement: HTMLSelectElement, act
       if ((action === 'new' || action === 'fromMemory') || (action === 'basic' && group.name !== 'uploaded')) {
         const option = document.createElement('option')
         option.text = group.name
-        option.value = group.name
+        option.value = String(group.id)
         classesSelectElement.add(option)
         log += '<li>' + group.name + '</li>'
       }
@@ -154,13 +160,13 @@ function addInteractionsToDom (): void {
   })
 }
 
-function checkURLIfPrintOneUser (): void {
+async function checkURLIfPrintOneUser (): Promise<void> {
   const urlParams = new URL(window.location.toLocaleString()).searchParams
   const id = urlParams.get('id')
   const name = urlParams.get('name')
   if (id !== null && name !== null) {
     const instantGroup = new Group('instant')
-    instantGroup.addStudent(name, '', Number(id))
+    await instantGroup.addStudent(name, '', Number(id))
     if (pngContainer !== null) {
       pngContainer.innerHTML = ''
     }
@@ -230,7 +236,7 @@ function setPrintFormat (): void {
 
 function setLettersColor (HTMLHexColor: string): void {
   lettersColor = HTMLHexColor
-  checkURLIfPrintOneUser()
+  checkURLIfPrintOneUser().catch((err) => { console.error(err) })
 }
 
 function generateRange (): void {

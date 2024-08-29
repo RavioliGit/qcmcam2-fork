@@ -71,7 +71,7 @@ async function buildGenerator () {
 }
 
 async function minifyCss () {
-  const listOfCss = ['src/css/bulma-1.0.0/css/bulma.css', 'src/css/bulma-checkradio-2.1.3/dist/css/bulma-checkradio.min.css', 'src/css/bulma-switch-2.0.4/dist/css/bulma-switch.min.css', 'src/css/qcmcam.css']
+  const listOfCss = ['src/css/bulma.css', 'src/css/bulma-checkradio.min.css', 'src/css/bulma-switch.min.css', 'src/css/qcmcam.css']
   return gulp.src(listOfCss)
     // .pipe(cleanCSS())
     .pipe(concat('style.css'))
@@ -90,7 +90,7 @@ async function updateVersion () {
   const htmlContent = fs.readFileSync(htmlPath, 'utf8')
   const regex = /qcmcam.js/
   let updateContent = htmlContent.replace(regex, 'bundle.qcmcam.js?v=' + packageJson.version)
-  updateContent = updateContent.replace('<link rel="stylesheet" href="css/bulma-1.0.0/css/bulma.css"><link rel="stylesheet" href="css/bulma-switch-2.0.4/dist/css/bulma-switch.min.css"><link rel="stylesheet" href="css/bulma-checkradio-2.1.3/dist/css/bulma-checkradio.min.css"><link rel="stylesheet" href="css/qcmcam.css">', '<link rel="stylesheet" href="css/style.css">')
+  updateContent = updateContent.replace('<link rel="stylesheet" href="css/bulma.css"><link rel="stylesheet" href="css/bulma-switch.min.css"><link rel="stylesheet" href="css/bulma-checkradio.min.css"><link rel="stylesheet" href="css/qcmcam.css">', '<link rel="stylesheet" href="css/style.css">')
   console.log(destPath + ' mis à jour vers ' + packageJson.version)
   fs.writeFileSync(destPath, updateContent, 'utf8')
 }

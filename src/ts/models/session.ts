@@ -10,13 +10,13 @@ export default class Session {
   // permet de récupérer les paramétrages des qcms
   private readonly _shuffleAnswersMode: boolean[] // mélange de l'ordre des réponses si autorisé ou pas
   private readonly _shuffleQuestionsMode: boolean[] // mélange de l'ordre des questions
-  private readonly _questions: questionConf[][] // [[{questionId0: ['A','D', ...]]}, {questionId1: ['B','C',...]}, ...], [[{questionId0: ['A','C', ...]}, {questionId1: ['B','A', ...]}, ...]]
+  private readonly _questions: questionConf[][] // à compléter si extraits des qcms ou params aléatoires,[[{questionId0: ['A','D', ...]]}, {questionId1: ['B','C',...]}, ...], [[{questionId0: ['A','C', ...]}, {questionId1: ['B','A', ...]}, ...]]
   // si pas de mélange, ['A','B', ...] ou rien
-  // permet de récupérer les paramétrages les questions et leurs paramètres
-  private readonly _groups: string[][] // [[student0, student1, ...], [student0, student1, ...]]
+  // permet de récupérer l'ordre des questions et l'ordre des réponses de chaque qcm
+  private readonly _groups: number[][] // [[gpid1, gpid2, ...], et si extraits : [student0, student1, ...], [student0, student1, ...]]
   private readonly _results: resultRecord[][]
 
-  constructor (mode: string, qcms: string[][], questions: questionConf[][], groups: string[][], shuffleAnswersMode: boolean[], shuffleQuestionsMode: boolean[]) {
+  constructor (mode: string, qcms: string[][], questions: questionConf[][], groups: number[][], shuffleAnswersMode: boolean[], shuffleQuestionsMode: boolean[]) {
     this._date = Date.now()
     this._id = 0
     this._mode = mode

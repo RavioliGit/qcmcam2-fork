@@ -9,12 +9,14 @@ interface DataToSend {
 export default class Group {
   private _name: string
   private _students: Record<number, Student>
+  private readonly _subgroups: number[][]
   private _size: number
   private _id: number
 
   constructor (name: string, id?: number) {
     this._name = name
     this._id = id ?? 0
+    this._subgroups = [[], []]
     this._students = {}
     this._size = 0
   }
@@ -99,6 +101,16 @@ export default class Group {
     }
   }
 
+  setSubgroupsByVotes (mks: Record<number, string>): void {
+    for (const key in this._students) {
+      if (mks[this._students[key].markerId - 1] === 'A') {
+        this.moveToSubgroup(0, Number(key))
+      } else if (mks[this._students[key].markerId - 1] === 'B') {
+        this.moveToSubgroup(1, Number(key))
+      }
+    }
+  }
+
   static async load (id: number): Promise<Group> {
     if (storage.isAvailable()) {
       const data = storage.db.store_groups.get(id)
@@ -107,6 +119,21 @@ export default class Group {
       }
     }
     return new Group('Groupe inexistant')
+  }
+
+  moveToSubgroup (subgroup: number, studentId: number): void {
+    if (subgroup !== 0 && subgroup !== 1) return
+    if (this._subgroups[subgroup].includes(studentId)) return
+    if (this._subgroups[1 - subgroup].includes(studentId)) {
+      this._subgroups[1 - subgroup].splice(this._subgroups[1 - subgroup].indexOf(studentId), 1)
+    }
+    this._subgroups[subgroup].push(studentId)
+  }
+
+  randomSubgroups (): void {
+    for (const key in this._students) {
+      this.moveToSubgroup(Math.floor(Math.random() * 2), Number(key))
+    }
   }
 
   static async deleteGroup (group: Group): Promise<void> {
@@ -160,7 +187,7 @@ export default class Group {
 
   async save (): Promise<void> {
     if (storage.isAvailable()) {
-      const dataToSend: DataToSend = { data: { _name: this._name, _id: this._id, _size: this._size } }
+      const dataToSend: DataToSend = { data: { _name: this._name, _id: this._id, _size: this._size, _subgroups: this._subgroups } }
       if (this._id !== 0) {
         dataToSend.uid = this._id
       }
@@ -196,6 +223,10 @@ export default class Group {
 
   set name (name) {
     this._name = name
+  }
+
+  get subgroups (): number[][] {
+    return this._subgroups
   }
 
   get id (): number {

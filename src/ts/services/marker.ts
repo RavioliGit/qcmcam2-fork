@@ -52,7 +52,7 @@ function addLettersAndStudentsNames (canvas: HTMLCanvasElement, markerId: number
     if (i === ((positionIndice + 1) % 4) && (group !== undefined)) {
       const user = group.getStudentById(markerId)
       if (user !== undefined) {
-        const userName = (user.firstname + ' ' + user.name).trim().slice(0, 17)
+        const userName = ((user.firstname ?? '') + ' ' + (user.name ?? '')).trim().slice(0, 17)
         ctx.textAlign = 'end'
         ctx.font = 'bold 24px sans-serif'
         ctx.fillText(userName, 620, 80)
@@ -68,6 +68,6 @@ function addLettersAndStudentsNames (canvas: HTMLCanvasElement, markerId: number
 function getSelectedGroup (groups: Group[]): Group | undefined {
   const selectedOption = utils.forms.getValue('classes')
   if (selectedOption !== null && selectedOption !== undefined && selectedOption !== '0') {
-    return Group.getGroupByName(selectedOption, groups)
+    return Group.getGroupById(Number(selectedOption), groups)
   }
 }

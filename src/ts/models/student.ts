@@ -60,7 +60,7 @@ export default class Student {
     if (storage.isAvailable()) {
       const dataToSend: dataToSend = { data: this }
       if (this._id !== 0) dataToSend.uid = this._id
-      await storage.db.store_students.put(dataToSend).then((id: number) => { this._id = id; console.log('Etudiant ' + String(this._id) + ' sauvegardé.') }).catch(() => { console.error('Erreur de sauvegarde des etudiants ') })
+      await storage.db.store_students.put(dataToSend).then((id: number) => { this._id = id }).catch(() => { console.error('Erreur de sauvegarde de student ' + String(this._id)) })
     }
   }
 
@@ -86,7 +86,7 @@ export default class Student {
       return
     }
     if (storage.isAvailable()) {
-      storage.db.links_groups_students.put({ groupid: groupId, studentid: this._id }).then(() => { console.log('Élève ' + String(this._id) + ' lié au groupe ' + String(groupId)) }).catch(() => { console.error('Erreur avec saveLinkWithGroup ') })
+      storage.db.links_groups_students.put({ groupid: groupId, studentid: this._id }).then(() => { console.log('Élève ' + String(this._id) + ' lié au groupe ' + String(groupId)) }).catch(() => { console.error('Erreur avec saveLinkWithGroup : Élève' + String(this._id) + ' groupe ' + String(groupId)) })
     }
   }
 
