@@ -202,8 +202,8 @@ utils.DOM.addAction('qcm-mode-choice0', 'click', () => { display.setQCMParameter
 utils.DOM.addAction('qcm-mode-choice1', 'click', () => { display.setQCMParameter('double') })
 utils.DOM.addAction('qcm-mode-choice2', 'click', () => { display.setQCMParameter('duel') })
 
-utils.DOM.addAction('btn-maker-random', 'click', () => { display.createSubgroups(groups) })
-utils.DOM.addAction('btn-maker-callroll', 'click', () => { display.createSubgroupsByVote() })
+utils.DOM.addAction('gp-maker-random', 'click', () => { display.createRandomSubgroups() })
+utils.DOM.addAction('gp-maker-callroll', 'click', () => { display.createSubgroupsByVote() })
 utils.DOM.addAction('gp-maker-cancel', 'click', () => { display.hideModal(utils.DOM.getById('qm-gp-maker')) })
 utils.DOM.addAction('gp-maker-confirm', 'click', () => { display.confirmSubGroups().catch(err => { console.log(err) }); display.hideModal(utils.DOM.getById('qm-gp-maker')) })
 

@@ -9,7 +9,7 @@ interface DataToSend {
 export default class Group {
   private _name: string
   private _students: Record<number, Student>
-  private readonly _subgroups: number[][]
+  private _subgroups: number[][]
   private _size: number
   private _id: number
 
@@ -128,11 +128,17 @@ export default class Group {
       this._subgroups[1 - subgroup].splice(this._subgroups[1 - subgroup].indexOf(studentId), 1)
     }
     this._subgroups[subgroup].push(studentId)
+    this._subgroups[subgroup].sort((a, b) => this._students[Number(a)].markerId - this._students[Number(b)].markerId).map((i) => Number(i))
   }
 
   randomSubgroups (): void {
+    const studentskeys = []
     for (const key in this._students) {
-      this.moveToSubgroup(Math.floor(Math.random() * 2), Number(key))
+      studentskeys.push(Number(key))
+    }
+    studentskeys.sort(() => Math.random() - 0.5)
+    for (let i = 0, len = studentskeys.length; i<len; i++) {
+      this.moveToSubgroup(i % 2, studentskeys[i])
     }
   }
 
@@ -202,6 +208,7 @@ export default class Group {
     const newGroup = new Group(group._name, id)
     // récupération des students du groupe
     newGroup.size = group._size
+    newGroup._subgroups = group._subgroups
     if (storage.isAvailable()) {
       const studentsIds = await storage.db.links_groups_students.where('groupid').equals(group._id).toArray()
       studentsIds.forEach(async (data: { studentid: number }) => {

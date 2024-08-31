@@ -747,47 +747,31 @@ ${second === '0' ? '#qcm-container0' : ''}.colored .question.showCorrectAnswers 
   createSubgroups (groups: Group[]) {
     // vérifier qu'il n'y a qu'un groupe sélectionné
     const groupChoice = utils.DOM.getById('select-group-choice') as HTMLSelectElement
-    if (groupChoice !== null) {
-      const groupIds = []
-      // nombre d'éléments sélectionnés
-      for (const option of Array.from(groupChoice.options)) {
-        if (option.selected && option.value !== '') {
-          groupIds.push(option.value)
-        }
+    const groupIds = []
+    // nombre d'éléments sélectionnés
+    for (const option of Array.from(groupChoice.options)) {
+      if (option.selected && option.value !== '') {
+        groupIds.push(option.value)
       }
-      if (groupIds.length > 1) {
-        alert('Veuillez selectionner un seul groupe')
-      } else {
-        // récupération des élèves du groupe
-        currentGroup = Group.getGroupById(Number(groupIds[0]), groups)
-        const group = currentGroup
-        // zones pour la répartition
-        const $containerA = utils.DOM.getById('gpA-container') as HTMLElement
-        const $containerB = utils.DOM.getById('gpB-container') as HTMLElement
-        $containerA.innerHTML = ''
-        $containerB.innerHTML = ''
-        // afficher les élèves
-        if (group !== undefined) {
-          // check si des sous groupes existent déjà dans le groupe
-          if (group.subgroups[0].length > 0) {
-            this.displaySubgroups(group, $containerA, $containerB)
-          } else {
-            for (const key in group.students) {
-              group.moveToSubgroup(0, Number(key))
-              const student = group.students[key]
-              const $student = this.createStudentCard(student)
-              $student.onclick = () => {
-                group.moveToSubgroup(1, student.id)
-                this.displaySubgroups(group, $containerA, $containerB)
-              }
-              $containerA.appendChild($student)
-            }
+    }
+    if (groupIds.length === 0) {
+      alert('Veuillez selectionner un groupe')
+    } else if (groupIds.length > 1) {
+      alert('Veuillez ne selectionner qu’un seul groupe')
+    } else {
+      // récupération des élèves du groupe
+      currentGroup = Group.getGroupById(Number(groupIds[0]), groups)
+      const group = currentGroup
+      // afficher les élèves
+      if (group !== undefined) {
+        // check si des sous groupes existent déjà dans le groupe
+        if (group.subgroups[0].length === 0) {
+          for (const key in group.students) {
+            group.moveToSubgroup(0, Number(key))
           }
         }
-        // deux possibilités : appel avec caméra, placement manuel par simple clic
+        this.displaySubgroups(group)
       }
-    } else {
-      alert('Veuillez selectionner un groupe')
     }
   },
   createStudentCard (student: Student): HTMLElement {
@@ -799,20 +783,32 @@ ${second === '0' ? '#qcm-container0' : ''}.colored .question.showCorrectAnswers 
     card.appendChild(cardName)
     return card
   },
-  displaySubgroups (group: Group, $containerA: HTMLElement, $containerB: HTMLElement): void {
+  displaySubgroups (group: Group): void {
+    // zones pour la répartition
+    const $containerA = utils.DOM.getById('gpA-container') as HTMLElement
+    const $containerB = utils.DOM.getById('gpB-container') as HTMLElement
+    $containerA.innerHTML = ''
+    $containerB.innerHTML = ''
     const containers = [ $containerA, $containerB ]
     for (const [ key, subgroup ] of group.subgroups.entries()) {
-      containers[key].innerHTML = ''
+      containers[key].innerHTML = '';
+      ((containers[key].parentNode as HTMLElement).querySelector('label') as HTMLLabelElement).innerText = 'Groupe ' + [ 'A', 'B' ][key] + ' (' + String(subgroup.length) + ')'
       for (const studentId of subgroup) {
         const student = group.students[studentId]
         const $student = this.createStudentCard(student)
         $student.onclick = () => {
           group.moveToSubgroup(1 - key, student.id)
-          this.displaySubgroups(group, $containerA, $containerB)
+          this.displaySubgroups(group)
         }
         containers[key].appendChild($student)
       }
     }
+  },
+  createRandomSubgroups (): void {
+    const group = currentGroup
+    if (group === undefined) { console.warn('createRandomSubgroup', 'currentGroup is undefined'); return }
+    group.randomSubgroups()
+    this.displaySubgroups(group)
   },
   createSubgroupsByVote (): void {
     const group = currentGroup
@@ -829,7 +825,7 @@ ${second === '0' ? '#qcm-container0' : ''}.colored .question.showCorrectAnswers 
       const mks: Record<number, string> | undefined = detection.detect()
       if (utils.object.getLength(mks) > 0 && mks !== undefined) {
         group.setSubgroupsByVotes(mks)
-        this.displaySubgroups(group, utils.DOM.getById('gpA-container') as HTMLElement, utils.DOM.getById('gpB-container') as HTMLElement)
+        this.displaySubgroups(group)
       }
     }, 100)
   },
@@ -2057,7 +2053,7 @@ ${second === '0' ? '#qcm-container0' : ''}.colored .question.showCorrectAnswers 
     const shuffleQuestionsMonde: boolean[] = [false]
     const listsOfQCMs: string[][] = [[]]
     const listsOfQuestions: string[][] = [[]]
-    const listOfConfigs: Array<Record<string, string[]>> = [{}]
+    const listOfConfigs: Array<Array<string | string[]>> = [[]]
     const listsOfStudents: number[][] = [[]]
     // liste des QCM sélectionnés
     const selectQCM = utils.DOM.getById('select-qcm-choice') as HTMLSelectElement
@@ -2103,12 +2099,14 @@ ${second === '0' ? '#qcm-container0' : ''}.colored .question.showCorrectAnswers 
       if (orderAnswers === 'random') {
         shuffleAnswersMode[0] = true
         // on mélange les réponses des questions et on stocke pour l'analyse des scores
-        for (const question of listsOfQuestions[0]) {
+        for (const [ index, question ] of listsOfQuestions[0].entries()) {
           const aQuestion = await Question.load(question)
           if (aQuestion.shuffleMode) {
             const conf = [ 'A', 'B', 'C', 'D' ].slice(0, aQuestion.answers.length - 1)
             conf.sort(() => Math.random() - 0.5)
-            listOfConfigs[0][question] = conf
+            listOfConfigs[0][index] = conf
+          } else {
+            listOfConfigs[0][index] = ''
           }
         }
       }
@@ -2118,8 +2116,9 @@ ${second === '0' ? '#qcm-container0' : ''}.colored .question.showCorrectAnswers 
     }
     if (mode === 'double') {
       listsOfQCMs.push([])
-      listOfConfigs.push({})
-      const selectQCM2 = utils.DOM.getById('select-qcm-choice2') as HTMLSelectElement
+      listsOfQuestions.push([])
+      listOfConfigs.push([])
+      const selectQCM2 = utils.DOM.getById('select-qcm-choice0') as HTMLSelectElement
       if (selectQCM2 !== null) {
         for (const option of Array.from(selectQCM2.options)) {
           if (option.selected && option.value !== '') {
@@ -2163,12 +2162,14 @@ ${second === '0' ? '#qcm-container0' : ''}.colored .question.showCorrectAnswers 
       if (orderAnswers === 'random') {
         shuffleAnswersMode[1] = true
         // on mélange les réponses des questions et on stocke pour l'analyse des scores
-        for (const question of listsOfQuestions[1]) {
+        for (const [ index, question ] of listsOfQuestions[1].entries()) {
           const aQuestion = await Question.load(question)
           if (aQuestion.shuffleMode) {
             const conf = [ 'A', 'B', 'C', 'D' ].slice(0, aQuestion.answers.length - 1)
             conf.sort(() => Math.random() - 0.5)
-            listOfConfigs[1][question] = conf
+            listOfConfigs[1][index] = conf
+          } else {
+            listOfConfigs[1][index] = ''
           }
         }
       }
@@ -2193,15 +2194,23 @@ ${second === '0' ? '#qcm-container0' : ''}.colored .question.showCorrectAnswers 
         group1 = Group.getGroupById(Number(groupIds[0]), groups) as Group
         listsOfStudents[0] = Object.keys(group1.students).map((i) => Number(i))
       } else if (mode === 'double' || mode === 'duel') {
-        if (groupIds.length < 2) {
+        if (groupIds.length === 1) {
           // usage des sous-groupes si existants
-          group1 = Group.getGroupById(Number(groupIds[0]), groups) as Group
-          if (group1.subgroups[0].length === 0 || group1.subgroups[1].length === 0) {
+          const group0 = Group.getGroupById(Number(groupIds[0]), groups) as Group
+          if (group0.subgroups[0].length === 0 || group0.subgroups[1].length === 0) {
             alert('Le groupe sélectionné n\'a pas de sous-groupes défini')
             return
           } else {
-            listsOfStudents[0] = group1.subgroups[0]
-            listsOfStudents[1] = group1.subgroups[1]
+            listsOfStudents[0] = group0.subgroups[0]
+            listsOfStudents[1] = group0.subgroups[1]
+            group1 = new Group('Groupe 1')
+            for (const id of group0.subgroups[0]) {
+              group1.pushStudent(await Student.load(id))
+            }
+            group2 = new Group('Groupe 2')
+            for (const id of group0.subgroups[1]) {
+              group2.pushStudent(await Student.load(id))
+            }
           }
         } else if (groupIds.length === 2) {
           group1 = Group.getGroupById(Number(groupIds[0]), groups) as Group
@@ -2226,16 +2235,21 @@ ${second === '0' ? '#qcm-container0' : ''}.colored .question.showCorrectAnswers 
       }
     }
     const groupsList = [ groupIds, listsOfStudents[0], listsOfStudents[1] ]
-    const questionsList = [[]]
-    for (const question of listsOfQuestions[0]) {
-      questionsList[0][question] = listOfConfigs[0][question] ?? ''
+    const questionsList: Array<Array<[string, string | string[]]>> = []
+    questionsList.push([])
+    for (const [ index, question ] of listsOfQuestions[0].entries()) {
+      questionsList[0].push([ question, listOfConfigs[0][index] ])
     }
     if (listsOfQuestions[1] !== undefined) {
-      for (const question of listsOfQuestions[1]) {
-        questionsList[1][question] = listOfConfigs[1][question] ?? ''
+      questionsList.push([])
+      for (const [ index, question ] of listsOfQuestions[1].entries()) {
+        questionsList[1].push([ question, listOfConfigs[1][index] ])
       }
     }
+    // C'est parti
     session = new Session(mode, listsOfQCMs, questionsList, groupsList, shuffleAnswersMode, shuffleQuestionsMonde)
+    console.log(session)
+    session.save()
     // démarrage de la détection
     dectectionWithCamera = false
     if (camera.isReady) {
@@ -2250,82 +2264,101 @@ ${second === '0' ? '#qcm-container0' : ''}.colored .question.showCorrectAnswers 
       return
     }
     display.showTab('QCMCamShow')
-
     display.setStyleSheetColor('destroy')
-    if (qcmIds[0] !== undefined) {
-      const getqcm = Qcm.load(qcmIds[0])
+    let addCache = false
+    if (howTostart === 'hidden') addCache = true
+    if (session.questions[0].length > 0) {
+      // couleurs du qcm
+      const qcmparams = Qcm.load(session.qcms[0][0])
+      const qcm1 = new Qcm('QCM 1', 'qcmcam2')
+      for (const questionconf of session.questions[0]) {
+        qcm1.questionsList.push(questionconf[0])
+      }
       // TODO : deux qcm possibles, en parallèle
-      if (getqcm !== undefined) {
-        getqcm.then(qcm => {
-          let addCache = false
-          if (howTostart === 'hidden') addCache = true
-          currentQcm = qcm
+      if (qcmparams !== undefined) {
+        await qcmparams.then(async qcm => {
+          if (mode === 'double') {
+            currentQcm2 = qcm1
+          } else {
+            currentQcm = qcm1
+          }
           display.setStyleSheetColor('1')
           currentQuestionIndex = 1
           const isColored = qcm.coloredAnswers
-          qcm.loadQuestions().then(
+          await qcm1.loadQuestions().then(
             questions => {
               currentQuestions = questions
-              this.slidePopulate(questions, '', addCache, isColored)
-              // démarrer la détection ne peut commencer avant
-              if (dectectionWithCamera && !addCache) {
-                this.startDetection()
-              } else if (!addCache) {
-                this.startCountDown()
+              const destination = session.mode === 'double' ? '0' : ''
+              this.slidePopulate(questions, destination, addCache, isColored)
+              const numero = document.querySelectorAll('.qcm-numero' + destination)
+              numero.forEach(el => {
+                el.innerHTML = String(1) + ' / ' + String(questions.length)
+              })
+            }
+          ).catch(err => { console.error('Erreur de chargement des questions.', err) })
+        }).catch(() => {
+          return false
+        })
+      }
+      if (group1 !== undefined) {
+        votes = new Votes(group1.id, qcm1.id)
+      }
+      if (session.mode === 'duel') {
+        utils.DOM.addClass('QCMCamShow', 'duel')
+        if (group2 !== undefined) {
+          votes2 = new Votes(group2.id, qcm1.id)
+        }
+      }
+      if (session.mode === 'double') {
+        utils.DOM.addClass('QCMCamShow', 'double')
+        const getqcm = Qcm.load(session.qcms[1][0])
+        const qcm2 = new Qcm('QCM 2', 'qcmcam2')
+        for (const questionconf of session.questions[1]) {
+          qcm2.questionsList.push(questionconf[0])
+        }
+        if (getqcm !== undefined) {
+          await getqcm.then(async qcm => {
+            currentQcm = qcm2
+            display.setStyleSheetColor('0')
+            currentQuestionIndex2 = 1
+            const isColored = qcm.coloredAnswers
+            let addCache = false
+            if (howTostart === 'hidden') addCache = true
+            await qcm2.loadQuestions().then(
+              questions => {
+                currentQuestions2 = questions
+                this.slidePopulate(questions, '', addCache, isColored)
+                const numero = document.querySelectorAll('#qcm-numero')
+                numero.forEach(el => {
+                  el.innerHTML = String(1) + ' / ' + String(questions.length)
+                })
               }
-              const numero = document.querySelectorAll('.qcm-numero')
-              numero.forEach(el => {
-                el.innerHTML = String(1) + ' / ' + String(questions.length)
-              })
-            }
-          ).catch(err => { console.error('Erreur de chargement des questions.', err) })
-        }).catch(() => {
-          return false
-        })
+            ).catch(err => { console.error('Erreur de chargement des questions.', err) })
+          }).catch(() => {
+            return false
+          })
+        }
+        if (group2 !== undefined) {
+          votes2 = new Votes(group2.id, qcm2.id)
+        }
       }
-      if (group1 !== undefined && qcmIds[0] !== undefined) {
-        votes = new Votes(group1.id, qcmIds[0])
+      if (group1 !== undefined && group2 === undefined) {
+        this.slideGroupPopulate(group1)
+        this.slideMarkersReset()
+      } else if (group1 !== undefined && group2 !== undefined) {
+        this.slideGroupPopulate(group1, '0')
+        this.slideMarkersReset('0')
+        this.slideGroupPopulate(group2)
+        this.slideMarkersReset()
+      }
+      utils.DOM.removeClass('qm-diaporama-selection', 'is-active')
+      // démarrer la détection ne peut commencer avant
+      if (dectectionWithCamera && !addCache) {
+        this.startDetection()
+      } else if (!addCache) {
+        this.startCountDown()
       }
     }
-    if (qcmIds[1] !== undefined && group2 !== undefined) {
-      utils.DOM.addClass('QCMCamShow', 'double')
-      const getqcm = Qcm.load(qcmIds[1])
-      if (getqcm !== undefined) {
-        getqcm.then(qcm => {
-          currentQcm2 = qcm
-          display.setStyleSheetColor('0')
-          currentQuestionIndex2 = 1
-          const isColored = qcm.coloredAnswers
-          let addCache = false
-          if (howTostart === 'hidden') addCache = true
-          qcm.loadQuestions().then(
-            questions => {
-              currentQuestions2 = questions
-              this.slidePopulate(questions, '0', addCache, isColored)
-              const numero = document.querySelectorAll('#qcm-numero0')
-              numero.forEach(el => {
-                el.innerHTML = String(1) + ' / ' + String(questions.length)
-              })
-            }
-          ).catch(err => { console.error('Erreur de chargement des questions.', err) })
-        }).catch(() => {
-          return false
-        })
-      }
-      votes2 = new Votes(group2.id, qcmIds[1])
-    } else if (group2 !== undefined) {
-      utils.DOM.addClass('QCMCamShow', 'duel')
-      votes2 = new Votes(group2.id, qcmIds[0])
-    }
-    if (group1 !== undefined) {
-      this.slideGroupPopulate(group1)
-      this.slideMarkersReset()
-    }
-    if (group2 !== undefined) {
-      this.slideGroupPopulate(group2, '0')
-      this.slideMarkersReset('0')
-    }
-    utils.DOM.removeClass('qm-diaporama-selection', 'is-active')
   },
   callRoll (group1: Group, group2?: Group) {
     utils.DOM.removeClass('qm-diaporama-selection', 'is-active')
@@ -2458,7 +2491,7 @@ ${second === '0' ? '#qcm-container0' : ''}.colored .question.showCorrectAnswers 
         const student = group.students[key]
         const studentContainer = utils.DOM.create('article', { id: 'studentContainer' + String(key), class: 'student' })
         const studentMarker = utils.DOM.create('div', { id: 'marker' + String(student.markerId), class: 'markerid', text: String(student.markerId) })
-        const studentName = utils.DOM.create('div', { class: 'studentname', text: (student.firstname + ' ' + student.name).trim() })
+        const studentName = utils.DOM.create('div', { class: 'studentname', text: ((student.firstname ?? '') + ' ' + (student.name ?? '')).trim() })
         studentContainer.appendChild(studentMarker)
         studentContainer.appendChild(studentName)
         if (student.present) {
@@ -2815,7 +2848,8 @@ interface Display {
   GroupStudentsList: (arg0: number, arg1: Group[]) => void
   createSubgroups: (arg0: Group[]) => void
   createStudentCard: (arg0: Student) => HTMLElement
-  displaySubgroups: (group: Group, $containerA: HTMLElement, $containerB: HTMLElement) => void
+  displaySubgroups: (group: Group) => void
+  createRandomSubgroups: () => void
   createSubgroupsByVote: () => void
   startVoteForSubgroup: (group: Group) => void
   confirmSubGroups: () => Promise<void>
@@ -2846,7 +2880,7 @@ interface Display {
   stopCallRoll: () => void
   callRollSetPresentState: (arg0: Group, arg1?: Group) => void
   callRollPopulate: (arg0: Group) => void
-  startQCM: (arg0: Group[], arg1?: boolean) => Promise<void>
+  startQCM: (arg0: Group[], arg2?: boolean) => Promise<void>
   hideQCMCamShow: () => void
   slideMarkerSetAnswerState: () => void
   nextQuestion: (arg0?: string) => void

@@ -10,17 +10,19 @@ export default class Session {
   // permet de récupérer les paramétrages des qcms
   private readonly _shuffleAnswersMode: boolean[] // mélange de l'ordre des réponses si autorisé ou pas
   private readonly _shuffleQuestionsMode: boolean[] // mélange de l'ordre des questions
-  private readonly _questions: questionConf[][] // à compléter si extraits des qcms ou params aléatoires,[[{questionId0: ['A','D', ...]]}, {questionId1: ['B','C',...]}, ...], [[{questionId0: ['A','C', ...]}, {questionId1: ['B','A', ...]}, ...]]
-  // si pas de mélange, ['A','B', ...] ou rien
+  private readonly _questions: Array<Array<[string, string | string[]]>> // à compléter si extraits des qcms ou params aléatoires,
+  // [[[questionId0, ['A','D', ...]], [questionId1, ['B','C',...]], ...],
+  // [[[questionId0, ['A','C', ...]], [questionId1: ['B','A', ...]], ...]]
+  // ou [questionId0, '']
   // permet de récupérer l'ordre des questions et l'ordre des réponses de chaque qcm
   private readonly _groups: number[][] // [[gpid1, gpid2, ...], et si extraits : [student0, student1, ...], [student0, student1, ...]]
   private readonly _results: resultRecord[][]
 
-  constructor (mode: string, qcms: string[][], questions: questionConf[][], groups: number[][], shuffleAnswersMode: boolean[], shuffleQuestionsMode: boolean[]) {
+  constructor (mode: string, qcms: string[][], questions: Array<Array<[string, string | string[]]>>, groups: number[][], shuffleAnswersMode: boolean[], shuffleQuestionsMode: boolean[]) {
     this._date = Date.now()
     this._id = 0
     this._mode = mode
-    this._qcms = []
+    this._qcms = qcms
     this._questions = [...questions]
     this._groups = [...groups]
     this._shuffleAnswersMode = shuffleAnswersMode
@@ -76,19 +78,19 @@ export default class Session {
     return new Session(session.mode, session.qcms, session.questions, session.groups, session.shuffleAnswersMode, session.shuffleQuestionsMode)
   }
 
-  get shuffleAnswersMode (): boolean {
+  get shuffleAnswersMode (): boolean[] {
     return this._shuffleAnswersMode
   }
 
-  get shuffleQuestionsMode (): boolean {
+  get shuffleQuestionsMode (): boolean[] {
     return this._shuffleQuestionsMode
   }
 
-  get questions (): questionConf[][] {
+  get questions (): Array<Array<[string, string | string[]]>> {
     return this._questions
   }
 
-  get groups (): string[][] {
+  get groups (): number[][] {
     return this._groups
   }
 
@@ -129,13 +131,4 @@ interface resultRecord {
 interface dataToSend {
   data: Session
   uid?: number
-}
-/**
- * qId : question id
- * questions : array of [answer id, letter]
- */
-
-interface questionConf {
-  qId: number
-  questions: string[]
 }
