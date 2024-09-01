@@ -7,17 +7,18 @@ export default class Votes {
   private readonly _multiInterval: number
   private _questionNumber: number
   private _question: Question | undefined
-  private readonly _groupId: number
-  private readonly _qcmId: string
+  private readonly _markers: number[]
 
-  constructor (groupId: number, qcmId: string) {
+  constructor (markers: number[]) {
     this._markerAnswers = {}
     this._minVues = 4
     this._simpleInterval = 1000
     this._multiInterval = 3500
     this._questionNumber = 0
-    this._groupId = groupId
-    this._qcmId = qcmId
+    this._markers = markers
+    for (const id of markers) {
+      this._markerAnswers[id] = {}
+    }
   }
 
   setQuestion (questionNumber: number, question: Question): void {
@@ -30,12 +31,6 @@ export default class Votes {
       this.setAnswer(Number(id) + 1, answers[id], changeOpinion)
     }
     return this._markerAnswers
-  }
-
-  addMarker (id: number): void {
-    if (this._markerAnswers[id] === undefined) {
-      this._markerAnswers[id] = {}
-    }
   }
 
   addMarkerAnswerOfQuestion (id: number, value: string, timestamp: number): boolean {
@@ -52,8 +47,10 @@ export default class Votes {
   }
 
   setAnswer (id: number, value: string, changeOpinion: boolean): void {
+    if (this._markerAnswers[id] === undefined) {
+      return
+    }
     const timestamp = Date.now()
-    this.addMarker(id)
     const markerAnswers = this._markerAnswers[id][this._questionNumber]
     if (this.addMarkerAnswerOfQuestion(id, value, timestamp)) {
       // do nothing
@@ -117,7 +114,7 @@ export default class Votes {
   }
 
   static remake (voteObject: any): any {
-    const votes = new Votes(voteObject._groupName, voteObject._qcmId)
+    const votes = new Votes(voteObject._groupName)
     votes._markerAnswers = voteObject._markerAnswers
     votes._questionNumber = voteObject._questionNumber
     return votes
@@ -127,12 +124,8 @@ export default class Votes {
     return this._markerAnswers
   }
 
-  get groupId (): number {
-    return this._groupId
-  }
-
-  get qcmId (): string {
-    return this._qcmId
+  get markers (): number[] {
+    return this._markers
   }
 }
 

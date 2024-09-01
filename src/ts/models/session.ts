@@ -1,4 +1,5 @@
 import storage from '../services/storage.js'
+import type Group from './group.js'
 
 // permet de garder une trace de la configuration d'une session,
 // pour lecture a posteriorie et sauvegarde.
@@ -16,7 +17,8 @@ export default class Session {
   // ou [questionId0, '']
   // permet de récupérer l'ordre des questions et l'ordre des réponses de chaque qcm
   private readonly _groups: number[][] // [[gpid1, gpid2, ...], et si extraits : [student0, student1, ...], [student0, student1, ...]]
-  private readonly _results: resultRecord[][]
+  private readonly _constructedGroups: Group[]
+  private readonly _results: Array<Array<[number, number, string]>>
 
   constructor (mode: string, qcms: string[][], questions: Array<Array<[string, string | string[]]>>, groups: number[][], shuffleAnswersMode: boolean[], shuffleQuestionsMode: boolean[]) {
     this._date = Date.now()
@@ -25,25 +27,27 @@ export default class Session {
     this._qcms = qcms
     this._questions = [...questions]
     this._groups = [...groups]
+    this._constructedGroups = []
     this._shuffleAnswersMode = shuffleAnswersMode
     this._shuffleQuestionsMode = shuffleQuestionsMode
     this._results = []
-    this.save()
-  }
-
-  addRecord (qId: number, stId: number, ans: string, cor: boolean): void {
-    this._results[qId].push({ qId, stId, ans, cor })
   }
 
   getId (): number {
     return Math.floor(Math.random() * 10000)
   }
 
-  save (): void {
+  async init (): Promise<void> {
+    if (this._id === 0) await this.save()
+  }
+
+  async save (): Promise<void> {
     if (storage.isAvailable()) {
       const dataToSend: dataToSend = { data: this }
       if (this._id !== 0) dataToSend.uid = this._id
-      storage.db.store_sessions.put(dataToSend).then((id: number) => { this._id = id }).catch(() => { console.error('Erreur de sauvegarde de la session ') })
+      await storage.db.store_sessions.put(dataToSend)
+        .then((id: number) => { this._id = id })
+        .catch(() => { console.error('Erreur de sauvegarde de la session ') })
     }
   }
 
@@ -57,7 +61,8 @@ export default class Session {
   }
 
   static remake (data: any): Session {
-    return new Session(data.mode, data.qcms, data.questions, data.groups, data.shuffleAnswersMode, data.shuffleQuestionsMode)
+    const newSession = new Session(data._mode, data._qcms, data._questions, data._groups, data._shuffleAnswersMode, data._shuffleQuestionsMode)
+    return newSession
   }
 
   getSession (): any {
@@ -86,6 +91,10 @@ export default class Session {
     return this._shuffleQuestionsMode
   }
 
+  get constructedGroups (): Group[] {
+    return this._constructedGroups
+  }
+
   get questions (): Array<Array<[string, string | string[]]>> {
     return this._questions
   }
@@ -98,7 +107,7 @@ export default class Session {
     return this._qcms
   }
 
-  get results (): resultRecord[][] {
+  get results (): Array<Array<[number, number, string]>> {
     return this._results
   }
 
@@ -119,15 +128,7 @@ export default class Session {
  * qId : question id
  * stId : student id
  * ans : answer
- * cor : correct
  * */
-interface resultRecord {
-  qId: number
-  stId: number
-  ans: string
-  cor: boolean
-}
-
 interface dataToSend {
   data: Session
   uid?: number

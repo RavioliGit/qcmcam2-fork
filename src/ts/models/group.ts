@@ -75,6 +75,7 @@ export default class Group {
     for (const key in this.students) {
       if (this._students[key].markerId === markerId) return this._students[key]
     }
+    return undefined
   }
 
   getListOfDisponibleMarkers (): number[] {
@@ -99,6 +100,10 @@ export default class Group {
         this._students[key].present = true
       }
     }
+  }
+
+  getMarkerList (): number[] {
+    return Object.keys(this._students).map((i) => this._students[Number(i)].markerId)
   }
 
   setSubgroupsByVotes (mks: Record<number, string>): void {
@@ -197,7 +202,6 @@ export default class Group {
       if (this._id !== 0) {
         dataToSend.uid = this._id
       }
-      console.log(dataToSend)
       await storage.db.store_groups.put(dataToSend)
         .then((id: number) => { console.log('Maj du groupe ' + String(id)); this._id = id })
         .catch(() => { console.error('Erreur d\'enregistrement des groupes') })
