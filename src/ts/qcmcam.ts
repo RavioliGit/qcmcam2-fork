@@ -143,7 +143,7 @@ utils.DOM.addAction('btn-download-groups', 'click', () => { utils.file.download(
 const importGroupFile = document.getElementById('import-groups-file')
 if (importGroupFile !== null) importGroupFile.onchange = (event) => { openGroupsFile(event) }
 const importGroupText = utils.DOM.getById('import-groups-text')
-if (importGroupText !== null) importGroupText.oninput = (event: Event) => { if (event.target instanceof HTMLInputElement && importGroupText !== null) display.GroupImportString(event.target.value, groups) }
+if (importGroupText !== null) importGroupText.oninput = (event: Event) => { if ((event.target as HTMLInputElement).type === 'textarea' && importGroupText !== null) display.GroupImportString((event.target as HTMLInputElement).value, groups).catch(err => { console.log(err) }) }
 
 const closeModalElements = document.querySelectorAll<HTMLElement>('.closebutton, .modal-background')
 for (const $close of Array.from(closeModalElements)) {

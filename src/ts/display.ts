@@ -583,9 +583,9 @@ ${second === '0' ? '#qcm-container0' : ''}.colored .question.showCorrectAnswers 
     for (const [ index, txt ] of line0.entries()) {
       const tr = document.createElement('tr')
       const td0 = document.createElement('td')
-      td0.innerText = txt
+      td0.innerText = txt.replace(/^"|"$/g, '')
       const td1 = document.createElement('td')
-      td1.innerText = line1[index]
+      td1.innerText = line1[index].replace(/^"|"$/g, '')
       const td2 = document.createElement('td')
       const select = document.createElement('select')
       select.id = 'selectCorresp' + String(index)
@@ -622,7 +622,7 @@ ${second === '0' ? '#qcm-container0' : ''}.colored .question.showCorrectAnswers 
         const newUser: Record<string, string> = {}
         for (const [ ind, value ] of values.entries()) {
           if (correspondances[ind] > 0 && correspondances[ind] < 5) {
-            newUser[selectIndexes[correspondances[ind]]] = value.trim()
+            newUser[selectIndexes[correspondances[ind]]] = value.trim().replace(/^"|"$/g, '')
           }
         }
         if (newUser.marqueur === undefined) {
@@ -1526,22 +1526,25 @@ ${second === '0' ? '#qcm-container0' : ''}.colored .question.showCorrectAnswers 
   async statisticsDisplay (groups: Group[]) {
     // Affiche la liste des sessions enregistrées
     const $container = utils.DOM.getById('stats-container') as HTMLElement
+    const $scorescontainer = utils.DOM.getById('scores-container') as HTMLElement
     $container.innerHTML = ''
+    const $ul = utils.DOM.create('div', { class: 'list' })
+    $container.appendChild($ul)
     if (storage.isAvailable()) {
       storage.db.store_sessions.toArray()
-        .then(async (entries: Session[]) => {
+        .then(async (entries: any) => {
           for (const entry of entries) {
-            const sess = Session.remake(entry.data)
-            console.log(sess)
-            const div = utils.DOM.create('div', { class: 'session', text: new Date(sess.date).toLocaleString() })
-            $container.appendChild(div)
+            // const sess = Session.remake(entry.data)
+            const $li = utils.DOM.create('div', { class: 'list-item pointer', text: 'Session du ' + new Date(entry.data._date).toLocaleString() })
+            $ul.appendChild($li)
+            $li.onclick = async () => { await this.sessionStatistics($scorescontainer, entry.data._id) }
           }
         }).catch((error: any) => { console.error('Problème chargement des sessions.', error) })
     }
     // Affiche les statistiques enregistrées pour le qcm en cours.
     if (session !== undefined) {
       const $container2 = utils.DOM.getById('scores-container') as HTMLElement
-      this.groupStatistics($container2, session.constructedGroups[0], votes, currentQuestions)
+      await this.sessionStatistics($container2, session)
       for (const [ index, question ] of currentQuestions.entries()) {
         this.questionStatistics(index, $container, question)
       }
@@ -1683,42 +1686,112 @@ ${second === '0' ? '#qcm-container0' : ''}.colored .question.showCorrectAnswers 
       console.warn('questionStatistics', 'Pas de stats à afficher')
     }
   },
-  groupStatistics (container, group, votes, questions): void {
-    container.innerHTML = ''
-    // Affiche les stats pour le groupe
-    const table = utils.DOM.create('table')
-    container.appendChild(table)
-    const tr = utils.DOM.create('tr')
-    table.appendChild(tr)
-    const th = utils.DOM.create('th', { text: 'Participant' })
-    tr.appendChild(th)
-    // colonnes pour les questions
-    for (let id = 1; id <= questions.length; id++) {
-      const th3 = utils.DOM.create('th', { text: 'Q' + String(id) })
-      tr.appendChild(th3)
+  async sessionStatistics (container, sessionId): Promise<void> {
+    if (sessionId === undefined) {
+      console.warn('sessionStatistics', 'sessionId is undefined')
+      return
     }
-    const th4 = utils.DOM.create('th', { text: 'Scores' })
-    tr.appendChild(th4)
-    for (const key in group.students) {
-      table.appendChild(this.studentStatistics(group.students[key], votes, questions))
-    }
-    container.appendChild(table)
+    const qcms: Qcm[] = []
+    storage.db.store_sessions.get(sessionId).then(async (sess: any) => {
+      await Session.remake(sess.data).then(async session => {
+        container.innerHTML = ''
+        const qcm1 = new Qcm('QCM 1', 'qcmcam2')
+        qcms.push(qcm1)
+        let qcm2: Qcm
+        // recréation des QCM
+        if (session.questions[0].length > 0) {
+          for (const questionconf of session.questions[0]) {
+            qcm1.questionsList.push(questionconf[0])
+          }
+          await qcm1.loadQuestions()
+            .then(
+              quests => {
+                qcm1.questions = quests
+                // reorder answers
+                for (const [ index, conf ] of session.questions[0].entries()) {
+                  if (conf[1] === undefined) continue
+                  const answers = [...qcm1.questions[index].answers]
+                  for (let i = 0, len = answers.length; i < len; i++) {
+                    qcm1.questions[index].answers[conf[1].indexOf([ 'A', 'B', 'C', 'D' ][i])] = answers[i]
+                  }
+                }
+              }
+            ).catch((error: any) => {
+              console.error(error)
+            })
+        }
+        if (session.questions[1] !== undefined && session.questions[1].length > 0) {
+          qcm2 = new Qcm('QCM 2', 'qcmcam2')
+          qcms.push(qcm2)
+          for (const questionconf of session.questions[1]) {
+            qcm2.questionsList.push(questionconf[0])
+          }
+          await qcm2.loadQuestions()
+            .then(
+              async quests => {
+                qcm2.questions = quests
+                // reorder answers as in conf
+                for (const [ index, conf ] of session.questions[1].entries()) {
+                  const answers = [...qcm1.questions[index].answers]
+                  for (let i = 0, len = answers.length; i < len; i++) {
+                    qcm2.questions[index].answers[conf[1].indexOf([ 'A', 'B', 'C', 'D' ][i])] = answers[i]
+                  }
+                }
+              })
+            .catch((error: any) => {
+              console.error(error)
+            })
+        }
+        // il peut y avoir deux groupes
+        for (const [ index, group ] of session.constructedGroups.entries()) {
+          const qcm = qcms[index] ?? qcm1
+          // Affiche les stats pour le groupe
+          const table = utils.DOM.create('table')
+          container.appendChild(table)
+          const tr = utils.DOM.create('tr')
+          table.appendChild(tr)
+          tr.appendChild(utils.DOM.create('th', { text: 'Participant' }))
+          // colonnes pour les questions
+          for (let id = 0; id < qcm.questionsList.length; id++) {
+            tr.appendChild(utils.DOM.create('th', { text: 'Q' + String(id + 1) }))
+          }
+          tr.appendChild(utils.DOM.create('th', { text: 'Scores' }))
+          // ligne des bonnes réponses
+          const tr2 = utils.DOM.create('tr')
+          table.appendChild(tr2)
+          tr2.appendChild(utils.DOM.create('td', { text: 'Bonnes réponses' }))
+          for (let i = 0; i < qcm.questions.length; i++) {
+            const goodAns = utils.numberToLetter(qcm.questions[i].getGoodAnswer()).join(',')
+            tr2.appendChild(utils.DOM.create('td', { text: goodAns ?? 'N/A' }))
+          }
+          tr2.appendChild(utils.DOM.create('td', { text: '--' }))
+          for (const key in group.students) {
+            table.appendChild(this.studentStatistics(group.students[key], session.results[index], qcm.questions))
+          }
+          container.appendChild(table)
+        }
+      })
+        .catch((error: any) => {
+          console.error(error)
+        })
+    })
   },
-  studentStatistics (student, votes, questions): HTMLElement {
+  studentStatistics (student, results, questions): HTMLElement {
     const tr = utils.DOM.create('tr')
     const td = utils.DOM.create('td', { text: student.firstname + ' ' + student.name })
+    const resultOfStudent = results.filter(result => result[1] === student.id)
     tr.appendChild(td)
     let score = 0
     for (let id = 0; id < questions.length; id++) {
       const td2 = utils.DOM.create('td')
-      if (votes.markersAnswers[student.markerId]?.[id] !== undefined) {
-        const goodAnswer = utils.numberToLetter(questions[id].getGoodAnswer()).join(', ')
-        const answer = votes.markersAnswers[student.markerId][id].value.sort().join(', ')
-        if (answer === goodAnswer) {
+      const answerOfStudent = resultOfStudent.filter(result => result[0] === id)
+      if (answerOfStudent !== undefined) {
+        const goodAnswer = utils.numberToLetter(questions[id].getGoodAnswer()).join(',')
+        if (answerOfStudent[0][2] === goodAnswer) {
           score++
           td2.classList.add('good')
         }
-        td2.innerHTML = answer
+        td2.innerHTML = answerOfStudent[0][2]
       } else {
         td2.innerHTML = '-'
       }
@@ -2076,7 +2149,7 @@ ${second === '0' ? '#qcm-container0' : ''}.colored .question.showCorrectAnswers 
       return false
     }
     function getResults (group: Group, answers: Record<number, Record<number, voteRecord>>): Array<[number, number, string]> {
-      const results = []
+      const results: Array<[number, number, string]> = []
       for (const [ markerNumber, entry ] of Object.entries(answers)) {
         const student = group.getStudentById(parseInt(markerNumber))
         let studentId = 0
@@ -2089,7 +2162,7 @@ ${second === '0' ? '#qcm-container0' : ''}.colored .question.showCorrectAnswers 
         }
         for (const [ questionNumber, subentry ] of Object.entries(entry)) {
           const values = subentry.value
-          results.push([ questionNumber, studentId, values.join(',') ?? '' ])
+          results.push([ Number(questionNumber), studentId, values.join(',') ?? '' ])
         }
       }
       return results
@@ -2102,11 +2175,11 @@ ${second === '0' ? '#qcm-container0' : ''}.colored .question.showCorrectAnswers 
     // on enregistre les données de session plutôt que les données de vote
     if (session.mode === 'normal') {
       session.results[0] = getResults(session.constructedGroups[0], votes.markersAnswers)
-      session.save()
+      session.save().catch(err => { console.error(err) })
     } else {
       session.results[0] = getResults(session.constructedGroups[0], votes2.markersAnswers)
       session.results[1] = getResults(session.constructedGroups[1], votes.markersAnswers)
-      session.save()
+      session.save().catch(err => { console.error(err) })
     }
     return true
   },
@@ -2268,11 +2341,11 @@ ${second === '0' ? '#qcm-container0' : ''}.colored .question.showCorrectAnswers 
           } else {
             listsOfStudents[0] = group0.subgroups[0]
             listsOfStudents[1] = group0.subgroups[1]
-            group1 = new Group('Groupe 1')
+            group1 = new Group('Groupe A')
             for (const id of group0.subgroups[0]) {
               group1.pushStudent(await Student.load(id))
             }
-            group2 = new Group('Groupe 2')
+            group2 = new Group('Groupe B')
             for (const id of group0.subgroups[1]) {
               group2.pushStudent(await Student.load(id))
             }
@@ -2294,8 +2367,8 @@ ${second === '0' ? '#qcm-container0' : ''}.colored .question.showCorrectAnswers 
               return
             }
           }
-          listsOfStudents[0] = Object.keys(group1.students).map((i) => Number(i))
-          listsOfStudents[1] = Object.keys(group2.students).map((i) => Number(i))
+          // listsOfStudents[0] = Object.keys(group1.students).map((i) => Number(i))
+          // listsOfStudents[1] = Object.keys(group2.students).map((i) => Number(i))
         }
       }
     }
@@ -2982,10 +3055,10 @@ interface Display {
   slideMarkersReset: (arg0?: string) => void
   statisticsDisplay: (arg0: Group[]) => void
   questionStatistics: (index: number, container: HTMLElement, question?: Question) => void
-  groupStatistics: (container: HTMLElement, group: Group, votes: Votes, questions: Question[]) => void
+  sessionStatistics: (container: HTMLElement, session: Session) => Promise<void>
   answersStatistics: (votes: Votes[], index: number, targetDiv: HTMLElement) => void
   appendStatBar: (li: HTMLElement, color: string, percent: number) => void
-  studentStatistics: (student: Student, votes: Votes, questions: Question[]) => HTMLElement
+  studentStatistics: (student: Student, arg1: Array<[number, number, string]>, questions: Question[]) => HTMLElement
   showGoodAnswersOfStudents: () => void
   showAnswersOfStudents: (second?: string) => void
   showNamesOfStudents: (arg0?: string) => void

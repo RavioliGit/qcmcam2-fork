@@ -1,5 +1,6 @@
 import storage from '../services/storage.js'
-import type Group from './group.js'
+import Group from './group.js'
+import Student from './student.js'
 
 // permet de garder une trace de la configuration d'une session,
 // pour lecture a posteriorie et sauvegarde.
@@ -20,9 +21,9 @@ export default class Session {
   private readonly _constructedGroups: Group[]
   private readonly _results: Array<Array<[number, number, string]>>
 
-  constructor (mode: string, qcms: string[][], questions: Array<Array<[string, string | string[]]>>, groups: number[][], shuffleAnswersMode: boolean[], shuffleQuestionsMode: boolean[]) {
-    this._date = Date.now()
-    this._id = 0
+  constructor (mode: string, qcms: string[][], questions: Array<Array<[string, string | string[]]>>, groups: number[][], shuffleAnswersMode: boolean[], shuffleQuestionsMode: boolean[], id?: number, date?: number, results?: Array<Array<[number, number, string]>>) {
+    this._date = date ?? Date.now()
+    this._id = id ?? 0
     this._mode = mode
     this._qcms = qcms
     this._questions = [...questions]
@@ -30,7 +31,7 @@ export default class Session {
     this._constructedGroups = []
     this._shuffleAnswersMode = shuffleAnswersMode
     this._shuffleQuestionsMode = shuffleQuestionsMode
-    this._results = []
+    this._results = results ?? []
   }
 
   getId (): number {
@@ -60,8 +61,27 @@ export default class Session {
     } else return new Session('normal', [], [], [], [false], [false])
   }
 
-  static remake (data: any): Session {
-    const newSession = new Session(data._mode, data._qcms, data._questions, data._groups, data._shuffleAnswersMode, data._shuffleQuestionsMode)
+  static async remake (data: any): Promise<Session> {
+    const newSession = new Session(data._mode, data._qcms, data._questions, data._groups, data._shuffleAnswersMode, data._shuffleQuestionsMode, data._id, data._date, data._results)
+    // restore groups
+    if (data._groups[1] === undefined || data._groups[1].length === 0) {
+      await Group.load(data._groups[0][0]).then((group) => newSession._constructedGroups.push(group)).catch((err) => { console.error(err) })
+    } else if (data._groups[1].length > 0) {
+      const group = new Group('Groupe A')
+      for (const id of data._groups[1]) {
+        await Student.load(id).then((student) => { group.pushStudent(student) }).catch((err) => { console.error(err) })
+      }
+      newSession._constructedGroups.push(group)
+    }
+    if (data._groups[2] === undefined && data._groups[0][1] !== undefined) {
+      await Group.load(data._groups[0][1]).then((group) => newSession._constructedGroups.push(group)).catch((err) => { console.error(err) })
+    } else if (data._groups[2] !== undefined && data._groups[2].length > 0) {
+      const group = new Group('Groupe B')
+      for (const id of data._groups[2]) {
+        await Student.load(id).then((student) => { group.pushStudent(student) }).catch((err) => { console.error(err) })
+      }
+      newSession._constructedGroups.push(group)
+    }
     return newSession
   }
 

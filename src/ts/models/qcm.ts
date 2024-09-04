@@ -19,6 +19,7 @@ export default class Qcm {
   private _coloredAnswers: boolean
   private _colors: string[]
   private _vignette: string
+  private _questions: Question[]
 
   constructor (name: string, type: qcmType, id?: string) {
     this._name = name
@@ -28,6 +29,7 @@ export default class Qcm {
     this._coloredAnswers = false
     this._colors = [ '', '', '', '' ]
     this._vignette = ''
+    this._questions = []
   }
 
   addQuestion (question: Question): void {
@@ -85,10 +87,13 @@ export default class Qcm {
     return this._questionsList
   }
 
-  getQuestion (id: number): Question | void {
-    Question.load(this._questionsList[id]).then(
+  async getQuestion (id: number): Promise<Question | undefined> {
+    return await Question.load(this._questionsList[id]).then(
       question => { return question }
-    ).catch(err => { console.warn('Erreur de lecture de question', err) })
+    ).catch(err => {
+      console.warn('Erreur de lecture de question', err)
+      return undefined
+    })
   }
 
   save (): void {
@@ -251,6 +256,14 @@ export default class Qcm {
 
   set vignette (base64Image: string) {
     this._vignette = base64Image
+  }
+
+  get questions (): Question[] {
+    return this._questions
+  }
+
+  set questions (questions: Question[]) {
+    this._questions = questions
   }
 }
 
