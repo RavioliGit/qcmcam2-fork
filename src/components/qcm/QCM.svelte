@@ -18,10 +18,10 @@
     </div>
   </nav>
   <div id="qcms-list">
-    <div class="tabs mb-0">
-      <ul>
-        <li><a>Mes questionnaires</a></li>
-        <li><a title="Ajouter une section"><i class="ri-add-line"></i></a></li>
+    <div class="flex flex-row border-b">
+      <ul class="flex flex-row items-center">
+        <li class="h-12 px-2 border-b border-transparent hover:border-black transition-colors duration-300 flex items-center"><button class="h-12">Mes questionnaires</button></li>
+        <li class="h-12 px-2 border-b border-transparent hover:border-black transition-colors duration-300 flex items-center"><button class="h-12" title="Ajouter une section"><i class="ri-add-line"></i></button></li>
       </ul>
     </div>
     <section id="section-qcms-0">
