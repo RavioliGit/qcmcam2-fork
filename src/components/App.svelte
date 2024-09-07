@@ -1,14 +1,35 @@
 <script lang="ts">
-    import { onMount, tick } from "svelte";
-
+  import { onDestroy, onMount, tick } from 'svelte'
+  import { DEFAULT_VIEW, isView, type View } from '../lib/ts/models/view'
+  import { currentView } from '../lib/ts/services/store'
+  import Generator from './generator/Generator.svelte'
 
   onMount(async () => {
+    updateParams()
+    addEventListener('popstate', updateParams)
     await tick()
     await import('../lib/ts/qcmcam')
   })
 
+  onDestroy(() => {
+    removeEventListener('popstate', updateParams)
+  })
+
+  function updateParams () {
+    const url = new URL(window.location.href)
+    const selectedView = url.searchParams.get('v')
+    let newView: View = DEFAULT_VIEW
+    if (isView(selectedView)) {
+      newView = selectedView
+    }
+    currentView.set(newView)
+  }
+
 </script>
 
+{#if $currentView === 'generator'}
+  <Generator />
+{:else}
 <header class="navbar is-white">
   <div class="navbar-brand">
     <a class="navbar-item" id="btn-start" style="padding: 0;">
@@ -165,7 +186,7 @@
             <input type="color" id="defaultColorEditor3" class="input is-link" value="#c5bcf8">
             <label for="defaultColorEditor4" class="field-label">D</label>
             <input type="color" id="defaultColorEditor4" class="input is-link" value="#f8f596">
-          </div>  
+          </div>
         </div>
       </div>
       <div id="questions-list">
@@ -321,7 +342,7 @@
             tablette, ou générer le nombre de marqueur que l'on veut (jusqu'à 157).</div>
         </div>
         <footer class="card-footer is-justify-content-center p-2">
-          <a href="generator.html" target="_blank">
+          <a href="?v=generator">
             <i class="ri-external-link-line qm-rel-top1"></i> Ouvrir
           </a>
         </footer>
@@ -556,7 +577,7 @@
           </header>
           <div class="">
             <p>
-              L’éditeur inline <a href="https://ckeditor.com">CKEditor 5</a> a été compilé avec une 
+              L’éditeur inline <a href="https://ckeditor.com">CKEditor 5</a> a été compilé avec une
               <a href="https://github.com/isaul32/ckeditor5-math">bibliothèque
               permettant d’éditer des formules mathématiques</a> LaTeX affichée par Katex (<a href="https://github.com/isaul32/ckeditor5-math/blob/master/LICENSE">licence ISC</a>).
             </p>
@@ -750,11 +771,11 @@
       <div class="colums">
         <div class="column">
           <label class="label">Groupe A</label>
-          <div id="gpA-container"></div>    
+          <div id="gpA-container"></div>
         </div>
         <div class="column">
           <label class="label">Groupe B</label>
-          <div id="gpB-container"></div>    
+          <div id="gpB-container"></div>
         </div>
       </div>
     </section>
@@ -987,3 +1008,4 @@
   </div>
   <button class="modal-close is-large" aria-label="close"></button>
 </div>
+{/if}

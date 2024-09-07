@@ -1,6 +1,6 @@
 import Group from '../models/group.js'
 import utils from './utils.js'
-import AR from '../libs/aruco.js'
+import AR from '../../js/aruco.js'
 
 const dictionary = new AR.Dictionary('QCMCAM_4X4_157h3')
 export const dicLength = dictionary.codeList.length
