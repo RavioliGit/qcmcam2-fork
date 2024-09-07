@@ -13,7 +13,6 @@ import Votes from './models/votes.js'
 import Session from './models/session.js'
 import Chart from '../js/chartjs/Chart.js'
 import katex from '../js/katex/katex.mjs'
-import InlineEditor from '../js/ckeditor5/build/ckeditor.js'
 import language from './services/language.js'
 
 let currentQcm: Qcm | undefined
@@ -30,7 +29,7 @@ let questionToCopy = ''
 let questionToCut = { question: '', QCMfrom: '', index: 0 }
 let session: Session
 
-const initialColors = [ '#a8f9f9', '#f9b7d8', '#c5bcf8', '#f8f596' ]
+const initialColors = ['#a8f9f9', '#f9b7d8', '#c5bcf8', '#f8f596']
 const config: Config = {
   changeOpinion: true,
   scanAutoStop: true,
@@ -42,7 +41,7 @@ const config: Config = {
 // let goodAnswers: string[] = []
 // let qcmChoice: number[] = []
 const textToQuestionWidthFactor = 27.302
-const tictoc: Array<number | null> = [ null, null ]
+const tictoc: Array<number | null> = [null, null]
 const display: Display = {
   inlineEditors: [],
   restoreSettings: function (settings) {
@@ -308,7 +307,7 @@ ${second === '0' ? '#qcm-container0' : ''}.colored .question.showCorrectAnswers 
                 for (const aGroup of groups) {
                   for (const key in aGroup.students) {
                     const aStudent = aGroup.students[key]
-                    for (const [ index, value ] of aStudent.groups.entries()) {
+                    for (const [index, value] of aStudent.groups.entries()) {
                       if (value === groupNameValue) aStudent.groups[index] = group.name
                     }
                   }
@@ -337,7 +336,7 @@ ${second === '0' ? '#qcm-container0' : ''}.colored .question.showCorrectAnswers 
           }
           btnDeleteGroup.onclick = async () => {
             if (confirm('Vous êtes sur le point de supprimer le groupe ' + group.name + '\nConfirmez-vous ?')) {
-              for (const [ index, group ] of groups.entries()) {
+              for (const [index, group] of groups.entries()) {
                 if (group.id === id) {
                   await Group.deleteGroup(group)
                   groups.splice(index, 1)
@@ -580,7 +579,7 @@ ${second === '0' ? '#qcm-container0' : ''}.colored .question.showCorrectAnswers 
     TD3.innerText = '<- Ignorer'
     const tbody = document.createElement('tbody')
     table.appendChild(tbody)
-    for (const [ index, txt ] of line0.entries()) {
+    for (const [index, txt] of line0.entries()) {
       const tr = document.createElement('tr')
       const td0 = document.createElement('td')
       td0.innerText = txt.replace(/^"|"$/g, '')
@@ -614,13 +613,13 @@ ${second === '0' ? '#qcm-container0' : ''}.colored .question.showCorrectAnswers 
     domImport?.appendChild(newBtn)
     newBtn.onclick = async (evt) => {
       evt.preventDefault()
-      for (const [ index, line ] of lines.entries()) {
+      for (const [index, line] of lines.entries()) {
         if (chckbxIgnoreL0.checked && index === 0) continue
         if (chckbxIgnoreL1.checked && index === 1) continue
         if (line === '') continue
         const values = line.split(/[\t;,]/g)
         const newUser: Record<string, string> = {}
-        for (const [ ind, value ] of values.entries()) {
+        for (const [ind, value] of values.entries()) {
           if (correspondances[ind] > 0 && correspondances[ind] < 5) {
             newUser[selectIndexes[correspondances[ind]]] = value.trim().replace(/^"|"$/g, '')
           }
@@ -789,10 +788,10 @@ ${second === '0' ? '#qcm-container0' : ''}.colored .question.showCorrectAnswers 
     const $containerB = utils.DOM.getById('gpB-container') as HTMLElement
     $containerA.innerHTML = ''
     $containerB.innerHTML = ''
-    const containers = [ $containerA, $containerB ]
-    for (const [ key, subgroup ] of group.subgroups.entries()) {
+    const containers = [$containerA, $containerB]
+    for (const [key, subgroup] of group.subgroups.entries()) {
       containers[key].innerHTML = '';
-      ((containers[key].parentNode as HTMLElement).querySelector('label') as HTMLLabelElement).innerText = 'Groupe ' + [ 'A', 'B' ][key] + ' (' + String(subgroup.length) + ')'
+      ((containers[key].parentNode as HTMLElement).querySelector('label') as HTMLLabelElement).innerText = 'Groupe ' + ['A', 'B'][key] + ' (' + String(subgroup.length) + ')'
       for (const studentId of subgroup) {
         const student = group.students[studentId]
         const $student = this.createStudentCard(student)
@@ -840,7 +839,7 @@ ${second === '0' ? '#qcm-container0' : ''}.colored .question.showCorrectAnswers 
     if (dom !== null) {
       dom.innerHTML = ''
       qcms.getMiniatures().then(miniatures => {
-        for (const [ index, question ] of miniatures.entries()) {
+        for (const [index, question] of miniatures.entries()) {
           dom.appendChild(this.createQcmCard(qcms, index, question))
         }
         this.renderLatex('section-qcms-0')
@@ -851,7 +850,7 @@ ${second === '0' ? '#qcm-container0' : ''}.colored .question.showCorrectAnswers 
   unActiveQCMList (): void {
     document.querySelectorAll('#qcm-list.menu-list > li > a').forEach(el => { el.classList.remove('is-active') })
   },
-  QCMQuestionsList (name: string, qcm: Qcm | undefined, qcms: QcmList, index: number): void {
+  async QCMQuestionsList (name: string, qcm: Qcm | undefined, qcms: QcmList, index: number): Promise<void> {
     this.showModal('waitAction')
     this.inlineEditors = []
     utils.DOM.addClass('qm-qcm', 'is-hidden')
@@ -862,8 +861,9 @@ ${second === '0' ? '#qcm-container0' : ''}.colored .question.showCorrectAnswers 
       questionListName.innerHTML = ''
       questionListName.appendChild(editorQCMName)
       if (qcm !== undefined) {
+        const { default: InlineEditor } = await import('../js/ckeditor5/build/ckeditor')
         InlineEditor.create(editorQCMName, {
-          toolbar: [ 'undo', 'redo' ]
+          toolbar: ['undo', 'redo']
         }).then(
           (editor: any) => {
             this.inlineEditors.push(editor)
@@ -900,16 +900,16 @@ ${second === '0' ? '#qcm-container0' : ''}.colored .question.showCorrectAnswers 
           colorEditorQCM.classList.add('is-hidden')
           colorEditorQCM.classList.remove('is-inline-block')
         }
-        qcm.loadQuestions().then(questions => {
+        qcm.loadQuestions().then(async questions => {
           currentQuestions = questions
-          for (const [ index, question ] of questions.entries()) {
-            container.appendChild(this.displayQuestionEditor(question, index, qcm, qcms, name))
+          for (const [index, question] of questions.entries()) {
+            container.appendChild(await this.displayQuestionEditor(question, index, qcm, qcms, name))
           }
           dom.appendChild(container)
           const divImageInCenter = utils.DOM.create('div', { class: 'has-text-centered pointer btn-add-answer' })
           const imagePlus = utils.DOM.createImage({ src: './images/plus-circle-1427-svgrepo-com.svg', title: 'Ajouter une question' })
           divImageInCenter.appendChild(imagePlus)
-          divImageInCenter.onclick = () => {
+          divImageInCenter.onclick = async () => {
             // création des deux premières questions
             const newQuestion = qcm.createQuestion('<h3>Nouvelle question</h3>')
             newQuestion.addAnwser('')
@@ -917,7 +917,7 @@ ${second === '0' ? '#qcm-container0' : ''}.colored .question.showCorrectAnswers 
             newQuestion.save()
             qcm.save()
             qcms.updateQcm(qcm)
-            container.appendChild(this.displayQuestionEditor(newQuestion, qcm.questionsList.length - 1, qcm, qcms, ''))
+            container.appendChild(await this.displayQuestionEditor(newQuestion, qcm.questionsList.length - 1, qcm, qcms, ''))
           }
           dom.appendChild(divImageInCenter)
           // TODO : à revoir !!! ckeditor enregistre la taille des images et les restitue après le changement :(
@@ -934,36 +934,36 @@ ${second === '0' ? '#qcm-container0' : ''}.colored .question.showCorrectAnswers 
       this.hideModal(document.getElementById('waitAction'))
     }
   },
-  refreshQuestions (qcm: Qcm, qcms: QcmList, name: string): void {
+  async refreshQuestions (qcm: Qcm, qcms: QcmList, name: string): Promise<void> {
     const dom = utils.DOM.getById('questions-list')
     if (dom !== null) {
       dom.innerHTML = ''
       const container = utils.DOM.create('div', { class: 'container' })
-      for (const [ index, question ] of currentQuestions.entries()) {
-        container.appendChild(this.displayQuestionEditor(question, index, qcm, qcms, name))
+      for (const [index, question] of currentQuestions.entries()) {
+        container.appendChild(await this.displayQuestionEditor(question, index, qcm, qcms, name))
       }
       dom.appendChild(container)
       const divImageInCenter = utils.DOM.create('div', { class: 'has-text-centered pointer btn-add-answer' })
       const imagePlus = utils.DOM.createImage({ src: './images/plus-circle-1427-svgrepo-com.svg', title: 'Ajouter une question' })
       divImageInCenter.appendChild(imagePlus)
-      divImageInCenter.onclick = () => {
+      divImageInCenter.onclick = async () => {
         // création des deux premières questions
         const newQuestion = qcm.createQuestion('<h3>Nouvelle question</h3>')
         newQuestion.addAnwser('')
         newQuestion.addAnwser('')
         newQuestion.save()
         qcm.save()
-        container.appendChild(this.displayQuestionEditor(newQuestion, qcm.questionsList.length - 1, qcm, qcms, ''))
+        container.appendChild(await this.displayQuestionEditor(newQuestion, qcm.questionsList.length - 1, qcm, qcms, ''))
       }
       dom.appendChild(divImageInCenter)
       /** setTimeout(() => {
         utils.image.calculateSizeInEm('questions-list')
         utils.image.makeEditable('qm-qcm-editor')
-      }, 300)*/
+      }, 300) */
       this.setQuestionFontSize()
     }
   },
-  displayQuestionEditor (question: Question, index: number, qcm: Qcm, qcms: QcmList, name: string) {
+  async displayQuestionEditor (question: Question, index: number, qcm: Qcm, qcms: QcmList, name: string) {
     const container = utils.DOM.create('article')
     const qcmId = qcms.getQcmIndex(qcm.id)
     let timeOutTextSizer: undefined | number
@@ -972,13 +972,13 @@ ${second === '0' ? '#qcm-container0' : ''}.colored .question.showCorrectAnswers 
     container.appendChild(questionNumero)
     const buttonDelete = utils.DOM.createButton({ class: 'button ml-4 is-pulled-right', html: '<i class="ri-delete-bin-line"></i>' })
     display.switchIsQCMColored(qcm.coloredAnswers)
-    buttonDelete.onclick = () => {
+    buttonDelete.onclick = async () => {
       if (confirm('Supprimer la question ' + String(index + 1) + ' ?')) {
         qcm.removeQuestion(index)
         qcm.save()
         qcms.updateQcm(qcm)
         currentQuestions?.splice(index, 1)
-        this.refreshQuestions(qcm, qcms, name)
+        await this.refreshQuestions(qcm, qcms, name)
       }
     }
     questionNumero.appendChild(buttonDelete)
@@ -1019,7 +1019,7 @@ ${second === '0' ? '#qcm-container0' : ''}.colored .question.showCorrectAnswers 
           }
           qcm.save()
           qcms.updateQcm(qcm)
-          this.refreshQuestions(qcm, qcms, name)
+          await this.refreshQuestions(qcm, qcms, name)
         }
       } else if (questionToCut.question !== '') {
         // insertion
@@ -1035,7 +1035,7 @@ ${second === '0' ? '#qcm-container0' : ''}.colored .question.showCorrectAnswers 
         QCMfrom.questionsList.splice(questionToCut.index, 1)
         QCMfrom.save()
         qcms.updateQcm(QCMfrom)
-        this.refreshQuestions(qcm, qcms, name)
+        await this.refreshQuestions(qcm, qcms, name)
         questionToCut = { question: '', QCMfrom: '', index: 0 }
         removeCopyCutClasses()
       }
@@ -1054,7 +1054,7 @@ ${second === '0' ? '#qcm-container0' : ''}.colored .question.showCorrectAnswers 
           if (newQuestion !== undefined) {
             currentQuestions?.splice(index + 1, 0, newQuestion)
           }
-          this.refreshQuestions(qcm, qcms, name)
+          await this.refreshQuestions(qcm, qcms, name)
         }
       } else if (questionToCut.question !== '') {
         // insertion
@@ -1070,7 +1070,7 @@ ${second === '0' ? '#qcm-container0' : ''}.colored .question.showCorrectAnswers 
         QCMfrom.questionsList.splice(questionToCut.index, 1)
         QCMfrom.save()
         qcms.updateQcm(QCMfrom)
-        this.refreshQuestions(qcm, qcms, name)
+        await this.refreshQuestions(qcm, qcms, name)
         questionToCut = { question: '', QCMfrom: '', index: 0 }
         removeCopyCutClasses()
       }
@@ -1178,7 +1178,7 @@ ${second === '0' ? '#qcm-container0' : ''}.colored .question.showCorrectAnswers 
       question.save()
     }
     function unactivDropDownActionsButtons (): void {
-      [ buttonAnswerWithoutContent, buttonDisplayClassic, buttonImage, buttonImageAside, buttonImagesInAnswers ].forEach(el => { el.classList.remove('is-active') })
+      [buttonAnswerWithoutContent, buttonDisplayClassic, buttonImage, buttonImageAside, buttonImagesInAnswers].forEach(el => { el.classList.remove('is-active') })
     }
     divDropDownContent.appendChild(buttonAnswerWithoutContent)
     div.appendChild(divDropDownActions)
@@ -1300,7 +1300,7 @@ ${second === '0' ? '#qcm-container0' : ''}.colored .question.showCorrectAnswers 
       const itop = utils.DOM.create('i', { class: 'ri-skip-up-line' })
       buttonMoveToTop.appendChild(itop)
       buttonMoveToTop.appendChild(document.createTextNode(' en premier'))
-      buttonMoveToTop.onclick = () => {
+      buttonMoveToTop.onclick = async () => {
         qcm.moveQuestionOnTop(questionId)
         qcm.save()
         if (qcmId !== undefined) {
@@ -1310,7 +1310,7 @@ ${second === '0' ? '#qcm-container0' : ''}.colored .question.showCorrectAnswers 
         const thisQuestion = currentQuestions[index]
         currentQuestions.splice(index, 1)
         currentQuestions.splice(0, 0, thisQuestion)
-        this.refreshQuestions(qcm, qcms, name)
+        await this.refreshQuestions(qcm, qcms, name)
         // this.QCMQuestionsList(name, qcm, qcms, index)
       }
       divDropDownContent2.appendChild(buttonMoveToTop)
@@ -1318,7 +1318,7 @@ ${second === '0' ? '#qcm-container0' : ''}.colored .question.showCorrectAnswers 
       const iup = utils.DOM.create('i', { class: 'ri-arrow-up-s-line' })
       buttonMoveUp.appendChild(iup)
       buttonMoveUp.appendChild(document.createTextNode(' monter'))
-      buttonMoveUp.onclick = () => {
+      buttonMoveUp.onclick = async () => {
         qcm.moveQuestionUp(questionId)
         qcm.save()
         if (index === 1 && qcmId !== undefined) {
@@ -1328,7 +1328,7 @@ ${second === '0' ? '#qcm-container0' : ''}.colored .question.showCorrectAnswers 
         const thisQuestion = currentQuestions[index]
         currentQuestions.splice(index, 1)
         currentQuestions.splice(index - 1, 0, thisQuestion)
-        this.refreshQuestions(qcm, qcms, name)
+        await this.refreshQuestions(qcm, qcms, name)
       }
       divDropDownContent2.appendChild(buttonMoveUp)
     }
@@ -1337,7 +1337,7 @@ ${second === '0' ? '#qcm-container0' : ''}.colored .question.showCorrectAnswers 
       const idown = utils.DOM.create('i', { class: 'ri-arrow-down-s-line' })
       buttonMoveDown.appendChild(idown)
       buttonMoveDown.appendChild(document.createTextNode(' descendre'))
-      buttonMoveDown.onclick = () => {
+      buttonMoveDown.onclick = async () => {
         qcm.moveQuestionDown(questionId)
         qcm.save()
         if (index === 0 && qcmId !== undefined) {
@@ -1347,14 +1347,14 @@ ${second === '0' ? '#qcm-container0' : ''}.colored .question.showCorrectAnswers 
         const thisQuestion = currentQuestions[index]
         currentQuestions.splice(index, 1)
         currentQuestions.splice(index + 1, 0, thisQuestion)
-        this.refreshQuestions(qcm, qcms, name)
+        await this.refreshQuestions(qcm, qcms, name)
       }
       divDropDownContent2.appendChild(buttonMoveDown)
       const buttonMoveToBottom = utils.DOM.createAnchor({ class: 'dropdown-item' })
       const ibottom = utils.DOM.create('i', { class: 'ri-skip-down-line' })
       buttonMoveToBottom.appendChild(ibottom)
       buttonMoveToBottom.appendChild(document.createTextNode(' en dernier'))
-      buttonMoveToBottom.onclick = () => {
+      buttonMoveToBottom.onclick = async () => {
         qcm.moveQuestionToBottom(questionId)
         qcm.save()
         if (index === 0 && qcmId !== undefined) {
@@ -1364,7 +1364,7 @@ ${second === '0' ? '#qcm-container0' : ''}.colored .question.showCorrectAnswers 
         const thisQuestion = currentQuestions[index]
         currentQuestions.splice(index, 1)
         currentQuestions.push(thisQuestion)
-        this.refreshQuestions(qcm, qcms, name)
+        await this.refreshQuestions(qcm, qcms, name)
       }
       divDropDownContent2.appendChild(buttonMoveToBottom)
     }
@@ -1373,6 +1373,7 @@ ${second === '0' ? '#qcm-container0' : ''}.colored .question.showCorrectAnswers 
     const $divHeader = utils.DOM.create('div')
     questionHeader.appendChild($divHeader)
     $divHeader.innerHTML = question.content
+    const { default: InlineEditor } = await import('../js/ckeditor5/build/ckeditor')
     InlineEditor.create($divHeader).then(
       (editor: InlineEditor) => {
         this.inlineEditors.push(editor)
@@ -1387,7 +1388,7 @@ ${second === '0' ? '#qcm-container0' : ''}.colored .question.showCorrectAnswers 
     const answersContainer = utils.DOM.create('ol', { class: 'answers ' + question.type + ' is-relative' }) as HTMLOListElement
     const addAnswerButton = utils.DOM.create('div', { class: 'has-text-centered pointer is-hidden btn-add-answer', title: 'Ajouter une reponse' })
     addAnswerButton.innerHTML = '<i class="ri-play-list-add-line"></i>'
-    addAnswerButton.onclick = () => {
+    addAnswerButton.onclick = async () => {
       const answerDestroy = utils.DOM.create('div', { class: 'absolute-left is-clickable answer-destroy' })
       answerDestroy.innerHTML = '<i class="ri-delete-bin-6-line"></i>'
       answerDestroy.onclick = () => {
@@ -1423,6 +1424,7 @@ ${second === '0' ? '#qcm-container0' : ''}.colored .question.showCorrectAnswers 
         else answerContent.classList.remove('is-correct')
         question.save()
       }
+      const { default: InlineEditor } = await import('../js/ckeditor5/build/ckeditor')
       InlineEditor.create($divAnswerContent).then(
         (editor: InlineEditor) => {
           this.inlineEditors.push(editor)
@@ -1482,6 +1484,7 @@ ${second === '0' ? '#qcm-container0' : ''}.colored .question.showCorrectAnswers 
         question.save()
       }
       if (answer.isCorrect) { answerContent.classList.add('is-correct') }
+      const { default: InlineEditor } = await import('../js/ckeditor5/build/ckeditor')
       InlineEditor.create($divAnswerContent).then(
         (editor: InlineEditor) => {
           this.inlineEditors.push(editor)
@@ -1545,7 +1548,7 @@ ${second === '0' ? '#qcm-container0' : ''}.colored .question.showCorrectAnswers 
     if (session !== undefined) {
       const $container2 = utils.DOM.getById('scores-container') as HTMLElement
       await this.sessionStatistics($container2, session)
-      for (const [ index, question ] of currentQuestions.entries()) {
+      for (const [index, question] of currentQuestions.entries()) {
         this.questionStatistics(index, $container, question)
       }
       display.renderLatex('stats-container')
@@ -1564,7 +1567,7 @@ ${second === '0' ? '#qcm-container0' : ''}.colored .question.showCorrectAnswers 
     }
     if (utils.object.getLength(stats) > 0) {
       let total = 0
-      const colors = [ '#3e95cd', '#3e95cd', '#3e95cd', '#3e95cd' ]
+      const colors = ['#3e95cd', '#3e95cd', '#3e95cd', '#3e95cd']
       if (stats.A !== undefined) total += Number(stats.A)
       if (stats.B !== undefined) total += Number(stats.B)
       if (stats.C !== undefined) total += Number(stats.C)
@@ -1640,8 +1643,8 @@ ${second === '0' ? '#qcm-container0' : ''}.colored .question.showCorrectAnswers 
         canvasContainer.appendChild(canvasStats)
         article.appendChild(canvasContainer)
         container.appendChild(article)
-        const colors = [ '#3e95cd', '#3e95cd', '#3e95cd', '#3e95cd' ]
-        const colorsGoodAnswers = [ '#3e95cd', '#3e95cd', '#3e95cd', '#3e95cd' ]
+        const colors = ['#3e95cd', '#3e95cd', '#3e95cd', '#3e95cd']
+        const colorsGoodAnswers = ['#3e95cd', '#3e95cd', '#3e95cd', '#3e95cd']
         let count = 0
         if (question === undefined) question = currentQuestions[currentQuestionIndex - 1]
         question?.answers.forEach(answer => {
@@ -1653,7 +1656,7 @@ ${second === '0' ? '#qcm-container0' : ''}.colored .question.showCorrectAnswers 
         const data = {
           type: 'bar',
           data: {
-            labels: [ 'A', 'B', 'C', 'D' ],
+            labels: ['A', 'B', 'C', 'D'],
             datasets: [{
               label: 'Réponses question ' + String(index + 1),
               backgroundColor: colors,
@@ -1708,11 +1711,11 @@ ${second === '0' ? '#qcm-container0' : ''}.colored .question.showCorrectAnswers 
               quests => {
                 qcm1.questions = quests
                 // reorder answers
-                for (const [ index, conf ] of session.questions[0].entries()) {
+                for (const [index, conf] of session.questions[0].entries()) {
                   if (conf[1] === undefined) continue
                   const answers = [...qcm1.questions[index].answers]
                   for (let i = 0, len = answers.length; i < len; i++) {
-                    qcm1.questions[index].answers[conf[1].indexOf([ 'A', 'B', 'C', 'D' ][i])] = answers[i]
+                    qcm1.questions[index].answers[conf[1].indexOf(['A', 'B', 'C', 'D'][i])] = answers[i]
                   }
                 }
               }
@@ -1731,10 +1734,10 @@ ${second === '0' ? '#qcm-container0' : ''}.colored .question.showCorrectAnswers 
               async quests => {
                 qcm2.questions = quests
                 // reorder answers as in conf
-                for (const [ index, conf ] of session.questions[1].entries()) {
+                for (const [index, conf] of session.questions[1].entries()) {
                   const answers = [...qcm1.questions[index].answers]
                   for (let i = 0, len = answers.length; i < len; i++) {
-                    qcm2.questions[index].answers[conf[1].indexOf([ 'A', 'B', 'C', 'D' ][i])] = answers[i]
+                    qcm2.questions[index].answers[conf[1].indexOf(['A', 'B', 'C', 'D'][i])] = answers[i]
                   }
                 }
               })
@@ -1743,7 +1746,7 @@ ${second === '0' ? '#qcm-container0' : ''}.colored .question.showCorrectAnswers 
             })
         }
         // il peut y avoir deux groupes
-        for (const [ index, group ] of session.constructedGroups.entries()) {
+        for (const [index, group] of session.constructedGroups.entries()) {
           const qcm = qcms[index] ?? qcm1
           // Affiche les stats pour le groupe
           const table = utils.DOM.create('table')
@@ -1821,7 +1824,7 @@ ${second === '0' ? '#qcm-container0' : ''}.colored .question.showCorrectAnswers 
       currentQ = currentQuestionIndex
     } else if (session.mode === 'duel') {
       target += ' .question:nth-child(' + String(currentQuestionIndex) + ')'
-      thisvotes = [ votes, votes2 ]
+      thisvotes = [votes, votes2]
       currentQ = currentQuestionIndex
     } else if (second === '') {
       target += ' .question:nth-child(' + String(currentQuestionIndex2) + ')'
@@ -2150,7 +2153,7 @@ ${second === '0' ? '#qcm-container0' : ''}.colored .question.showCorrectAnswers 
     }
     function getResults (group: Group, answers: Record<number, Record<number, voteRecord>>): Array<[number, number, string]> {
       const results: Array<[number, number, string]> = []
-      for (const [ markerNumber, entry ] of Object.entries(answers)) {
+      for (const [markerNumber, entry] of Object.entries(answers)) {
         const student = group.getStudentById(parseInt(markerNumber))
         let studentId = 0
         if (student !== undefined) {
@@ -2160,9 +2163,9 @@ ${second === '0' ? '#qcm-container0' : ''}.colored .question.showCorrectAnswers 
           console.warn('getResults', 'studentId is 0', markerNumber, student)
           continue
         }
-        for (const [ questionNumber, subentry ] of Object.entries(entry)) {
+        for (const [questionNumber, subentry] of Object.entries(entry)) {
           const values = subentry.value
-          results.push([ Number(questionNumber), studentId, values.join(',') ?? '' ])
+          results.push([Number(questionNumber), studentId, values.join(',') ?? ''])
         }
       }
       return results
@@ -2237,10 +2240,10 @@ ${second === '0' ? '#qcm-container0' : ''}.colored .question.showCorrectAnswers 
       if (orderAnswers === 'random') {
         shuffleAnswersMode[0] = true
         // on mélange les réponses des questions et on stocke pour l'analyse des scores
-        for (const [ index, question ] of listsOfQuestions[0].entries()) {
+        for (const [index, question] of listsOfQuestions[0].entries()) {
           const aQuestion = await Question.load(question)
           if (aQuestion.shuffleMode) {
-            const conf = [ 'A', 'B', 'C', 'D' ].slice(0, aQuestion.answers.length - 1)
+            const conf = ['A', 'B', 'C', 'D'].slice(0, aQuestion.answers.length - 1)
             conf.sort(() => Math.random() - 0.5)
             listOfConfigs[0][index] = conf
           } else {
@@ -2300,10 +2303,10 @@ ${second === '0' ? '#qcm-container0' : ''}.colored .question.showCorrectAnswers 
       if (orderAnswers === 'random') {
         shuffleAnswersMode[1] = true
         // on mélange les réponses des questions et on stocke pour l'analyse des scores
-        for (const [ index, question ] of listsOfQuestions[1].entries()) {
+        for (const [index, question] of listsOfQuestions[1].entries()) {
           const aQuestion = await Question.load(question)
           if (aQuestion.shuffleMode) {
-            const conf = [ 'A', 'B', 'C', 'D' ].slice(0, aQuestion.answers.length - 1)
+            const conf = ['A', 'B', 'C', 'D'].slice(0, aQuestion.answers.length - 1)
             conf.sort(() => Math.random() - 0.5)
             listOfConfigs[1][index] = conf
           } else {
@@ -2372,16 +2375,16 @@ ${second === '0' ? '#qcm-container0' : ''}.colored .question.showCorrectAnswers 
         }
       }
     }
-    const groupsList = [ groupIds, listsOfStudents[0], listsOfStudents[1] ]
+    const groupsList = [groupIds, listsOfStudents[0], listsOfStudents[1]]
     const questionsList: Array<Array<[string, string | string[]]>> = []
     questionsList.push([])
-    for (const [ index, question ] of listsOfQuestions[0].entries()) {
-      questionsList[0].push([ question, listOfConfigs[0][index] ])
+    for (const [index, question] of listsOfQuestions[0].entries()) {
+      questionsList[0].push([question, listOfConfigs[0][index]])
     }
     if (listsOfQuestions[1] !== undefined) {
       questionsList.push([])
-      for (const [ index, question ] of listsOfQuestions[1].entries()) {
-        questionsList[1].push([ question, listOfConfigs[1][index] ])
+      for (const [index, question] of listsOfQuestions[1].entries()) {
+        questionsList[1].push([question, listOfConfigs[1][index]])
       }
     }
     // C'est parti
@@ -2579,7 +2582,7 @@ ${second === '0' ? '#qcm-container0' : ''}.colored .question.showCorrectAnswers 
     if (addCache) {
       this.slideAddCache(second)
     }
-    for (const [ index, question ] of questions.entries()) {
+    for (const [index, question] of questions.entries()) {
       let defaultClass = 'question minus100'
       if (index === 0) defaultClass = 'question slidein'
       const questionContainer = utils.DOM.create('div', { id: 'questionContainer' + String(index), class: defaultClass })
@@ -2599,7 +2602,7 @@ ${second === '0' ? '#qcm-container0' : ''}.colored .question.showCorrectAnswers 
       if (session.questions[thisIndex][index][1] !== undefined) {
         const order = session.questions[thisIndex][index][1]
         for (let i = 0, len = question.answers.length; i < len; i++) {
-          answersList[order.indexOf([ 'A', 'B', 'C', 'D' ][i])] = question.answers[i]
+          answersList[order.indexOf(['A', 'B', 'C', 'D'][i])] = question.answers[i]
         }
       }
       for (const answer of answersList) {
@@ -2915,9 +2918,9 @@ ${second === '0' ? '#qcm-container0' : ''}.colored .question.showCorrectAnswers 
     footerEdit.innerHTML = '<i class="ri-edit-line"></i>'
     footerEdit.title = 'Modifier'
     footerEdit.onclick = () => {
-      Qcm.load(id).then(e => {
+      Qcm.load(id).then(async e => {
         storage.db.store_data.put({ uid: 'QCMCamlatestSelectedQCM', data: id })
-        display.QCMQuestionsList(title, e, qcms, index)
+        await display.QCMQuestionsList(title, e, qcms, index)
       })
         .catch((e) => {
           alert('Erreur lors du chargement du QCM')
@@ -2933,7 +2936,7 @@ ${second === '0' ? '#qcm-container0' : ''}.colored .question.showCorrectAnswers 
       Qcm.load(id).then(qcm => {
         qcm.copy().then(newQcm => {
           newQcm.save()
-          qcms.list.push([ newQcm.id, newQcm.name, newQcm.questionsList[0], newQcm.questionsList.length ])
+          qcms.list.push([newQcm.id, newQcm.name, newQcm.questionsList[0], newQcm.questionsList.length])
           qcms.save()
           this.QCMList(qcms)
         }).catch(err => { console.error('Errur de copie', err) })
@@ -3021,12 +3024,12 @@ interface Display {
   editNewStudent: (arg0: HTMLElement, arg1: Group, arg2: Group[]) => Promise<void>
   createSelect: (arg0: number[], arg1: number) => any
   createGroupCheckList: (arg0: Student, arg1: Group[]) => any
-  displayQuestionEditor: (arg0: Question, arg1: number, arg2: Qcm, arg3: QcmList, arg4: string) => any
-  refreshQuestions: (arg0: Qcm, arg1: QcmList, arg2: string) => void
+  displayQuestionEditor: (arg0: Question, arg1: number, arg2: Qcm, arg3: QcmList, arg4: string) => Promise<any>
+  refreshQuestions: (arg0: Qcm, arg1: QcmList, arg2: string) => Promise<void>
   renderLatex: (arg0: string) => void
   QCMList: (arg0: QcmList) => void
   unActiveQCMList: () => void
-  QCMQuestionsList: (arg0: string, arg1: Qcm, arg2: QcmList, arg3: number) => void
+  QCMQuestionsList: (arg0: string, arg1: Qcm, arg2: QcmList, arg3: number) => Promise<void>
   emptyQCMQuestionsList: () => void
   QCMDelete: (arg0: QcmList) => void
   switchIsQCMColored: (arg0: boolean) => void
