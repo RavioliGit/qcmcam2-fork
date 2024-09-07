@@ -1,6 +1,19 @@
 <script lang="ts">
+  import Qcm from '../../lib/ts/models/qcm'
+  import { QCMQuestionsList } from '../../lib/ts/services/qcm'
+  import { qcms } from '../../lib/ts/services/store'
+  import Button from '../shared/Button.svelte'
   import ModalQcmImport from './ModalQCMImport.svelte'
 
+  function addQcm () {
+    const qcm = new Qcm('Titre', 'qcmcam2')
+    const question = qcm.createQuestion('<h3>Question 1</h3>')
+    question.addAnwser('')
+    question.addAnwser('')
+    question.save()
+    $qcms.list.push([qcm.id, qcm.name, qcm.questionsList[0], 1])
+    QCMQuestionsList(qcm.name, qcm, $qcms, $qcms.list.length - 1)
+  }
 </script>
 
 <div id="qm-qcm" class="is-hidden tab">
@@ -10,7 +23,10 @@
         <div class="navbar-item"> Commandes :</div>
       </div>
       <div class="navbar-start">
-        <a id="btn-add-qcm" class="navbar-item"><i class="ri-play-list-add-line"></i> Créer un qcm</a>
+        <Button on:click={addQcm}>
+          <i class="ri-play-list-add-line"></i>
+          Créer un qcm
+        </Button>
         <a id="btn-import-qcm" class="navbar-item"><i class="ri-file-upload-line"></i> Importer des qcm</a>
         <a id="btn-download-qcms" class="navbar-item"><i class="ri-file-download-line"></i> Télécharger</a>
         <!-- <a id="btn-save-qcms"><i class="ri-save-line"></i> Enregistrer</a>-->

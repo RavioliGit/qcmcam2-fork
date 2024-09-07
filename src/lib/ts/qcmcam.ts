@@ -4,8 +4,11 @@ import utils from './services/utils.js'
 import Group from './models/group.js'
 import language from './services/language.js'
 import QcmsList from './models/qcmsList.js'
-import Qcm from './models/qcm.js'
 import slider from './services/slider.js'
+import { qcms } from './services/store'
+import { get } from 'svelte/store'
+import { hideQCMCamShow, showModal } from './services/modal'
+import { QCMList, QCMQuestionsList, setQCMQuestionFontSize, setQuestionFontSize, switchIsQCMColored } from './services/qcm'
 // import detection from './services/markerdetection.js'
 
 /* TODO :
@@ -18,7 +21,6 @@ import slider from './services/slider.js'
 language.getNavigatorLanguage()
 
 let groups: Group[] = []
-const qcms = new QcmsList()
 
 if (storage.isAvailable()) {
   storage.db.store_groups.toArray()
@@ -35,7 +37,7 @@ if (storage.isAvailable()) {
 
   storage.db.store_data.get('QCMCamQcms')
     .then((item: { data: QcmsList }) => {
-      qcms.list = QcmsList.remake(item.data)
+      get(qcms).list = QcmsList.remake(item.data)
     })
     .catch(() => {
       console.log('Pas de Qcms')
@@ -44,17 +46,17 @@ if (storage.isAvailable()) {
   // check if all QCM are in the list
   storage.db.store_qcms.each((item: { data: any }) => {
     // create qcm ids list from qcms.list
-    const qcmIds = qcms.list.map((qcm) => { return qcm[0] })
+    const qcmIds = get(qcms).list.map((qcm) => { return qcm[0] })
     let nomoreQcms = true
     if (!qcmIds.includes(item.data._id)) {
       try {
-        qcms.list = [ ...qcms.list, [ item.data._id, item.data._name, item.data._questionsList[0], item.data._questionsList.length ]]
+        get(qcms).list = [ ...get(qcms).list, [ item.data._id, item.data._name, item.data._questionsList[0], item.data._questionsList.length ]]
         nomoreQcms = false
       } catch (err) {
         console.warn(err)
       }
     }
-    if (!nomoreQcms) qcms.save()
+    if (!nomoreQcms) get(qcms).save()
   })
 
   storage.db.store_settings.get('config')
@@ -65,7 +67,7 @@ if (storage.isAvailable()) {
       console.log('Pas de config dans la base')
     })
 }
-window.onresize = () => { display.setQuestionFontSize(); display.setQCMQuestionFontSize() }
+window.onresize = () => { setQuestionFontSize(); setQCMQuestionFontSize() }
 
 /**
  * Comportement des boutons de la page d'accueil
@@ -83,7 +85,7 @@ for (const i of tabs) {
         // check group list
         display.GroupList(groups)
       } else if (i === 'qcm') {
-        display.QCMList(qcms)
+        QCMList(get(qcms))
       } else if (i === 'openusage') {
         slider.checkUsageButtons()
         display.cameraInterface(slider.params())
@@ -95,32 +97,32 @@ for (const i of tabs) {
 }
 for (const modal of modals) {
   if (modal !== 'gp-maker') {
-    utils.DOM.addAction('btn-' + modal, 'click', () => { display.showModal('qm-' + modal) })
+    utils.DOM.addAction('btn-' + modal, 'click', () => { showModal('qm-' + modal) })
   } else {
     utils.DOM.addAction('btn-' + modal, 'click', () => {
-      display.showModal('qm-gp-maker')
+      showModal('qm-gp-maker')
       display.createSubgroups(groups)
     })
   }
 }
 utils.DOM.addAction('newuserToCreate', 'click', () => { display.showTab('qm-newuser') })
-utils.DOM.addAction('btn-open-start-qcm', 'click', () => { display.QCMCamOptions(groups, qcms).then(() => { display.showTab('qm-diaporama-settings') }).catch(err => { console.log(err) }) })
-utils.DOM.addAction('close-show', 'click', () => { display.hideQCMCamShow() })
+utils.DOM.addAction('btn-open-start-qcm', 'click', () => { display.QCMCamOptions(groups, get(qcms)).then(() => { display.showTab('qm-diaporama-settings') }).catch(err => { console.log(err) }) })
+utils.DOM.addAction('close-show', 'click', () => { hideQCMCamShow() })
 const importQCMFile = document.getElementById('import-qcm-file')
-if (importQCMFile !== null) importQCMFile.onchange = (event) => { openQCMFile(qcms, event) }
+if (importQCMFile !== null) importQCMFile.onchange = (event) => { openQCMFile(get(qcms), event) }
 const importQCMUrl = document.getElementById('import-qcm-url')
-if (importQCMUrl !== null) importQCMUrl.oninput = (event) => { importOnlineFile(qcms, event) }
+if (importQCMUrl !== null) importQCMUrl.oninput = (event) => { importOnlineFile(get(qcms), event) }
 const importQCMText = document.getElementById('import-qcm-text')
-if (importQCMText !== null) importQCMText.oninput = (event) => { importQCMFromText(qcms, event) }
+if (importQCMText !== null) importQCMText.oninput = (event) => { importQCMFromText(get(qcms), event) }
 const switchShowCorrectAnswers = utils.DOM.getById('switchShowCorrectAnswers') as HTMLInputElement
 if (switchShowCorrectAnswers !== null) {
   switchShowCorrectAnswers.checked = false
   switchShowCorrectAnswers.onclick = () => { utils.DOM.toggleClass('questions-list', 'showCorrectAnswers') }
 }
-const switchIsQCMColored = utils.DOM.getById('switchIsQCMColored') as HTMLInputElement
-if (switchIsQCMColored !== null) {
-  switchIsQCMColored.onclick = () => {
-    display.switchIsQCMColored(switchIsQCMColored.checked)
+const switchIsQCMColoredInput = utils.DOM.getById('switchIsQCMColored') as HTMLInputElement
+if (switchIsQCMColoredInput !== null) {
+  switchIsQCMColoredInput.onclick = () => {
+    switchIsQCMColored(switchIsQCMColoredInput.checked)
   }
 }
 utils.DOM.addAction('defaultColor0', 'click', () => { display.resetDefaultColors() })
@@ -134,9 +136,8 @@ for (let i = 1; i < 5; i++) {
   colorsetter.onchange = () => { display.setQCMAnswerColor(i, colorsetter.value) }
 }
 
-utils.DOM.addAction('btn-add-qcm', 'click', () => { const qcm = new Qcm('Titre', 'qcmcam2'); const question = qcm.createQuestion('<h3>Question 1</h3>'); question.addAnwser(''); question.addAnwser(''); question.save(); qcms.list.push([ qcm.id, qcm.name, qcm.questionsList[0], 1 ]); display.QCMQuestionsList(qcm.name, qcm, qcms, qcms.list.length - 1) })
-utils.DOM.addAction('btn-download-qcms', 'click', () => { qcms.export().then(blob => { utils.file.download(blob, 'qcmcam-liste-des-qcm.txt') }).catch(err => { console.log(err) }) })
-utils.DOM.addAction('btn-qcm-delete', 'click', () => { display.QCMDelete(qcms) })
+utils.DOM.addAction('btn-download-qcms', 'click', () => { get(qcms).export().then(blob => { utils.file.download(blob, 'qcmcam-liste-des-qcm.txt') }).catch(err => { console.log(err) }) })
+utils.DOM.addAction('btn-qcm-delete', 'click', () => { display.QCMDelete(get(qcms)) })
 
 utils.DOM.addAction('btn-add-group', 'click', () => { const group = new Group('Nom'); group.init().then(() => { groups.push(group); display.GroupStudentsList(group.id, groups) }).catch(err => { console.log(err) }) })
 utils.DOM.addAction('btn-download-groups', 'click', () => { utils.file.download(new Blob([JSON.stringify(groups, null, 2)], { type: 'application/json' }), 'groupes.txt') })
@@ -275,8 +276,8 @@ function openQCMFile (qcms: QcmsList, event: Event): void {
           } else {
             const qcm = qcms.importQcm(reader.result, input.files[0].name)
             if (qcm !== undefined) {
-              display.QCMList(qcms)
-              display.QCMQuestionsList(qcm.name, qcm, qcms, qcms.list.length - 1)
+              QCMList(qcms)
+              QCMQuestionsList(qcm.name, qcm, qcms, qcms.list.length - 1)
               qcms.save()
               utils.DOM.removeClass('qm-import-qcm', 'is-active')
             } else if (importModalFoot !== null) {
@@ -323,8 +324,8 @@ function importOnlineFile (qcms: QcmsList, event: Event): void {
           try {
             const qcm = qcms.importQcm(reader.responseText, nomDuFichier)
             if (qcm !== undefined) {
-              display.QCMList(qcms)
-              display.QCMQuestionsList(qcm.name, qcm, qcms, qcms.list.length - 1)
+              QCMList(qcms)
+              QCMQuestionsList(qcm.name, qcm, qcms, qcms.list.length - 1)
               qcms.save()
               utils.DOM.removeClass('qm-import-qcm', 'is-active')
             } else if (importModalFoot !== null) {
@@ -350,8 +351,8 @@ function importQCMFromText (qcms: QcmsList, event: Event): void {
       }
       const qcm = qcms.importQcm(input.value, Titre)
       if (qcm !== undefined) {
-        display.QCMList(qcms)
-        display.QCMQuestionsList(qcm.name, qcm, qcms, qcms.list.length - 1)
+        QCMList(qcms)
+        QCMQuestionsList(qcm.name, qcm, qcms, qcms.list.length - 1)
         qcms.save()
         utils.DOM.removeClass('qm-import-qcm', 'is-active')
       } else if (importModalFoot !== null) {
