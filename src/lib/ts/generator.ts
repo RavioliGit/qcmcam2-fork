@@ -7,10 +7,14 @@ let lettersColor = '#E0E0E0'
 let groups: Group[] = []
 const pngContainer: null | HTMLElement = document.getElementById('png-container')
 
-await getGroupFromStorageIfAny()
-initializeForms()
-addInteractionsToDom()
-await checkURLIfPrintOneUser()
+run()
+
+async function run (): Promise<void> {
+  await getGroupFromStorageIfAny()
+  initializeForms()
+  addInteractionsToDom()
+  await checkURLIfPrintOneUser()
+}
 
 async function getGroupFromStorageIfAny (): Promise<void> {
   if (storage.isAvailable()) {
