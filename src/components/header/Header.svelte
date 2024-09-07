@@ -1,4 +1,7 @@
 <script lang="ts">
+  import ModalConnect from './ModalConnect.svelte'
+  import ModalNewUser from './ModalNewUser.svelte'
+  import ModalSettings from './ModalSettings.svelte'
 
 </script>
 
@@ -59,3 +62,6 @@
     </div>-->
   </div>
 </header>
+<ModalSettings />
+<ModalNewUser />
+<ModalConnect />
