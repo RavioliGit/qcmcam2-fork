@@ -35,8 +35,8 @@
           </a>
         </div>
       </div>
-      <a href="../index.html">
-        <img src="../css/img/QCMCam-logo.png" alt="logo QCMCam">
+      <a href="?view=home">
+        <img src="images/QCMCam-logo.png" alt="logo QCMCam">
       </a>
       <h1 style="font-size:1.3em; text-align:center;" class="noprint">Générateur de cartes Aruco</h1>
       <br>
