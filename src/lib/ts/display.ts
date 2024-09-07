@@ -399,7 +399,7 @@ ${second === '0' ? '#qcm-container0' : ''}.colored .question.showCorrectAnswers 
           buttonPrintMarker.appendChild(document.createTextNode(' Marqueur'))
           buttonPrintMarker.onclick = () => {
             divDropDownActions.classList.remove('is-active')
-            const fenetre = window.open('generator.html?id=' + String(student.markerId) + '&name=' + student.name + (student.firstname !== '' ? ' ' + student.firstname : ''))
+            const fenetre = window.open('?view=generator&id=' + String(student.markerId) + '&name=' + student.name + (student.firstname !== '' ? ' ' + student.firstname : ''))
             if (fenetre !== null) fenetre.onclose = () => { return false }
           }
           divDropDownContent.appendChild(buttonPrintMarker)
@@ -686,7 +686,7 @@ ${second === '0' ? '#qcm-container0' : ''}.colored .question.showCorrectAnswers 
     buttonPrintMarker.appendChild(iPrint)
     buttonPrintMarker.appendChild(document.createTextNode(' Marqueur'))
     buttonPrintMarker.onclick = () => {
-      const fenetre = window.open('generator.html?id=' + String(student.markerId) + '&name=' + student.name)
+      const fenetre = window.open('?view=generator&id=' + String(student.markerId) + '&name=' + student.name)
       if (fenetre !== null) fenetre.onclose = () => { return false }
     }
     divContainerActions.appendChild(buttonPrintMarker)
