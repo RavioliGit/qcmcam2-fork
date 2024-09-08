@@ -7,7 +7,7 @@ import QcmsList from './models/qcmsList.js'
 import slider from './services/slider.js'
 import { qcms } from './services/store'
 import { get } from 'svelte/store'
-import { hideQCMCamShow, showModal } from './services/modal'
+import { hideModal, hideQCMCamShow, showModal } from './services/modal'
 import { QCMList, QCMQuestionsList, setQCMQuestionFontSize, setQuestionFontSize, switchIsQCMColored } from './services/qcm'
 // import detection from './services/markerdetection.js'
 
@@ -149,7 +149,7 @@ if (importGroupText !== null) importGroupText.oninput = (event: Event) => { if (
 const closeModalElements = document.querySelectorAll<HTMLElement>('.closebutton, .modal-background')
 for (const $close of Array.from(closeModalElements)) {
   const $target = $close.closest('.modal')
-  if ($target !== null) $close.onclick = () => { display.hideModal($target) }
+  if ($target !== null) $close.onclick = () => { hideModal($target) }
 }
 // Fenêtre de configuration du diaporama
 [ 'commands', 'commands0', 'commands1' ].forEach(id => {
@@ -205,8 +205,8 @@ utils.DOM.addAction('qcm-mode-choice2', 'click', () => { display.setQCMParameter
 
 utils.DOM.addAction('gp-maker-random', 'click', () => { display.createRandomSubgroups() })
 utils.DOM.addAction('gp-maker-callroll', 'click', () => { display.createSubgroupsByVote() })
-utils.DOM.addAction('gp-maker-cancel', 'click', () => { display.hideModal(utils.DOM.getById('qm-gp-maker')) })
-utils.DOM.addAction('gp-maker-confirm', 'click', () => { display.confirmSubGroups().catch(err => { console.log(err) }); display.hideModal(utils.DOM.getById('qm-gp-maker')) })
+utils.DOM.addAction('gp-maker-cancel', 'click', () => { hideModal(utils.DOM.getById('qm-gp-maker')) })
+utils.DOM.addAction('gp-maker-confirm', 'click', () => { display.confirmSubGroups().catch(err => { console.log(err) }); hideModal(utils.DOM.getById('qm-gp-maker')) })
 
 utils.DOM.addAction('btn-refresh-camera', 'click', () => { display.refreshCamerasList().catch(err => { console.log(err) }) })
 utils.DOM.addAction('btn-start-qcm', 'click', () => { display.startQCM(groups).catch(err => { console.log(err) }) })
@@ -247,7 +247,7 @@ function openGroupsFile (event: Event): void {
         } else if (result[0] !== '') {
           display.GroupImportString(result[0], groups)
         } else {
-          display.hideModal(document.getElementById('qm-import-groups') as Element)
+          hideModal(document.getElementById('qm-import-groups') as Element)
         }
       }
       //
