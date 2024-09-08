@@ -34,7 +34,7 @@
     <div class="columns">
       <div class="column has-text-centered">
         <b>Groupe</b><br>Deux possible<br>
-        <select name="group-choice" class="select is-primary is-multiple" id="select-group-choice" size="5"
+        <select name="group-choice" class="select is-primary is-multiple border border-gray-400" id="select-group-choice" size="5"
           style="width: 50%; overflow: hidden;" multiple="multiple">
         </select><br>
         <button class="button" id="btn-gp-maker">Sous-groupes</button>
@@ -42,7 +42,7 @@
       <div class="column has-text-centered has-background-light">
         <b>QCM</b><br>
         Multisélection possible<br>
-        <select name="qcm-choice" class="select is-info is-multiple" id="select-qcm-choice" size="5"
+        <select name="qcm-choice" class="select is-info is-multiple border border-gray-400" id="select-qcm-choice" size="5"
           style="width: 95%;" multiple="multiple">
         </select>
       </div>
