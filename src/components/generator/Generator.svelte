@@ -110,7 +110,7 @@
       <div id="log"></div>
     </div>
     <div id="markercanvas" style="display: none;"></div>
-    <div id="png-container" title="Clic droit copier pour coller dans un document."></div>
+    <div id="png-container" class="flex flex-col items-center justify-center" title="Clic droit copier pour coller dans un document."></div>
   </div>
 <style>
   #png-container {
@@ -129,11 +129,6 @@
     }
     #png-container {
         margin: 0
-    }
-    .centeredflex {
-        display: flex;
-        justify-content: center;
-        align-items: center;
     }
     #png-container.twoPerPage div:nth-of-type(even) {
         page-break-after: always;
