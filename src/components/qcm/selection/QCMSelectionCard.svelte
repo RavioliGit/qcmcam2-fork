@@ -3,13 +3,14 @@
   import utils from '../../../lib/ts/services/utils'
   import Qcm from '../../../lib/ts/models/qcm'
   import storage from '../../../lib/ts/services/storage'
-  import { displayQcmEditor } from '../../../lib/ts/services/qcm'
   import type Answer from '../../../lib/ts/models/answer'
 
   export let qcms
   export let index
   export let question
   export let listQcms: () => void
+  export let updateSelectedQcmId: (id: number) => void
+  export let displayQcmEditor: () => void
 
   let id: string
   let title: string
@@ -26,11 +27,11 @@
     }
   })
 
-  const editQcm = async () => {
+  const editQcm = () => {
     try {
-      const qcm = await Qcm.load(id)
       storage.db.store_data.put({ uid: 'QCMCamlatestSelectedQCM', data: id })
-      await displayQcmEditor(title, qcm, qcms, index)
+      updateSelectedQcmId(index)
+      displayQcmEditor()
     } catch (e) {
       alert('Erreur lors du chargement du QCM')
       console.warn(e)

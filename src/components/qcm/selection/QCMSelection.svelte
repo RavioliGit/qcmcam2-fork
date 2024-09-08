@@ -60,6 +60,10 @@
       utils.image.defaultPixelSize = pixelSize
     }
   }
+
+  function updateSelectedQcmId (id: number): void {
+    selectedQcmId = id
+  }
 </script>
 
 <div class="tab">
@@ -99,6 +103,8 @@
           {index}
           {question}
           {listQcms}
+          {updateSelectedQcmId}
+          {displayQcmEditor}
         />
       {/each}
     </section>
