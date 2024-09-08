@@ -72,7 +72,7 @@ window.onresize = () => { setQuestionFontSize(); setQCMQuestionFontSize() }
 /**
  * Comportement des boutons de la page d'accueil
  */
-const tabs = [ 'start', 'markers', 'openusage', 'qcm', 'groups', 'statistics', 'diaporama-settings' ]
+const tabs = [ 'start', 'markers', 'openusage', 'groups', 'statistics', 'diaporama-settings' ]
 const modals = [ 'import-groups', 'connect', 'newuser', 'settings', 'gp-maker' ]
 for (const i of tabs) {
   const elem = document.getElementById('btn-' + i)
@@ -84,8 +84,6 @@ for (const i of tabs) {
       if (i === 'groups') {
         // check group list
         display.GroupList(groups)
-      } else if (i === 'qcm') {
-        QCMList(get(qcms))
       } else if (i === 'openusage') {
         slider.checkUsageButtons()
         display.cameraInterface(slider.params())
@@ -129,11 +127,6 @@ utils.DOM.addAction('defaultColor0', 'click', () => { display.resetDefaultColors
 for (let i = 1; i < 5; i++) {
   const colorsetter = utils.DOM.getById('defaultColor' + String(i)) as HTMLInputElement
   colorsetter.onchange = () => { display.setDefaultColor(i, colorsetter.value) }
-}
-utils.DOM.addAction('defaultColorEditor0', 'click', () => { display.setQCMDefaultColors() })
-for (let i = 1; i < 5; i++) {
-  const colorsetter = utils.DOM.getById('defaultColorEditor' + String(i)) as HTMLInputElement
-  colorsetter.onchange = () => { display.setQCMAnswerColor(i, colorsetter.value) }
 }
 
 utils.DOM.addAction('btn-add-group', 'click', () => { const group = new Group('Nom'); group.init().then(() => { groups.push(group); display.GroupStudentsList(group.id, groups) }).catch(err => { console.log(err) }) })

@@ -1,4 +1,5 @@
 <script lang="ts">
+  import HeaderItem from './HeaderItem.svelte'
   import ModalConnect from './ModalConnect.svelte'
   import ModalNewUser from './ModalNewUser.svelte'
   import ModalSettings from './ModalSettings.svelte'
@@ -7,19 +8,43 @@
 
 <header class="navbar is-white">
   <div class="navbar-brand">
-    <a class="navbar-item" id="btn-start" style="padding: 0;">
-      <img title="Accueil" src="images/QCMCam-logo.png" alt="logo qcmcam">
-    </a>
+    <HeaderItem view="home" id="btn-start" class="px-0 m-0">
+      <img
+        title="Accueil"
+        class="h-8"
+        src="images/QCMCam-logo.png"
+        alt="logo qcmcam"
+      />
+    </HeaderItem>
   </div>
   <div class="navbar-menu">
     <div class="navbar-start">
-      <a class="navbar-item" id="btn-qcm"><i class="ri-article-line"></i> QCMs</a>
-      <a class="navbar-item" id="btn-groups"><i class="ri-group-line"></i> Groupes</a>
-      <a class="navbar-item" id="btn-statistics"><i class="ri-file-chart-line"></i> Stats</a>
-      <a class="navbar-item" id="btn-open-start-qcm"><i class="ri-play-line"></i> Démarrer</a>
-      <a class="navbar-item" id="btn-markers">Cartes</a>
-      <a class="navbar-item" id="btn-settings" title="Réglages"><i class="ri-settings-3-line"></i></a>
-      <a class="navbar-item" id="btn-openusage">Usage libre</a>
+      <HeaderItem view="qcm">
+        <i class="ri-article-line"></i>
+        QCMs
+      </HeaderItem>
+      <HeaderItem view="home" id="btn-groups">
+        <i class="ri-group-line"></i>
+        Groupes
+      </HeaderItem>
+      <HeaderItem view="home" id="btn-statistics">
+        <i class="ri-file-chart-line"></i>
+        Stats
+      </HeaderItem>
+      <HeaderItem view="home" id="btn-open-start-qcm">
+        <i class="ri-play-line"></i>
+        Démarrer
+      </HeaderItem>
+      <HeaderItem view="home" id="btn-markers">
+        Cartes
+      </HeaderItem>
+      <HeaderItem view="home" id="btn-settings" title="Réglages">
+        <i class="ri-settings-3-line"></i>
+      </HeaderItem>
+      <HeaderItem view="home" id="btn-openusage">
+        <i class="ri-group-line"></i>
+        Usage libre
+      </HeaderItem>
     </div>
       <!--
     <div class="navbar-end">

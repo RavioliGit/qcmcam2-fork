@@ -14,10 +14,10 @@
   import Show from './show/Show.svelte'
 
   onMount(async () => {
-    updateParams()
-    addEventListener('popstate', updateParams)
     await tick()
     await import('../lib/ts/qcmcam')
+    updateParams()
+    addEventListener('popstate', updateParams)
   })
 
   onDestroy(() => {
@@ -40,11 +40,14 @@
   <Generator />
 {:else}
   <Header />
-  <Home />
-  <QCM />
-  <Group />
-  <Stats />
-  <Show />
-  <Marker />
-  <FreeUse />
+  {#if $currentView === 'qcm'}
+    <QCM />
+  {:else}
+    <Home />
+    <Group />
+    <Stats />
+    <Show />
+    <Marker />
+    <FreeUse />
+  {/if}
 {/if}
