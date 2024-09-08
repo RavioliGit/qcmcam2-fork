@@ -73,7 +73,7 @@ window.onresize = () => { setQuestionFontSize(); setQCMQuestionFontSize() }
  * Comportement des boutons de la page d'accueil
  */
 const tabs = [ 'start', 'markers', 'openusage', 'qcm', 'groups', 'statistics', 'diaporama-settings' ]
-const modals = [ 'import-groups', 'connect', 'newuser', 'import-qcm', 'settings', 'gp-maker' ]
+const modals = [ 'import-groups', 'connect', 'newuser', 'settings', 'gp-maker' ]
 for (const i of tabs) {
   const elem = document.getElementById('btn-' + i)
   if (elem !== null) {
@@ -135,9 +135,6 @@ for (let i = 1; i < 5; i++) {
   const colorsetter = utils.DOM.getById('defaultColorEditor' + String(i)) as HTMLInputElement
   colorsetter.onchange = () => { display.setQCMAnswerColor(i, colorsetter.value) }
 }
-
-utils.DOM.addAction('btn-download-qcms', 'click', () => { get(qcms).export().then(blob => { utils.file.download(blob, 'qcmcam-liste-des-qcm.txt') }).catch(err => { console.log(err) }) })
-utils.DOM.addAction('btn-qcm-delete', 'click', () => { display.QCMDelete(get(qcms)) })
 
 utils.DOM.addAction('btn-add-group', 'click', () => { const group = new Group('Nom'); group.init().then(() => { groups.push(group); display.GroupStudentsList(group.id, groups) }).catch(err => { console.log(err) }) })
 utils.DOM.addAction('btn-download-groups', 'click', () => { utils.file.download(new Blob([JSON.stringify(groups, null, 2)], { type: 'application/json' }), 'groupes.txt') })

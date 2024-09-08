@@ -1073,36 +1073,6 @@ const display: Display = {
       this.answersStatistics(thisvotes, currentQ, targetDiv)
     }
   },
-  emptyQCMQuestionsList (): void {
-    const questionListName = utils.DOM.getById('question-list-name')
-    if (questionListName !== null) {
-      questionListName.innerHTML = ''
-      questionListName.appendChild(document.createTextNode('Sélectionner un QCM...'))
-    }
-    const dom = utils.DOM.getById('questions-list')
-    if (dom !== null) {
-      dom.innerHTML = `<div class="py-6 is-size-3 has-text-grey-light has-text-weight-bold is-flex">
-      <div class="is-flex is-justify-content-center is-flex-direction-column mx-4"><i
-          class="ri-arrow-left-s-line"></i></div>
-      <div>Sélectionner/Créer/Charger un qcm<br> pour voir et éditer ses questions</div>
-    </div>`
-    }
-  },
-  QCMDelete (qcms: QcmList) {
-    if (confirm('Vous êtes sur le point de supprimer le QCM.\nConfirmer ?')) {
-      const editorQCMName = utils.DOM.getById('editor-qcm-name')
-      if (editorQCMName !== null) {
-        const qcmID = editorQCMName.dataset.id
-        if (get(currentQcm) !== undefined && qcmID === get(currentQcm).id) {
-          qcms.deleteQcmById(qcmID).then(() => {
-            qcms.save()
-            this.emptyQCMQuestionsList()
-            document.getElementById('btn-qcm')?.click()
-          }).catch(err => { console.error('Erreur de suppression de QCM', err) })
-        }
-      }
-    }
-  },
   async QCMCamOptions (groups: Group[], qcms: QcmList): Promise<void> {
     const $selectCameraChoice = document.getElementById('selectCameraChoice') as HTMLSelectElement
     if ($selectCameraChoice.childNodes.length < 1) {
@@ -2092,8 +2062,6 @@ interface Display {
   createSelect: (arg0: number[], arg1: number) => any
   createGroupCheckList: (arg0: Student, arg1: Group[]) => any
   unActiveQCMList: () => void
-  emptyQCMQuestionsList: () => void
-  QCMDelete: (arg0: QcmList) => void
   resetGroupStudentsList: () => void
   cameraInterface: (arg0: { firstSlide: string, numberOfQuestions: number, camera: string, mode: string }) => void
   slideAddCache: (arg0: string) => void
