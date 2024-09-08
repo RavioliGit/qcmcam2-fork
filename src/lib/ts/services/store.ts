@@ -1,12 +1,13 @@
 import { writable } from 'svelte/store'
 import Group from '../models/group'
-import type { View } from '../models/view'
+import type { Action, View } from '../models/navigation'
 import QcmList from '../models/qcmsList'
 import type Qcm from '../models/qcm'
 import type Question from '../models/question'
 import { CONFIG_DEFAULT_COLORS, type Config } from '../models/config'
 
 export const currentView = writable<View>('home')
+export const currentAction = writable<Action>('')
 export const groups = writable<Group[]>([])
 export const currentGroup = writable<Group | undefined>(undefined)
 export const qcms = writable<QcmList>(new QcmList())

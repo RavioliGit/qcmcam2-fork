@@ -215,9 +215,6 @@ header button {
 .ck.ck-editor__editable_inline > :first-child {
 	margin-top: 0 !important;
 }
-#question-list-name {
-    margin-bottom: 0;
-}
 
 #questions-list .question-commands {
     font-size: 1rem;

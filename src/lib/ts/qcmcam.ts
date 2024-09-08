@@ -8,7 +8,7 @@ import slider from './services/slider.js'
 import { qcms } from './services/store'
 import { get } from 'svelte/store'
 import { hideModal, hideQCMCamShow, showModal } from './services/modal'
-import { QCMList, QCMQuestionsList, setQCMQuestionFontSize, setQuestionFontSize, switchIsQCMColored } from './services/qcm'
+import { setQCMQuestionFontSize, setQuestionFontSize } from './services/qcm'
 // import detection from './services/markerdetection.js'
 
 /* TODO :
@@ -106,23 +106,6 @@ for (const modal of modals) {
 utils.DOM.addAction('newuserToCreate', 'click', () => { display.showTab('qm-newuser') })
 utils.DOM.addAction('btn-open-start-qcm', 'click', () => { display.QCMCamOptions(groups, get(qcms)).then(() => { display.showTab('qm-diaporama-settings') }).catch(err => { console.log(err) }) })
 utils.DOM.addAction('close-show', 'click', () => { hideQCMCamShow() })
-const importQCMFile = document.getElementById('import-qcm-file')
-if (importQCMFile !== null) importQCMFile.onchange = (event) => { openQCMFile(get(qcms), event) }
-const importQCMUrl = document.getElementById('import-qcm-url')
-if (importQCMUrl !== null) importQCMUrl.oninput = (event) => { importOnlineFile(get(qcms), event) }
-const importQCMText = document.getElementById('import-qcm-text')
-if (importQCMText !== null) importQCMText.oninput = (event) => { importQCMFromText(get(qcms), event) }
-const switchShowCorrectAnswers = utils.DOM.getById('switchShowCorrectAnswers') as HTMLInputElement
-if (switchShowCorrectAnswers !== null) {
-  switchShowCorrectAnswers.checked = false
-  switchShowCorrectAnswers.onclick = () => { utils.DOM.toggleClass('questions-list', 'showCorrectAnswers') }
-}
-const switchIsQCMColoredInput = utils.DOM.getById('switchIsQCMColored') as HTMLInputElement
-if (switchIsQCMColoredInput !== null) {
-  switchIsQCMColoredInput.onclick = () => {
-    switchIsQCMColored(switchIsQCMColoredInput.checked)
-  }
-}
 utils.DOM.addAction('defaultColor0', 'click', () => { display.resetDefaultColors() })
 for (let i = 1; i < 5; i++) {
   const colorsetter = utils.DOM.getById('defaultColor' + String(i)) as HTMLInputElement
@@ -245,109 +228,6 @@ function openGroupsFile (event: Event): void {
     if (input.files !== null) {
       const file = input.files[0]
       reader.readAsText(file)
-    }
-  }
-}
-function openQCMFile (qcms: QcmsList, event: Event): void {
-  if (event.target !== null) {
-    const importModalFoot = document.querySelector('#qcm-import-qcm .has-text-danger')
-    const input = event.target as unknown as HTMLInputElement
-    const reader = new FileReader()
-    reader.onload = function () {
-      if (typeof reader.result === 'string') {
-        if (input.files !== null) {
-          const result = JSON.parse(reader.result)
-          if (result.uid !== undefined) {
-            if (qcms.importQcmList(reader.result, input.files[0].name)) {
-              utils.DOM.removeClass('qm-import-qcm', 'is-active')
-            } else {
-              (importModalFoot as HTMLElement).innerText = 'Erreur d\'import'
-            }
-          } else {
-            const qcm = qcms.importQcm(reader.result, input.files[0].name)
-            if (qcm !== undefined) {
-              QCMList(qcms)
-              QCMQuestionsList(qcm.name, qcm, qcms, qcms.list.length - 1)
-              qcms.save()
-              utils.DOM.removeClass('qm-import-qcm', 'is-active')
-            } else if (importModalFoot !== null) {
-              (importModalFoot as HTMLElement).innerText = 'Erreur de format de fichier'
-            }
-          }
-        }
-      }
-    }
-    reader.onerror = function () {
-      if (importModalFoot !== null) {
-        (importModalFoot as HTMLElement).innerText = 'Erreur de chargement'
-      }
-      return false
-    }
-    if (input.files !== null) {
-      const file = input.files[0]
-      reader.readAsText(file)
-    }
-  }
-}
-function importOnlineFile (qcms: QcmsList, event: Event): void {
-  if (event.target !== null) {
-    const url = (event.target as HTMLInputElement).value
-    let testurl
-    // analyse de la validité de l'url
-    try {
-      testurl = new URL(url)
-    } catch (e) {
-      return
-    }
-    const importModalFoot = document.querySelector('#qcm-import-qcm .has-text-danger')
-    const pathName = testurl.pathname
-    const fileName = pathName.split('/').pop()
-    let nomDuFichier = window.prompt('Donnez un nom au QCM :', fileName)
-    if (nomDuFichier === null) {
-      nomDuFichier = 'QCM importé'
-    }
-    const reader = new XMLHttpRequest()
-    reader.open('GET', 'phploader.php?url=' + encodeURIComponent(url), false)
-    reader.onreadystatechange = () => {
-      if (reader.readyState === 4) {
-        if (reader.status === 200 || reader.status === 0) {
-          try {
-            const qcm = qcms.importQcm(reader.responseText, nomDuFichier)
-            if (qcm !== undefined) {
-              QCMList(qcms)
-              QCMQuestionsList(qcm.name, qcm, qcms, qcms.list.length - 1)
-              qcms.save()
-              utils.DOM.removeClass('qm-import-qcm', 'is-active')
-            } else if (importModalFoot !== null) {
-              (importModalFoot as HTMLElement).innerText = 'Erreur de format de fichier'
-            }
-          } catch (e) {
-            console.log(e)
-          }
-        }
-      }
-    }
-    reader.send(null)
-  }
-}
-function importQCMFromText (qcms: QcmsList, event: Event): void {
-  if (event.target !== null) {
-    const importModalFoot = document.querySelector('#qcm-import-qcm .has-text-danger')
-    const input = event.target as HTMLInputElement
-    if (input.value !== '') {
-      let Titre = window.prompt('Donnez un nom au QCM :')
-      if (Titre === null) {
-        Titre = 'QCM importé'
-      }
-      const qcm = qcms.importQcm(input.value, Titre)
-      if (qcm !== undefined) {
-        QCMList(qcms)
-        QCMQuestionsList(qcm.name, qcm, qcms, qcms.list.length - 1)
-        qcms.save()
-        utils.DOM.removeClass('qm-import-qcm', 'is-active')
-      } else if (importModalFoot !== null) {
-        (importModalFoot as HTMLElement).innerText = 'Erreur de format de fichier'
-      }
     }
   }
 }

@@ -15,7 +15,7 @@ import Chart from '../js/chartjs/Chart.js'
 import language from './services/language.js'
 import { config, currentQcm, currentQcm2, currentQuestions, currentQuestions2 } from './services/store'
 import { get } from 'svelte/store'
-import { setQCMQuestionFontSize, setStyleSheetColor, updateQCMColors } from './services/qcm'
+import { setQCMQuestionFontSize, setStyleSheetColor } from './services/qcm'
 import { renderLatex } from './services/katex'
 
 let currentQuestionIndex: number = 1
@@ -123,20 +123,6 @@ const display: Display = {
       colorInput.value = get(config).defaultColors[i - 1]
       const colorInfo = utils.DOM.getById('editorConfigColor' + String(i)) as HTMLSpanElement
       colorInfo.style.backgroundColor = get(config).defaultColors[i - 1]
-    }
-  },
-  setQCMDefaultColors () {
-    if (get(currentQcm) !== undefined) {
-      get(currentQcm).colors = get(config).defaultColors
-      updateQCMColors()
-      get(currentQcm).save()
-    }
-  },
-  setQCMAnswerColor (index, colorValue) {
-    if (get(currentQcm) !== undefined) {
-      get(currentQcm).colors[index - 1] = colorValue
-      setStyleSheetColor()
-      get(currentQcm).save()
     }
   },
   GroupList (groups: Group[]): void {
@@ -2043,8 +2029,6 @@ interface Display {
   resetDefaultColors: () => void
   setDefaultColor: (index: number, colorValue: string) => void
   updateColors: () => void
-  setQCMDefaultColors: () => void
-  setQCMAnswerColor: (index: number, colorValue: string) => void
   refreshCamerasList: (arg0?: HTMLSelectElement) => Promise<void>
   showQuestionTab: (arg0: string) => void
   GroupList: (arg0: Group[]) => void

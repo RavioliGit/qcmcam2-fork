@@ -22,7 +22,7 @@ export default class QcmList {
     const qcm = Qcm.import(content, name)
     if (qcm !== undefined) {
       qcm.save()
-      this._list.push([ qcm.id, qcm.name, qcm.questionsList[0], qcm.questionsList.length ])
+      this._list.push([qcm.id, qcm.name, qcm.questionsList[0], qcm.questionsList.length])
       return qcm
     } else return undefined
   }
@@ -60,7 +60,7 @@ export default class QcmList {
 
   async deleteQcmById (qcmId: string): Promise<boolean> {
     let retour = true
-    for (const [ key, qcm ] of this._list.entries()) {
+    for (const [key, qcm] of this._list.entries()) {
       if (qcm[0] === qcmId) {
         this._list.splice(key, 1)
         retour = await Qcm.delete(qcmId)
@@ -71,14 +71,14 @@ export default class QcmList {
   }
 
   getQcmIndex (qcmId: string): number | undefined {
-    for (const [ key, qcm ] of this._list.entries()) {
+    for (const [key, qcm] of this._list.entries()) {
       if (qcm[0] === qcmId) return key
     }
   }
 
   async getMiniatures (): Promise<Question[]> {
     const miniatures: Question[] = []
-    for (const [ index, datas ] of this._list.entries()) {
+    for (const [index, datas] of this._list.entries()) {
       if (datas[2] === undefined) {
         // le qcm ne comporte pas de question ! => suppression
         await this.deleteQcmById(datas[0])
@@ -97,9 +97,9 @@ export default class QcmList {
   }
 
   updateQcm (qcm: Qcm): void {
-    for (const [ index, qcmEntry ] of this.list.entries()) {
+    for (const [index, qcmEntry] of this.list.entries()) {
       if (qcm.id === qcmEntry[0]) {
-        this.list[index] = [ qcm.id, qcm.name, qcm.questionsList[0], qcm.questionsList.length ]
+        this.list[index] = [qcm.id, qcm.name, qcm.questionsList[0], qcm.questionsList.length]
         this.save()
         break
       }

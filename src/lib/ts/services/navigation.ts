@@ -1,5 +1,5 @@
-import type { View } from '../models/view'
-import { currentView } from './store'
+import type { View } from '../models/navigation'
+import { currentAction, currentView } from './store'
 
 export function goToView (mouseEvent: MouseEvent, destinationView: View): void {
   if (!isRegularClick(mouseEvent)) {
@@ -7,6 +7,7 @@ export function goToView (mouseEvent: MouseEvent, destinationView: View): void {
   }
   // mouseEvent.preventDefault()
   currentView.set(destinationView)
+  currentAction.set('')
   window.history.pushState({}, '', `?view=${destinationView}`)
 }
 

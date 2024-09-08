@@ -1,8 +1,8 @@
 <script lang="ts">
   import { onDestroy, onMount, tick } from 'svelte'
-  import { DEFAULT_VIEW, isView, type View } from '../lib/ts/models/view'
+  import { DEFAULT_VIEW, isAction, isView, type Action, type View } from '../lib/ts/models/navigation'
   import '../lib/js/katex/katex.min.css'
-  import { currentView } from '../lib/ts/services/store'
+  import { currentAction, currentView } from '../lib/ts/services/store'
   import Generator from './generator/Generator.svelte'
   import Header from './header/Header.svelte'
   import Home from './home/Home.svelte'
@@ -27,11 +27,17 @@
   function updateParams () {
     const url = new URL(window.location.href)
     const selectedView = url.searchParams.get('view')
+    const selectedAction = url.searchParams.get('action')
     let newView: View = DEFAULT_VIEW
+    let newAction: Action = ''
     if (isView(selectedView)) {
       newView = selectedView
     }
+    if (isAction(selectedAction)) {
+      newAction = selectedAction
+    }
     currentView.set(newView)
+    currentAction.set(newAction)
   }
 
 </script>
