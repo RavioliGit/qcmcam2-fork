@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { goToView } from '../../lib/ts/services/navigation'
 
 </script>
 
@@ -121,7 +122,10 @@
             tablette, ou générer le nombre de marqueur que l'on veut (jusqu'à 157).</div>
         </div>
         <footer class="card-footer is-justify-content-center p-2">
-          <a href="?view=generator">
+          <a
+            href="?view=generator"
+            on:click={(mouseEvent) => goToView(mouseEvent, 'generator')}
+          >
             <i class="ri-external-link-line qm-rel-top1"></i> Ouvrir
           </a>
         </footer>

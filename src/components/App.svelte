@@ -123,18 +123,16 @@
 
 </script>
 
+<Header />
 {#if $currentView === 'generator'}
   <Generator />
+{:else if $currentView === 'qcm'}
+  <QCM />
 {:else}
-  <Header />
-  {#if $currentView === 'qcm'}
-    <QCM />
-  {:else}
-    <Home />
-    <GroupComponent />
-    <Stats />
-    <Show />
-    <Marker />
-    <FreeUse />
-  {/if}
+  <Home />
+  <GroupComponent />
+  <Stats />
+  <Show />
+  <Marker />
+  <FreeUse />
 {/if}

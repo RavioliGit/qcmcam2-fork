@@ -5,11 +5,10 @@ import { generateMarker, dicLength } from './services/marker.js'
 
 let lettersColor = '#E0E0E0'
 let groups: Group[] = []
-const pngContainer: null | HTMLElement = document.getElementById('png-container')
+let pngContainer: null | HTMLElement = document.getElementById('png-container')
 
-run()
-
-async function run (): Promise<void> {
+export async function runGenerator (): Promise<void> {
+  pngContainer = document.getElementById('png-container')
   await getGroupFromStorageIfAny()
   initializeForms()
   addInteractionsToDom()

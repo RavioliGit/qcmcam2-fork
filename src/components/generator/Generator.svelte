@@ -1,11 +1,11 @@
 <script lang="ts">
-  import { onMount, tick } from 'svelte'
+    import { onMount, tick } from 'svelte'
+    import { runGenerator } from '../../lib/ts/generator'
 
   onMount(async () => {
     await tick()
-    await import('../../lib/ts/generator')
+    runGenerator()
   })
-
 </script>
 
 <svelte:head>
@@ -36,9 +36,6 @@
           </a>
         </div>
       </div>
-      <a href="?view=home">
-        <img src="images/QCMCam-logo.png" alt="logo QCMCam">
-      </a>
       <h1 style="font-size:1.3em; text-align:center;" class="noprint">Générateur de cartes Aruco</h1>
       <br>
       <div class="btn-switch">
@@ -210,7 +207,7 @@
 }
 
 /* label affichage commun
-la couleur de police est celle commune, 
+la couleur de police est celle commune,
 */
 .btn-switch__label {
     display: inline-block;

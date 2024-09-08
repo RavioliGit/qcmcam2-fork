@@ -5,7 +5,7 @@ export function goToView (mouseEvent: MouseEvent, destinationView: View): void {
   if (!isRegularClick(mouseEvent)) {
     return // to allow right clicks and opening in new tabs
   }
-  // mouseEvent.preventDefault()
+  mouseEvent.preventDefault()
   currentView.set(destinationView)
   currentAction.set('')
   window.history.pushState({}, '', `?view=${destinationView}`)
