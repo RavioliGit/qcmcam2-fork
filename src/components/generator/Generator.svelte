@@ -14,28 +14,6 @@
 
 <div class="w3-center">
 <div class="noprint">
-      <div class="w3-dropdown-hover w3-left">
-        <button class="w3-button">
-          <i class="ri-earth-line"></i> Langue
-        </button>
-        <div class="w3-dropdown-content w3-bar-block w3-card-4">
-          <a href="#" class="w3-bar-item w3-button">
-            <img src="images/flags/flag-fr.png" alt="Drapeau français"> Français
-          </a>
-          <a href="#" class="w3-bar-item w3-button">
-            <img src="images/flags/flag-en.png" alt="English flag"> English
-          </a>
-          <a href="#" class="w3-bar-item w3-button">
-            <img src="images/flags/flag-de.png" alt="Deutsche Flagge"> Deutsch
-          </a>
-          <a href="#" class="w3-bar-item w3-button">
-            <img src="images/flags/flag-it.png" alt="Bandiera italiana"> Italiano
-          </a>
-          <a href="#" class="w3-bar-item w3-button">
-            <img src="images/flags/flag-es.png" alt="Bandera española"> Español
-          </a>
-        </div>
-      </div>
       <h1 style="font-size:1.3em; text-align:center;" class="noprint">Générateur de cartes Aruco</h1>
       <br>
       <div class="btn-switch">
