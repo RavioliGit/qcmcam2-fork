@@ -3,7 +3,7 @@ import utils from './services/utils.js'
 import Group from './models/group.js'
 import language from './services/language.js'
 import slider from './services/slider.js'
-import { qcms } from './services/store'
+import { groups, qcms } from './services/store'
 import { get } from 'svelte/store'
 import { hideModal, hideQCMCamShow, showModal } from './services/modal'
 import { setQCMQuestionFontSize, setQuestionFontSize } from './services/qcm'
@@ -17,8 +17,6 @@ import { setQCMQuestionFontSize, setQuestionFontSize } from './services/qcm'
 */
 
 language.getNavigatorLanguage()
-
-let groups: Group[] = []
 
 window.onresize = () => { setQuestionFontSize(); setQCMQuestionFontSize() }
 
@@ -36,12 +34,12 @@ for (const i of tabs) {
       elem.classList.add('is-active')
       if (i === 'groups') {
         // check group list
-        display.GroupList(groups)
+        display.GroupList(get(groups))
       } else if (i === 'openusage') {
         slider.checkUsageButtons()
         display.cameraInterface(slider.params())
       } else if (i === 'statistics') {
-        display.statisticsDisplay(groups)
+        display.statisticsDisplay(get(groups))
       }
     }
   }
@@ -52,12 +50,12 @@ for (const modal of modals) {
   } else {
     utils.DOM.addAction('btn-' + modal, 'click', () => {
       showModal('qm-gp-maker')
-      display.createSubgroups(groups)
+      display.createSubgroups(get(groups))
     })
   }
 }
 utils.DOM.addAction('newuserToCreate', 'click', () => { display.showTab('qm-newuser') })
-utils.DOM.addAction('btn-open-start-qcm', 'click', () => { display.QCMCamOptions(groups, get(qcms)).then(() => { display.showTab('qm-diaporama-settings') }).catch(err => { console.log(err) }) })
+utils.DOM.addAction('btn-open-start-qcm', 'click', () => { display.QCMCamOptions(get(groups), get(qcms)).then(() => { display.showTab('qm-diaporama-settings') }).catch(err => { console.log(err) }) })
 utils.DOM.addAction('close-show', 'click', () => { hideQCMCamShow() })
 utils.DOM.addAction('defaultColor0', 'click', () => { display.resetDefaultColors() })
 for (let i = 1; i < 5; i++) {
@@ -65,12 +63,12 @@ for (let i = 1; i < 5; i++) {
   colorsetter.onchange = () => { display.setDefaultColor(i, colorsetter.value) }
 }
 
-utils.DOM.addAction('btn-add-group', 'click', () => { const group = new Group('Nom'); group.init().then(() => { groups.push(group); display.GroupStudentsList(group.id, groups) }).catch(err => { console.log(err) }) })
-utils.DOM.addAction('btn-download-groups', 'click', () => { utils.file.download(new Blob([JSON.stringify(groups, null, 2)], { type: 'application/json' }), 'groupes.txt') })
+utils.DOM.addAction('btn-add-group', 'click', () => { const group = new Group('Nom'); group.init().then(() => { get(groups).push(group); display.GroupStudentsList(group.id, get(groups)) }).catch(err => { console.log(err) }) })
+utils.DOM.addAction('btn-download-groups', 'click', () => { utils.file.download(new Blob([JSON.stringify(get(groups), null, 2)], { type: 'application/json' }), 'groupes.txt') })
 const importGroupFile = document.getElementById('import-groups-file')
 if (importGroupFile !== null) importGroupFile.onchange = (event) => { openGroupsFile(event) }
 const importGroupText = utils.DOM.getById('import-groups-text')
-if (importGroupText !== null) importGroupText.oninput = (event: Event) => { if ((event.target as HTMLInputElement).type === 'textarea' && importGroupText !== null) display.GroupImportString((event.target as HTMLInputElement).value, groups).catch(err => { console.log(err) }) }
+if (importGroupText !== null) importGroupText.oninput = (event: Event) => { if ((event.target as HTMLInputElement).type === 'textarea' && importGroupText !== null) display.GroupImportString((event.target as HTMLInputElement).value, get(groups)).catch(err => { console.log(err) }) }
 
 const closeModalElements = document.querySelectorAll<HTMLElement>('.closebutton, .modal-background')
 for (const $close of Array.from(closeModalElements)) {
@@ -135,8 +133,8 @@ utils.DOM.addAction('gp-maker-cancel', 'click', () => { hideModal(utils.DOM.getB
 utils.DOM.addAction('gp-maker-confirm', 'click', () => { display.confirmSubGroups().catch(err => { console.log(err) }); hideModal(utils.DOM.getById('qm-gp-maker')) })
 
 utils.DOM.addAction('btn-refresh-camera', 'click', () => { display.refreshCamerasList().catch(err => { console.log(err) }) })
-utils.DOM.addAction('btn-start-qcm', 'click', () => { display.startQCM(groups).catch(err => { console.log(err) }) })
-utils.DOM.addAction('btn-start-qcm-after-callroll', 'click', () => { utils.DOM.removeClass('qm-callroll', 'is-active'); display.startQCM(groups, true).catch(err => { console.log(err) }) })
+utils.DOM.addAction('btn-start-qcm', 'click', () => { display.startQCM(get(groups)).catch(err => { console.log(err) }) })
+utils.DOM.addAction('btn-start-qcm-after-callroll', 'click', () => { utils.DOM.removeClass('qm-callroll', 'is-active'); display.startQCM(get(groups), true).catch(err => { console.log(err) }) })
 
 utils.DOM.addAction('btn-tab-form', 'click', () => { display.showQuestionTab('form') })
 utils.DOM.addAction('btn-tab-markdown', 'click', () => { display.showQuestionTab('markdown') })
@@ -166,12 +164,12 @@ function openGroupsFile (event: Event): void {
     const reader = new FileReader()
     reader.onload = function () {
       if (typeof reader.result === 'string') {
-        const result = Group.import(reader.result, groups)
+        const result = Group.import(reader.result, get(groups))
         if (result[1]) {
-          groups = result[0]
-          display.GroupList(groups)
+          groups.set(result[0])
+          display.GroupList(get(groups))
         } else if (result[0] !== '') {
-          display.GroupImportString(result[0], groups)
+          display.GroupImportString(result[0], get(groups))
         } else {
           hideModal(document.getElementById('qm-import-groups') as Element)
         }
