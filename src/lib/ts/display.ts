@@ -17,6 +17,8 @@ import { config, currentQcm, currentQcm2, currentQuestions, currentQuestions2 } 
 import { get } from 'svelte/store'
 import { setQCMQuestionFontSize, setStyleSheetColor } from './services/qcm'
 import { renderLatex } from './services/katex'
+import { saveSettings } from './services/settings'
+import { updateColors } from './services/colors'
 
 let currentQuestionIndex: number = 1
 let currentQuestionIndex2: number = 1
@@ -31,30 +33,6 @@ let session: Session
 const tictoc: Array<number | null> = [null, null]
 const display: Display = {
   inlineEditors: [],
-  restoreSettings: function (settings) {
-    if (settings.changeOpinion !== undefined) {
-      get(config).changeOpinion = settings.changeOpinion
-    }
-    if (settings.scanAutoStop !== undefined) {
-      get(config).scanAutoStop = settings.scanAutoStop
-    }
-    if (settings.startMessage !== undefined) {
-      get(config).startMessage = settings.startMessage
-    }
-    if (settings.language !== undefined) {
-      get(config).language = settings.language
-      this.setLanguage(settings.language)
-    }
-    if (settings.defaultColors !== undefined) {
-      get(config).defaultColors = settings.defaultColors
-      this.updateColors()
-    }
-  },
-  saveSettings: function () {
-    if (storage.isAvailable()) {
-      storage.db.store_settings.put({ uid: 'config', data: get(config) })
-    }
-  },
   cameraInterface (diapo: { firstSlide?: string, numberOfQuestions?: number, camera: any, mode?: string }) {
     if (diapo.camera === 'local') {
       utils.DOM.removeClass('videotest', 'is-hidden')
@@ -71,21 +49,15 @@ const display: Display = {
   },
   changeOpinion: function (opinionOption) {
     get(config).changeOpinion = opinionOption === 'yes'
-    this.saveSettings()
+    saveSettings()
   },
   changeAutoStopOption: function (autoStopOption) {
     get(config).scanAutoStop = autoStopOption === 'yes'
-    this.saveSettings()
-  },
-  setLanguage: function (lang) {
-    get(config).language = lang
-    // refresh page
-    language.setLanguage(lang)
-    this.saveSettings()
+    saveSettings()
   },
   setDefaultSlideTime: function (time) {
     get(config).defaultSlideTime = Number(time)
-    this.saveSettings()
+    saveSettings()
   },
   showQuestionTab: function (id: string) {
     let other = 'form'
@@ -109,21 +81,13 @@ const display: Display = {
   },
   resetDefaultColors () {
     get(config).defaultColors = initialColors
-    this.saveSettings()
-    this.updateColors()
+    saveSettings()
+    updateColors()
   },
   setDefaultColor (index, colorValue) {
     get(config).defaultColors[index - 1] = colorValue
-    this.updateColors()
-    this.saveSettings()
-  },
-  updateColors () {
-    for (let i = 1; i < 5; i++) {
-      const colorInput = utils.DOM.getById('defaultColor' + String(i)) as HTMLInputElement
-      colorInput.value = get(config).defaultColors[i - 1]
-      const colorInfo = utils.DOM.getById('editorConfigColor' + String(i)) as HTMLSpanElement
-      colorInfo.style.backgroundColor = get(config).defaultColors[i - 1]
-    }
+    updateColors()
+    saveSettings()
   },
   GroupList (groups: Group[]): void {
     const dom = utils.DOM.getById('groups-list') as HTMLUListElement
@@ -2018,17 +1982,13 @@ const display: Display = {
 interface Display {
   inlineEditors: any[]
   showTab: (arg0: string) => void
-  restoreSettings: (arg0: Config) => void
-  saveSettings: () => void
   changeOpinion: (arg0: string) => void
   changeAutoStopOption: (arg0: string) => void
-  setLanguage: (arg0: string) => void
   setDefaultSlideTime: (arg0: string) => void
   QCMCamOptions: (arg0: Group[], arg1: QcmList) => Promise<any>
   setQCMParameter: (arg0: string) => void
   resetDefaultColors: () => void
   setDefaultColor: (index: number, colorValue: string) => void
-  updateColors: () => void
   refreshCamerasList: (arg0?: HTMLSelectElement) => Promise<void>
   showQuestionTab: (arg0: string) => void
   GroupList: (arg0: Group[]) => void

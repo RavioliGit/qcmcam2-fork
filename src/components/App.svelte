@@ -1,28 +1,109 @@
 <script lang="ts">
-  import { onDestroy, onMount, tick } from 'svelte'
+  import { onDestroy, onMount } from 'svelte'
   import { DEFAULT_VIEW, isAction, isView, type Action, type View } from '../lib/ts/models/navigation'
   import '../lib/js/katex/katex.min.css'
-  import { currentAction, currentView } from '../lib/ts/services/store'
+  import { config, currentAction, currentView, groups, qcms } from '../lib/ts/services/store'
   import Generator from './generator/Generator.svelte'
   import Header from './header/Header.svelte'
   import Home from './home/Home.svelte'
   import QCM from './qcm/QCM.svelte'
-  import Group from './group/Group.svelte'
+  import GroupComponent from './group/Group.svelte'
   import Marker from './marker/Marker.svelte'
   import FreeUse from './free-use/FreeUse.svelte'
   import Stats from './stats/Stats.svelte'
   import Show from './show/Show.svelte'
+  import storage from '../lib/ts/services/storage'
+  import Group from '../lib/ts/models/group'
+  import QcmsList from '../lib/ts/models/qcmsList.js'
+  import language from '../lib/ts/services/language'
+  import { saveSettings } from '../lib/ts/services/settings'
+  import { updateColors } from '../lib/ts/services/colors'
+  import type { Config } from '../lib/ts/models/config'
 
-  onMount(async () => {
-    await tick()
-    await import('../lib/ts/qcmcam')
+  onMount(() => {
+    updateDataFromStorage()
     updateParams()
     addEventListener('popstate', updateParams)
+    currentView.subscribe((newView: View) => {
+      if (newView !== 'generator' && newView !== 'qcm') {
+        import('../lib/ts/qcmcam')
+      }
+    })
   })
 
   onDestroy(() => {
     removeEventListener('popstate', updateParams)
   })
+
+  function updateDataFromStorage () {
+    if (storage.isAvailable()) {
+      storage.db.store_groups.toArray()
+        .then(async (result: Array<{ uid: number, data: Group }>) => {
+          result.forEach((element: { uid: number, data: Group }) => {
+            Group.remake(element.data, element.uid).then((group: Group) => {
+              $groups.push(group)
+            }).catch(() => { console.log('Pb de chargement des groupes', element.uid) })
+          })
+        })
+        .catch(() => {
+          console.log('Pb de chargement des groupes')
+        })
+
+      storage.db.store_data.get('QCMCamQcms')
+        .then((item: { data: QcmsList }) => {
+          $qcms.list = QcmsList.remake(item.data)
+        })
+        .catch(() => {
+          console.log('Pas de Qcms')
+        })
+
+      // check if all QCM are in the list
+      storage.db.store_qcms.each((item: { data: any }) => {
+        // create qcm ids list from qcms.list
+        const qcmIds = $qcms.list.map((qcm) => { return qcm[0] })
+        let nomoreQcms = true
+        if (!qcmIds.includes(item.data._id)) {
+          try {
+            $qcms.list = [...$qcms.list, [item.data._id, item.data._name, item.data._questionsList[0], item.data._questionsList.length]]
+            nomoreQcms = false
+          } catch (err) {
+            console.warn(err)
+          }
+        }
+        if (!nomoreQcms) $qcms.save()
+      })
+
+      storage.db.store_settings.get('config')
+        .then((item: { data: any }) => {
+          restoreSettings(item.data)
+        })
+        .catch(() => {
+          console.log('Pas de config dans la base')
+        })
+    }
+  }
+
+  function restoreSettings (settings: Config) {
+    if (settings.changeOpinion !== undefined) {
+      $config.changeOpinion = settings.changeOpinion
+    }
+    if (settings.scanAutoStop !== undefined) {
+      $config.scanAutoStop = settings.scanAutoStop
+    }
+    if (settings.startMessage !== undefined) {
+      $config.startMessage = settings.startMessage
+    }
+    if (settings.language !== undefined) {
+      $config.language = settings.language
+      // refresh page
+      language.setLanguage(settings.language)
+      saveSettings()
+    }
+    if (settings.defaultColors !== undefined) {
+      $config.defaultColors = settings.defaultColors
+      updateColors()
+    }
+  }
 
   function updateParams () {
     const url = new URL(window.location.href)
@@ -50,7 +131,7 @@
     <QCM />
   {:else}
     <Home />
-    <Group />
+    <GroupComponent />
     <Stats />
     <Show />
     <Marker />

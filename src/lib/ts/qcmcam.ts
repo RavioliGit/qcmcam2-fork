@@ -1,9 +1,7 @@
 import display from './display.js'
-import { storage } from './services/storage.js'
 import utils from './services/utils.js'
 import Group from './models/group.js'
 import language from './services/language.js'
-import QcmsList from './models/qcmsList.js'
 import slider from './services/slider.js'
 import { qcms } from './services/store'
 import { get } from 'svelte/store'
@@ -22,58 +20,13 @@ language.getNavigatorLanguage()
 
 let groups: Group[] = []
 
-if (storage.isAvailable()) {
-  storage.db.store_groups.toArray()
-    .then(async (result: Array<{ uid: number, data: Group }>) => {
-      result.forEach((element: { uid: number, data: Group }) => {
-        Group.remake(element.data, element.uid).then((group: Group) => {
-          groups.push(group)
-        }).catch(() => { console.log('Pb de chargement des groupes', element.uid) })
-      })
-    })
-    .catch(() => {
-      console.log('Pb de chargement des groupes')
-    })
-
-  storage.db.store_data.get('QCMCamQcms')
-    .then((item: { data: QcmsList }) => {
-      get(qcms).list = QcmsList.remake(item.data)
-    })
-    .catch(() => {
-      console.log('Pas de Qcms')
-    })
-
-  // check if all QCM are in the list
-  storage.db.store_qcms.each((item: { data: any }) => {
-    // create qcm ids list from qcms.list
-    const qcmIds = get(qcms).list.map((qcm) => { return qcm[0] })
-    let nomoreQcms = true
-    if (!qcmIds.includes(item.data._id)) {
-      try {
-        get(qcms).list = [ ...get(qcms).list, [ item.data._id, item.data._name, item.data._questionsList[0], item.data._questionsList.length ]]
-        nomoreQcms = false
-      } catch (err) {
-        console.warn(err)
-      }
-    }
-    if (!nomoreQcms) get(qcms).save()
-  })
-
-  storage.db.store_settings.get('config')
-    .then((item: { data: any }) => {
-      display.restoreSettings(item.data)
-    })
-    .catch(() => {
-      console.log('Pas de config dans la base')
-    })
-}
 window.onresize = () => { setQuestionFontSize(); setQCMQuestionFontSize() }
 
 /**
  * Comportement des boutons de la page d'accueil
  */
-const tabs = [ 'start', 'markers', 'openusage', 'groups', 'statistics', 'diaporama-settings' ]
-const modals = [ 'import-groups', 'connect', 'newuser', 'settings', 'gp-maker' ]
+const tabs = ['start', 'markers', 'openusage', 'groups', 'statistics', 'diaporama-settings']
+const modals = ['import-groups', 'connect', 'newuser', 'settings', 'gp-maker']
 for (const i of tabs) {
   const elem = document.getElementById('btn-' + i)
   if (elem !== null) {
@@ -125,7 +78,7 @@ for (const $close of Array.from(closeModalElements)) {
   if ($target !== null) $close.onclick = () => { hideModal($target) }
 }
 // Fenêtre de configuration du diaporama
-[ 'commands', 'commands0', 'commands1' ].forEach(id => {
+['commands', 'commands0', 'commands1'].forEach(id => {
   const commands = document.getElementById('qcm-' + id)
   if (commands !== null) {
     commands.onclick = (event) => {

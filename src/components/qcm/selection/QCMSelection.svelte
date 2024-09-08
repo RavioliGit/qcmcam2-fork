@@ -17,6 +17,9 @@
 
   onMount(() => {
     listQcms()
+    qcms.subscribe(() => {
+      listQcms()
+    })
   })
 
   function listQcms () {
