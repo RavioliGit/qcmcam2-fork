@@ -117,8 +117,8 @@
     if (isAction(selectedAction)) {
       newAction = selectedAction
     }
-    currentView.set(newView)
-    currentAction.set(newAction)
+    if (newView !== $currentView) currentView.set(newView)
+    if (newAction !== $currentAction) currentAction.set(newAction)
   }
 
 </script>
