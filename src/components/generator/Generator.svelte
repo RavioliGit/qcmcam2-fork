@@ -12,6 +12,7 @@
   <title>Générateur de cartes Aruko 4 bits</title>
 </svelte:head>
 
+<div class="w3-center">
 <div class="noprint">
       <div class="w3-dropdown-hover w3-left">
         <button class="w3-button">
@@ -110,7 +111,7 @@
     </div>
     <div id="markercanvas" style="display: none;"></div>
     <div id="png-container" title="Clic droit copier pour coller dans un document."></div>
-
+  </div>
 <style>
   #png-container {
     margin: 2em;
