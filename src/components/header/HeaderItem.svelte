@@ -10,7 +10,8 @@
 
 <Button
   id="{$$props.id}"
-  class="{$$props.class ? $$props.class : 'px-4'}
+  class="flex flex-grow items-center shrink-0
+    {$$props.class ? $$props.class : 'px-4 h-10'}
     {$currentView === view ? 'is-active' : ''}"
   on:click={(mouseEvent) => goToView(mouseEvent, view)}
 >
