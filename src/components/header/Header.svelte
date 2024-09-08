@@ -10,11 +10,6 @@
     <a class="navbar-item" id="btn-start" style="padding: 0;">
       <img title="Accueil" src="images/QCMCam-logo.png" alt="logo qcmcam">
     </a>
-    <a role="button" class="navbar-burger" aria-label="menu" aria-expanded="false" data-target="navbarBasicExample">
-      <span aria-hidden="true"></span>
-      <span aria-hidden="true"></span>
-      <span aria-hidden="true"></span>
-    </a>
   </div>
   <div class="navbar-menu">
     <div class="navbar-start">
