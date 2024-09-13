@@ -19,19 +19,13 @@ QCMCam 2 est sous licence Apache 2.0
 
 # Développement
 Pour le tester :
-- cloner le dépot
-- lancer un serveur depuis le répertoire public/ (extention Live Server de VSCode par exemple)
+- se rendre sur https://q2.qcmcam.net
 
 Pour développer :
 - cloner le dépôt
-- npm install
-- npm run tsc pour compiler le ts en js
-- modifier les fichiers dans le dossier src si nécessaire
-- tester sur le live serveur depuis le répertoire src/
+- `npm i`
+- `npm start`
 
 Pour le déploiement :
-- gulp pour générer les fichiers concernant la page principale dans public
-- gulp update-generator pour générer les fichiers concernant le générateur de cartes (markers)
-- uploader les fichiers de public/ sur un serveur
-
-Ou plus simplement, rendez-vous sur le site de développement : https://q2.qcmcam.net
+- `npm build`
+- uploader les fichiers du dossier `dist/` sur un serveur
