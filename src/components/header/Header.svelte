@@ -6,7 +6,7 @@
 
 </script>
 
-<header class="flex justify-between">
+<header class="flex justify-between noprint">
   <div class="flex flex-row overflow-scroll">
     <HeaderItem view="home" id="btn-start">
       <img
@@ -69,3 +69,18 @@
 <ModalSettings />
 <ModalNewUser />
 <ModalConnect />
+
+<style>
+  @media print {
+    .noprint,
+    .noprint * {
+        display: none !important;
+        padding:0;
+        margin:0;
+    }
+    html,body {
+        padding:0;
+        margin:0
+    }
+  }
+</style>

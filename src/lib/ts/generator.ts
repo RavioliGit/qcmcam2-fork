@@ -118,8 +118,6 @@ function initializeForms (): void {
 
 function addInteractionsToDom (): void {
   // buttons groups import
-  utils.DOM.addAction('wnyes', 'input', () => { displayList() })
-  utils.DOM.addAction('wnno', 'input', () => { displayList() })
   // buttons simple/range of markers
   utils.DOM.addAction('myes', 'input', () => {
     utils.DOM.getById('mppyes')?.click()
@@ -127,9 +125,7 @@ function addInteractionsToDom (): void {
   })
   utils.DOM.addAction('mno', 'input', () => { displaySelector() })
   // buttons size of markers
-  utils.DOM.addAction('mppyes', 'input', () => {
-    setPrintFormat()
-  })
+
   utils.DOM.addAction('mppno', 'input', () => {
     utils.DOM.getById('mno')?.click()
     setPrintFormat()
@@ -180,23 +176,28 @@ async function checkURLIfPrintOneUser (): Promise<void> {
 }
 
 function appendPNG (canvas: HTMLCanvasElement): void {
+  if (pngContainer === null) {
+    return
+  }
+  let className = ''
+  pngContainer.classList.forEach((value) => {
+    if (value.indexOf('s-') === 0) {
+      className = value
+    }
+  })
   const img = document.createElement('IMG') as HTMLImageElement
   img.src = canvas.toDataURL('image/png')
+  img.className = className
   const div = document.createElement('DIV')
-  div.className = 'centeredflex'
+  div.className = 'centeredflex ' + className
   div.appendChild(img)
-  if (pngContainer !== null) {
-    pngContainer.appendChild(div)
-  }
+  pngContainer.appendChild(div)
 }
 
-function displayList (): void {
-  const withname = document.querySelector("[name='withname']:checked") as HTMLInputElement
-  let value = ''
-  if (withname !== null) value = withname.value
+export function displayList (withname: boolean): void {
   const importGroupList = utils.DOM.getById('importGroupList')
   if (importGroupList !== null) {
-    if (value === 'no') {
+    if (!withname) {
       importGroupList.classList.remove('hidden')
     } else {
       importGroupList.classList.add('hidden')

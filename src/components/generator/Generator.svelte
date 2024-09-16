@@ -1,11 +1,13 @@
 <script lang="ts">
     import { onMount, tick } from 'svelte'
-    import { runGenerator } from '../../lib/ts/generator'
+    import { runGenerator, displayList } from '../../lib/ts/generator'
 
   onMount(async () => {
     await tick()
     runGenerator()
   })
+  let twoPerPage = false
+  let withname = false
 </script>
 
 <svelte:head>
@@ -18,9 +20,9 @@
       <br>
       <div class="btn-switch">
         <input type="radio" value="yes" id="wnyes" name="withname"
-          class="btn-switch__radio btn-switch__radio_yes" checked>
+          class="btn-switch__radio btn-switch__radio_yes" checked on:click={() => {withname = true; displayList(withname)}}>
         <input type="radio" checked value="no" id="wnno" name="withname"
-          class="btn-switch__radio btn-switch__radio_no">
+          class="btn-switch__radio btn-switch__radio_no" on:click={() => {withname = false; displayList(withname)}}>
         <label for="wnyes" class="btn-switch__label btn-switch__label_yes">
           <span class="btn-switch__txt">
             <i class="ri-user-unfollow-line qm-rel-top1"></i> Cartes anonymes
@@ -49,9 +51,9 @@
       </div>
       <br>
       <div class="btn-switch">
-        <input type="radio" value="one" id="mppyes" name="markersperpage" class="btn-switch__radio btn-switch__radio_yes" checked>
+        <input type="radio" value="one" id="mppyes" name="markersperpage" class="btn-switch__radio btn-switch__radio_yes" checked on:click={() => twoPerPage = false}>
         <input type="radio" checked value="two" id="mppno" name="markersperpage"
-          class="btn-switch__radio btn-switch__radio_no">
+          class="btn-switch__radio btn-switch__radio_no" on:click={() => twoPerPage = true}>
         <label for="mppyes" class="btn-switch__label btn-switch__label_yes">
           <span class="btn-switch__txt">
             <i class="qm-rel-top1 ri-file-line"></i> Une carte par page &nbsp; &nbsp; &nbsp;
@@ -85,7 +87,14 @@
       <div id="log"></div>
     </div>
     <div id="markercanvas" style="display: none;"></div>
-    <div id="png-container" class="flex flex-col items-center justify-center" title="Clic droit copier pour coller dans un document."></div>
+    <div id="png-container"
+    class="flex flex-col items-center justify-center"
+    class:twoPerPage={twoPerPage}
+    title="Clic droit copier pour coller dans un document.">
+  <div>
+    <img src="" alt="">
+  </div>
+  </div>
   </div>
 <style>
   #png-container {
@@ -97,10 +106,6 @@
         display: none !important;
         padding:0;
         margin:0;
-    }
-    html,body {
-        padding:0;
-        margin:0
     }
     #png-container {
         margin: 0
