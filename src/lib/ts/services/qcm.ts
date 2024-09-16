@@ -7,10 +7,10 @@ export const textToQuestionWidthFactor = 27.302
 
 export async function displayQcmEditor (): Promise<void> {
   showModal('waitAction')
+  currentView.set('qcm')
+  currentAction.set('edit')
   setTimeout(() => {
     hideModal(document.getElementById('waitAction'))
-    currentView.set('qcm')
-    currentAction.set('edit')
   }, 1500)
 }
 
