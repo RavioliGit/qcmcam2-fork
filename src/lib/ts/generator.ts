@@ -181,7 +181,7 @@ function appendPNG (canvas: HTMLCanvasElement): void {
   }
   let className = ''
   pngContainer.classList.forEach((value) => {
-    if (value.indexOf('s-') === 0) {
+    if (value.indexOf('s-') === 0 || value.indexOf('svelte-') === 0) {
       className = value
     }
   })
