@@ -83,7 +83,7 @@
   <div class="card-content p-4">
     <div class="question-container">
       {#if question}
-        <div class="question" style="font-size: {question.textSize}em">
+        <div class="question {question.displayMode}" style="font-size: {question.textSize}em">
           <header class="question-content {question.type}">
             <!-- eslint-disable-next-line svelte/no-at-html-tags -->
             <div>{@html questionContent}</div>

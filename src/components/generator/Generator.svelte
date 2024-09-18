@@ -6,8 +6,8 @@
     await tick()
     runGenerator()
   })
-  let twoPerPage = false
-  let withname = false
+  let istwoPerPage = false
+  let iswithname = false
 </script>
 
 <svelte:head>
@@ -20,9 +20,9 @@
       <br>
       <div class="btn-switch">
         <input type="radio" value="yes" id="wnyes" name="withname"
-          class="btn-switch__radio btn-switch__radio_yes" checked on:click={() => {withname = true; displayList(withname)}}>
+          class="btn-switch__radio btn-switch__radio_yes" checked on:click={() => {iswithname = true; displayList(iswithname)}}>
         <input type="radio" checked value="no" id="wnno" name="withname"
-          class="btn-switch__radio btn-switch__radio_no" on:click={() => {withname = false; displayList(withname)}}>
+          class="btn-switch__radio btn-switch__radio_no" on:click={() => {iswithname = false; displayList(iswithname)}}>
         <label for="wnyes" class="btn-switch__label btn-switch__label_yes">
           <span class="btn-switch__txt">
             <i class="ri-user-unfollow-line qm-rel-top1"></i> Cartes anonymes
@@ -51,9 +51,9 @@
       </div>
       <br>
       <div class="btn-switch">
-        <input type="radio" value="one" id="mppyes" name="markersperpage" class="btn-switch__radio btn-switch__radio_yes" checked on:click={() => twoPerPage = false}>
+        <input type="radio" value="one" id="mppyes" name="markersperpage" class="btn-switch__radio btn-switch__radio_yes" checked on:click={() => istwoPerPage = false}>
         <input type="radio" checked value="two" id="mppno" name="markersperpage"
-          class="btn-switch__radio btn-switch__radio_no" on:click={() => twoPerPage = true}>
+          class="btn-switch__radio btn-switch__radio_no" on:click={() => istwoPerPage = true}>
         <label for="mppyes" class="btn-switch__label btn-switch__label_yes">
           <span class="btn-switch__txt">
             <i class="qm-rel-top1 ri-file-line"></i> Une carte par page &nbsp; &nbsp; &nbsp;
@@ -66,7 +66,7 @@
         </label>
       </div>
       <div class="w3-border w3-round-xxlarge l200">
-        Couleur des lettres : <input type="color" class="noborder" defaultValue="#E0E0E0" id="colorsetter">
+        Couleur des lettres : <input type="color" class="noborder" value="#E0E0E0" id="colorsetter">
       </div>
       <div id="generateOne" class="w3-border w3-round-xxlarge l200">
         Générer carte n° : <input type="number" min="1" max="120" step="1" name="valeur" id="mid" style="width:3.5em;" value="1">
@@ -88,8 +88,7 @@
     </div>
     <div id="markercanvas" style="display: none;"></div>
     <div id="png-container"
-    class="flex flex-col items-center justify-center"
-    class:twoPerPage={twoPerPage}
+    class="flex flex-col items-center justify-center {istwoPerPage ? 'twoPerPage' : ''}"
     title="Clic droit copier pour coller dans un document.">
   <div>
     <img src="" alt="">

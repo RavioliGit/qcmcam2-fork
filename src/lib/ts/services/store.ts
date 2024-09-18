@@ -22,5 +22,5 @@ export const config = writable<Config>({
   startMessage: '',
   language: 'fr',
   defaultSlideTime: 15,
-  defaultColors: CONFIG_DEFAULT_COLORS
+  defaultColors: [...CONFIG_DEFAULT_COLORS]
 })

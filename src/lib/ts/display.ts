@@ -19,6 +19,7 @@ import { setQCMQuestionFontSize, setStyleSheetColor } from './services/qcm'
 import { renderLatex } from './services/katex'
 import { saveSettings } from './services/settings'
 import { updateColors } from './services/colors'
+import { CONFIG_DEFAULT_COLORS } from './models/config'
 
 let currentQuestionIndex: number = 1
 let currentQuestionIndex2: number = 1
@@ -80,7 +81,8 @@ const display: Display = {
     }
   },
   resetDefaultColors () {
-    get(config).defaultColors = initialColors
+    get(config).defaultColors = [...CONFIG_DEFAULT_COLORS]
+    console.log(CONFIG_DEFAULT_COLORS)
     saveSettings()
     updateColors()
   },
@@ -709,7 +711,7 @@ const display: Display = {
     document.querySelectorAll('#qcm-list.menu-list > li > a').forEach(el => { el.classList.remove('is-active') })
   },
   // eslint-disable-next-line @typescript-eslint/no-misused-promises
-  async statisticsDisplay (groups: Group[]) {
+  async statisticsDisplay () {
     // Affiche la liste des sessions enregistrées
     const $container = utils.DOM.getById('stats-container') as HTMLElement
     const $scorescontainer = utils.DOM.getById('scores-container') as HTMLElement
@@ -720,10 +722,17 @@ const display: Display = {
       storage.db.store_sessions.toArray()
         .then(async (entries: any) => {
           for (const entry of entries) {
-            // const sess = Session.remake(entry.data)
-            const $li = utils.DOM.create('div', { class: 'list-item pointer', text: 'Session du ' + new Date(entry.data._date).toLocaleString() })
+            const $li = utils.DOM.create('div', { class: 'list-item pointer', text: entry.uid + ' - ' + 'Session du ' + new Date(entry.data._date).toLocaleString() })
             $ul.appendChild($li)
-            $li.onclick = async () => { await this.sessionStatistics($scorescontainer, entry.data._id) }
+            $li.onclick = async () => { await this.sessionStatistics($scorescontainer, entry.uid) }
+            const $suppress = utils.DOM.create('div', { class: 'button', text: 'X' })
+            $li.appendChild($suppress)
+            $suppress.onclick = async () => {
+              if (confirm('Voulez-vous supprimer la session ' + entry.uid + ' ?')) {
+                await storage.db.store_sessions.delete(entry.uid)
+                this.statisticsDisplay()
+              }
+            }
           }
         }).catch((error: any) => { console.error('Problème chargement des sessions.', error) })
     }
@@ -965,13 +974,18 @@ const display: Display = {
   studentStatistics (student, results, questions): HTMLElement {
     const tr = utils.DOM.create('tr')
     const td = utils.DOM.create('td', { text: student.firstname + ' ' + student.name })
+    if (results === undefined) {
+      console.warn('studentStatistics', 'results is undefined')
+      tr.innerHTML += '<td>' + student.firstname + ' ' + student.name + '</td><td>-</td>'.repeat(questions.length + 1)
+      return tr
+    }
     const resultOfStudent = results.filter(result => result[1] === student.id)
     tr.appendChild(td)
     let score = 0
     for (let id = 0; id < questions.length; id++) {
       const td2 = utils.DOM.create('td')
       const answerOfStudent = resultOfStudent.filter(result => result[0] === id)
-      if (answerOfStudent !== undefined) {
+      if (answerOfStudent[0] !== undefined) {
         const goodAnswer = utils.numberToLetter(questions[id].getGoodAnswer()).join(',')
         if (answerOfStudent[0][2] === goodAnswer) {
           score++
@@ -1044,7 +1058,7 @@ const display: Display = {
         $selectQCM0.innerHTML = ''
         for (const group of groups) {
           const option = utils.DOM.createOption({ value: String(group.id), text: group.name })
-          if (latestSelectedGroup === group.name) option.selected = true
+          if (latestSelectedGroup === group.id) option.selected = true
           option.onclick = () => {
             currentGroup = group
             storage.db.store_data.put({ uid: 'QCMCamlatestSelectedGroup', data: group.id })
@@ -1335,7 +1349,6 @@ const display: Display = {
     return true
   },
   async startQCM (groups: Group[], rollCallIsOver = false) {
-    // réécriture On va utiliser la classe Session
     // liste des groupes sélectionnés ou créés via l'appel
     const mode = utils.forms.getRadioValue('qcm-mode-choice') ?? 'normal'
     const shuffleAnswersMode: boolean[] = [false]
@@ -1681,7 +1694,7 @@ const display: Display = {
         const $containerstudent = utils.DOM.create('article', { class: 'student', id: 'student' + String(student.markerId) })
         $containerstudent.dataset.markerId = String(student.markerId)
         const $number = utils.DOM.create('div', { text: String(student.markerId), class: 'markerid' })
-        const $div = utils.DOM.create('div', { class: 'studentname', text: ((student.firstname ?? '') + ' ' + (student.name).trim() ?? '') })
+        const $div = utils.DOM.create('div', { class: 'studentname', text: ((student.firstname ?? '') + ' ' + (student.name ?? '').trim()) })
         $containerstudent.appendChild($number)
         $containerstudent.appendChild($div)
         $container.appendChild($containerstudent)

@@ -7,7 +7,7 @@
 </script>
 
 <header class="flex justify-between noprint">
-  <div class="flex flex-row overflow-scroll">
+  <div class="flex flex-row">
     <HeaderItem view="home" id="btn-start">
       <img
         title="Accueil"
@@ -43,7 +43,8 @@
       Usage libre
     </HeaderItem>
   </div>
-  <div class="w3-dropdown-hover w3-left">
+  <!--
+  <div class="w3-dropdown-hover w3-right">
     <button class="w3-button">
       <i class="ri-earth-line"></i> Langue
     </button>
@@ -64,7 +65,7 @@
         <img src="images/flags/flag-es.png" alt="Bandera española"> Español
       </a>
     </div>
-  </div>
+  </div>-->
 </header>
 <ModalSettings />
 <ModalNewUser />

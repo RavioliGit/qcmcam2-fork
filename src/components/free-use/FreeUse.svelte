@@ -41,12 +41,12 @@
       </p>
     </div>
     <div class="column is-one-quarter">
-      <img src="images/undraw_teaching_re_g7e3.svg" alt="image open source" style="max-width: 100%;">
+      <img src="images/undraw_teaching_re_g7e3.svg" alt="open source" style="max-width: 100%;">
     </div>
   </div>
   <div class="columns" style="margin: 6em;">
     <div class="column is-one-quarter">
-      <img src="images/undraw_open_source_-1-qxw.svg" alt="image open source" style="max-width: 100%;">
+      <img src="images/undraw_open_source_-1-qxw.svg" alt="open source" style="max-width: 100%;">
     </div>
     <div class="column container">
       <h2 class="title">
@@ -210,7 +210,7 @@
       </div>
     </div>
     <div class="column is-one-quarter">
-      <img src="images/undraw_scientist_ft0o.svg" alt="image open source" style="max-width: 100%;">
+      <img src="images/undraw_scientist_ft0o.svg" alt="open source" style="max-width: 100%;">
     </div>
   </div>
 </div>

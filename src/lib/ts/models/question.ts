@@ -111,7 +111,7 @@ export default class Question {
   }
 
   static async load (uid: string): Promise<Question> {
-    if (storage.isAvailable()){
+    if (storage.isAvailable()) {
       const result = await storage.db.store_questions.get(uid)
       if (result !== undefined) {
         return this.remake(result.data)
@@ -197,7 +197,7 @@ export default class Question {
 
   private exportAnswers (): object[] {
     const answers = []
-    for (const answer of this._answers){
+    for (const answer of this._answers) {
       answers.push({ content: answer.content, correct: answer.isCorrect })
     }
     return answers
@@ -228,7 +228,7 @@ export default class Question {
     return this._answers
   }
 
-  set answers (answers: Answer[]){
+  set answers (answers: Answer[]) {
     this._answers = answers
   }
 
@@ -244,7 +244,7 @@ export default class Question {
     return this._content
   }
 
-  set content (content: string){
+  set content (content: string) {
     this._content = content
   }
 

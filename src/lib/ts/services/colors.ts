@@ -7,6 +7,7 @@ export function updateColors () {
     const colorInput = utils.DOM.getById('defaultColor' + String(i)) as HTMLInputElement
     colorInput.value = get(config).defaultColors[i - 1]
     const colorInfo = utils.DOM.getById('editorConfigColor' + String(i)) as HTMLSpanElement
+    if (colorInfo === null) continue
     colorInfo.style.backgroundColor = get(config).defaultColors[i - 1]
   }
 }
