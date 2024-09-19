@@ -7,4 +7,5 @@ export interface Config {
   startMessage: string
   language: string
   defaultColors: string[]
+  isCardList: boolean
 }

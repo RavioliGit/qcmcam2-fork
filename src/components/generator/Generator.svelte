@@ -90,7 +90,7 @@
     <div id="png-container"
     class="flex flex-col items-center justify-center {istwoPerPage ? 'twoPerPage' : ''}"
     title="Clic droit copier pour coller dans un document.">
-  <div>
+  <div class="centeredflex">
     <img src="" alt="">
   </div>
   </div>
@@ -123,6 +123,12 @@
         border-bottom: 1px solid #9e9e9e;
         aspect-ratio: 1 / 1;
         page-break-after: always;
+    }
+    .centeredflex {
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
     }
 }
 

@@ -6,6 +6,28 @@ aside {
 .is-vertical-aligned {
     vertical-align: middle;
 }
+.btn-close {
+    display: inline-block;
+    border-radius: 0.8em;
+    width: 1.6em;
+    height: 1.6em;
+    font-size: 0.8em;
+    background-color: dimgray;
+    text-align: center;
+    color: whitesmoke;
+    font-weight: bold;
+    margin-left: 1em;
+  }
+.btn-export {
+    border: #8BD7D2 1px solid;
+    padding: 0 0.3em;
+    margin-left: 1em;
+}
+.btn-export:hover {
+    background-color: #8BD7D2;
+    /* ombre */
+    box-shadow: 0 0 10px #8BD7D2, 0 0 20px #8BD7D2, 0 0 40px #8BD7D2;
+}
 
 .qm-rel-top1 {
     position: relative;

@@ -10,10 +10,12 @@
   import { renderLatex } from '../../../lib/ts/services/katex'
   import type Question from '../../../lib/ts/models/question'
   import QcmSelectionCard from './QCMSelectionCard.svelte'
+  import QcmSelectionLine from './QCMSelectionLine.svelte'
 
   export let selectedQcmId: number
 
   let questions: Question[] = []
+  let isCardList = true
 
   onMount(() => {
     listQcms()
@@ -96,10 +98,12 @@
     <div class="flex flex-row border-b">
       <ul class="flex flex-row items-center">
         <li class="h-12 px-2 border-b border-transparent hover:border-black transition-colors duration-300 flex items-center"><button class="h-12">Mes questionnaires</button></li>
+        <li class="h-12 px-2 border-b border-transparent hover:border-black transition-colors duration-300 flex items-center"><button class="h-12" title="Affichage des QCM" on:click={() => isCardList = !isCardList}><i class="ri-list-settings-line"></i></button></li>
         <li class="h-12 px-2 border-b border-transparent hover:border-black transition-colors duration-300 flex items-center"><button class="h-12" title="Ajouter une section"><i class="ri-add-line"></i></button></li>
       </ul>
     </div>
     <section id="section-qcms-0">
+      {#if isCardList}
       {#each questions as question, index}
         <QcmSelectionCard
           qcms={$qcms}
@@ -110,6 +114,18 @@
           {displayQcmEditor}
         />
       {/each}
+      {:else}
+      {#each questions as question, index}
+        <QcmSelectionLine
+          qcms={$qcms}
+          {index}
+          {question}
+          {listQcms}
+          {updateSelectedQcmId}
+          {displayQcmEditor}
+        />
+      {/each}
+      {/if}
     </section>
   </div>
 </div>
