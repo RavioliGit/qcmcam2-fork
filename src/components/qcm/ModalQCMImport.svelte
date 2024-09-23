@@ -9,42 +9,44 @@
 
   function openQCMFile (qcms: QcmsList, event: Event): void {
     if (event.target !== null) {
-      const importModalFoot = document.querySelector('#qcm-import-qcm .has-text-danger')
+      const importModalFoot = document.querySelector('#qm-import-qcm .has-text-danger')
       const input = event.target as unknown as HTMLInputElement
-      const reader = new FileReader()
-      reader.onload = function () {
-        if (typeof reader.result === 'string') {
-          if (input.files !== null) {
+      if (input.files === null) {
+        return
+      }
+      for (let i = 0, len = input.files.length; i < len; i++) {
+        const file = input.files[i]
+        const reader = new FileReader()
+        reader.onload = function () {
+          if (typeof reader.result === 'string') {
             const result = JSON.parse(reader.result)
             if (result.uid !== undefined) {
-              if (qcms.importQcmList(reader.result, input.files[0].name)) {
-                utils.DOM.removeClass('qm-import-qcm', 'is-active')
+              if (qcms.importQcmList(reader.result, file.name)) {
+                if (i === len - 1) {
+                  utils.DOM.removeClass('qm-import-qcm', 'is-active')                  
+                }
               } else {
                 (importModalFoot as HTMLElement).innerText = 'Erreur d\'import'
               }
             } else {
-              const qcm = qcms.importQcm(reader.result, input.files[0].name)
-              if (qcm !== undefined) {
+              const qcm = qcms.importQcm(reader.result, file.name)
+              if (qcm !== undefined && i === len - 1) {
                 listQcms()
                 selectedQcmId = qcms.list.length - 1
                 displayQcmEditor()
                 qcms.save()
                 utils.DOM.removeClass('qm-import-qcm', 'is-active')
-              } else if (importModalFoot !== null) {
-                (importModalFoot as HTMLElement).innerText = 'Erreur de format de fichier'
+              } else {
+                (importModalFoot as HTMLElement).innerText = 'Erreur d\'import'
               }
             }
           }
         }
-      }
-      reader.onerror = function () {
-        if (importModalFoot !== null) {
-          (importModalFoot as HTMLElement).innerText = 'Erreur de chargement'
+        reader.onerror = function () {
+          if (importModalFoot !== null) {
+            (importModalFoot as HTMLElement).innerText = 'Erreur de chargement'
+          }
         }
-        return false
-      }
-      if (input.files !== null) {
-        const file = input.files[0]
         reader.readAsText(file)
       }
     }
@@ -133,6 +135,7 @@ function importQCMFromText (qcms: QcmsList, event: Event): void {
             name="resume"
             accept=".txt"
             on:change={(event) => { openQCMFile($qcms, event) }}
+            multiple
           >
           <span class="file-cta">
             <span class="file-icon">
