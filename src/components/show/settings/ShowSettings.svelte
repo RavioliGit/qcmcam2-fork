@@ -1,5 +1,6 @@
 <script lang="ts">
   import ModalCallRoll from './ModalCallRoll.svelte'
+  import ModalGroupMaker from './ModalGroupMaker.svelte'
 
 </script>
 
@@ -151,3 +152,4 @@
   </footer>
 </div>
 <ModalCallRoll />
+<ModalGroupMaker />
