@@ -38,9 +38,9 @@
     <HeaderItem view="home" id="btn-settings" title="Réglages">
       <i class="ri-settings-3-line"></i>
     </HeaderItem>
-    <HeaderItem view="home" id="btn-openusage">
+    <HeaderItem view="about">
       <i class="ri-group-line"></i>
-      Usage libre
+      &nbsp;À propos
     </HeaderItem>
   </div>
   <!--

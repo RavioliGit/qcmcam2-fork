@@ -3,7 +3,7 @@
 
 </script>
 
-<div id="qm-markers" class="tab" style="margin: 3em;">
+<div class="tab" style="margin: 3em;">
   <div class="columns">
     <div class="column is-one-third">
       <img src="images/markers.png" alt="4 cartes QCMCam">

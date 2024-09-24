@@ -1,8 +1,20 @@
 <script lang="ts">
+  import { onMount } from 'svelte'
+  import slider from '../../lib/ts/services/slider'
+  import utils from '../../lib/ts/services/utils'
 
+  onMount(() => {
+    slider.checkUsageButtons()
+    cameraInterface(slider.params())
+  })
+  function cameraInterface (diapo: { firstSlide?: string, numberOfQuestions?: number, camera: any, mode?: string }) {
+    if (diapo.camera === 'local') {
+      utils.DOM.removeClass('videotest', 'is-hidden')
+    }
+  }
 </script>
 
-<div id="qm-openusage" class="is-hidden tab">
+<div class="tab">
   <div class="columns" style="margin: 6em;">
     <div class="column is-one-quarter">
       <img src="images/QCMCam-logobig.png" alt="Logo QCMCam">

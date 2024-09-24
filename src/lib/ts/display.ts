@@ -35,11 +35,6 @@ let session: Session
 const tictoc: Array<number | null> = [null, null]
 const display: Display = {
   inlineEditors: [],
-  cameraInterface (diapo: { firstSlide?: string, numberOfQuestions?: number, camera: any, mode?: string }) {
-    if (diapo.camera === 'local') {
-      utils.DOM.removeClass('videotest', 'is-hidden')
-    }
-  },
   showTab: function (id: string) {
     if (id === undefined) return
     // hide all tabs
@@ -1865,7 +1860,6 @@ interface Display {
   createGroupCheckList: (arg0: Student, arg1: Group[]) => any
   unActiveQCMList: () => void
   resetGroupStudentsList: () => void
-  cameraInterface: (arg0: { firstSlide: string, numberOfQuestions: number, camera: string, mode: string }) => void
   slideAddCache: (arg0: string) => void
   slidePopulate: (arg0: Question[], arg1?: string, arg2?: boolean, arg3?: boolean) => void
   slideGroupPopulate: (arg0: Group, arg1?: string) => void

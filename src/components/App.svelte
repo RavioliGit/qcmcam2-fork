@@ -3,13 +3,12 @@
   import { DEFAULT_VIEW, isAction, isView, type Action, type View } from '../lib/ts/models/navigation'
   import '../lib/js/katex/katex.min.css'
   import { config, currentAction, currentView, groups, qcms } from '../lib/ts/services/store'
-  import Generator from './marker/generate/MarkerGenerator.svelte'
   import Header from './header/Header.svelte'
   import Home from './home/Home.svelte'
   import QCM from './qcm/QCM.svelte'
   import GroupComponent from './group/Group.svelte'
   import Marker from './marker/Marker.svelte'
-  import FreeUse from './free-use/FreeUse.svelte'
+  import About from './about/About.svelte'
   import Stats from './stats/Stats.svelte'
   import Show from './show/Show.svelte'
   import storage from '../lib/ts/services/storage'
@@ -130,9 +129,10 @@
   <Stats />
 {:else if $currentView === 'marker'}
   <Marker />
+{:else if $currentView === 'about'}
+  <About />
 {:else}
   <Home />
   <GroupComponent />
   <Show />
-  <FreeUse />
 {/if}

@@ -1,5 +1,5 @@
 export const DEFAULT_VIEW = 'home'
-export const viewValidKeys = <const>[DEFAULT_VIEW, 'qcm', 'groups', 'stats', 'start', 'QCMCamShow', 'marker', 'generator', 'diaporama-settings', 'openusage']
+export const viewValidKeys = <const>[DEFAULT_VIEW, 'qcm', 'groups', 'stats', 'start', 'QCMCamShow', 'marker', 'generator', 'diaporama-settings', 'about']
 type ViewValidKeysType = typeof viewValidKeys
 export type View = ViewValidKeysType[number]
 export function isView (obj: unknown): obj is View {
