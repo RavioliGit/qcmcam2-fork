@@ -2,9 +2,10 @@
   import ModalCallRoll from './ModalCallRoll.svelte'
   import ModalGroupMaker from './ModalGroupMaker.svelte'
 
+  export let refreshCamerasList: () => Promise<void>
 </script>
 
-<div id="qm-diaporama-settings" class="is-hidden tab mx-6">
+<div id="qm-diaporama-settings" class="tab mx-6">
   <h1 class="title is-2 has-text-centered">Paramètres du diaporama</h1>
   <div class="block">
     <div class="columns">
@@ -139,7 +140,7 @@
       </div>
       <div class="column">
         <div>
-          Camera : <select id="selectCameraChoice"></select> <button id="btn-refresh-camera" title="Rafraichir la liste des caméras"><i class="ri-refresh-line"></i></button>
+          Camera : <select id="selectCameraChoice"></select> <button on:click={refreshCamerasList} title="Rafraichir la liste des caméras"><i class="ri-refresh-line"></i></button>
         </div>
         <video autoplay muted playsinline id="videotest" class="is-hidden" style="width:150px;margin: 1em 0 0 3em;"></video>
       </div>

@@ -2,7 +2,7 @@
 
 </script>
 
-<div id="qm-start" class="tab">
+<div class="tab">
   <div class="columns" style="margin: 6em;">
     <div class="column is-one-third">
       <img src="images/QCMCam-logobig.png" alt="logo QCMCam">

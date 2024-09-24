@@ -21,7 +21,7 @@ window.onresize = () => { setQuestionFontSize(); setQCMQuestionFontSize() }
 /**
  * Comportement des boutons de la page d'accueil
  */
-const tabs = ['start', 'diaporama-settings']
+const tabs = ['diaporama-settings']
 const modals = ['connect', 'newuser', 'settings', 'gp-maker']
 for (const i of tabs) {
   const elem = document.getElementById('btn-' + i)
@@ -44,7 +44,6 @@ for (const modal of modals) {
   }
 }
 utils.DOM.addAction('newuserToCreate', 'click', () => { display.showTab('qm-newuser') })
-utils.DOM.addAction('btn-open-start-qcm', 'click', () => { display.QCMCamOptions(get(groups), get(qcms)).then(() => { display.showTab('qm-diaporama-settings') }).catch(err => { console.log(err) }) })
 utils.DOM.addAction('close-show', 'click', () => { hideQCMCamShow() })
 utils.DOM.addAction('defaultColor0', 'click', () => { display.resetDefaultColors() })
 for (let i = 1; i < 5; i++) {
@@ -117,7 +116,6 @@ utils.DOM.addAction('gp-maker-callroll', 'click', () => { display.createSubgroup
 utils.DOM.addAction('gp-maker-cancel', 'click', () => { hideModal(utils.DOM.getById('qm-gp-maker')) })
 utils.DOM.addAction('gp-maker-confirm', 'click', () => { display.confirmSubGroups().catch(err => { console.log(err) }); hideModal(utils.DOM.getById('qm-gp-maker')) })
 
-utils.DOM.addAction('btn-refresh-camera', 'click', () => { display.refreshCamerasList().catch(err => { console.log(err) }) })
 utils.DOM.addAction('btn-start-qcm', 'click', () => { display.startQCM(get(groups)).catch(err => { console.log(err) }) })
 utils.DOM.addAction('btn-start-qcm-after-callroll', 'click', () => { utils.DOM.removeClass('qm-callroll', 'is-active'); display.startQCM(get(groups), true).catch(err => { console.log(err) }) })
 

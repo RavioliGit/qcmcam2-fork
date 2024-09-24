@@ -28,7 +28,7 @@
       <i class="ri-file-chart-line"></i>
       Stats
     </HeaderItem>
-    <HeaderItem view="home" id="btn-open-start-qcm">
+    <HeaderItem view="show">
       <i class="ri-play-line"></i>
       Démarrer
     </HeaderItem>

@@ -129,11 +129,12 @@
   <GroupComponent />
 {:else if $currentView === 'stats'}
   <Stats />
+{:else if $currentView === 'show'}
+  <Show />
 {:else if $currentView === 'marker'}
   <Marker />
 {:else if $currentView === 'about'}
   <About />
 {:else}
   <Home />
-  <Show />
 {/if}
