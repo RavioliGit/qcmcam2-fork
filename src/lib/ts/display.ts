@@ -68,18 +68,6 @@ const display: Display = {
     utils.DOM.addClass('btn-tab-' + id, 'is-active')
     utils.DOM.removeClass('modal-tab-' + id, 'is-hidden')
   },
-  setQCMParameter: function (mode) {
-    if (mode === 'normal') {
-      utils.DOM.addClass('qcm-choice2', 'is-hidden')
-      utils.DOM.addClass('qcm-questions-choice2', 'is-hidden')
-    } else if (mode === 'double') {
-      utils.DOM.removeClass('qcm-choice2', 'is-hidden')
-      utils.DOM.removeClass('qcm-questions-choice2', 'is-hidden')
-    } else if (mode === 'duel') {
-      utils.DOM.addClass('qcm-choice2', 'is-hidden')
-      utils.DOM.addClass('qcm-questions-choice2', 'is-hidden')
-    }
-  },
   resetDefaultColors () {
     get(config).defaultColors = [...CONFIG_DEFAULT_COLORS]
     console.log(CONFIG_DEFAULT_COLORS)
@@ -1160,7 +1148,6 @@ interface Display {
   changeOpinion: (arg0: string) => void
   changeAutoStopOption: (arg0: string) => void
   setDefaultSlideTime: (arg0: string) => void
-  setQCMParameter: (arg0: string) => void
   resetDefaultColors: () => void
   setDefaultColor: (index: number, colorValue: string) => void
   showQuestionTab: (arg0: string) => void

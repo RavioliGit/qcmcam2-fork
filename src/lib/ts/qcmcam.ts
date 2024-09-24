@@ -21,18 +21,7 @@ window.onresize = () => { setQuestionFontSize(); setQCMQuestionFontSize() }
 /**
  * Comportement des boutons de la page d'accueil
  */
-const tabs = ['diaporama-settings']
 const modals = ['connect', 'newuser', 'settings', 'gp-maker']
-for (const i of tabs) {
-  const elem = document.getElementById('btn-' + i)
-  if (elem !== null) {
-    elem.onclick = () => {
-      display.showTab('qm-' + i)
-      document.querySelectorAll('.navbar-item').forEach(el => { el.classList.remove('is-active') })
-      elem.classList.add('is-active')
-    }
-  }
-}
 for (const modal of modals) {
   if (modal !== 'gp-maker') {
     utils.DOM.addAction('btn-' + modal, 'click', () => { showModal('qm-' + modal) })
@@ -106,10 +95,6 @@ function launchCommand (command: string): void {
     display.displayStatsOfAnswers(zero)
   }
 }
-
-utils.DOM.addAction('qcm-mode-choice0', 'click', () => { display.setQCMParameter('normal') })
-utils.DOM.addAction('qcm-mode-choice1', 'click', () => { display.setQCMParameter('double') })
-utils.DOM.addAction('qcm-mode-choice2', 'click', () => { display.setQCMParameter('duel') })
 
 utils.DOM.addAction('gp-maker-random', 'click', () => { display.createRandomSubgroups() })
 utils.DOM.addAction('gp-maker-callroll', 'click', () => { display.createSubgroupsByVote() })

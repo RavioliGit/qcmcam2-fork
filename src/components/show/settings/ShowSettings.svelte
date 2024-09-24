@@ -1,11 +1,148 @@
 <script lang="ts">
   import ModalCallRoll from './ModalCallRoll.svelte'
   import ModalGroupMaker from './ModalGroupMaker.svelte'
+  import { onMount } from 'svelte'
+  import { currentGroup, groups, qcms } from '../../../lib/ts/services/store'
+  import type Group from '../../../lib/ts/models/group'
+  import type QcmList from '../../../lib/ts/models/qcmsList'
+  import storage from '../../../lib/ts/services/storage'
+  import utils from '../../../lib/ts/services/utils'
+  import camera from '../../../lib/ts/services/camera'
 
-  export let refreshCamerasList: () => Promise<void>
+  let mode: 'normal' | 'double' | 'duel' = 'normal'
+
+  onMount(() => {
+    QCMCamOptions($groups, $qcms)
+  })
+
+    async function QCMCamOptions (groups: Group[], qcms: QcmList): Promise<void> {
+      const $selectCameraChoice = document.getElementById('selectCameraChoice') as HTMLSelectElement
+      if ($selectCameraChoice.childNodes.length < 1) {
+        await refreshCamerasList($selectCameraChoice)
+      }
+      const promises = [
+        storage.db.store_data.get('QCMCamlatestSelectedGroup'),
+        storage.db.store_data.get('QCMCamlatestSelectedQCM')
+      ]
+      Promise.all(promises).then((values) => {
+        const latestSelectedGroup = values[0].data
+        const latestSelectedQCM = values[1].data
+        const $selectGroup = utils.DOM.getById('select-group-choice')
+        const $selectQCM = utils.DOM.getById('select-qcm-choice') as HTMLSelectElement
+        const $selectQCM0 = utils.DOM.getById('select-qcm-choice0') as HTMLSelectElement
+        if ($selectGroup !== null && $selectQCM !== null) {
+          $selectGroup.innerHTML = ''
+          $selectQCM.innerHTML = ''
+          $selectQCM0.innerHTML = ''
+          for (const group of groups) {
+            const option = utils.DOM.createOption({ value: String(group.id), text: group.name })
+            if (latestSelectedGroup === group.id) option.selected = true
+            option.onclick = () => {
+              currentGroup.set(group)
+              storage.db.store_data.put({ uid: 'QCMCamlatestSelectedGroup', data: group.id })
+            }
+            $selectGroup.appendChild(option)
+          }
+          const $nbQuestions = utils.DOM.getById('qcm-nb-slides')
+          const $nbQuestions0 = utils.DOM.getById('qcm-nb-slides0')
+          let nbOfQuestions = 0
+          let nbOfQuestions0 = 0
+          for (const qcm of qcms.list) {
+            const option = utils.DOM.createOption({ value: qcm[0], text: qcm[1] })
+            const option0 = utils.DOM.createOption({ value: qcm[0], text: qcm[1] })
+            option.dataset.nbOfQuestions = String(qcm[3])
+            option0.dataset.nbOfQuestions = String(qcm[3])
+            if (latestSelectedQCM === qcm[0]) {
+              option.selected = true
+              nbOfQuestions = qcm[3]
+            }
+            if ($nbQuestions !== null) $nbQuestions.innerText = '(' + String(nbOfQuestions) + ')'
+
+            option.onclick = () => {
+              nbOfQuestions = 0
+              storage.db.store_data.put({ uid: 'QCMCamlatestSelectedQCM', data: qcm[0] })
+              // mise à jour du nombre de questions
+              if ($nbQuestions !== null) {
+                $selectQCM.querySelectorAll('option').forEach((oneOption) => {
+                  if (oneOption.selected) {
+                    nbOfQuestions += Number(oneOption.dataset.nbOfQuestions)
+                  }
+                })
+                $nbQuestions.innerText = '(' + String(nbOfQuestions) + ')'
+                // mise à jour du nombre max du champ extrait
+                const inputSlideNumber = utils.DOM.getById('qcm-slides-number') as HTMLInputElement
+                inputSlideNumber.max = String(nbOfQuestions - 1)
+                if (Number(inputSlideNumber.value) > nbOfQuestions - 1) inputSlideNumber.value = String(nbOfQuestions - 1)
+              }
+            }
+            option0.onclick = () => {
+              nbOfQuestions0 = 0
+              if ($nbQuestions0 !== null) {
+                $selectQCM0.querySelectorAll('option').forEach((oneOption) => {
+                  if (oneOption.selected) {
+                    nbOfQuestions0 += Number(oneOption.dataset.nbOfQuestions)
+                  }
+                })
+                $nbQuestions0.innerText = '(' + String(nbOfQuestions0) + ')'
+                // mise à jour du nombre max du champ extrait
+                const inputSlideNumber = utils.DOM.getById('qcm-slides-number0') as HTMLInputElement
+                inputSlideNumber.max = String(nbOfQuestions0 - 1)
+                if (Number(inputSlideNumber.value) > nbOfQuestions0 - 1) inputSlideNumber.value = String(nbOfQuestions0 - 1)
+              }
+            }
+            $selectQCM.appendChild(option)
+            $selectQCM0.appendChild(option0)
+          }
+        }
+      }).catch(error => {
+        console.log(error)
+        const $selectGroup = utils.DOM.getById('select-group-choice')
+        const $selectQCM = utils.DOM.getById('select-qcm-choice')
+        if ($selectGroup !== null && $selectQCM !== null) {
+          $selectGroup.innerHTML = ''
+          $selectQCM.innerHTML = ''
+          for (const group of groups) {
+            const option = utils.DOM.createOption({ value: group.name, text: group.name })
+            option.onclick = () => { storage.db.store_data.put({ uid: 'QCMCamlatestSelectedGroup', data: group.name }) }
+            $selectGroup.appendChild(option)
+          }
+          for (const qcm of qcms.list) {
+            const option = utils.DOM.createOption({ value: qcm[0], text: qcm[1] })
+            option.onclick = () => { storage.db.store_data.put({ uid: 'QCMCamlatestSelectedQCM', data: qcm[0] }) }
+            $selectQCM.appendChild(option)
+          }
+        }
+      })
+    }
+
+  async function refreshCamerasList (container?: HTMLSelectElement): Promise<void> {
+    if (container === undefined) {
+      container = utils.DOM.getById('selectCameraChoice') as HTMLSelectElement
+    }
+    await camera.detect().then((data) => {
+      if (container !== null) {
+        container.innerHTML = '<option value="-1">Pas de caméra</option>'
+        if (typeof data !== 'string') {
+          data.forEach(element => {
+            const option = utils.DOM.createOption({ text: element[1], value: String(element[2]) })
+            container.appendChild(option)
+          })
+        } else {
+          alert(data)
+        }
+        container.onchange = () => {
+          camera.setSource(Number(container.value))
+          const $cameraVideo = document.getElementById('videotest') as HTMLVideoElement
+          if ($cameraVideo !== null) {
+            camera.start($cameraVideo)
+          }
+        }
+      }
+    })
+  }
 </script>
 
-<div id="qm-diaporama-settings" class="tab mx-6">
+<div class="tab mx-6">
   <h1 class="title is-2 has-text-centered">Paramètres du diaporama</h1>
   <div class="block">
     <div class="columns">
@@ -14,19 +151,26 @@
       </div>
       <div class="column">
         <input type="radio" class="is-checkradio is-success" value="normal" name="qcm-mode-choice"
-          id="qcm-mode-choice0" checked="checked">
+          id="qcm-mode-choice0"
+          checked={true}
+          on:click={() => { mode = 'normal' }}
+        >
           <label for="qcm-mode-choice0">Normal</label>
           <p class="help">1 groupe pour 1 QCM</p>
       </div>
       <div class="column">
         <input type="radio" class="is-checkradio is-success" value="double" name="qcm-mode-choice"
-          id="qcm-mode-choice1">
+          id="qcm-mode-choice1"
+          on:click={() => { mode = 'double' }}
+        >
           <label for="qcm-mode-choice1">Double QCM</label>
           <p class="help">2 QCM pour 2 (sous-)groupes</p>
       </div>
       <div class="column">
         <input type="radio" class="is-checkradio is-success" value="duel" name="qcm-mode-choice"
-          id="qcm-mode-choice2">
+          id="qcm-mode-choice2"
+          on:click={() => { mode = 'duel' }}
+        >
         <label for="qcm-mode-choice2">Duel de QCM</label>
         <p class="help">2 (sous-)groupes avec le même QCM</p>
       </div>
@@ -37,7 +181,7 @@
       <div class="column has-text-centered">
         <b>Groupe</b><br>Deux possible<br>
         <select name="group-choice" class="select is-primary is-multiple border border-gray-400" id="select-group-choice" size="5"
-          style="width: 50%; overflow: hidden;" multiple="multiple">
+          style="width: 50%; overflow: hidden;" multiple={true}>
         </select><br>
         <button class="button" id="btn-gp-maker">Sous-groupes</button>
       </div>
@@ -45,14 +189,18 @@
         <b>QCM</b><br>
         Multisélection possible<br>
         <select name="qcm-choice" class="select is-info is-multiple border border-gray-400" id="select-qcm-choice" size="5"
-          style="width: 95%;" multiple="multiple">
+          style="width: 95%;" multiple={true}>
         </select>
       </div>
-      <div class="column has-text-centered is-hidden" id="qcm-choice2">
+      <div
+        class="column has-text-centered has-background-light
+          {mode === 'double' ? '' : 'is-hidden'}"
+        id="qcm-choice2"
+      >
         <b>QCM 2</b><br>
         Multisélection possible<br>
         <select name="qcm-choice0" class="select is-info is-multiple" id="select-qcm-choice0" size="5"
-          style="width: 95%;" multiple="multiple">
+          style="width: 95%;" multiple={true}>
         </select>
       </div>
     </div>
@@ -63,7 +211,7 @@
         <b>Commencer</b>
         <div class="field">
           &nbsp;<input type="radio" class="is-checkradio is-info" value="slider" name="qcm-start"
-            id="qcm-start-choice0" checked="checked">
+            id="qcm-start-choice0" checked={true}>
           <label for="qcm-start-choice0">au démarrage</label><br>
           <input type="radio" class="is-checkradio is-info" value="hidden" name="qcm-start" id="qcm-start-choice1">
           <label for="qcm-start-choice1">diapo caché</label><br>
@@ -76,7 +224,7 @@
         <div class="field">
           <p>Questions</p>
           &nbsp;<input type="radio" class="is-checkradio is-info" value="0" name="qcm-slides"
-            id="qcm-slides-choice0" checked="checked">
+            id="qcm-slides-choice0" checked={true}>
           <label for="qcm-slides-choice0">Toutes <span id="qcm-nb-slides">(0)</span></label><br>
           <input type="radio" class="is-checkradio is-info" value="extract" name="qcm-slides"
             id="qcm-slides-choice1">
@@ -86,12 +234,12 @@
         </div>
         <div class="field">
           <p>Ordre des questions</p>
-          &nbsp;<input type="radio" class="is-checkradio is-info" name="qcm-order-questions" id="qcm-order-questions-choice0" checked="checked" value="ordered"><label for="qcm-order-questions-choice0">tel quel</label>
+          &nbsp;<input type="radio" class="is-checkradio is-info" name="qcm-order-questions" id="qcm-order-questions-choice0" checked={true} value="ordered"><label for="qcm-order-questions-choice0">tel quel</label>
           <input type="radio" class="is-checkradio is-info" name="qcm-order-questions" id="qcm-order-questions-choice1" value="random"><label for="qcm-order-questions-choice1" title="si autorisé">aléatoire</label>
         </div>
         <div class="field">
           <p>Ordre des réponses</p>
-          &nbsp;<input type="radio" class="is-checkradio is-info" name="qcm-order-answers" id="qcm-order-answers-choice0" checked="checked" value="ordered"><label for="qcm-order-answers-choice0">tel quel</label>
+          &nbsp;<input type="radio" class="is-checkradio is-info" name="qcm-order-answers" id="qcm-order-answers-choice0" checked={true} value="ordered"><label for="qcm-order-answers-choice0">tel quel</label>
           <input type="radio" class="is-checkradio is-info" name="qcm-order-answers" id="qcm-order-answers-choice1" value="random"><label for="qcm-order-answers-choice1" title="si autorisé">aléatoire (si autorisé)</label>
         </div>
       </div>
@@ -100,7 +248,7 @@
         <div class="field">
           <p>Questions</p>
           &nbsp;<input type="radio" class="is-checkradio is-info" value="0" name="qcm-slides0"
-            id="qcm-slides-choice00" checked="checked">
+            id="qcm-slides-choice00" checked={true}>
           <label for="qcm-slides-choice00">Toutes <span id="qcm-nb-slides0">(0)</span></label><br>
           <input type="radio" class="is-checkradio is-info" value="extract" name="qcm-slides0"
             id="qcm-slides-choice10">
@@ -111,14 +259,14 @@
         <div class="field">
           <p>Ordre des questions</p>
           &nbsp;<input type="radio" class="is-checkradio is-info" name="qcm-order-questions0"
-            id="qcm-order-questions-choice00" checked="checked" value="ordered"><label for="qcm-order-questions-choice00">tel quel</label>
+            id="qcm-order-questions-choice00" checked={true} value="ordered"><label for="qcm-order-questions-choice00">tel quel</label>
           <input type="radio" class="is-checkradio is-info" name="qcm-order-questions0"
             id="qcm-order-questions-choice01" value="random"><label for="qcm-order-questions-choice01" title="si autorisé">aleatoire</label>
         </div>
         <div class="field">
           <p>Ordre des réponses</p>
           &nbsp;<input type="radio" class="is-checkradio is-info" name="qcm-order-answers0"
-            id="qcm-order-answers-choice00" checked="checked" value="ordered"><label for="qcm-order-answers-choice00">tel quel</label>
+            id="qcm-order-answers-choice00" checked={true} value="ordered"><label for="qcm-order-answers-choice00">tel quel</label>
           <input type="radio" class="is-checkradio is-info" name="qcm-order-answers0"
             id="qcm-order-answers-choice01" value="random"><label for="qcm-order-answers-choice01" title="si autorisé">aleatoire</label>
         </div>
@@ -131,7 +279,7 @@
         <b>Caméra</b>
         <div class="field">
           &nbsp;<input type="radio" class="is-checkradio" value="local" name="camera-mode-choice"
-            id="camera-mode-choice0" checked="checked">
+            id="camera-mode-choice0" checked={true}>
           <label for="camera-mode-choice0">Branchée à l'ordinateur</label><br>
           <input type="radio" class="is-checkradio" value="deported" name="camera-mode-choice"
             id="camera-mode-choice1">
@@ -140,7 +288,7 @@
       </div>
       <div class="column">
         <div>
-          Camera : <select id="selectCameraChoice"></select> <button on:click={refreshCamerasList} title="Rafraichir la liste des caméras"><i class="ri-refresh-line"></i></button>
+          Camera : <select id="selectCameraChoice"></select> <button on:click={() => refreshCamerasList()} title="Rafraichir la liste des caméras"><i class="ri-refresh-line"></i></button>
         </div>
         <video autoplay muted playsinline id="videotest" class="is-hidden" style="width:150px;margin: 1em 0 0 3em;"></video>
       </div>
