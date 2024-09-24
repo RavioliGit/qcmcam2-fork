@@ -20,7 +20,7 @@
       <i class="ri-article-line"></i>
       QCMs
     </HeaderItem>
-    <HeaderItem view="home" id="btn-groups">
+    <HeaderItem view="group">
       <i class="ri-group-line"></i>
       Groupes
     </HeaderItem>

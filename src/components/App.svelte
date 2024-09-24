@@ -125,6 +125,8 @@
 <Header />
 {#if $currentView === 'qcm'}
   <QCM />
+{:else if $currentView === 'group'}
+  <GroupComponent />
 {:else if $currentView === 'stats'}
   <Stats />
 {:else if $currentView === 'marker'}
@@ -133,6 +135,5 @@
   <About />
 {:else}
   <Home />
-  <GroupComponent />
   <Show />
 {/if}

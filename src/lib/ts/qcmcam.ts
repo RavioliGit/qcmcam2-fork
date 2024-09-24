@@ -2,11 +2,11 @@ import display from './display.js'
 import utils from './services/utils.js'
 import Group from './models/group.js'
 import language from './services/language.js'
-import slider from './services/slider.js'
 import { groups, qcms } from './services/store'
 import { get } from 'svelte/store'
 import { hideModal, hideQCMCamShow, showModal } from './services/modal'
 import { setQCMQuestionFontSize, setQuestionFontSize } from './services/qcm'
+import { GroupList, GroupStudentsList } from './services/group'
 // import detection from './services/markerdetection.js'
 
 /* TODO :
@@ -23,7 +23,7 @@ window.onresize = () => { setQuestionFontSize(); setQCMQuestionFontSize() }
 /**
  * Comportement des boutons de la page d'accueil
  */
-const tabs = ['start', 'groups', 'diaporama-settings']
+const tabs = ['start', 'diaporama-settings']
 const modals = ['import-groups', 'connect', 'newuser', 'settings', 'gp-maker']
 for (const i of tabs) {
   const elem = document.getElementById('btn-' + i)
@@ -32,10 +32,6 @@ for (const i of tabs) {
       display.showTab('qm-' + i)
       document.querySelectorAll('.navbar-item').forEach(el => { el.classList.remove('is-active') })
       elem.classList.add('is-active')
-      if (i === 'groups') {
-        // check group list
-        display.GroupList(get(groups))
-      }
     }
   }
 }
@@ -58,7 +54,7 @@ for (let i = 1; i < 5; i++) {
   colorsetter.onchange = () => { display.setDefaultColor(i, colorsetter.value) }
 }
 
-utils.DOM.addAction('btn-add-group', 'click', () => { const group = new Group('Nom'); group.init().then(() => { get(groups).push(group); display.GroupStudentsList(group.id, get(groups)) }).catch(err => { console.log(err) }) })
+utils.DOM.addAction('btn-add-group', 'click', () => { const group = new Group('Nom'); group.init().then(() => { get(groups).push(group); GroupStudentsList(group.id, get(groups)) }).catch(err => { console.log(err) }) })
 utils.DOM.addAction('btn-download-groups', 'click', () => { utils.file.download(new Blob([JSON.stringify(get(groups), null, 2)], { type: 'application/json' }), 'groupes.txt') })
 const importGroupFile = document.getElementById('import-groups-file')
 if (importGroupFile !== null) importGroupFile.onchange = (event) => { openGroupsFile(event) }
@@ -162,7 +158,7 @@ function openGroupsFile (event: Event): void {
         const result = Group.import(reader.result, get(groups))
         if (result[1]) {
           groups.set(result[0])
-          display.GroupList(get(groups))
+          GroupList(get(groups))
         } else if (result[0] !== '') {
           display.GroupImportString(result[0], get(groups))
         } else {

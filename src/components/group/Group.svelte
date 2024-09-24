@@ -1,10 +1,16 @@
 <script lang="ts">
+  import { onMount } from 'svelte'
   import ModalGroupMaker from './ModalGroupMaker.svelte'
   import ModalImportGroups from './ModalImportGroups.svelte'
+  import { groups } from '../../lib/ts/services/store'
+  import { GroupList } from '../../lib/ts/services/group'
 
+  onMount(() => {
+    GroupList($groups)
+  })
 </script>
 
-<div id="qm-groups" class="is-hidden tab is-flex">
+<div class="tab is-flex">
   <div>
     <aside class="menu mx-2">
       <p class="menu-label">Vos groupes</p>

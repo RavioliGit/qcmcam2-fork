@@ -188,8 +188,7 @@
     link.setAttribute('download', 'Session-' + uid + '-resultats.csv')
     link.click()
   }
-  function
-  studentStatistics (student, results, questions): HTMLElement {
+  function studentStatistics (student, results, questions): HTMLElement {
     const tr = utils.DOM.create('tr')
     const td = utils.DOM.create('td', { text: student.firstname + ' ' + student.name })
     if (results === undefined) {
