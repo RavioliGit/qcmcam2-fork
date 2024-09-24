@@ -1,12 +1,10 @@
 import display from './display.js'
 import utils from './services/utils.js'
-import Group from './models/group.js'
 import language from './services/language.js'
 import { groups, qcms } from './services/store'
 import { get } from 'svelte/store'
 import { hideModal, hideQCMCamShow, showModal } from './services/modal'
 import { setQCMQuestionFontSize, setQuestionFontSize } from './services/qcm'
-import { GroupList, GroupStudentsList } from './services/group'
 // import detection from './services/markerdetection.js'
 
 /* TODO :
@@ -24,7 +22,7 @@ window.onresize = () => { setQuestionFontSize(); setQCMQuestionFontSize() }
  * Comportement des boutons de la page d'accueil
  */
 const tabs = ['start', 'diaporama-settings']
-const modals = ['import-groups', 'connect', 'newuser', 'settings', 'gp-maker']
+const modals = ['connect', 'newuser', 'settings', 'gp-maker']
 for (const i of tabs) {
   const elem = document.getElementById('btn-' + i)
   if (elem !== null) {
@@ -54,10 +52,6 @@ for (let i = 1; i < 5; i++) {
   colorsetter.onchange = () => { display.setDefaultColor(i, colorsetter.value) }
 }
 
-utils.DOM.addAction('btn-add-group', 'click', () => { const group = new Group('Nom'); group.init().then(() => { get(groups).push(group); GroupStudentsList(group.id, get(groups)) }).catch(err => { console.log(err) }) })
-utils.DOM.addAction('btn-download-groups', 'click', () => { utils.file.download(new Blob([JSON.stringify(get(groups), null, 2)], { type: 'application/json' }), 'groupes.txt') })
-const importGroupFile = document.getElementById('import-groups-file')
-if (importGroupFile !== null) importGroupFile.onchange = (event) => { openGroupsFile(event) }
 const importGroupText = utils.DOM.getById('import-groups-text')
 if (importGroupText !== null) importGroupText.oninput = (event: Event) => { if ((event.target as HTMLInputElement).type === 'textarea' && importGroupText !== null) display.GroupImportString((event.target as HTMLInputElement).value, get(groups)).catch(err => { console.log(err) }) }
 
@@ -147,29 +141,3 @@ utils.DOM.addAction('defaultTime', 'input', () => {
   const input = document.getElementById('defaultTime') as HTMLInputElement
   display.setDefaultSlideTime(input.value)
 })
-
-function openGroupsFile (event: Event): void {
-  // le fichier est un txt avec lignes au format Numero\tNom[\tclasse] ou Nom seul
-  if (event.target !== null) {
-    const input = event.target as unknown as HTMLInputElement
-    const reader = new FileReader()
-    reader.onload = function () {
-      if (typeof reader.result === 'string') {
-        const result = Group.import(reader.result, get(groups))
-        if (result[1]) {
-          groups.set(result[0])
-          GroupList(get(groups))
-        } else if (result[0] !== '') {
-          display.GroupImportString(result[0], get(groups))
-        } else {
-          hideModal(document.getElementById('qm-import-groups') as Element)
-        }
-      }
-      //
-    }
-    if (input.files !== null) {
-      const file = input.files[0]
-      reader.readAsText(file)
-    }
-  }
-}
