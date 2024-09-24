@@ -3,7 +3,7 @@
   import { DEFAULT_VIEW, isAction, isView, type Action, type View } from '../lib/ts/models/navigation'
   import '../lib/js/katex/katex.min.css'
   import { config, currentAction, currentView, groups, qcms } from '../lib/ts/services/store'
-  import Generator from './generator/Generator.svelte'
+  import Generator from './marker/generate/MarkerGenerator.svelte'
   import Header from './header/Header.svelte'
   import Home from './home/Home.svelte'
   import QCM from './qcm/QCM.svelte'
@@ -124,16 +124,15 @@
 </script>
 
 <Header />
-{#if $currentView === 'generator'}
-  <Generator />
-{:else if $currentView === 'qcm'}
+{#if $currentView === 'qcm'}
   <QCM />
 {:else if $currentView === 'stats'}
   <Stats />
+{:else if $currentView === 'marker'}
+  <Marker />
 {:else}
   <Home />
   <GroupComponent />
   <Show />
-  <Marker />
   <FreeUse />
 {/if}

@@ -1,14 +1,14 @@
-import type { View } from '../models/navigation'
+import type { Action, View } from '../models/navigation'
 import { currentAction, currentView } from './store'
 
-export function goToView (mouseEvent: MouseEvent, destinationView: View): void {
+export function goToView (mouseEvent: MouseEvent, destinationView: View, destinationAction?: Action): void {
   if (!isRegularClick(mouseEvent)) {
     return // to allow right clicks and opening in new tabs
   }
   mouseEvent.preventDefault()
+  currentAction.set(destinationAction ?? '')
   currentView.set(destinationView)
-  currentAction.set('')
-  window.history.pushState({}, '', `?view=${destinationView}`)
+  window.history.pushState({}, '', `?view=${destinationView}${destinationAction ? `&action=${destinationAction}` : ''}`)
 }
 
 export function isRegularClick (mouseEvent: MouseEvent): boolean {

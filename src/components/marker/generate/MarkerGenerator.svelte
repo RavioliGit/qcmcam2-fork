@@ -1,6 +1,6 @@
 <script lang="ts">
     import { onMount, tick } from 'svelte'
-    import { runGenerator, displayList } from '../../lib/ts/generator'
+    import { runGenerator, displayList } from '../../../lib/ts/generator'
 
   onMount(async () => {
     await tick()

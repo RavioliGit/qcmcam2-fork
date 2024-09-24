@@ -32,7 +32,7 @@
       <i class="ri-play-line"></i>
       Démarrer
     </HeaderItem>
-    <HeaderItem view="home" id="btn-markers">
+    <HeaderItem view="marker">
       Cartes
     </HeaderItem>
     <HeaderItem view="home" id="btn-settings" title="Réglages">

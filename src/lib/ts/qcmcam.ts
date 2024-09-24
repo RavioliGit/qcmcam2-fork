@@ -23,7 +23,7 @@ window.onresize = () => { setQuestionFontSize(); setQCMQuestionFontSize() }
 /**
  * Comportement des boutons de la page d'accueil
  */
-const tabs = ['start', 'markers', 'openusage', 'groups', 'diaporama-settings']
+const tabs = ['start', 'openusage', 'groups', 'diaporama-settings']
 const modals = ['import-groups', 'connect', 'newuser', 'settings', 'gp-maker']
 for (const i of tabs) {
   const elem = document.getElementById('btn-' + i)

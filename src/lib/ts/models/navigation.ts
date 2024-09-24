@@ -1,5 +1,5 @@
 export const DEFAULT_VIEW = 'home'
-export const viewValidKeys = <const>[DEFAULT_VIEW, 'start', 'generator', 'openusage', 'qcm', 'groups', 'stats', 'diaporama-settings', 'QCMCamShow']
+export const viewValidKeys = <const>[DEFAULT_VIEW, 'qcm', 'groups', 'stats', 'start', 'QCMCamShow', 'marker', 'generator', 'diaporama-settings', 'openusage']
 type ViewValidKeysType = typeof viewValidKeys
 export type View = ViewValidKeysType[number]
 export function isView (obj: unknown): obj is View {
@@ -23,8 +23,20 @@ export function isQcmActions (obj: unknown[]): obj is QcmAction[] {
   return obj.every(isQcmAction)
 }
 
-const actionValidKeys = ['', ...qcmActionValidKeys]
-export type Action = '' | QcmAction
+export const markersActionValidKeys = <const>['download', 'generate']
+type MarkersActionValidKeysType = typeof markersActionValidKeys
+export type MarkersAction = MarkersActionValidKeysType[number]
+export function isMarkerAction (obj: unknown): obj is MarkersAction {
+  if (obj == null || typeof obj !== 'string') return false
+  return markersActionValidKeys.includes(obj as MarkersAction)
+}
+export function isMarkerActions (obj: unknown[]): obj is QcmAction[] {
+  if (obj == null || !Array.isArray(obj)) return false
+  return obj.every(isMarkerAction)
+}
+
+const actionValidKeys = ['', ...qcmActionValidKeys, ...markersActionValidKeys]
+export type Action = '' | QcmAction | MarkersAction
 export function isAction (obj: unknown): obj is Action {
   if (obj == null || typeof obj !== 'string') return false
   return actionValidKeys.includes(obj as Action)
