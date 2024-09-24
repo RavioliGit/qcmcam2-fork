@@ -1,13 +1,9 @@
 import utils from './utils.js'
-import storage from './storage.js'
 import AR from '../../js/aruco.js'
 
 const detector = new AR.Detector()
 let videoReady = false
 let videoSource: HTMLVideoElement
-const canvas = utils.DOM.getById('cameraCopy') as HTMLCanvasElement
-// eslint-disable-next-line @typescript-eslint/no-non-null-assertion
-const context = canvas.getContext('2d')!
 
 const detection = {
   start (source: HTMLVideoElement): boolean {
@@ -46,6 +42,9 @@ const detection = {
     return answers
   },
   drawMarkers (markers: any[]) {
+    const canvas = utils.DOM.getById('cameraCopy') as HTMLCanvasElement
+    // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
+    const context = canvas.getContext('2d')!
     let corners, corner, i, j, x, y, xmax, ymax
     context.strokeStyle = 'red'
     context.textAlign = 'center'
@@ -85,6 +84,9 @@ const detection = {
     }
   },
   detect () {
+    const canvas = utils.DOM.getById('cameraCopy') as HTMLCanvasElement
+    // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
+    const context = canvas.getContext('2d')!
     let ok = false
     // copie la vidéo dans une image.
     if (videoSource.readyState === 4) {
