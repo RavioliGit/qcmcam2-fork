@@ -4,7 +4,8 @@ import type { Action, View } from '../models/navigation'
 import QcmList from '../models/qcmsList'
 import type Qcm from '../models/qcm'
 import type Question from '../models/question'
-import { CONFIG_DEFAULT_COLORS, type Config } from '../models/config'
+import { emptyConfig, type Config } from '../models/config'
+import { deepCopy } from './types'
 
 export const currentView = writable<View>('home')
 export const currentAction = writable<Action>('')
@@ -16,11 +17,4 @@ export const currentQcm2 = writable<Qcm | undefined>(undefined)
 export const currentQuestions = writable<Question[]>([])
 export const currentQuestions2 = writable<Question[]>([])
 export const inlineEditors = writable<any[]>([])
-export const config = writable<Config>({
-  changeOpinion: true,
-  scanAutoStop: true,
-  startMessage: '',
-  language: 'fr',
-  defaultSlideTime: 15,
-  defaultColors: [...CONFIG_DEFAULT_COLORS]
-})
+export const config = writable<Config>(deepCopy(emptyConfig))
