@@ -24,7 +24,7 @@
       <i class="ri-group-line"></i>
       Groupes
     </HeaderItem>
-    <HeaderItem view="home" id="btn-statistics">
+    <HeaderItem view="stats">
       <i class="ri-file-chart-line"></i>
       Stats
     </HeaderItem>

@@ -104,27 +104,27 @@
     </div>
     <section id="section-qcms-0">
       {#if isCardList}
-      {#each questions as question, index}
-        <QcmSelectionCard
-          qcms={$qcms}
-          {index}
-          {question}
-          {listQcms}
-          {updateSelectedQcmId}
-          {displayQcmEditor}
-        />
-      {/each}
+        {#each questions as question, index}
+          <QcmSelectionCard
+            qcms={$qcms}
+            {index}
+            {question}
+            {listQcms}
+            {updateSelectedQcmId}
+            {displayQcmEditor}
+          />
+        {/each}
       {:else}
-      {#each questions as question, index}
-        <QcmSelectionLine
-          qcms={$qcms}
-          {index}
-          {question}
-          {listQcms}
-          {updateSelectedQcmId}
-          {displayQcmEditor}
-        />
-      {/each}
+        {#each questions as question, index}
+          <QcmSelectionLine
+            qcms={$qcms}
+            {index}
+            {question}
+            {listQcms}
+            {updateSelectedQcmId}
+            {displayQcmEditor}
+          />
+        {/each}
       {/if}
     </section>
   </div>

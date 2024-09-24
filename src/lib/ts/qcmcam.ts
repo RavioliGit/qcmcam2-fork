@@ -23,7 +23,7 @@ window.onresize = () => { setQuestionFontSize(); setQCMQuestionFontSize() }
 /**
  * Comportement des boutons de la page d'accueil
  */
-const tabs = ['start', 'markers', 'openusage', 'groups', 'statistics', 'diaporama-settings']
+const tabs = ['start', 'markers', 'openusage', 'groups', 'diaporama-settings']
 const modals = ['import-groups', 'connect', 'newuser', 'settings', 'gp-maker']
 for (const i of tabs) {
   const elem = document.getElementById('btn-' + i)
@@ -38,8 +38,6 @@ for (const i of tabs) {
       } else if (i === 'openusage') {
         slider.checkUsageButtons()
         display.cameraInterface(slider.params())
-      } else if (i === 'statistics') {
-        display.statisticsDisplay(get(groups))
       }
     }
   }

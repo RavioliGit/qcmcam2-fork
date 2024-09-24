@@ -128,10 +128,11 @@
   <Generator />
 {:else if $currentView === 'qcm'}
   <QCM />
+{:else if $currentView === 'stats'}
+  <Stats />
 {:else}
   <Home />
   <GroupComponent />
-  <Stats />
   <Show />
   <Marker />
   <FreeUse />
