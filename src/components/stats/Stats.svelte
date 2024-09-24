@@ -2,20 +2,22 @@
   import { onMount } from 'svelte'
   import utils from '../../lib/ts/services/utils'
   import storage from '../../lib/ts/services/storage'
-    import Qcm from '../../lib/ts/models/qcm'
-    import Session from '../../lib/ts/models/session'
+  import Qcm from '../../lib/ts/models/qcm'
+  import Session from '../../lib/ts/models/session'
+
+  let container: HTMLElement
+  let scoresContainer: HTMLElement
 
   onMount(() => {
     statisticsDisplay()
   })
+
   // eslint-disable-next-line @typescript-eslint/no-misused-promises
   async function statisticsDisplay () {
     // Affiche la liste des sessions enregistrées
-    const $container = utils.DOM.getById('stats-container') as HTMLElement
-    const $scorescontainer = utils.DOM.getById('scores-container') as HTMLElement
-    $container.innerHTML = ''
+    container.innerHTML = ''
     const $ul = utils.DOM.create('div', { class: 'list' })
-    $container.appendChild($ul)
+    container.appendChild($ul)
     if (storage.isAvailable()) {
       storage.db.store_sessions.toArray()
         .then(async (entries: any) => {
@@ -25,7 +27,7 @@
             $li.onclick = async () => {
               sessionStatistics(entry.uid, 'dom').then((node: string) => {
                 if (node === undefined) return
-                $scorescontainer.innerHTML = node
+                scoresContainer.innerHTML = node
               })
             }
             const $btnExport = utils.DOM.createButton({ class: 'btn-export', html: '<i class="ri-download-line"></i>', title: 'Exporter pour tableur' })
@@ -221,8 +223,10 @@
 
 <div class="tab">
   <h1 class="title is-2">Dernières sessions de QCM</h1>
-  <div id="stats-container" class="grid is-col-min-12 is-gap-2">
-    <button class="btn-close" id="btn-close-stats"><i class="ri-close-line"></i></button>
+  <div
+    bind:this={container}
+    class="grid is-col-min-12 is-gap-2"
+  >
   </div>
-  <div id="scores-container"></div>
+  <div bind:this={scoresContainer} ></div>
 </div>
