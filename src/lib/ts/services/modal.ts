@@ -1,3 +1,4 @@
+import { goToView } from './navigation'
 import utils from './utils'
 
 export function showModal (id: string) {
@@ -27,4 +28,5 @@ export function hideQCMCamShow () {
   utils.DOM.addClass('QCMCamShow', 'is-hidden')
   const qcmContainer = utils.DOM.getById('qcm-container')
   if (qcmContainer !== null) qcmContainer.innerHTML = ''
+  goToView(new MouseEvent('click'), 'home')
 }

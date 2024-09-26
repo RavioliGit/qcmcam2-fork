@@ -17,6 +17,7 @@ import { renderLatex } from './services/katex'
 import { saveSettings } from './services/settings'
 import { updateColors } from './services/colors'
 import { CONFIG_DEFAULT_COLORS } from './models/config'
+import camera from './services/camera'
 
 interface voteRecord {
   value: string[]

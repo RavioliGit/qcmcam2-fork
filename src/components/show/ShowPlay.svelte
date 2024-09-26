@@ -2,7 +2,7 @@
 
 </script>
 
-<div id="QCMCamShow">
+<div id="QCMCamShow" class="is-hidden">
   <header class="closeShowButton"><button class="delete closebutton" aria-label="close" id="close-show"></button>
   </header>
   <div id="participant-container0" class="box">
