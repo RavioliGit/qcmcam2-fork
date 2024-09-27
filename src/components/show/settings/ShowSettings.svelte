@@ -3,13 +3,14 @@
   import ModalGroupMaker from './ModalGroupMaker.svelte'
   import { onMount } from 'svelte'
   import { currentGroup, groups, qcms } from '../../../lib/ts/services/store'
-  import type Group from '../../../lib/ts/models/group'
+  import Group from '../../../lib/ts/models/group'
   import type QcmList from '../../../lib/ts/models/qcmsList'
   import storage from '../../../lib/ts/services/storage'
   import utils from '../../../lib/ts/services/utils'
   import camera from '../../../lib/ts/services/camera'
   import { showModal } from '../../../lib/ts/services/modal'
   import display from '../../../lib/ts/display'
+  import type Student from '../../../lib/ts/models/student'
 
   let mode: 'normal' | 'double' | 'duel' = 'normal'
 
@@ -142,6 +143,67 @@
       }
     })
   }
+
+  function createSubgroups (groups: Group[]) {
+    // vérifier qu'il n'y a qu'un groupe sélectionné
+    const groupChoice = utils.DOM.getById('select-group-choice') as HTMLSelectElement
+    const groupIds = []
+    // nombre d'éléments sélectionnés
+    for (const option of Array.from(groupChoice.options)) {
+      if (option.selected && option.value !== '') {
+        groupIds.push(option.value)
+      }
+    }
+    if (groupIds.length === 0) {
+      alert('Veuillez selectionner un groupe')
+    } else if (groupIds.length > 1) {
+      alert('Veuillez ne selectionner qu’un seul groupe')
+    } else {
+      // récupération des élèves du groupe
+      currentGroup.set(Group.getGroupById(Number(groupIds[0]), groups))
+      // afficher les élèves
+      if ($currentGroup !== undefined) {
+        // check si des sous groupes existent déjà dans le groupe
+        if ($currentGroup.subgroups[0].length === 0) {
+          for (const key in $currentGroup.students) {
+            $currentGroup.moveToSubgroup(0, Number(key))
+          }
+        }
+        displaySubgroups($currentGroup)
+      }
+    }
+  }
+
+  function displaySubgroups (group: Group): void {
+    // zones pour la répartition
+    const $containerA = utils.DOM.getById('gpA-container') as HTMLElement
+    const $containerB = utils.DOM.getById('gpB-container') as HTMLElement
+    $containerA.innerHTML = ''
+    $containerB.innerHTML = ''
+    const containers = [$containerA, $containerB]
+    for (const [key, subgroup] of group.subgroups.entries()) {
+      containers[key].innerHTML = '';
+      ((containers[key].parentNode as HTMLElement).querySelector('label') as HTMLLabelElement).innerText = 'Groupe ' + ['A', 'B'][key] + ' (' + String(subgroup.length) + ')'
+      for (const studentId of subgroup) {
+        const student = group.students[studentId]
+        const studentCard = createStudentCard(student)
+        studentCard.onclick = () => {
+          group.moveToSubgroup(1 - key, student.id)
+          displaySubgroups(group)
+        }
+        containers[key].appendChild(studentCard)
+      }
+    }
+  }
+  function createStudentCard (student: Student): HTMLElement {
+    const card = utils.DOM.create('article', { class: 'student pointer', id: 'gp-student' + String(student.markerId) })
+    card.dataset.markerId = String(student.markerId)
+    const cardMarker = utils.DOM.create('div', { class: 'markerid', text: String(student.markerId) })
+    const cardName = utils.DOM.create('div', { class: 'studentname', text: (student.name ?? '') + ' ' + (student.firstname ?? '') })
+    card.appendChild(cardMarker)
+    card.appendChild(cardName)
+    return card
+  }
 </script>
 
 <div id="show-settings" class="tab mx-6">
@@ -187,7 +249,7 @@
         </select><br>
         <button class="button" on:click={() => {
           showModal('qm-gp-maker')
-          display.createSubgroups($groups)
+          createSubgroups($groups)
         }}>Sous-groupes</button>
       </div>
       <div class="column has-text-centered has-background-light">
@@ -306,4 +368,6 @@
   </footer>
 </div>
 <ModalCallRoll />
-<ModalGroupMaker />
+<ModalGroupMaker
+  {displaySubgroups}
+/>

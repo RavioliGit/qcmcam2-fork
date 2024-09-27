@@ -14,7 +14,6 @@ import { get } from 'svelte/store'
 import { setQCMQuestionFontSize, setStyleSheetColor } from './services/qcm'
 import { renderLatex } from './services/katex'
 import camera from './services/camera'
-import { showModal } from './services/modal'
 
 interface voteRecord {
   value: string[]
@@ -36,97 +35,6 @@ let session: Session
 // let qcmChoice: number[] = []
 const display: Display = {
   inlineEditors: [],
-  createSubgroups (groups: Group[]) {
-    // vérifier qu'il n'y a qu'un groupe sélectionné
-    const groupChoice = utils.DOM.getById('select-group-choice') as HTMLSelectElement
-    const groupIds = []
-    // nombre d'éléments sélectionnés
-    for (const option of Array.from(groupChoice.options)) {
-      if (option.selected && option.value !== '') {
-        groupIds.push(option.value)
-      }
-    }
-    if (groupIds.length === 0) {
-      alert('Veuillez selectionner un groupe')
-    } else if (groupIds.length > 1) {
-      alert('Veuillez ne selectionner qu’un seul groupe')
-    } else {
-      // récupération des élèves du groupe
-      currentGroup = Group.getGroupById(Number(groupIds[0]), groups)
-      const group = currentGroup
-      // afficher les élèves
-      if (group !== undefined) {
-        // check si des sous groupes existent déjà dans le groupe
-        if (group.subgroups[0].length === 0) {
-          for (const key in group.students) {
-            group.moveToSubgroup(0, Number(key))
-          }
-        }
-        this.displaySubgroups(group)
-      }
-    }
-  },
-  createStudentCard (student: Student): HTMLElement {
-    const card = utils.DOM.create('article', { class: 'student pointer', id: 'gp-student' + String(student.markerId) })
-    card.dataset.markerId = String(student.markerId)
-    const cardMarker = utils.DOM.create('div', { class: 'markerid', text: String(student.markerId) })
-    const cardName = utils.DOM.create('div', { class: 'studentname', text: (student.name ?? '') + ' ' + (student.firstname ?? '') })
-    card.appendChild(cardMarker)
-    card.appendChild(cardName)
-    return card
-  },
-  displaySubgroups (group: Group): void {
-    // zones pour la répartition
-    const $containerA = utils.DOM.getById('gpA-container') as HTMLElement
-    const $containerB = utils.DOM.getById('gpB-container') as HTMLElement
-    $containerA.innerHTML = ''
-    $containerB.innerHTML = ''
-    const containers = [$containerA, $containerB]
-    for (const [key, subgroup] of group.subgroups.entries()) {
-      containers[key].innerHTML = '';
-      ((containers[key].parentNode as HTMLElement).querySelector('label') as HTMLLabelElement).innerText = 'Groupe ' + ['A', 'B'][key] + ' (' + String(subgroup.length) + ')'
-      for (const studentId of subgroup) {
-        const student = group.students[studentId]
-        const $student = this.createStudentCard(student)
-        $student.onclick = () => {
-          group.moveToSubgroup(1 - key, student.id)
-          this.displaySubgroups(group)
-        }
-        containers[key].appendChild($student)
-      }
-    }
-  },
-  createRandomSubgroups (): void {
-    const group = currentGroup
-    if (group === undefined) { console.warn('createRandomSubgroup', 'currentGroup is undefined'); return }
-    group.randomSubgroups()
-    this.displaySubgroups(group)
-  },
-  createSubgroupsByVote (): void {
-    const group = currentGroup
-    if (group === undefined) { console.warn('createSubgroupsByVote', 'currentGroup is undefined'); return }
-    this.startVoteForSubgroup(group)
-  },
-  startVoteForSubgroup (group: Group): void {
-    if (group === undefined) { console.warn('startVoteForSubgroup', 'group is undefined'); return }
-    const tictoc0 = get(tictoc)[0]
-    if (tictoc0 !== null) {
-      clearInterval(tictoc0)
-      get(tictoc)[0] = null
-    }
-    get(tictoc)[0] = setInterval(() => {
-      const mks: Record<number, string> | undefined = detection.detect()
-      if (utils.object.getLength(mks) > 0 && mks !== undefined) {
-        group.setSubgroupsByVotes(mks)
-        this.displaySubgroups(group)
-      }
-    }, 100)
-  },
-  async confirmSubGroups (): Promise<void> {
-    const group = currentGroup
-    if (group === undefined) { console.warn('confirmSubGroups', 'currentGroup is undefined'); return }
-    await group.save()
-  },
   unActiveQCMList (): void {
     document.querySelectorAll('#qcm-list.menu-list > li > a').forEach(el => { el.classList.remove('is-active') })
   },
@@ -1097,13 +1005,6 @@ function detectionInterval (thisQuestion: Question, second: string, timeZero: nu
 
 interface Display {
   inlineEditors: any[]
-  createSubgroups: (arg0: Group[]) => void
-  createStudentCard: (arg0: Student) => HTMLElement
-  displaySubgroups: (group: Group) => void
-  createRandomSubgroups: () => void
-  createSubgroupsByVote: () => void
-  startVoteForSubgroup: (group: Group) => void
-  confirmSubGroups: () => Promise<void>
   unActiveQCMList: () => void
   slideAddCache: (arg0: string) => void
   slidePopulate: (arg0: Question[], arg1?: string, arg2?: boolean, arg3?: boolean) => void
