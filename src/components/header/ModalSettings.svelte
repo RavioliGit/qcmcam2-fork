@@ -1,6 +1,9 @@
 <script lang="ts">
-  import display from '../../lib/ts/display'
+  import { CONFIG_DEFAULT_COLORS } from '../../lib/ts/models/config'
+  import { updateColors } from '../../lib/ts/services/colors'
   import { hideModal } from '../../lib/ts/services/modal'
+  import { saveSettings } from '../../lib/ts/services/settings'
+  import { config } from '../../lib/ts/services/store'
 
   let modal: HTMLElement
 
@@ -9,12 +12,34 @@
     if (target === null) throw new Error('Unexpected target')
     if (!(target instanceof HTMLInputElement)) throw new Error('Unexpected target')
     const color = target.value
-    display.setDefaultColor(index, color)
+    setDefaultColor(index, color)
   }
 
   function handleDefaultTimeInput () {
     const input = document.getElementById('defaultTime') as HTMLInputElement
-    display.setDefaultSlideTime(input.value)
+    setDefaultSlideTime(input.value)
+  }
+  function setDefaultColor (index: number, colorValue: string) {
+    $config.defaultColors[index - 1] = colorValue
+    updateColors()
+    saveSettings()
+  }
+  function resetDefaultColors () {
+    $config.defaultColors = [...CONFIG_DEFAULT_COLORS]
+    saveSettings()
+    updateColors()
+  }
+  function setDefaultSlideTime (time: string) {
+    $config.defaultSlideTime = Number(time)
+    saveSettings()
+  }
+  function changeOpinion (opinionOption: string) {
+    $config.changeOpinion = opinionOption === 'yes'
+    saveSettings()
+  }
+  function changeAutoStopOption (autoStopOption: string) {
+    $config.scanAutoStop = autoStopOption === 'yes'
+    saveSettings()
   }
 </script>
 
@@ -30,15 +55,15 @@
     <div class="modal-card-body">
       <label class="label">Vous utilisez actuellement <span id="storagesize"></span> % du stockage disponible sur votre ordinateur.</label>
       <label class="label">Changement d'avis</label>
-      <input type="radio" name="changevote" id="changeopinionyes" class="is-checkradio" value="yes" checked on:click={() => { display.changeOpinion('yes') }}>
+      <input type="radio" name="changevote" id="changeopinionyes" class="is-checkradio" value="yes" checked on:click={() => { changeOpinion('yes') }}>
       <label for="changeopinionyes">Un participant <b>peut</b> changer son vote</label><br>
-      <input type="radio" name="changevote" id="changeopinionno" class="is-checkradio" value="no" on:click={() => { display.changeOpinion('no') }}>
+      <input type="radio" name="changevote" id="changeopinionno" class="is-checkradio" value="no" on:click={() => { changeOpinion('no') }}>
       <label for="changeopinionno">Un participant <b>ne peut pas</b> changer son vote</label>
       <br><br>
       <label class="label">Arrêt du scan</label>
-      <input type="radio" name="stopscan" id="stopscanyes" value="yes" class="is-checkradio is-info" checked on:click={() => { display.changeAutoStopOption('yes') }}>
+      <input type="radio" name="stopscan" id="stopscanyes" value="yes" class="is-checkradio is-info" checked on:click={() => { changeAutoStopOption('yes') }}>
       <label for="stopscanyes">Le scan par webcam <b>cesse</b> automatiquement 5 s. après le dernier vote.</label><br>
-      <input type="radio" name="stopscan" id="stopscanno" class="is-checkradio is-info" value="no" on:click={() => { display.changeAutoStopOption('no') }}>
+      <input type="radio" name="stopscan" id="stopscanno" class="is-checkradio is-info" value="no" on:click={() => { changeAutoStopOption('no') }}>
       <label for="stopscanno">Le scan par webcam doit être <b>arrêté manuellement</b>.</label>
       <br><br>
       <div class="field is-horizontal">
@@ -58,7 +83,7 @@
       <label class="label">Couleurs des questions par défaut</label>
       <div class="field is-horizontal" id="defaultColors">
         <label for="defaultColor0" class="field-label">Réinitialiser</label>
-        <button class="button" id="defaultColor0" on:click={display.resetDefaultColors}>Défaut</button>
+        <button class="button" id="defaultColor0" on:click={resetDefaultColors}>Défaut</button>
         <label for="defaultColor1" class="field-label">A</label>
         <input type="color" id="defaultColor1" class="input is-link" value="#a8f9f9" on:change={(event) => handleColorChange(1, event)}>
         <label for="defaultColor2" class="field-label">B</label>

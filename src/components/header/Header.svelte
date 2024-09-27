@@ -2,7 +2,6 @@
   import { showModal } from '../../lib/ts/services/modal'
   import HeaderItem from './HeaderItem.svelte'
   import ModalConnect from './ModalConnect.svelte'
-  import ModalNewUser from './ModalNewUser.svelte'
   import ModalSettings from './ModalSettings.svelte'
 
 </script>
@@ -69,7 +68,6 @@
   </div>-->
 </header>
 <ModalSettings />
-<ModalNewUser />
 <ModalConnect />
 
 <style>

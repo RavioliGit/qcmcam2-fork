@@ -1,6 +1,6 @@
 <script lang="ts">
-  import display from '../../lib/ts/display'
-  import { hideModal } from '../../lib/ts/services/modal'
+  import { hideModal, showModal } from '../../lib/ts/services/modal'
+  import ModalNewUser from './ModalNewUser.svelte'
 
   let modal: HTMLElement
 
@@ -43,8 +43,10 @@
     <footer class="modal-card-foot">
       <div class="has-text-centered container">
         Pas de compte ?
-        <button class="button ml-5 is-vcentered" on:click={() => display.showTab('qm-newuser')}>Créer un compte</button>
+        <button class="button ml-5 is-vcentered" on:click={() => showModal('qm-newuser')}>Créer un compte</button>
       </div>
     </footer>
   </div>
 </div>
+
+<ModalNewUser />

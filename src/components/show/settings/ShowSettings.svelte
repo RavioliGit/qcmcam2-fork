@@ -144,7 +144,7 @@
   }
 </script>
 
-<div class="tab mx-6">
+<div id="show-settings" class="tab mx-6">
   <h1 class="title is-2 has-text-centered">Paramètres du diaporama</h1>
   <div class="block">
     <div class="columns">

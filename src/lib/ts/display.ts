@@ -9,15 +9,12 @@ import detection from './services/markerdetection.js'
 import Votes from './models/votes.js'
 import Session from './models/session.js'
 import Chart from '../js/chartjs/Chart.js'
-import language from './services/language.js'
 import { config, currentQcm, currentQcm2, currentQuestions, currentQuestions2, tictoc } from './services/store'
 import { get } from 'svelte/store'
 import { setQCMQuestionFontSize, setStyleSheetColor } from './services/qcm'
 import { renderLatex } from './services/katex'
-import { saveSettings } from './services/settings'
-import { updateColors } from './services/colors'
-import { CONFIG_DEFAULT_COLORS } from './models/config'
 import camera from './services/camera'
+import { showModal } from './services/modal'
 
 interface voteRecord {
   value: string[]
@@ -39,38 +36,6 @@ let session: Session
 // let qcmChoice: number[] = []
 const display: Display = {
   inlineEditors: [],
-  showTab: function (id: string) {
-    if (id === undefined) return
-    // hide all tabs
-    document.querySelectorAll('.tab').forEach(el => {
-      el.classList.add('is-hidden')
-    })
-    const elem = document.getElementById(id)
-    if (elem !== null) elem.classList.remove('is-hidden')
-  },
-  changeOpinion: function (opinionOption) {
-    get(config).changeOpinion = opinionOption === 'yes'
-    saveSettings()
-  },
-  changeAutoStopOption: function (autoStopOption) {
-    get(config).scanAutoStop = autoStopOption === 'yes'
-    saveSettings()
-  },
-  setDefaultSlideTime: function (time) {
-    get(config).defaultSlideTime = Number(time)
-    saveSettings()
-  },
-  resetDefaultColors () {
-    get(config).defaultColors = [...CONFIG_DEFAULT_COLORS]
-    console.log(CONFIG_DEFAULT_COLORS)
-    saveSettings()
-    updateColors()
-  },
-  setDefaultColor (index, colorValue) {
-    get(config).defaultColors[index - 1] = colorValue
-    updateColors()
-    saveSettings()
-  },
   createSubgroups (groups: Group[]) {
     // vérifier qu'il n'y a qu'un groupe sélectionné
     const groupChoice = utils.DOM.getById('select-group-choice') as HTMLSelectElement
@@ -725,7 +690,8 @@ const display: Display = {
       this.callRoll(group1, group2)
       return
     }
-    display.showTab('QCMCamShow')
+    utils.DOM.addClass('show-settings', 'is-hidden')
+    utils.DOM.removeClass('QCMCamShow', 'is-hidden')
     setStyleSheetColor('destroy')
     let addCache = false
     if (howTostart === 'hidden') addCache = true
@@ -1098,20 +1064,6 @@ const display: Display = {
         slide.classList.toggle('showCorrectAnswers')
       }
     }
-  },
-  showQRCode: function (peerId: string): void {
-    // do nothing now
-  },
-  peerConnected: function () {
-    utils.DOM.addClass('btnportable', 'is-hidden')
-    utils.DOM.removeClass('btnstopportable', 'is-hidden')
-  },
-  connectedMessage: function () {
-    utils.DOM.text('cameras-list', language.dictionary.messages.connexionestablished)
-    utils.DOM.removeClass('qrious', 'montre')
-    utils.DOM.addClass('qrious', 'cache')
-    // on enlève le cache gris des question si présent
-    // diaporama.toggleCacheQuestions(true)
   }
 }
 
@@ -1145,12 +1097,6 @@ function detectionInterval (thisQuestion: Question, second: string, timeZero: nu
 
 interface Display {
   inlineEditors: any[]
-  showTab: (arg0: string) => void
-  changeOpinion: (arg0: string) => void
-  changeAutoStopOption: (arg0: string) => void
-  setDefaultSlideTime: (arg0: string) => void
-  resetDefaultColors: () => void
-  setDefaultColor: (index: number, colorValue: string) => void
   createSubgroups: (arg0: Group[]) => void
   createStudentCard: (arg0: Student) => HTMLElement
   displaySubgroups: (group: Group) => void
@@ -1182,9 +1128,6 @@ interface Display {
   showAnswersOfStudents: (second?: string) => void
   showNamesOfStudents: (arg0?: string) => void
   displayStatsOfAnswers: (arg0?: string) => void
-  showQRCode: (peerId: string) => void
-  peerConnected: () => void
-  connectedMessage: () => void
 }
 
 export { display as default }

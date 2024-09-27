@@ -1,8 +1,23 @@
-import display from '../display.js'
 import language from './language.js'
 import utils from './utils.js'
 
 declare const Peer: any
+
+function showQRCode (peerId: string): void {
+  // do nothing now
+}
+
+function peerConnected () {
+  utils.DOM.addClass('btnportable', 'is-hidden')
+  utils.DOM.removeClass('btnstopportable', 'is-hidden')
+}
+function connectedMessage () {
+  utils.DOM.text('cameras-list', language.dictionary.messages.connexionestablished)
+  utils.DOM.removeClass('qrious', 'montre')
+  utils.DOM.addClass('qrious', 'cache')
+  // on enlève le cache gris des question si présent
+  // diaporama.toggleCacheQuestions(true)
+}
 export const communication = {
   type: 'peerjs', // ou 'php'
   peerId: '',
@@ -16,15 +31,15 @@ export const communication = {
     communication.peer = new Peer()
     communication.peer.on('open', function (id: string) {
       communication.peerId = id
-      display.showQRCode(communication.peerId)
+      showQRCode(communication.peerId)
       communication.peer.on('connection', function (conn: any) {
-        display.peerConnected()
+        peerConnected()
         const peerConnexion = conn
         peerConnexion.on('data', function (data: any) {
           // usage des datas reçus
           // premier envoi : confirmation et envoi des infos de based
           if (data.connexion === 'paired') {
-            display.connectedMessage()
+            connectedMessage()
             // confirmation de la connexion, on envoi les premiers datas
             const datas = communication.initialDatas()
             peerConnexion.send(datas)
