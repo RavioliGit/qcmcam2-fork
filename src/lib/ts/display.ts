@@ -10,7 +10,7 @@ import Votes from './models/votes.js'
 import Session from './models/session.js'
 import Chart from '../js/chartjs/Chart.js'
 import language from './services/language.js'
-import { config, currentQcm, currentQcm2, currentQuestions, currentQuestions2 } from './services/store'
+import { config, currentQcm, currentQcm2, currentQuestions, currentQuestions2, tictoc } from './services/store'
 import { get } from 'svelte/store'
 import { setQCMQuestionFontSize, setStyleSheetColor } from './services/qcm'
 import { renderLatex } from './services/katex'
@@ -37,7 +37,6 @@ let session: Session
 
 // let goodAnswers: string[] = []
 // let qcmChoice: number[] = []
-const tictoc: Array<number | null> = [null, null]
 const display: Display = {
   inlineEditors: [],
   showTab: function (id: string) {
@@ -145,11 +144,12 @@ const display: Display = {
   },
   startVoteForSubgroup (group: Group): void {
     if (group === undefined) { console.warn('startVoteForSubgroup', 'group is undefined'); return }
-    if (tictoc[0] !== null) {
-      clearInterval(tictoc[0])
-      tictoc[0] = null
+    const tictoc0 = get(tictoc)[0]
+    if (tictoc0 !== null) {
+      clearInterval(tictoc0)
+      get(tictoc)[0] = null
     }
-    tictoc[0] = setInterval(() => {
+    get(tictoc)[0] = setInterval(() => {
       const mks: Record<number, string> | undefined = detection.detect()
       if (utils.object.getLength(mks) > 0 && mks !== undefined) {
         group.setSubgroupsByVotes(mks)
@@ -379,39 +379,14 @@ const display: Display = {
     }
     utils.DOM.removeClass('cameraCopy', 'inactiv')
     const tictocId = second === '0' ? 0 : 1
-    if (tictoc[tictocId] !== null) {
-      clearInterval(tictoc[tictocId])
-      tictoc[tictocId] = null
+    const tictocTictocId = get(tictoc)[tictocId]
+    if (tictocTictocId !== null) {
+      clearInterval(tictocTictocId)
+      get(tictoc)[tictocId] = null
     }
     setTimeout(() => {
       timeZero = Date.now()
-      tictoc[tictocId] = setInterval(() => {
-        if (thisQuestion.timedMode) {
-          const $divChrono = document.querySelector('#qcm-container' + second + ' .chrono') as HTMLDivElement
-          if (Date.now() - timeZero > thisQuestion.duration * 1000) {
-            if ($divChrono !== null) {
-              $divChrono.style.width = '0'
-            }
-            this.stopDetection(second)
-            return
-          } else {
-            if ($divChrono !== null) {
-              const timeLeft = Math.floor((thisQuestion.duration * 1000 - (Date.now() - timeZero)) * 100 / (thisQuestion.duration * 1000))
-              $divChrono.style.width = String(timeLeft) + '%'
-            }
-          }
-        }
-        const mks: Record<number, string> | undefined = detection.detect()
-        if (utils.object.getLength(mks) > 0 && mks !== undefined) {
-          if (session.mode === 'normal' || session.mode === 'double') {
-            thisvotes.analyseAnswers(mks, get(config).changeOpinion)
-          } else if (session.mode === 'duel') {
-            votes.analyseAnswers(mks, get(config).changeOpinion)
-            votes2.analyseAnswers(mks, get(config).changeOpinion)
-          }
-          this.slideMarkerSetAnswerState()
-        }
-      }, 97)
+      get(tictoc)[tictocId] = setInterval(() => detectionInterval(thisQuestion, second, timeZero, thisvotes), 97)
     }, 500)
   },
   startCountDown (second = ''): void {
@@ -437,21 +412,23 @@ const display: Display = {
       document.getElementById('qcm-container' + second)?.prepend($divChronoContainer)
     }
     const tictocId = second === '0' ? 0 : 1
-    if (tictoc[tictocId] !== null) {
-      clearInterval(tictoc[tictocId])
-      tictoc[tictocId] = null
+    const tictocTictocId = get(tictoc)[tictocId]
+    if (tictocTictocId !== null) {
+      clearInterval(tictocTictocId)
+      get(tictoc)[tictocId] = null
     }
     setTimeout(() => {
       timeZero = Date.now()
-      tictoc[tictocId] = setInterval(() => {
+      get(tictoc)[tictocId] = setInterval(() => {
         const $divChrono = document.querySelector('#qcm-container' + second + ' .chrono') as HTMLDivElement
         if (Date.now() - timeZero > thisQuestion.duration * 1000) {
           if ($divChrono !== null) {
             $divChrono.style.width = '0'
           }
-          if (tictoc[tictocId] !== null) {
-            clearInterval(tictoc[tictocId])
-            tictoc[tictocId] = null
+          const tictocTictocId = get(tictoc)[tictocId]
+          if (tictocTictocId !== null) {
+            clearInterval(tictocTictocId)
+            get(tictoc)[tictocId] = null
           }
           this.nextQuestion(second)
         } else {
@@ -464,11 +441,12 @@ const display: Display = {
     }, 1000)
   },
   startCallRoll (group1: Group, group2?: Group) {
-    if (tictoc[0] !== null) {
-      clearInterval(tictoc[0])
-      tictoc[0] = null
+    const tictoc0 = get(tictoc)[0]
+    if (tictoc0 !== null) {
+      clearInterval(tictoc0)
+      get(tictoc)[0] = null
     }
-    tictoc[0] = setInterval(() => {
+    get(tictoc)[0] = setInterval(() => {
       const mks: Record<number, string> | undefined = detection.detect()
       if (utils.object.getLength(mks) > 0 && mks !== undefined) {
         group1.getPresents(mks)
@@ -478,9 +456,10 @@ const display: Display = {
     }, 97)
   },
   stopCallRoll () {
-    if (tictoc[0] !== null) {
-      clearInterval(tictoc[0])
-      tictoc[0] = null
+    const tictoc0 = get(tictoc)[0]
+    if (tictoc0 !== null) {
+      clearInterval(tictoc0)
+      get(tictoc)[0] = null
     }
   },
   stopDetection (second = ''): boolean {
@@ -510,8 +489,9 @@ const display: Display = {
     detection.stop()
     utils.DOM.addClass('cameraCopy', 'inactiv')
     const tictocId = second === '0' ? 0 : 1
-    if (tictoc[tictocId] !== null) clearInterval(tictoc[tictocId])
-    tictoc[tictocId] = null
+    const tictocTictocId = get(tictoc)[tictocId]
+    if (tictocTictocId !== null) clearInterval(tictocTictocId)
+    get(tictoc)[tictocId] = null
     // on enregistre les données de session plutôt que les données de vote
     if (session.mode === 'normal') {
       session.results[0] = getResults(session.constructedGroups[0], votes.markersAnswers)
@@ -1132,6 +1112,34 @@ const display: Display = {
     utils.DOM.addClass('qrious', 'cache')
     // on enlève le cache gris des question si présent
     // diaporama.toggleCacheQuestions(true)
+  }
+}
+
+function detectionInterval (thisQuestion: Question, second: string, timeZero: number, thisvotes: Votes) {
+  if (thisQuestion.timedMode) {
+    const $divChrono = document.querySelector('#qcm-container' + second + ' .chrono') as HTMLDivElement
+    if (Date.now() - timeZero > thisQuestion.duration * 1000) {
+      if ($divChrono !== null) {
+        $divChrono.style.width = '0'
+      }
+      display.stopDetection(second)
+      return
+    } else {
+      if ($divChrono !== null) {
+        const timeLeft = Math.floor((thisQuestion.duration * 1000 - (Date.now() - timeZero)) * 100 / (thisQuestion.duration * 1000))
+        $divChrono.style.width = String(timeLeft) + '%'
+      }
+    }
+  }
+  const mks: Record<number, string> | undefined = detection.detect()
+  if (utils.object.getLength(mks) > 0 && mks !== undefined) {
+    if (session.mode === 'normal' || session.mode === 'double') {
+      thisvotes.analyseAnswers(mks, get(config).changeOpinion)
+    } else if (session.mode === 'duel') {
+      votes.analyseAnswers(mks, get(config).changeOpinion)
+      votes2.analyseAnswers(mks, get(config).changeOpinion)
+    }
+    display.slideMarkerSetAnswerState()
   }
 }
 
