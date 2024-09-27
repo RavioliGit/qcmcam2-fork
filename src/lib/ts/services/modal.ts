@@ -26,7 +26,7 @@ export function hideModal (domEl: Element | null) {
 
 export function hideQCMCamShow () {
   utils.DOM.addClass('QCMCamShow', 'is-hidden')
+  utils.DOM.removeClass('show-settings', 'is-hidden')
   const qcmContainer = utils.DOM.getById('qcm-container')
   if (qcmContainer !== null) qcmContainer.innerHTML = ''
-  goToView(new MouseEvent('click'), 'home')
 }
