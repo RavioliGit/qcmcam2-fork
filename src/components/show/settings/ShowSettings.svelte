@@ -8,6 +8,8 @@
   import storage from '../../../lib/ts/services/storage'
   import utils from '../../../lib/ts/services/utils'
   import camera from '../../../lib/ts/services/camera'
+  import { showModal } from '../../../lib/ts/services/modal'
+  import display from '../../../lib/ts/display'
 
   let mode: 'normal' | 'double' | 'duel' = 'normal'
 
@@ -183,7 +185,10 @@
         <select name="group-choice" class="select is-primary is-multiple border border-gray-400" id="select-group-choice" size="5"
           style="width: 50%; overflow: hidden;" multiple={true}>
         </select><br>
-        <button class="button" id="btn-gp-maker">Sous-groupes</button>
+        <button class="button" on:click={() => {
+          showModal('qm-gp-maker')
+          display.createSubgroups($groups)
+        }}>Sous-groupes</button>
       </div>
       <div class="column has-text-centered has-background-light">
         <b>QCM</b><br>
@@ -295,7 +300,7 @@
     </div>
   </div>
   <footer class="modal-card-foot is-justify-content-center">
-    <button class="button is-light is-large" id="btn-start-qcm">
+    <button class="button is-light is-large" on:click={() => { display.startQCM($groups).catch(err => { console.log(err) }) }}>
       <img src="images/play-circle-line.svg" alt="Play button">
     </button>
   </footer>

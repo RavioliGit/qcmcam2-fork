@@ -1,13 +1,19 @@
 <script lang="ts">
+  import display from '../../lib/ts/display'
+  import { hideModal } from '../../lib/ts/services/modal'
+
+  let modal: HTMLElement
 
 </script>
 
-<div class="modal" id="qm-connect">
-  <div class="modal-background"></div>
+<!-- svelte-ignore a11y-no-static-element-interactions -->
+<!-- svelte-ignore a11y-click-events-have-key-events -->
+<div class="modal" id="qm-connect" bind:this={modal}>
+  <div class="modal-background" on:click|self={() => hideModal(modal)}></div>
   <div class="modal-card">
     <header class="modal-card-head">
       <p class="modal-card-title">Connexion à QCMCam</p>
-      <button class="delete closebutton" aria-label="close" data-modal="qm-connect"></button>
+      <button class="delete closebutton" aria-label="close" data-modal="qm-connect" on:click={() => hideModal(modal)}></button>
     </header>
     <div class="modal-card-body">
       <label class="is-small">Identifiant</label>
@@ -37,7 +43,7 @@
     <footer class="modal-card-foot">
       <div class="has-text-centered container">
         Pas de compte ?
-        <button class="button ml-5 is-vcentered" id="newuserToCreate">Créer un compte</button>
+        <button class="button ml-5 is-vcentered" on:click={() => display.showTab('qm-newuser')}>Créer un compte</button>
       </div>
     </footer>
   </div>

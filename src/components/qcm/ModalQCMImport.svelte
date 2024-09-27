@@ -3,9 +3,11 @@
   import { qcms } from '../../lib/ts/services/store'
   import utils from '../../lib/ts/services/utils'
   import QcmsList from '../../lib/ts/models/qcmsList.js'
+  import { hideModal } from '../../lib/ts/services/modal'
 
   export let listQcms: () => void
   export let selectedQcmId: number
+  let modal: HTMLElement
 
   function openQCMFile (qcms: QcmsList, event: Event): void {
     if (event.target !== null) {
@@ -117,12 +119,14 @@ function importQCMFromText (qcms: QcmsList, event: Event): void {
 }
 </script>
 
-<div class="modal" id="qm-import-qcm">
-  <div class="modal-background"></div>
+<!-- svelte-ignore a11y-no-static-element-interactions -->
+<!-- svelte-ignore a11y-click-events-have-key-events -->
+<div class="modal" id="qm-import-qcm" bind:this={modal}>
+  <div class="modal-background" on:click|self={() => hideModal(modal)}></div>
   <div class="modal-card">
     <header class="modal-card-head">
       <p class="modal-card-title">Import de QCM</p>
-      <button class="delete closebutton" aria-label="close" data-modal="qm-import-qcm"></button>
+      <button class="delete closebutton" aria-label="close" data-modal="qm-import-qcm" on:click={() => hideModal(modal)}></button>
     </header>
     <section class="modal-card-body">
       <label class="label">Fichier à importer depuis l'ordinateur</label>

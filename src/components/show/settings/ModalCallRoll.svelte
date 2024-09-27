@@ -1,13 +1,21 @@
 <script lang="ts">
+  import display from '../../../lib/ts/display'
+  import { hideModal } from '../../../lib/ts/services/modal'
+  import { groups } from '../../../lib/ts/services/store'
+  import utils from '../../../lib/ts/services/utils'
+
+  let modal: HTMLElement
 
 </script>
 
-<div class="modal" id="qm-callroll">
-  <div class="modal-background"></div>
+<!-- svelte-ignore a11y-no-static-element-interactions -->
+<!-- svelte-ignore a11y-click-events-have-key-events -->
+<div class="modal" id="qm-callroll" bind:this={modal}>
+  <div class="modal-background" on:click|self={() => hideModal(modal)}></div>
   <div class="modal-card">
     <header class="modal-card-head">
       <p class="modal-card-title">Appel</p>
-      <button class="delete closebutton" aria-label="close" data-modal="qm-callroll"></button>
+      <button class="delete closebutton" aria-label="close" data-modal="qm-callroll" on:click={() => hideModal(modal)}></button>
     </header>
     <section class="modal-card-body">
       <label class="is-small">Présents</label>
@@ -16,7 +24,7 @@
       <div id="absents-container"></div>
     </section>
     <footer class="modal-card-foot is-justify-content-center">
-      <button class="button is-light is-large" id="btn-start-qcm-after-callroll">
+      <button class="button is-light is-large" on:click={() => { utils.DOM.removeClass('qm-callroll', 'is-active'); display.startQCM($groups, true).catch(err => { console.log(err) }) }}>
         <img src="images/play-circle-line.svg" alt="Play button">
       </button>
     </footer>

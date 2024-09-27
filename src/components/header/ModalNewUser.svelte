@@ -1,13 +1,17 @@
 <script lang="ts">
-  
+  import { hideModal } from '../../lib/ts/services/modal'
+
+  let modal: HTMLElement
 </script>
 
-<div class="modal" id="qm-newuser">
-  <div class="modal-background"></div>
+<!-- svelte-ignore a11y-no-static-element-interactions -->
+<!-- svelte-ignore a11y-click-events-have-key-events -->
+<div class="modal" id="qm-newuser" bind:this={modal}>
+  <div class="modal-background" on:click|self={() => hideModal(modal)}></div>
   <div class="modal-card">
     <header class="modal-card-head">
       <p class="modal-card-title">Inscription à QCMCam</p>
-      <button class="delete closebutton" aria-label="close" data-modal="qm-newuser"></button>
+      <button class="delete closebutton" aria-label="close" data-modal="qm-newuser" on:click={() => hideModal(modal)}></button>
     </header>
     <div class="modal-card-body">
       <label class="is-small">Adresse mail</label>

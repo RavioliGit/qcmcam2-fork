@@ -61,14 +61,6 @@ const display: Display = {
     get(config).defaultSlideTime = Number(time)
     saveSettings()
   },
-  showQuestionTab: function (id: string) {
-    let other = 'form'
-    if (id === 'form') other = 'markdown'
-    utils.DOM.addClass('modal-tab-' + other, 'is-hidden')
-    utils.DOM.removeClass('btn-tab-' + other, 'is-active')
-    utils.DOM.addClass('btn-tab-' + id, 'is-active')
-    utils.DOM.removeClass('modal-tab-' + id, 'is-hidden')
-  },
   resetDefaultColors () {
     get(config).defaultColors = [...CONFIG_DEFAULT_COLORS]
     console.log(CONFIG_DEFAULT_COLORS)
@@ -1151,7 +1143,6 @@ interface Display {
   setDefaultSlideTime: (arg0: string) => void
   resetDefaultColors: () => void
   setDefaultColor: (index: number, colorValue: string) => void
-  showQuestionTab: (arg0: string) => void
   createSubgroups: (arg0: Group[]) => void
   createStudentCard: (arg0: Student) => HTMLElement
   displaySubgroups: (group: Group) => void

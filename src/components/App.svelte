@@ -18,21 +18,20 @@
   import { saveSettings } from '../lib/ts/services/settings'
   import { updateColors } from '../lib/ts/services/colors'
   import type { Config } from '../lib/ts/models/config'
+  import { setQCMQuestionFontSize, setQuestionFontSize } from '../lib/ts/services/qcm'
 
   onMount(() => {
+    language.getNavigatorLanguage()
     updateDataFromStorage()
     updateParams()
     addEventListener('popstate', updateParams)
-    currentView.subscribe((newView: View) => {
-      if (newView !== 'generator' && newView !== 'qcm') {
-        import('../lib/ts/qcmcam')
-      }
-    })
   })
 
   onDestroy(() => {
     removeEventListener('popstate', updateParams)
   })
+
+  window.onresize = () => { setQuestionFontSize(); setQCMQuestionFontSize() }
 
   function updateDataFromStorage () {
     if (storage.isAvailable()) {

@@ -199,6 +199,12 @@
     }
   }
 
+  function handleImportGroupTextInput (event: Event) {
+    if ((event.target as HTMLInputElement).type === 'textarea') {
+      GroupImportString((event.target as HTMLInputElement).value, $groups).catch(err => { console.log(err) })
+    }
+  }
+
 </script>
 
 <!-- svelte-ignore a11y-no-static-element-interactions -->
@@ -247,7 +253,7 @@
       </div>
       <!-- svelte-ignore a11y-label-has-associated-control -->
       <label class="label">Données copiées/collées</label>
-      <textarea id="import-groups-text" class="input" placeholder="Coller ici les données" cols="50" rows="1"></textarea>
+      <textarea class="input" placeholder="Coller ici les données" cols="50" rows="1" on:input={handleImportGroupTextInput}></textarea>
     </section>
     <section id="import-2nd" class="modal-card-body is-hidden">
       2de Étape de l'import

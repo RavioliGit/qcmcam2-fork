@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { showModal } from '../../lib/ts/services/modal'
   import HeaderItem from './HeaderItem.svelte'
   import ModalConnect from './ModalConnect.svelte'
   import ModalNewUser from './ModalNewUser.svelte'
@@ -35,7 +36,7 @@
     <HeaderItem view="marker">
       Cartes
     </HeaderItem>
-    <HeaderItem view="home" id="btn-settings" title="Réglages">
+    <HeaderItem view="home" title="Réglages" callback={() => showModal('qm-settings')}>
       <i class="ri-settings-3-line"></i>
     </HeaderItem>
     <HeaderItem view="about">
@@ -79,7 +80,7 @@
         padding:0;
         margin:0;
     }
-    html,body {
+    :global(html,body) {
         padding:0;
         margin:0
     }
