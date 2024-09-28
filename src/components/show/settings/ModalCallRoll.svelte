@@ -1,8 +1,10 @@
 <script lang="ts">
-  import display from '../../../lib/ts/display'
+    import type Group from '../../../lib/ts/models/group';
   import { hideModal } from '../../../lib/ts/services/modal'
   import { groups } from '../../../lib/ts/services/store'
   import utils from '../../../lib/ts/services/utils'
+
+  export let startQCM: (groups: Group[]) => Promise<void>
 
   let modal: HTMLElement
 
@@ -24,7 +26,7 @@
       <div id="absents-container"></div>
     </section>
     <footer class="modal-card-foot is-justify-content-center">
-      <button class="button is-light is-large" on:click={() => { utils.DOM.removeClass('qm-callroll', 'is-active'); display.startQCM($groups, true).catch(err => { console.log(err) }) }}>
+      <button class="button is-light is-large" on:click={() => { utils.DOM.removeClass('qm-callroll', 'is-active'); startQCM($groups, true).catch(err => { console.log(err) }) }}>
         <img src="images/play-circle-line.svg" alt="Play button">
       </button>
     </footer>

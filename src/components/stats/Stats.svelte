@@ -56,11 +56,85 @@
       const $container2 = utils.DOM.getById('scores-container') as HTMLElement
       await this.sessionStatistics($container2, session)
       for (const [index, question] of get(currentQuestions).entries()) {
-        this.questionStatistics(index, $container, question)
+        questionStatistics(index, $container, question)
       }
       renderLatex('stats-container')
     } */
   }
+  /*
+  function questionStatistics (index, container, question?): void {
+    // Affiche les stats pour la question en cours
+    // récupère les réponses fournies pour la question
+    const stats = votes.getAnswersOfQuestion(index)
+    if (session.mode !== 'normal') {
+      // todo : make different color for stats of each vote
+      const stats2 = votes2.getAnswersOfQuestion(index)
+      for (const key in stats) {
+        if (stats2[key] !== undefined) {
+          if (stats[key] === undefined) stats[key] = 0
+          stats[key] = stats[key] + stats2[key]
+        }
+      }
+    }
+    if (utils.object.getLength(stats) > 0) {
+      if (container !== null) {
+        const article = utils.DOM.create('article', { class: 'cell has-text-centered' })
+        if (question !== undefined) {
+          const divEnonce = utils.DOM.create('div')
+          divEnonce.innerHTML = question.content
+          article.appendChild(divEnonce)
+        }
+        const canvasContainer = utils.DOM.create('div', { class: 'square' })
+        const canvasStats = utils.DOM.createCanvas()
+        canvasContainer.appendChild(canvasStats)
+        article.appendChild(canvasContainer)
+        container.appendChild(article)
+        const colors = ['#3e95cd', '#3e95cd', '#3e95cd', '#3e95cd']
+        const colorsGoodAnswers = ['#3e95cd', '#3e95cd', '#3e95cd', '#3e95cd']
+        let count = 0
+        if (question === undefined) question = $currentQuestions[currentQuestionIndex - 1]
+        question?.answers.forEach(answer => {
+          if (answer.isCorrect) {
+            colorsGoodAnswers[count] = '#adff2f'
+          }
+          count++
+        })
+        const data = {
+          type: 'bar',
+          data: {
+            labels: ['A', 'B', 'C', 'D'],
+            datasets: [{
+              label: 'Réponses question ' + String(index + 1),
+              backgroundColor: colors,
+              data: [
+                stats.A !== undefined ? stats.A : 0,
+                stats.B !== undefined ? stats.B : 0,
+                stats.C !== undefined ? stats.C : 0,
+                stats.D !== undefined ? stats.D : 0
+              ]
+            }]
+          },
+          options: {
+            responsive: true,
+            indexAxis: 'y'
+          }
+        }
+        // eslint-disable-next-line no-undef
+        const chart = new Chart(canvasStats, data)
+        if (chart === null) console.warn('Impossible de créer le graphique.', index + 1, question)
+        const buttonShowGood = utils.DOM.createButton({ text: 'Révéler', class: 'button' })
+        article.appendChild(buttonShowGood)
+        buttonShowGood.onclick = () => {
+          if (chart !== null) {
+            chart.data.datasets[0].backgroundColor = colorsGoodAnswers
+            chart.update()
+          }
+        }
+      }
+    } else {
+      console.warn('questionStatistics', 'Pas de stats à afficher')
+    }
+  } */
   async function sessionStatistics (sessionId, type): Promise<string> {
     if (sessionId === undefined) {
       console.warn('sessionStatistics', 'sessionId is undefined')

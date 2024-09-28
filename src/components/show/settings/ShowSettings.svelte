@@ -9,8 +9,9 @@
   import utils from '../../../lib/ts/services/utils'
   import camera from '../../../lib/ts/services/camera'
   import { showModal } from '../../../lib/ts/services/modal'
-  import display from '../../../lib/ts/display'
   import type Student from '../../../lib/ts/models/student'
+
+  export let startQCM: (groups: Group[]) => Promise<void>
 
   let mode: 'normal' | 'double' | 'duel' = 'normal'
 
@@ -362,12 +363,14 @@
     </div>
   </div>
   <footer class="modal-card-foot is-justify-content-center">
-    <button class="button is-light is-large" on:click={() => { display.startQCM($groups).catch(err => { console.log(err) }) }}>
+    <button class="button is-light is-large" on:click={() => { startQCM($groups).catch(err => { console.log(err) }) }}>
       <img src="images/play-circle-line.svg" alt="Play button">
     </button>
   </footer>
 </div>
-<ModalCallRoll />
+<ModalCallRoll
+  {startQCM}
+/>
 <ModalGroupMaker
   {displaySubgroups}
 />

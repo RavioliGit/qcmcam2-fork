@@ -1,6 +1,14 @@
 <script lang="ts">
-  import display from '../../lib/ts/display'
   import { hideQCMCamShow } from '../../lib/ts/services/modal'
+
+  export let showNamesOfStudents: (id?: string) => void
+  export let showGoodAnswersOfStudents: (id?: string) => void
+  export let showAnswersOfStudents: (id?: string) => void
+  export let displayStatsOfAnswers: (id?: string) => void
+  export let slideAddCache: (id?: string) => void
+  export let nextQuestion: (id?: string) => void
+  export let showGoodAnswer: (id?: string) => void
+  export let stopDetection: (id?: string) => boolean
 
   export function handleCommands (id: '' | '1' | '2'): void {
     const commands = document.getElementById('qcm-commands' + id)
@@ -24,14 +32,14 @@
     let zero = ''
     if (command.indexOf('0') > 0) zero = '0'
     if (command.indexOf('hide') > 0) {
-      display.slideAddCache(zero)
+      slideAddCache(zero)
     } else if (command.indexOf('next') > 0) {
-      display.nextQuestion(zero)
+      nextQuestion(zero)
     } else if (command.indexOf('goodAnswer') > 0) {
-      display.showGoodAnswer(zero)
+      showGoodAnswer(zero)
     } else if (command.indexOf('stop') > 0) {
       document.querySelectorAll('btn-')
-      if (display.stopDetection(zero)) {
+      if (stopDetection(zero)) {
         if (zero === '') {
           document.querySelectorAll('#qcm-commands .ri-stop-large-line, #qcm-commands1 .ri-stop-large-line').forEach(el => { el.classList.remove('ri-stop-large-line'); el.classList.add('ri-play-large-line') })
         } else {
@@ -45,7 +53,7 @@
         }
       }
     } else if (command.indexOf('stats') > 0) {
-      display.displayStatsOfAnswers(zero)
+      displayStatsOfAnswers(zero)
     }
   }
 
@@ -55,9 +63,9 @@
   <header class="closeShowButton"><button class="delete closebutton" aria-label="close" on:click={hideQCMCamShow}></button>
   </header>
   <div id="participant-container0" class="box">
-    <button class="button" title="Montrer/cacher les noms" on:click={() => { display.showNamesOfStudents('0') }}><i class="ri-list-ordered-2"></i></button>
+    <button class="button" title="Montrer/cacher les noms" on:click={() => { showNamesOfStudents('0') }}><i class="ri-list-ordered-2"></i></button>
     <button class="button" id="btn-showGoodAnswers0" title="Montrer qui a juste"><i class="ri-check-line"></i></button>
-    <button class="button" title="Montrer les réponses" on:click={() => { display.showAnswersOfStudents('0') }}><i class="ri-mail-open-line"></i></button>
+    <button class="button" title="Montrer les réponses" on:click={() => { showAnswersOfStudents('0') }}><i class="ri-mail-open-line"></i></button>
     <button class="button" id="btn-selectOneUser0" title="Sélectionner un participant qui a répondu"><i class="ri-user-search-line"></i></button>
     <button class="button" id="btn-selectUserHasGood0" title="Sélectionner un participant qui a juste"><i class="ri-user-follow-line"></i></button>
     <button class="button" id="btn-selectUserHasBad0" title="Sélectionner un participant qui a faux"><i class="ri-user-unfollow-line"></i></button>
@@ -87,9 +95,9 @@
   <div id="qcm-container" class="box qcm-container">
   </div>
   <div id="participant-container" class="box">
-    <button class="button" title="Montrer/cacher les noms" on:click={() => { display.showNamesOfStudents() }}><i class="ri-list-ordered-2"></i></button>
-    <button class="button" title="Montrer qui a juste" on:click={() => { display.showGoodAnswersOfStudents() }}><i class="ri-check-line"></i></button>
-    <button class="button" title="Montrer les réponses données" on:click={() => { display.showAnswersOfStudents() }}><i class="ri-mail-open-line"></i></button>
+    <button class="button" title="Montrer/cacher les noms" on:click={() => { showNamesOfStudents() }}><i class="ri-list-ordered-2"></i></button>
+    <button class="button" title="Montrer qui a juste" on:click={() => { showGoodAnswersOfStudents() }}><i class="ri-check-line"></i></button>
+    <button class="button" title="Montrer les réponses données" on:click={() => { showAnswersOfStudents() }}><i class="ri-mail-open-line"></i></button>
     <button class="button" id="btn-selectOneUser" title="Sélectionner un participant qui a répondu"><i class="ri-user-search-line"></i></button>
     <button class="button" id="btn-selectUserHasGood" title="Sélectionner un participant qui a juste"><i class="ri-user-follow-line"></i></button>
     <button class="button" id="btn-selectUserHasBad" title="Sélectionner un participant qui a faux"><i class="ri-user-unfollow-line"></i></button>
