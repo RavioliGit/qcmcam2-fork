@@ -298,8 +298,9 @@
   <h1 class="title is-2">Dernières sessions de QCM</h1>
   <div
     bind:this={container}
+    id="stats-container"
     class="grid is-col-min-12 is-gap-2"
   >
   </div>
-  <div bind:this={scoresContainer} ></div>
+  <div bind:this={scoresContainer} id="scores-container"></div>
 </div>
