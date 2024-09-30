@@ -11,7 +11,7 @@
   import About from './about/About.svelte'
   import Stats from './stats/Stats.svelte'
   import Show from './show/Show.svelte'
-  import storage from '../lib/ts/services/storage'
+  import storage, { type StoreData, type StoreQcms } from '../lib/ts/services/storage'
   import Group from '../lib/ts/models/group'
   import QcmsList from '../lib/ts/models/qcmsList.js'
   import language from '../lib/ts/services/language'
@@ -48,7 +48,11 @@
         })
 
       storage.db.store_data.get('QCMCamQcms')
-        .then((item: { data: QcmsList }) => {
+        .then((item: StoreData | undefined) => {
+          if (item === undefined) {
+            console.log('Pas de Qcms')
+            return
+          }
           $qcms.list = QcmsList.remake(item.data)
         })
         .catch(() => {
@@ -56,13 +60,13 @@
         })
 
       // check if all QCM are in the list
-      storage.db.store_qcms.each((item: { data: any }) => {
+      storage.db.store_qcms.each((item: StoreQcms) => {
         // create qcm ids list from qcms.list
         const qcmIds = $qcms.list.map((qcm) => { return qcm[0] })
         let nomoreQcms = true
-        if (!qcmIds.includes(item.data._id)) {
+        if (!qcmIds.includes(item.data.id)) {
           try {
-            $qcms.list = [...$qcms.list, [item.data._id, item.data._name, item.data._questionsList[0], item.data._questionsList.length]]
+            $qcms.list = [...$qcms.list, [item.data.id, item.data.name, item.data.questionsList[0], item.data.questionsList.length]]
             nomoreQcms = false
           } catch (err) {
             console.warn(err)
@@ -72,7 +76,11 @@
       })
 
       storage.db.store_settings.get('config')
-        .then((item: { data: any }) => {
+        .then((item: { data: Config } | undefined) => {
+          if (item === undefined) {
+            console.log('Pas de config dans la base')
+            return
+          }
           restoreSettings(item.data)
         })
         .catch(() => {

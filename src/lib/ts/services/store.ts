@@ -6,6 +6,7 @@ import type Qcm from '../models/qcm'
 import type Question from '../models/question'
 import { emptyConfig, type Config } from '../models/config'
 import { deepCopy } from './types'
+import type InlineEditor from '../../js/ckeditor5/build/ckeditor'
 
 export const currentView = writable<View>('home')
 export const currentAction = writable<Action>('')
@@ -16,6 +17,6 @@ export const currentQcm = writable<Qcm | undefined>(undefined)
 export const currentQcm2 = writable<Qcm | undefined>(undefined)
 export const currentQuestions = writable<Question[]>([])
 export const currentQuestions2 = writable<Question[]>([])
-export const inlineEditors = writable<any[]>([])
+export const inlineEditors = writable<InlineEditor[]>([])
 export const config = writable<Config>(deepCopy(emptyConfig))
 export const tictoc = writable<Array<number | null>>([null, null])

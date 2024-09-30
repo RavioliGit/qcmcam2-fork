@@ -98,7 +98,7 @@
     <div class="flex flex-row border-b">
       <ul class="flex flex-row items-center">
         <li class="h-12 px-2 border-b border-transparent hover:border-black transition-colors duration-300 flex items-center"><button class="h-12">Mes questionnaires</button></li>
-        <li class="h-12 px-2 border-b border-transparent hover:border-black transition-colors duration-300 flex items-center"><button class="h-12" title="Affichage des QCM" on:click={() => isCardList = !isCardList}><i class="ri-list-settings-line"></i></button></li>
+        <li class="h-12 px-2 border-b border-transparent hover:border-black transition-colors duration-300 flex items-center"><button class="h-12" title="Affichage des QCM" on:click={() => { isCardList = !isCardList }}><i class="ri-list-settings-line"></i></button></li>
         <li class="h-12 px-2 border-b border-transparent hover:border-black transition-colors duration-300 flex items-center"><button class="h-12" title="Ajouter une section"><i class="ri-add-line"></i></button></li>
       </ul>
     </div>

@@ -277,7 +277,7 @@ function openFile (event: Event): void {
           groups = result[0]
           populateGroupsSelect('new')
           if (storage.isAvailable()) {
-            storage.db.store_data.put([{ uid: 'QCMCamGroups', data: result }])
+            storage.db.store_data.put({ uid: 'QCMCamGroups', data: result })
           }
         }
         if (groups[0].name !== 'uploaded') {

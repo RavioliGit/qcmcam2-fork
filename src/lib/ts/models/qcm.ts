@@ -27,7 +27,7 @@ export default class Qcm {
     this._id = id === undefined ? uuidv4() : id
     this._questionsList = []
     this._coloredAnswers = false
-    this._colors = [ '', '', '', '' ]
+    this._colors = ['', '', '', '']
     this._vignette = ''
     this._questions = []
   }
