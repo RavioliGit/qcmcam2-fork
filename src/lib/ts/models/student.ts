@@ -67,8 +67,10 @@ export default class Student {
   static async load (id: number): Promise<Student> {
     if (storage.isAvailable()) {
       const result = await storage.db.store_students.get(id)
-      const student = new Student(result.data._name, result.data._firstname, result.data._groups, result.data._markerId, id)
-      return student
+      if (result) {
+        const student = new Student(result.data._name, result.data._firstname, result.data._groups, result.data._markerId, id)
+        return student
+      }
     }
     console.warn('Étudiant non trouvé.')
     return new Student('Nouvel etudiant', '', [], 0)

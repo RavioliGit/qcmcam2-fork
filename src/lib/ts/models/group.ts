@@ -118,7 +118,7 @@ export default class Group {
 
   static async load (id: number): Promise<Group> {
     if (storage.isAvailable()) {
-      const data = storage.db.store_groups.get(id)
+      const data = await storage.db.store_groups.get(id)
       if (data !== undefined) {
         return await Group.remake(data.data)
       }
@@ -142,7 +142,7 @@ export default class Group {
       studentskeys.push(Number(key))
     }
     studentskeys.sort(() => Math.random() - 0.5)
-    for (let i = 0, len = studentskeys.length; i<len; i++) {
+    for (let i = 0, len = studentskeys.length; i < len; i++) {
       this.moveToSubgroup(i % 2, studentskeys[i])
     }
   }
@@ -159,7 +159,7 @@ export default class Group {
   }
 
   static import (textContent: string, groups: Group[]): [Group[], true] | [ string, false] {
-    if (textContent === '') return [ '', false ]
+    if (textContent === '') return ['', false]
     try {
       let groupsImported = JSON.parse(textContent)
       groupsImported = this.remake(groupsImported)
@@ -176,7 +176,7 @@ export default class Group {
               for (const aStudent of group.students) {
                 // eslint-disable-next-line @typescript-eslint/strict-boolean-expressions
                 if (aStudent.groups.includes(group.name)) {
-                  for (const [ index, value ] of aStudent.groups.entries()) {
+                  for (const [index, value] of aStudent.groups.entries()) {
                     if (value === group.name) aStudent.groups[index] = newName
                   }
                 }
@@ -189,10 +189,10 @@ export default class Group {
       } else {
         groups = groupsImported
       }
-      return [ groupsImported, true ]
+      return [groupsImported, true]
     } catch {
       console.log('Pas groupes json')
-      return [ textContent, false ]
+      return [textContent, false]
     }
   }
 

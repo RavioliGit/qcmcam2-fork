@@ -1,7 +1,7 @@
 <script lang="ts">
   import { onMount } from 'svelte'
   import utils from '../../lib/ts/services/utils'
-  import storage from '../../lib/ts/services/storage'
+  import storage, { type StoreSessions } from '../../lib/ts/services/storage'
   import Qcm from '../../lib/ts/models/qcm'
   import Session from '../../lib/ts/models/session'
 
@@ -20,7 +20,7 @@
     container.appendChild($ul)
     if (storage.isAvailable()) {
       storage.db.store_sessions.toArray()
-        .then(async (entries: any) => {
+        .then(async (entries: StoreSessions[]) => {
           for (const entry of entries) {
             const $li = utils.DOM.create('div', { class: 'list-item pointer', text: entry.uid + ' - ' + 'Session du ' + new Date(entry.data._date).toLocaleString() })
             $ul.appendChild($li)
