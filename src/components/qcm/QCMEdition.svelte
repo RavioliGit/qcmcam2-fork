@@ -7,6 +7,7 @@
   import Qcm from '../../lib/ts/models/qcm'
   import { hideModal } from '../../lib/ts/services/modal'
   import Question from '../../lib/ts/models/question'
+  import InlineEditor from '../../lib/js/ckeditor5/build/ckeditor'
 
   export let selectedQcmId: number
 
@@ -28,7 +29,6 @@
       questionListName.innerHTML = ''
       questionListName.appendChild(editorQCMName)
       if (qcm !== undefined) {
-        const { default: InlineEditor } = await import('../../lib/js/ckeditor5/build/ckeditor')
         InlineEditor.create(editorQCMName, {
           toolbar: ['undo', 'redo']
         }).then(
@@ -67,17 +67,17 @@
           colorEditorQCM.classList.add('is-hidden')
           colorEditorQCM.classList.remove('is-inline-block')
         }
-        qcm.loadQuestions().then(async questions => {
+        qcm.loadQuestions().then(questions => {
           console.log(questions)
           currentQuestions.set(questions)
           for (const [index, question] of questions.entries()) {
-            container.appendChild(await displayQuestionEditor(question, index, qcm, $qcms, qcm.name))
+            container.appendChild(displayQuestionEditor(question, index, qcm, $qcms, qcm.name))
           }
           dom.appendChild(container)
           const divImageInCenter = utils.DOM.create('div', { class: 'has-text-centered pointer btn-add-answer' })
           const imagePlus = utils.DOM.createImage({ src: './images/plus-circle-1427-svgrepo-com.svg', title: 'Ajouter une question', class: 'is-inline-flex' })
           divImageInCenter.appendChild(imagePlus)
-          divImageInCenter.onclick = async () => {
+          divImageInCenter.onclick = () => {
           // création des deux premières questions
             const newQuestion = qcm.createQuestion('<h3>Nouvelle question</h3>')
             newQuestion.addAnwser('')
@@ -85,7 +85,7 @@
             newQuestion.save()
             qcm.save()
             $qcms.updateQcm(qcm)
-            container.appendChild(await displayQuestionEditor(newQuestion, qcm.questionsList.length - 1, qcm, $qcms, ''))
+            container.appendChild(displayQuestionEditor(newQuestion, qcm.questionsList.length - 1, qcm, $qcms, ''))
           }
           dom.appendChild(divImageInCenter)
           // TODO : à revoir !!! ckeditor enregistre la taille des images et les restitue après le changement :(
@@ -158,26 +158,26 @@
     }
   }
 
-  async function refreshQuestions (qcm: Qcm, qcms: QcmList, name: string): Promise<void> {
+  function refreshQuestions (qcm: Qcm, qcms: QcmList, name: string): void {
     const dom = utils.DOM.getById('questions-list')
     if (dom !== null) {
       dom.innerHTML = ''
       const container = utils.DOM.create('div', { class: 'container' })
       for (const [index, question] of $currentQuestions.entries()) {
-        container.appendChild(await displayQuestionEditor(question, index, qcm, qcms, name))
+        container.appendChild(displayQuestionEditor(question, index, qcm, qcms, name))
       }
       dom.appendChild(container)
       const divImageInCenter = utils.DOM.create('div', { class: 'has-text-centered pointer btn-add-answer' })
       const imagePlus = utils.DOM.createImage({ src: './images/plus-circle-1427-svgrepo-com.svg', title: 'Ajouter une question' })
       divImageInCenter.appendChild(imagePlus)
-      divImageInCenter.onclick = async () => {
+      divImageInCenter.onclick = () => {
         // création des deux premières questions
         const newQuestion = qcm.createQuestion('<h3>Nouvelle question</h3>')
         newQuestion.addAnwser('')
         newQuestion.addAnwser('')
         newQuestion.save()
         qcm.save()
-        container.appendChild(await displayQuestionEditor(newQuestion, qcm.questionsList.length - 1, qcm, qcms, ''))
+        container.appendChild(displayQuestionEditor(newQuestion, qcm.questionsList.length - 1, qcm, qcms, ''))
       }
       dom.appendChild(divImageInCenter)
       /** setTimeout(() => {
@@ -187,7 +187,7 @@
       setQuestionFontSize()
     }
   }
-  async function displayQuestionEditor (question: Question, index: number, qcm: Qcm, qcms: QcmList, name: string) {
+  function displayQuestionEditor (question: Question, index: number, qcm: Qcm, qcms: QcmList, name: string) {
     const container = utils.DOM.create('article')
     const qcmId = qcms.getQcmIndex(qcm.id)
     let timeOutTextSizer: undefined | number
@@ -196,13 +196,13 @@
     container.appendChild(questionNumero)
     const buttonDelete = utils.DOM.createButton({ class: 'button ml-4 is-pulled-right', html: '<i class="ri-delete-bin-line"></i>' })
     switchIsQCMColored(qcm.coloredAnswers)
-    buttonDelete.onclick = async () => {
+    buttonDelete.onclick = () => {
       if (confirm('Supprimer la question ' + String(index + 1) + ' ?')) {
         qcm.removeQuestion(index)
         qcm.save()
         qcms.updateQcm(qcm)
         $currentQuestions?.splice(index, 1)
-        await refreshQuestions(qcm, qcms, name)
+        refreshQuestions(qcm, qcms, name)
       }
     }
     questionNumero.appendChild(buttonDelete)
@@ -243,7 +243,7 @@
           }
           qcm.save()
           qcms.updateQcm(qcm)
-          await refreshQuestions(qcm, qcms, name)
+          refreshQuestions(qcm, qcms, name)
         }
       } else if (questionToCut.question !== '') {
         // insertion
@@ -259,7 +259,7 @@
         QCMfrom.questionsList.splice(questionToCut.index, 1)
         QCMfrom.save()
         qcms.updateQcm(QCMfrom)
-        await refreshQuestions(qcm, qcms, name)
+        refreshQuestions(qcm, qcms, name)
         questionToCut = { question: '', QCMfrom: '', index: 0 }
         removeCopyCutClasses()
       }
@@ -278,7 +278,7 @@
           if (newQuestion !== undefined) {
             $currentQuestions?.splice(index + 1, 0, newQuestion)
           }
-          await refreshQuestions(qcm, qcms, name)
+          refreshQuestions(qcm, qcms, name)
         }
       } else if (questionToCut.question !== '') {
         // insertion
@@ -524,7 +524,7 @@
       const itop = utils.DOM.create('i', { class: 'ri-skip-up-line' })
       buttonMoveToTop.appendChild(itop)
       buttonMoveToTop.appendChild(document.createTextNode(' en premier'))
-      buttonMoveToTop.onclick = async () => {
+      buttonMoveToTop.onclick = () => {
         qcm.moveQuestionOnTop(questionId)
         qcm.save()
         if (qcmId !== undefined) {
@@ -534,14 +534,14 @@
         const thisQuestion = $currentQuestions[index]
         $currentQuestions.splice(index, 1)
         $currentQuestions.splice(0, 0, thisQuestion)
-        await refreshQuestions(qcm, qcms, name)
+        refreshQuestions(qcm, qcms, name)
       }
       divDropDownContent2.appendChild(buttonMoveToTop)
       const buttonMoveUp = utils.DOM.createAnchor({ class: 'dropdown-item' })
       const iup = utils.DOM.create('i', { class: 'ri-arrow-up-s-line' })
       buttonMoveUp.appendChild(iup)
       buttonMoveUp.appendChild(document.createTextNode(' monter'))
-      buttonMoveUp.onclick = async () => {
+      buttonMoveUp.onclick = () => {
         qcm.moveQuestionUp(questionId)
         qcm.save()
         if (index === 1 && qcmId !== undefined) {
@@ -551,7 +551,7 @@
         const thisQuestion = $currentQuestions[index]
         $currentQuestions.splice(index, 1)
         $currentQuestions.splice(index - 1, 0, thisQuestion)
-        await refreshQuestions(qcm, qcms, name)
+        refreshQuestions(qcm, qcms, name)
       }
       divDropDownContent2.appendChild(buttonMoveUp)
     }
@@ -560,7 +560,7 @@
       const idown = utils.DOM.create('i', { class: 'ri-arrow-down-s-line' })
       buttonMoveDown.appendChild(idown)
       buttonMoveDown.appendChild(document.createTextNode(' descendre'))
-      buttonMoveDown.onclick = async () => {
+      buttonMoveDown.onclick = () => {
         qcm.moveQuestionDown(questionId)
         qcm.save()
         if (index === 0 && qcmId !== undefined) {
@@ -570,14 +570,14 @@
         const thisQuestion = $currentQuestions[index]
         $currentQuestions.splice(index, 1)
         $currentQuestions.splice(index + 1, 0, thisQuestion)
-        await refreshQuestions(qcm, qcms, name)
+        refreshQuestions(qcm, qcms, name)
       }
       divDropDownContent2.appendChild(buttonMoveDown)
       const buttonMoveToBottom = utils.DOM.createAnchor({ class: 'dropdown-item' })
       const ibottom = utils.DOM.create('i', { class: 'ri-skip-down-line' })
       buttonMoveToBottom.appendChild(ibottom)
       buttonMoveToBottom.appendChild(document.createTextNode(' en dernier'))
-      buttonMoveToBottom.onclick = async () => {
+      buttonMoveToBottom.onclick = () => {
         qcm.moveQuestionToBottom(questionId)
         qcm.save()
         if (index === 0 && qcmId !== undefined) {
@@ -587,7 +587,7 @@
         const thisQuestion = $currentQuestions[index]
         $currentQuestions.splice(index, 1)
         $currentQuestions.push(thisQuestion)
-        await refreshQuestions(qcm, qcms, name)
+        refreshQuestions(qcm, qcms, name)
       }
       divDropDownContent2.appendChild(buttonMoveToBottom)
     }
@@ -596,7 +596,6 @@
     const $divHeader = utils.DOM.create('div')
     questionHeader.appendChild($divHeader)
     $divHeader.innerHTML = question.content
-    const { default: InlineEditor } = await import('../../lib/js/ckeditor5/build/ckeditor')
     InlineEditor.create($divHeader).then(
       (editor: InlineEditor) => {
         $inlineEditors.push(editor)
@@ -611,7 +610,7 @@
     const answersContainer = utils.DOM.create('ol', { class: 'answers ' + question.type + ' is-relative' }) as HTMLOListElement
     const addAnswerButton = utils.DOM.create('div', { class: 'has-text-centered pointer is-hidden btn-add-answer', title: 'Ajouter une reponse' })
     addAnswerButton.innerHTML = '<i class="ri-play-list-add-line"></i>'
-    addAnswerButton.onclick = async () => {
+    addAnswerButton.onclick = () => {
       const answerDestroy = utils.DOM.create('div', { class: 'absolute-left is-clickable answer-destroy' })
       answerDestroy.innerHTML = '<i class="ri-delete-bin-6-line"></i>'
       answerDestroy.onclick = () => {
@@ -647,7 +646,6 @@
         else answerContent.classList.remove('is-correct')
         question.save()
       }
-      const { default: InlineEditor } = await import('../../lib/js/ckeditor5/build/ckeditor')
       InlineEditor.create($divAnswerContent).then(
         (editor: InlineEditor) => {
           $inlineEditors.push(editor)
@@ -707,7 +705,6 @@
         question.save()
       }
       if (answer.isCorrect) { answerContent.classList.add('is-correct') }
-      const { default: InlineEditor } = await import('../../lib/js/ckeditor5/build/ckeditor')
       InlineEditor.create($divAnswerContent).then(
         (editor: InlineEditor) => {
           $inlineEditors.push(editor)
