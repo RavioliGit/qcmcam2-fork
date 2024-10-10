@@ -139,6 +139,11 @@ let session: Session
     }
   }
   function startDetection (second = ''): void {
+    if (second === '') {
+      if($currentQuestions[currentQuestionIndex-1] === undefined) return
+    } else {
+      if($currentQuestions2[currentQuestionIndex2-1] === undefined) return
+    }
     // TODO : gérer le second
     let thisvotes: Votes
     if (session.mode === 'normal') {
@@ -264,8 +269,8 @@ let session: Session
       $tictoc[0] = null
     }
   }
-  function stopDetection (second = ''): boolean {
-    if (!detection.isStarted()) {
+  function stopDetection (second = '', force = false): boolean {
+    if (!detection.isStarted() && !force) {
       startDetection(second)
       return false
     }
@@ -298,9 +303,16 @@ let session: Session
     if (session.mode === 'normal') {
       session.results[0] = getResults(session.constructedGroups[0], votes.markersAnswers)
       session.save().catch(err => { console.error(err) })
-    } else {
+    } else if(session.mode === 'duel') {
       session.results[0] = getResults(session.constructedGroups[0], votes2.markersAnswers)
       session.results[1] = getResults(session.constructedGroups[1], votes.markersAnswers)
+      session.save().catch(err => { console.error(err) })
+    } else if(session.mode === 'double') {
+      if(second === '0') {
+        session.results[1] = getResults(session.constructedGroups[1], votes.markersAnswers)
+      } else {
+        session.results[0] = getResults(session.constructedGroups[0], votes2.markersAnswers)
+      }
       session.save().catch(err => { console.error(err) })
     }
     return true
@@ -742,17 +754,23 @@ let session: Session
     setQCMQuestionFontSize()
   }
   function slideAddCache (second = '') {
+    if (dectectionWithCamera && detection.isStarted()) stopDetection(second)
     const qcmContainer = utils.DOM.getById('qcm-container' + second)
     const cacheIsActiv = document.querySelector('#qcm-container' + second + ' .qcm-cache')
     if (cacheIsActiv !== null) {
       qcmContainer?.removeChild(cacheIsActiv)
       // on démarre la détection quand on enlève le cache
-      startDetection(second)
+      if (dectectionWithCamera) startDetection(second)
+      else startCountDown(second)
       return
     }
     const divCache = utils.DOM.create('div', { id: 'qcm-cache' + second, class: 'qcm-cache' })
     divCache.innerHTML = '<div><i class="ri-play-circle-line ri-5x"></i></div>'
-    divCache.onclick = () => { qcmContainer?.removeChild(divCache) }
+    divCache.onclick = () => {
+      qcmContainer?.removeChild(divCache)
+      if (dectectionWithCamera) startDetection(second)
+      else startCountDown(second)
+    }
     qcmContainer?.appendChild(divCache)
   }
   function slideGroupPopulate (group: Group, second = '') {
@@ -864,11 +882,12 @@ let session: Session
         } else {
           currentQuestionIndex2++
         }
-        slideMarkersReset()
+        slideMarkersReset(second)
         if (dectectionWithCamera) startDetection(second)
         else startCountDown(second)
       } else {
-        if (dectectionWithCamera) stopDetection(second)
+        // TODO : gestion du 2e QCM. Ne pas arrêter si pas tout fini
+        if (dectectionWithCamera) stopDetection(second, true)
         // arrêt de la camera
         const videoElement = utils.DOM.getById('videotest') as HTMLVideoElement
         camera.stop(videoElement)

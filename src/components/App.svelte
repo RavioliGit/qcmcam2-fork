@@ -64,9 +64,9 @@
         // create qcm ids list from qcms.list
         const qcmIds = $qcms.list.map((qcm) => { return qcm[0] })
         let nomoreQcms = true
-        if (!qcmIds.includes(item.data.id)) {
+        if (!qcmIds.includes(item.data._id)) {
           try {
-            $qcms.list = [...$qcms.list, [item.data.id, item.data.name, item.data.questionsList[0], item.data.questionsList.length]]
+            $qcms.list = [...$qcms.list, [item.data._id, item.data._name, item.data._questionsList[0], item.data._questionsList.length]]
             nomoreQcms = false
           } catch (err) {
             console.warn(err)

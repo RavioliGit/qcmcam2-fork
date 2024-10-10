@@ -68,7 +68,6 @@
           colorEditorQCM.classList.remove('is-inline-block')
         }
         qcm.loadQuestions().then(questions => {
-          console.log(questions)
           currentQuestions.set(questions)
           for (const [index, question] of questions.entries()) {
             container.appendChild(displayQuestionEditor(question, index, qcm, $qcms, qcm.name))

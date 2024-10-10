@@ -14,7 +14,7 @@
 
   export let selectedQcmId: number
 
-  let questions: Question[] = []
+  let miniatures: Question[] = []
   let isCardList = true
 
   onMount(() => {
@@ -26,8 +26,8 @@
 
   function listQcms () {
     $qcms.getMiniatures()
-      .then(miniatures => {
-        questions = miniatures
+      .then(result => {
+        miniatures = result
       })
       .then(() => {
         renderLatex('section-qcms-0')
@@ -104,22 +104,21 @@
     </div>
     <section id="section-qcms-0">
       {#if isCardList}
-        {#each questions as question, index}
+        {#each miniatures as miniature, index}
           <QcmSelectionCard
             qcms={$qcms}
             {index}
-            {question}
+            {miniature}
             {listQcms}
             {updateSelectedQcmId}
             {displayQcmEditor}
           />
         {/each}
       {:else}
-        {#each questions as question, index}
+        {#each $qcms.list as question, index}
           <QcmSelectionLine
             qcms={$qcms}
             {index}
-            {question}
             {listQcms}
             {updateSelectedQcmId}
             {displayQcmEditor}

@@ -7,7 +7,7 @@
 
   export let qcms
   export let index
-  export let question
+  export let miniature
   export let listQcms: () => void
   export let updateSelectedQcmId: (id: number) => void
   export let displayQcmEditor: () => void
@@ -20,10 +20,12 @@
   onMount(() => {
     id = qcms.list[index][0]
     title = qcms.list[index][1]
-    if (question) {
-      questionContent = question.content
-      answersList = [...question.answers]
-      if (question.shuffleMode) utils.array.shuffle(answersList)
+    if (miniature !== undefined) {
+      questionContent = miniature.content
+      answersList = [...miniature.answers]
+      if (miniature.shuffleMode) utils.array.shuffle(answersList)
+    } else {
+      console.warn('Vignette absente de la liste des miniatures')
     }
   })
 
@@ -64,9 +66,7 @@
 
   const deleteQcm = async () => {
     if (confirm(`Vous allez supprimer le qcm \n${title}\nConfirmez-vous ?`)) {
-      await qcms.deleteQcmById(id)
-      await qcms.save()
-      listQcms()
+      qcms.deleteQcmById(id).then(() => {qcms.save(); listQcms()} )
     }
   }
 </script>
@@ -82,15 +82,15 @@
   </div>
   <div class="card-content p-4">
     <div class="question-container">
-      {#if question}
-        <div class="question {question.displayMode}" style="font-size: {question.textSize}em">
-          <header class="question-content {question.type}">
+      {#if miniature}
+        <div class="question {miniature.displayMode}" style="font-size: {miniature.textSize}em">
+          <header class="question-content {miniature.type}">
             <!-- eslint-disable-next-line svelte/no-at-html-tags -->
             <div>{@html questionContent}</div>
           </header>
-          <ol class="answers {question.type}">
+          <ol class="answers {miniature.type}">
             {#each answersList as answer}
-              <li class="answer {question.type}" class:is-correct={answer.isCorrect}>
+              <li class="answer {miniature.type}" class:is-correct={answer.isCorrect}>
                 <!-- eslint-disable-next-line svelte/no-at-html-tags -->
                 <div>{@html answer.content}</div>
               </li>

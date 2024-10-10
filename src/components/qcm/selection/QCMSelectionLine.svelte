@@ -12,7 +12,6 @@
 
   let id: string
   let title: string
-  let question: Question
 
   onMount(() => {
     id = qcms.list[index][0]
