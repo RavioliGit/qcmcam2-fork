@@ -16,7 +16,7 @@
       <button class="delete closebutton" aria-label="close" data-modal="qm-connect" on:click={() => hideModal(modal)}></button>
     </header>
     <div class="modal-card-body">
-      <label class="is-small">Identifiant</label>
+      <h2 class="is-small">Identifiant</h2>
       <div class="control has-icons-left has-icons-right">
         <input type="email" class="input" placeholder="mail ou identifiant">
         <span class="icon is-left">
@@ -26,7 +26,7 @@
           <i class="ri-check-fill"></i>
         </span>
       </div>
-      <label class="is-small">Mot de passe</label>
+      <h2 class="is-small">Mot de passe</h2>
       <div class="control has-icons-left">
         <input type="password" class="input" placeholder="●●●●●●●●">
         <span class="icon is-left">
