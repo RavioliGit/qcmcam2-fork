@@ -7,9 +7,11 @@
   import Qcm from '../../lib/ts/models/qcm'
   import { hideModal } from '../../lib/ts/services/modal'
   import Question from '../../lib/ts/models/question'
-  import type InlineEditor from '../../lib/js/ckeditor5/build/ckeditor'
 
   export let selectedQcmId: number
+
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  type InlineEditor = any
 
   let qcm: Qcm
   let questionToCopy = ''
@@ -48,7 +50,7 @@
               }
             })
           }
-        ).catch((error: any) => { console.error('Pb création éditeur', error) })
+        ).catch((error: unknown) => { console.error('Pb création éditeur', error) })
       }
     }
     const dom = utils.DOM.getById('questions-list')
@@ -608,7 +610,7 @@
           }
         })
       }
-    ).catch((error: any) => { console.error('Pb création éditeur', error) })
+    ).catch((error: unknown) => { console.error('Pb création éditeur', error) })
     const answersContainer = utils.DOM.create('ol', { class: 'answers ' + question.type + ' is-relative' }) as HTMLOListElement
     const addAnswerButton = utils.DOM.create('div', { class: 'has-text-centered pointer is-hidden btn-add-answer', title: 'Ajouter une reponse' })
     addAnswerButton.innerHTML = '<i class="ri-play-list-add-line"></i>'
@@ -658,7 +660,7 @@
             }
           })
         })
-        .catch((error: any) => { console.error('Problème initialisation éditeur.', error) })
+        .catch((error: unknown) => { console.error('Problème initialisation éditeur.', error) })
       answersContainer.appendChild(answerContent)
       answerContent.appendChild(answerIsGood)
       answerContent.appendChild(answerDestroy)
@@ -718,7 +720,7 @@
             }
           })
         })
-        .catch((error: any) => { console.error('Problème initialisation éditeur.', error) })
+        .catch((error: unknown) => { console.error('Problème initialisation éditeur.', error) })
       answersContainer.appendChild(answerContent)
       answerContent.appendChild(answerIsGood)
       answerContent.appendChild(answerDestroy)
@@ -781,7 +783,11 @@
           type="checkbox"
           name="switchIsQCMColored"
           class="switch is-rounded is-info"
-          on:change={(e) => switchIsQCMColored(e.target.checked)}
+          on:change={(e) => {
+            if (e.target instanceof HTMLInputElement) {
+              switchIsQCMColored(e.target.checked)
+            }
+          }}
         >
         <label for="switchIsQCMColored">Colorer les réponses</label>
         <div class="is-hidden" id="ColorEditorQCM">
