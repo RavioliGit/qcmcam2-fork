@@ -7,15 +7,18 @@
   import Qcm from '../../lib/ts/models/qcm'
   import { hideModal } from '../../lib/ts/services/modal'
   import Question from '../../lib/ts/models/question'
-  import InlineEditor from '../../lib/js/ckeditor5/build/ckeditor'
+  import type InlineEditor from '../../lib/js/ckeditor5/build/ckeditor'
 
   export let selectedQcmId: number
 
   let qcm: Qcm
   let questionToCopy = ''
   let questionToCut = { question: '', QCMfrom: '', index: 0 }
+  let inlineEditor: InlineEditor
 
   onMount(async () => {
+    const module = await import('../../lib/js/ckeditor5/build/ckeditor')
+    inlineEditor = module.default
     await tick()
     await setup()
     setColorEditor()
@@ -29,7 +32,7 @@
       questionListName.innerHTML = ''
       questionListName.appendChild(editorQCMName)
       if (qcm !== undefined) {
-        InlineEditor.create(editorQCMName, {
+        inlineEditor.create(editorQCMName, {
           toolbar: ['undo', 'redo']
         }).then(
           (editor: InlineEditor) => {
@@ -595,7 +598,7 @@
     const $divHeader = utils.DOM.create('div')
     questionHeader.appendChild($divHeader)
     $divHeader.innerHTML = question.content
-    InlineEditor.create($divHeader).then(
+    inlineEditor.create($divHeader).then(
       (editor: InlineEditor) => {
         $inlineEditors.push(editor)
         editor.editing.view.document.on('blur', () => {
@@ -645,7 +648,7 @@
         else answerContent.classList.remove('is-correct')
         question.save()
       }
-      InlineEditor.create($divAnswerContent).then(
+      inlineEditor.create($divAnswerContent).then(
         (editor: InlineEditor) => {
           $inlineEditors.push(editor)
           editor.editing.view.document.on('blur', () => {
@@ -704,7 +707,7 @@
         question.save()
       }
       if (answer.isCorrect) { answerContent.classList.add('is-correct') }
-      InlineEditor.create($divAnswerContent).then(
+      inlineEditor.create($divAnswerContent).then(
         (editor: InlineEditor) => {
           $inlineEditors.push(editor)
           editor.editing.view.document.on('blur', () => {
