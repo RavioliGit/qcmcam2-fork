@@ -11,7 +11,7 @@
   export let selectedQcmId: number
 
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  type InlineEditor = any
+  type InlineEditor = any // Sera réglé lorsqu'on utilisera le package ckeditor5 au lieu du js actuellement importé
 
   let qcm: Qcm
   let questionToCopy = ''
