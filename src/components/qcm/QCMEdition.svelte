@@ -17,6 +17,7 @@
   let questionToCopy = ''
   let questionToCut = { question: '', QCMfrom: '', index: 0 }
   let inlineEditor: InlineEditor
+  let isQCMColored: boolean = false
 
   onMount(async () => {
     const module = await import('../../lib/js/ckeditor5/build/ckeditor')
@@ -61,17 +62,7 @@
         updateQCMColors()
         editorQCMName.dataset.id = qcm.id
         const container = utils.DOM.create('div', { class: 'container' })
-        const switchColors = utils.DOM.getById('switchIsQCMColored') as HTMLInputElement
-        const colorEditorQCM = utils.DOM.getById('ColorEditorQCM') as HTMLElement
-        if (qcm.coloredAnswers) {
-          switchColors.checked = true
-          colorEditorQCM.classList.remove('is-hidden')
-          colorEditorQCM.classList.add('is-inline-block')
-        } else {
-          switchColors.checked = false
-          colorEditorQCM.classList.add('is-hidden')
-          colorEditorQCM.classList.remove('is-inline-block')
-        }
+        isQCMColored = qcm.coloredAnswers
         qcm.loadQuestions().then(questions => {
           currentQuestions.set(questions)
           for (const [index, question] of questions.entries()) {
@@ -745,18 +736,14 @@
 
   function switchIsQCMColored (isColored: boolean) {
     if ($currentQcm === undefined) return
-    const colorEditorQCM = utils.DOM.getById('ColorEditorQCM') as HTMLElement
+    isQCMColored = isColored
     if (isColored) {
       document.querySelectorAll('#questions-list').forEach(element => { element.classList.add('colored') })
       $currentQcm.coloredAnswers = true
-      colorEditorQCM.classList.remove('is-hidden')
-      colorEditorQCM.classList.add('is-inline-block')
       $currentQcm.save()
     } else {
       document.querySelectorAll('#questions-list').forEach(element => { element.classList.remove('colored') })
       $currentQcm.coloredAnswers = false
-      colorEditorQCM.classList.add('is-hidden')
-      colorEditorQCM.classList.remove('is-inline-block')
       $currentQcm.save()
     }
   }
@@ -783,6 +770,7 @@
           type="checkbox"
           name="switchIsQCMColored"
           class="switch is-rounded is-info"
+          checked={isQCMColored}
           on:change={(e) => {
             if (e.target instanceof HTMLInputElement) {
               switchIsQCMColored(e.target.checked)
@@ -790,7 +778,7 @@
           }}
         >
         <label for="switchIsQCMColored">Colorer les réponses</label>
-        <div class="is-hidden" id="ColorEditorQCM">
+        <div class="{isQCMColored ? 'is-inline-block' : 'is-hidden'}">
           <div class="field is-horizontal" id="defaultColorsEditor">
             <button class="button" id="defaultColorEditor0">Défaut
               <span id="editorConfigColor1">A</span>
