@@ -10,6 +10,7 @@
     "check": "svelte-check --tsconfig ./tsconfig.json && tsc -p tsconfig.node.json"
   },
   "devDependencies": {
+    "@isaul32/ckeditor5-math": "^43.1.2",
     "@sveltejs/vite-plugin-svelte": "^3.1.1",
     "@tsconfig/svelte": "^5.0.4",
     "@typescript-eslint/eslint-plugin": "^7.15.0",
@@ -32,6 +33,7 @@
     "vite": "^5.4.1"
   },
   "dependencies": {
+    "ckeditor5": "43.1.1",
     "dexie": "^4.0.8"
   }
 }
