@@ -311,7 +311,7 @@
           <input type="radio" class="is-checkradio is-info" name="qcm-order-answers" id="qcm-order-answers-choice1" value="random"><label for="qcm-order-answers-choice1" title="si autorisé">aléatoire (si autorisé)</label>
         </div>
       </div>
-      <div class="column is-hidden" id="qcm-questions-choice2">
+      <div class="column {mode === 'double' ? '' : 'is-hidden'}" id="qcm-questions-choice2">
         <b>Paramètres QCM 2</b>
         <div class="field">
           <p>Questions</p>

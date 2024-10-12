@@ -10,7 +10,7 @@
   export let showGoodAnswer: (id?: string) => void
   export let stopDetection: (id?: string) => boolean
 
-  export function handleCommands (id: '' | '1' | '2'): void {
+  export function handleCommands (id: '' | '0' | '1'): void {
     const commands = document.getElementById('qcm-commands' + id)
     if (commands !== null) {
       commands.onclick = (event) => {

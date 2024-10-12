@@ -7,6 +7,9 @@
   import Qcm from '../../lib/ts/models/qcm'
   import { hideModal } from '../../lib/ts/services/modal'
   import Question from '../../lib/ts/models/question'
+  // quand le plugin math sera implémenté pour un usage compatible import du package
+  // sans erreur Uncaught CKEditorError: ckeditor-duplicated-modules
+  // import inlineEditor from '../../lib/ts/services/ckeditor'
 
   export let selectedQcmId: number
 
