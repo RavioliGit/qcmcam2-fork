@@ -23,9 +23,9 @@ Pour le tester :
 
 Pour développer :
 - cloner le dépôt
-- `npm i`
-- `npm start`
+- `pnpm i` pour installer les dépendances
+- `pnpm start` pour démarrer le serveur local
 
 Pour le déploiement :
-- `npm build`
-- uploader les fichiers du dossier `dist/` sur un serveur
+- `pnpm build` va créer les fichiers dans le dossier dist/
+- uploader les fichiers du dossier `dist/` sur le serveur de production
