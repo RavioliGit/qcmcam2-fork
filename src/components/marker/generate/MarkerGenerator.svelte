@@ -16,8 +16,9 @@
 
 <div class="w3-center">
 <div class="noprint">
-      <h1 style="font-size:1.3em; text-align:center;" class="noprint">Générateur de cartes Aruco</h1>
+      <h1 style="font-size:1.6em; text-align:center;" class="noprint">Générateur de cartes Aruco</h1>
       <br>
+      <h3>Imprimer ou exporter en pdf avec des marges nulles</h3>
       <div class="btn-switch">
         <input type="radio" value="yes" id="wnyes" name="withname"
           class="btn-switch__radio btn-switch__radio_yes" checked on:click={() => {iswithname = true; displayList(iswithname)}}>
@@ -49,7 +50,6 @@
           </span>
         </label>
       </div>
-      <br>
       <div class="btn-switch">
         <input type="radio" value="one" id="mppyes" name="markersperpage" class="btn-switch__radio btn-switch__radio_yes" checked on:click={() => istwoPerPage = false}>
         <input type="radio" checked value="two" id="mppno" name="markersperpage"
@@ -65,9 +65,6 @@
           </span>
         </label>
       </div>
-      <div class="w3-border w3-round-xxlarge l200">
-        Couleur des lettres : <input type="color" class="noborder" value="#E0E0E0" id="colorsetter">
-      </div>
       <div id="generateOne" class="w3-border w3-round-xxlarge l200">
         Générer carte n° : <input type="number" min="1" max="120" step="1" name="valeur" id="mid" style="width:3.5em;" value="1">
       </div>
@@ -75,6 +72,9 @@
         Générer de la carte n° <input type="number" min="1" max="120" step="1" name="valeur" id="minid" style="width:3.5em;" value="1">
         à la carte <input type="number" min="2" max="120"
           step="1" name="valeurmax" id="maxid" style="width:3.5em;" value="2">
+      </div>
+      <div class="w3-border w3-round-xxlarge l200">
+        Couleur des lettres : <input type="color" class="noborder" value="#E0E0E0" id="colorsetter">
       </div>
       <div id="importGroupList" class="w3-border w3-round-xxlarge l300 hidden">
         Importer une classe : <input type="file" id="file" accept="text/plain, .csv" title="Charger les élèves depuis son ordinateur" class="inputfile">
@@ -109,6 +109,12 @@
     #png-container {
         margin: 0
     }
+    .items-center {
+      align-items: flex-start !important;
+    }
+    .justify-center {
+      justify-content: flex-start !important;
+    }
     #png-container.twoPerPage div:nth-of-type(even) {
         page-break-after: always;
     }
@@ -123,6 +129,7 @@
         border-bottom: 1px solid #9e9e9e;
         aspect-ratio: 1 / 1;
         page-break-after: always;
+        padding: 1cm;
     }
     .centeredflex {
         display: flex;
