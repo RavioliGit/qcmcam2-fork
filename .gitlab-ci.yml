@@ -14,13 +14,13 @@ build:
     - pnpm run build
   artifacts:
     paths:
-      - public/
+      - dist/
 
 deploy:
   stage: deploy
   script:
     - mkdir -p public
-    - cp -r public/* /public/
+    - cp -r dist/* /public/
   artifacts:
     paths:
       - public/
