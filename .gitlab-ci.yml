@@ -1,0 +1,25 @@
+image: node:latest
+
+stages:
+  - build
+  - deploy
+
+build:
+  stage: build
+  script:
+    - pnpm install
+    - pnpm run build
+  artifacts:
+    paths:
+      - dist/
+
+deploy:
+  stage: deploy
+  script:
+    - mkdir -p public
+    - cp -r dist/* /public/
+  artifacts:
+    paths:
+      - public/
+  only:
+    - main
