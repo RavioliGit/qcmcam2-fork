@@ -47,32 +47,13 @@
           console.log('Pb de chargement des groupes')
         })
 
-      storage.db.store_data.get('QCMCamQcms')
-        .then((item: StoreData | undefined) => {
-          if (item === undefined) {
-            console.log('Pas de Qcms')
-            return
-          }
-          $qcms.list = QcmsList.remake(item.data)
-        })
-        .catch(() => {
-          console.log('Pas de Qcms')
-        })
-
+      const lesqcms: [string, string, string, number][] = []
       // check if all QCM are in the list
       storage.db.store_qcms.each((item: StoreQcms) => {
         // create qcm ids list from qcms.list
-        const qcmIds = $qcms.list.map((qcm) => { return qcm[0] })
-        let nomoreQcms = true
-        if (!qcmIds.includes(item.data._id)) {
-          try {
-            $qcms.list = [...$qcms.list, [item.data._id, item.data._name, item.data._questionsList[0], item.data._questionsList.length]]
-            nomoreQcms = false
-          } catch (err) {
-            console.warn(err)
-          }
-        }
-        if (!nomoreQcms) $qcms.save()
+        lesqcms.push( [item.data._id, item.data._name, item.data._questionsList[0], item.data._questionsList.length])
+      }).then(() => {
+        $qcms.list = lesqcms
       })
 
       storage.db.store_settings.get('config')

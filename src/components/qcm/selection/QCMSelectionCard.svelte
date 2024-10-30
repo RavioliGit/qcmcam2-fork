@@ -4,23 +4,25 @@
   import Qcm from '../../../lib/ts/models/qcm'
   import storage from '../../../lib/ts/services/storage'
   import type Answer from '../../../lib/ts/models/answer'
+  import type Question from '../../../lib/ts/models/question'
 
   export let qcms
   export let index
-  export let miniature
   export let listQcms: () => void
   export let updateSelectedQcmId: (id: number) => void
   export let displayQcmEditor: () => void
 
   let id: string
   let title: string
+  let miniature: Question
   let questionContent: string
   let answersList: Answer[] = []
 
   onMount(() => {
     id = qcms.list[index][0]
     title = qcms.list[index][1]
-    if (miniature !== undefined) {
+    if (qcms.miniatures[index] !== undefined) {
+      miniature = qcms.miniatures[index]
       questionContent = miniature.content
       answersList = [...miniature.answers]
       if (miniature.shuffleMode) utils.array.shuffle(answersList)
@@ -46,7 +48,7 @@
       const newQcm = await qcm.copy()
       await newQcm.save()
       qcms.list.push([newQcm.id, newQcm.name, newQcm.questionsList[0], newQcm.questionsList.length])
-      await qcms.save()
+      // await qcms.save()
       listQcms()
     } catch (err) {
       console.error('Erreur de copie', err)
@@ -66,7 +68,7 @@
 
   const deleteQcm = async () => {
     if (confirm(`Vous allez supprimer le qcm \n${title}\nConfirmez-vous ?`)) {
-      qcms.deleteQcmById(id).then(() => {qcms.save(); listQcms()} )
+      qcms.deleteQcmById(id).then(() => {listQcms()} )
     }
   }
 </script>

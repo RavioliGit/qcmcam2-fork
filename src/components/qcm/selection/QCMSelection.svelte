@@ -8,17 +8,16 @@
   import utils from '../../../lib/ts/services/utils'
   import { onMount } from 'svelte'
   import { renderLatex } from '../../../lib/ts/services/katex'
-  import type Question from '../../../lib/ts/models/question'
+  // import type Question from '../../../lib/ts/models/question'
   import QcmSelectionCard from './QCMSelectionCard.svelte'
   import QcmSelectionLine from './QCMSelectionLine.svelte'
 
   export let selectedQcmId: number
 
-  let miniatures: Question[] = []
   let isCardList = true
 
   onMount(() => {
-    listQcms()
+    // listQcms()
     qcms.subscribe(() => {
       listQcms()
     })
@@ -26,9 +25,6 @@
 
   function listQcms () {
     $qcms.getMiniatures()
-      .then(result => {
-        miniatures = result
-      })
       .then(() => {
         renderLatex('section-qcms-0')
         setQCMCardsFontSize()
@@ -71,6 +67,7 @@
   function updateSelectedQcmId (id: number): void {
     selectedQcmId = id
   }
+  
 </script>
 
 <div class="tab">
@@ -106,11 +103,10 @@
     </div>
     <section id="section-qcms-0">
       {#if isCardList}
-        {#each miniatures as miniature, index}
+        {#each $qcms.list.keys() as index}
           <QcmSelectionCard
             qcms={$qcms}
             {index}
-            {miniature}
             {listQcms}
             {updateSelectedQcmId}
             {displayQcmEditor}

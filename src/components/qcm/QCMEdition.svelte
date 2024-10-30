@@ -49,7 +49,7 @@
                 qcm.name = text
                 qcm.save()
                 $qcms.list[selectedQcmId][1] = text
-                $qcms.save()
+                // $qcms.save()
                 $qcms.updateQcm(qcm)
               }
             })
@@ -132,7 +132,7 @@
         const qcmID = editorQCMName.dataset.id
         if ($currentQcm !== undefined && qcmID === $currentQcm.id) {
           qcms.deleteQcmById(qcmID).then(() => {
-            qcms.save()
+            // qcms.save()
             emptyQCMQuestionsList()
             document.getElementById('btn-qcm')?.click()
           }).catch(err => { console.error('Erreur de suppression de QCM', err) })
@@ -527,7 +527,7 @@
         qcm.save()
         if (qcmId !== undefined) {
           qcms.list[qcmId][2] = qcm.questionsList[0]
-          qcms.save()
+          // qcms.save()
         }
         const thisQuestion = $currentQuestions[index]
         $currentQuestions.splice(index, 1)
@@ -544,7 +544,7 @@
         qcm.save()
         if (index === 1 && qcmId !== undefined) {
           qcms.list[qcmId][2] = qcm.questionsList[0]
-          qcms.save()
+          // qcms.save()
         }
         const thisQuestion = $currentQuestions[index]
         $currentQuestions.splice(index, 1)
@@ -563,7 +563,7 @@
         qcm.save()
         if (index === 0 && qcmId !== undefined) {
           qcms.list[qcmId][2] = qcm.questionsList[0]
-          qcms.save()
+          // qcms.save()
         }
         const thisQuestion = $currentQuestions[index]
         $currentQuestions.splice(index, 1)
@@ -580,7 +580,7 @@
         qcm.save()
         if (index === 0 && qcmId !== undefined) {
           qcms.list[qcmId][2] = qcm.questionsList[0]
-          qcms.save()
+          // qcms.save()
         }
         const thisQuestion = $currentQuestions[index]
         $currentQuestions.splice(index, 1)

@@ -1,5 +1,4 @@
 import Qcm from './qcm.js'
-import storage from '../services/storage.js'
 import Question from './question.js'
 
 // [ qcm Id, qcm Name, qcm 1rst question Id, nb of questions ]
@@ -7,16 +6,18 @@ type entry = [string, string, string, number]
 
 export default class QcmList {
   private _list: entry[]
+  private _miniatures: Question[]
 
   constructor () {
     this._list = []
+    this._miniatures = []
   }
 
-  save (): void {
+  /* save (): void {
     if (storage.isAvailable()) {
       storage.db.store_data.put({ uid: 'QCMCamQcms', data: this })
     }
-  }
+  } */
 
   importQcm (content: string, name: string): Qcm | undefined {
     const qcm = Qcm.import(content, name)
@@ -37,7 +38,7 @@ export default class QcmList {
           if (this.list.filter(o => o[1] === entry[0]).length === 1) continue
           this._list.push(entry)
         }
-        this.save()
+        // this.save()
         for (const qcm of json.qcms) {
           Qcm.import(qcm, qcm._name)
         }
@@ -52,7 +53,7 @@ export default class QcmList {
   removeQcmReference (id: number): boolean {
     if (this._list[id] !== undefined) {
       this._list.splice(id, 1)
-      this.save()
+      // this.save()
       return true
     } else return false
   }
@@ -76,31 +77,22 @@ export default class QcmList {
     }
   }
 
-  async getMiniatures (): Promise<Question[]> {
-    const miniatures: Question[] = []
+  async getMiniatures (): Promise<void> {
+    this._miniatures = []
     for (const [index, datas] of this._list.entries()) {
-      if (datas[2] === undefined) {
-        // le qcm ne comporte pas de question ! => suppression
-        await this.deleteQcmById(datas[0])
+      await Question.load(datas[2]).then(question => { this._miniatures.push(question) }).catch(err => {
+        console.error('Erreur de récupération de vignette', err)
+        // correction de l'erreur par suppression de la référence.
         this._list.splice(index, 1)
-        this.save()
-      } else {
-        await Question.load(datas[2]).then(question => { miniatures.push(question) }).catch(err => {
-          console.error('Erreur de récupération de vignette', err)
-          // correction de l'erreur par suppression de la référence.
-          this._list.splice(index, 1)
-          this.save()
-        })
-      }
+      })
     }
-    return miniatures
   }
 
   updateQcm (qcm: Qcm): void {
     for (const [index, qcmEntry] of this.list.entries()) {
       if (qcm.id === qcmEntry[0]) {
         this.list[index] = [qcm.id, qcm.name, qcm.questionsList[0], qcm.questionsList.length]
-        this.save()
+        // this.save()
         break
       }
     }
@@ -130,5 +122,9 @@ export default class QcmList {
 
   set list (qcms: entry[]) {
     this._list = qcms
+  }
+
+  get miniatures (): Question[] {
+    return this._miniatures
   }
 }
