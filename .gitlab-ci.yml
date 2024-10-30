@@ -7,8 +7,8 @@ stages:
 build:
   stage: build
   script:
-    - pnpm install
-    - pnpm run build
+    - npm install
+    - npm run build
   artifacts:
     paths:
       - dist/
