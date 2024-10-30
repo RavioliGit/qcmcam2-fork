@@ -4,20 +4,23 @@ stages:
   - build
   - deploy
 
+before_script:
+  - npm install -g pnpm
+
 build:
   stage: build
   script:
-    - npm install
-    - npm run build
+    - pnpm install
+    - pnpm run build
   artifacts:
     paths:
-      - dist/
+      - public/
 
 deploy:
   stage: deploy
   script:
     - mkdir -p public
-    - cp -r dist/* /public/
+    - cp -r public/* /public/
   artifacts:
     paths:
       - public/
