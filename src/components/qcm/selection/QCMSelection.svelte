@@ -17,15 +17,13 @@
   let isCardList = true
 
   onMount(() => {
-    // listQcms()
-    qcms.subscribe(() => {
-      listQcms()
-    })
+    listQcms()
   })
 
   function listQcms () {
     $qcms.getMiniatures()
       .then(() => {
+        $qcms = $qcms
         renderLatex('section-qcms-0')
         setQCMCardsFontSize()
       })

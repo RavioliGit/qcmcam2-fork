@@ -1,5 +1,4 @@
 <script lang="ts">
-  import { onMount } from 'svelte'
   import utils from '../../../lib/ts/services/utils'
   import Qcm from '../../../lib/ts/models/qcm'
   import storage from '../../../lib/ts/services/storage'
@@ -18,7 +17,7 @@
   let questionContent: string
   let answersList: Answer[] = []
 
-  onMount(() => {
+  $: if (qcms) {
     id = qcms.list[index][0]
     title = qcms.list[index][1]
     if (qcms.miniatures[index] !== undefined) {
@@ -29,7 +28,7 @@
     } else {
       console.warn('Vignette absente de la liste des miniatures')
     }
-  })
+  }
 
   const editQcm = () => {
     try {
