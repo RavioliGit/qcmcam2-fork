@@ -20,9 +20,9 @@
       <button class="delete closebutton" aria-label="close" data-modal="qm-callroll" on:click={() => hideModal(modal)}></button>
     </header>
     <section class="modal-card-body">
-      <label class="is-small">Présents</label>
+      <div class="is-small">Présents</div>
       <div id="presents-container"></div>
-      <label class="is-small">Absents</label>
+      <div class="is-small">Absents</div>
       <div id="absents-container"></div>
     </section>
     <footer class="modal-card-foot is-justify-content-center">

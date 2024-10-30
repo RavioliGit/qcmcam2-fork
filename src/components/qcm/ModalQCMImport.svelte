@@ -129,7 +129,7 @@ function importQCMFromText (qcms: QcmsList, event: Event): void {
       <button class="delete closebutton" aria-label="close" data-modal="qm-import-qcm" on:click={() => hideModal(modal)}></button>
     </header>
     <section class="modal-card-body">
-      <label class="label">Fichier à importer depuis l'ordinateur</label>
+      <div class="label">Fichier à importer depuis l'ordinateur</div>
       <div class="file is-centered">
         <label class="file-label">
           <input
@@ -152,7 +152,7 @@ function importQCMFromText (qcms: QcmsList, event: Event): void {
           <span class="file-name">Fichier txt</span>
         </label>
       </div>
-      <label class="label">Fichier en ligne</label>
+      <div class="label">Fichier en ligne</div>
       <input
         type="text"
         id="import-qcm-url"
@@ -160,7 +160,7 @@ function importQCMFromText (qcms: QcmsList, event: Event): void {
         placeholder="Coller l'adresse internet du fichier"
         on:input={(event) => { importOnlineFile($qcms, event) }}
       >
-      <label class="label">Contenu de fichier copié/collé</label>
+      <div class="label">Contenu de fichier copié/collé</div>
       <input
         type="text"
         id="import-qcm-text"

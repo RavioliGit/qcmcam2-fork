@@ -14,7 +14,7 @@
       <button class="delete closebutton" aria-label="close" data-modal="qm-newuser" on:click={() => hideModal(modal)}></button>
     </header>
     <div class="modal-card-body">
-      <label class="is-small">Adresse mail</label>
+      <div class="is-small">Adresse mail</div>
       <div class="control has-icons-left has-icons-right">
         <input type="email" class="input" placeholder="mail ou identifiant">
         <span class="icon is-left">
@@ -24,7 +24,7 @@
           <i class="ri-check-fill"></i>
         </span>
       </div>
-      <label class="is-small">Choisir votre mot de passe</label>
+      <div class="is-small">Choisir votre mot de passe</div>
       <div class="control has-icons-left">
         <input type="password" class="input" placeholder="●●●●●●●●">
         <span class="icon is-left">

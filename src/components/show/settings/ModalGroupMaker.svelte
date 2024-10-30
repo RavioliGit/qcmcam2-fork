@@ -53,11 +53,11 @@
     <section class="modal-card-body">
       <div class="colums">
         <div class="column">
-          <label class="label">Groupe A</label>
+          <div class="label">Groupe A</div>
           <div id="gpA-container"></div>
         </div>
         <div class="column">
-          <label class="label">Groupe B</label>
+          <div class="label">Groupe B</div>
           <div id="gpB-container"></div>
         </div>
       </div>
