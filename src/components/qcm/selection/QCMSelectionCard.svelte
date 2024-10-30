@@ -71,16 +71,16 @@
   }
 </script>
 
-<article class="card m-4">
-  <div class="media mb-4">
-    <div class="media-left">
+<article class="is-card m4">
+  <div class="is-media mb4">
+    <div class="is-media-left">
       <i class="ri-file-line title is-3"></i>
     </div>
-    <div class="media-content">
-      <p class="title">{title}</p>
+    <div class="is-media-content">
+      <p class="is-title">{title}</p>
     </div>
   </div>
-  <div class="card-content p-4">
+  <div class="is-card-content p4">
     <div class="question-container">
       {#if miniature}
         <div class="question {miniature.displayMode}" style="font-size: {miniature.textSize}em">
@@ -100,18 +100,83 @@
       {/if}
     </div>
   </div>
-  <footer class="card-footer">
-    <a class="card-footer-item" title="Modifier" on:click={editQcm}>
+  <footer class="is-card-footer">
+    <button class="card-footer-item" title="Modifier" on:click={editQcm}>
       <i class="ri-edit-line"></i>
-    </a>
-    <a class="card-footer-item" title="Dupliquer" on:click={copyQcm}>
+    </button>
+    <button class="card-footer-item" title="Dupliquer" on:click={copyQcm}>
       <i class="ri-file-copy-line"></i>
-    </a>
-    <a class="card-footer-item" title="Exporter" on:click={downloadQcm}>
+    </button>
+    <button class="card-footer-item" title="Exporter" on:click={downloadQcm}>
       <i class="ri-file-download-line"></i>
-    </a>
-    <a class="card-footer-item" title="Supprimer" on:click={deleteQcm}>
+    </button>
+    <button class="card-footer-item" title="Supprimer" on:click={deleteQcm}>
       <i class="ri-delete-bin-line"></i>
-    </a>
+    </button>
   </footer>
 </article>
+
+<style>
+  .is-card {
+    background-color: white;
+    border-radius: 0.75rem;
+    box-shadow: 0 0.5em 1em -0.125em hsla(221deg, 14%, 4%, 0.1), 0 0px 0 1px hsla(221deg, 14%, 4%, 0.02);
+    color: rgb(64, 70, 84);
+    max-width: 100%;
+    position: relative;
+  }
+  .is-card-footer:last-child {
+    border-end-start-radius: 0.75rem;
+    border-end-end-radius: 0.75rem;
+  }
+  .is-card-footer {
+    background-color: transparent;
+    border-top: 1px solid hsl(221deg, 14%, 90%);
+    display: flex;
+    align-items: stretch;
+  }
+  .is-title {
+    font-weight: bold;
+  }
+  button.card-footer-item {
+    align-items: center;
+    display: flex;
+    flex-basis: 0;
+    flex-grow: 1;
+    flex-shrink: 0;
+    justify-content: center;
+    padding: 0.75rem;
+    cursor: pointer;
+    transition-duration: 294ms;
+    transition-property: background-color, border-color, color;
+  }
+  .card-footer-item:not(:last-child) {
+    border-inline-end: 1px solid hsl(221deg, 14%, 90%);
+  }
+  .is-media {
+    align-items: flex-start;
+    display: flex;
+    text-align: inherit;
+  }
+  .is-media-left {
+    flex-basis: auto;
+    flex-grow: 0;
+    flex-shrink: 0;
+    margin-inline-end: 1rem;
+  }
+  .is-media-content {
+    flex-basis: auto;
+    flex-grow: 1;
+    flex-shrink: 1;
+    text-align: inherit;
+  }
+  .mb4 {
+    margin-bottom: 0.5rem;
+  }
+  .m4 {
+    margin: 1rem;
+  }
+  .p4 {
+    padding: 0 1rem;
+  }
+</style>

@@ -41,6 +41,7 @@
     question.addAnwser('')
     question.addAnwser('')
     question.save()
+    // id du qcm, nom du qcm, id de la première question, nb de questions du qcm
     $qcms.list.push([qcm.id, qcm.name, qcm.questionsList[0], 1])
     selectedQcmId = $qcms.list.length - 1
     displayQcmEditor()

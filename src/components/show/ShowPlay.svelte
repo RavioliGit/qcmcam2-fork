@@ -10,25 +10,7 @@
   export let showGoodAnswer: (id?: string) => void
   export let stopDetection: (id?: string) => boolean
 
-  export function handleCommands (id: '' | '0' | '1'): void {
-    const commands = document.getElementById('qcm-commands' + id)
-    if (commands !== null) {
-      commands.onclick = (event) => {
-        if (event.target !== null) {
-          let target: Element | null = event.target as Element
-          while (target !== null && target.nodeName !== 'BUTTON') {
-            target = target.parentNode as Element
-          }
-          if (target !== null) {
-            const command = target.id
-            launchCommand(command)
-          }
-        }
-      }
-    }
-  }
-
-  function launchCommand (command: string): void {
+  export function launchCommand (command: string): void {
     let zero = ''
     if (command.indexOf('0') > 0) zero = '0'
     if (command.indexOf('hide') > 0) {
@@ -77,26 +59,26 @@
     <div id="participant-list0"></div>
   </div>
   <article id="commands-container" class="box has-text-centered">
-    <span id="qcm-commands" on:click={() => handleCommands('')}>
-    <button class="button" id="btn-slide-hide" title="Cacher la question"><i class="ri-prohibited-2-line"></i></button> <button class="has-text-weight-bold button qcm-numero" id="qcm-numero"> 1 / 5 </button> <button class="button"
-    id="btn-slide-next"><i class="ri-skip-right-line"></i></button> <button class="button" id="btn-slide-goodAnswer"><i class="ri-question-mark"></i></button>
-    <button class="button" id="btn-slide-stats"><i class="ri-bar-chart-2-line"></i></button>
-      <button class="button" id="btn-slide-stop"><i class="ri-stop-large-line"></i></button></span>
+    <span id="qcm-commands">
+    <button class="button" id="btn-slide-hide" title="Cacher la question" on:click={() => launchCommand('btn-slide-hide')}><i class="ri-prohibited-2-line"></i></button> <button class="has-text-weight-bold button qcm-numero" id="qcm-numero"> 1 / 5 </button> <button class="button"
+    id="btn-slide-next" on:click={() => launchCommand('btn-slide-next')}><i class="ri-skip-right-line"></i></button> <button class="button" id="btn-slide-goodAnswer" on:click={() => launchCommand('btn-slide-goodAnswer')}><i class="ri-question-mark"></i></button>
+    <button class="button" id="btn-slide-stats" on:click={() => launchCommand('btn-slide-stats')}><i class="ri-bar-chart-2-line"></i></button>
+      <button class="button" id="btn-slide-stop" on:click={() => launchCommand('btn-slide-stop')}><i class="ri-stop-large-line"></i></button></span>
   </article>
   <article id="camera-container" class="box">
     <img title="logo QCMCam" src="images/QCMCam-logo.png" alt="logo qcmcam" class="is-pulled-left">
     <canvas id="cameraCopy"></canvas>
   </article>
-  <div id="qcm-commands0" on:click={() => handleCommands('0')}><button class="button" id="btn-slide-hide0" title="Cacher la question"><i class="ri-prohibited-2-line"></i></button> <button class="has-text-weight-bold button" id="qcm-numero0"> 1 / 5 </button> <button class="button"
-    id="btn-slide-next0"><i class="ri-skip-right-line"></i></button> <button class="button" id="btn-slide-goodAnswer0"><i class="ri-question-mark"></i></button>
-    <button class="button" id="btn-slide-stats0"><i class="ri-bar-chart-2-line"></i></button>
-    <button class="button" id="btn-slide-stop0"><i class="ri-stop-large-line"></i></button></div>
+  <div id="qcm-commands0"><button class="button" id="btn-slide-hide0" title="Cacher la question" on:click={() => launchCommand('btn-slide-hide0')}><i class="ri-prohibited-2-line"></i></button> <button class="has-text-weight-bold button" id="qcm-numero0"> 1 / 5 </button> <button class="button"
+    id="btn-slide-next0" on:click={() => launchCommand('btn-slide-next0')}><i class="ri-skip-right-line"></i></button> <button class="button" id="btn-slide-goodAnswer0" on:click={() => launchCommand('btn-slide-goodAnswer0')}><i class="ri-question-mark"></i></button>
+    <button class="button" id="btn-slide-stats0" on:click={() => launchCommand('btn-slide-stats0')}><i class="ri-bar-chart-2-line"></i></button>
+    <button class="button" id="btn-slide-stop0" on:click={() => launchCommand('btn-slide-stop0')}><i class="ri-stop-large-line"></i></button></div>
   <div id="qcm-container0" class="box qcm-container">
   </div>
-  <div id="qcm-commands1" on:click={() => handleCommands('1')}><button class="button" id="btn-slide-hide1" title="Cacher la question"><i class="ri-prohibited-2-line"></i></button> <button class="has-text-weight-bold button qcm-numero" id="qcm-numero1"> 1 / 5 </button> <button class="button"
-    id="btn-slide-next1"><i class="ri-skip-right-line"></i></button> <button class="button" id="btn-slide-goodAnswer1"><i class="ri-question-mark"></i></button>
-    <button class="button" id="btn-slide-stats"><i class="ri-bar-chart-2-line"></i></button>
-    <button class="button" id="btn-slide-stop1"><i class="ri-stop-large-line"></i></button></div>
+  <div id="qcm-commands1"><button class="button" id="btn-slide-hide1" title="Cacher la question" on:click={() => launchCommand('btn-slide-hide1')}><i class="ri-prohibited-2-line"></i></button> <button class="has-text-weight-bold button qcm-numero" id="qcm-numero1"> 1 / 5 </button> <button class="button"
+    id="btn-slide-next1" on:click={() => launchCommand('btn-slide-next1')}><i class="ri-skip-right-line"></i></button> <button class="button" id="btn-slide-goodAnswer1" on:click={() => launchCommand('btn-slide-goodAnswer1')}><i class="ri-question-mark"></i></button>
+    <button class="button" id="btn-slide-stats" on:click={() => launchCommand('btn-slide-stats1')}><i class="ri-bar-chart-2-line"></i></button>
+    <button class="button" id="btn-slide-stop1" on:click={() => launchCommand('btn-slide-stop1')}><i class="ri-stop-large-line"></i></button></div>
   <div id="qcm-container" class="box qcm-container">
   </div>
   <div id="participant-container" class="box">

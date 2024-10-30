@@ -53,24 +53,31 @@
       <button class="delete closebutton" aria-label="close" data-modal="qm-settings" on:click={() => hideModal(modal)}></button>
     </header>
     <div class="modal-card-body">
-      <label class="label">Vous utilisez actuellement <span id="storagesize"></span> % du stockage disponible sur votre ordinateur.</label>
-      <label class="label">Changement d'avis</label>
-      <input type="radio" name="changevote" id="changeopinionyes" class="is-checkradio" value="yes" checked on:click={() => { changeOpinion('yes') }}>
-      <label for="changeopinionyes">Un participant <b>peut</b> changer son vote</label><br>
-      <input type="radio" name="changevote" id="changeopinionno" class="is-checkradio" value="no" on:click={() => { changeOpinion('no') }}>
-      <label for="changeopinionno">Un participant <b>ne peut pas</b> changer son vote</label>
-      <br><br>
-      <label class="label">Arrêt du scan</label>
-      <input type="radio" name="stopscan" id="stopscanyes" value="yes" class="is-checkradio is-info" checked on:click={() => { changeAutoStopOption('yes') }}>
-      <label for="stopscanyes">Le scan par webcam <b>cesse</b> automatiquement 5 s. après le dernier vote.</label><br>
-      <input type="radio" name="stopscan" id="stopscanno" class="is-checkradio is-info" value="no" on:click={() => { changeAutoStopOption('no') }}>
-      <label for="stopscanno">Le scan par webcam doit être <b>arrêté manuellement</b>.</label>
-      <br><br>
+      <div>Vous utilisez actuellement <span id="storagesize"></span> % du stockage disponible sur votre ordinateur.</div>
+      <div class="is-title">Changement d'avis</div>
+      <div>
+        <input type="radio" name="changevote" id="changeopinionyes" class="is-checkradio" value="yes" checked on:click={() => { changeOpinion('yes') }}>
+        <label for="changeopinionyes">Un participant <b>peut</b> changer son vote</label>  
+      </div>
+      <div>
+        <input type="radio" name="changevote" id="changeopinionno" class="is-checkradio" value="no" on:click={() => { changeOpinion('no') }}>
+        <label for="changeopinionno">Un participant <b>ne peut pas</b> changer son vote</label>
+      </div>
+      <div class="is-title">Arrêt du scan</div>
+      <div>
+        <input type="radio" name="stopscan" id="stopscanyes" value="yes" class="is-checkradio is-info" checked on:click={() => { changeAutoStopOption('yes') }}>
+        <label for="stopscanyes">Le scan par webcam <b>cesse</b> automatiquement 5 s. après le dernier vote.</label>  
+      </div>
+      <div>
+        <input type="radio" name="stopscan" id="stopscanno" class="is-checkradio is-info" value="no" on:click={() => { changeAutoStopOption('no') }}>
+        <label for="stopscanno">Le scan par webcam doit être <b>arrêté manuellement</b>.</label>  
+      </div>
+      <br>
       <div class="field is-horizontal">
-        <div class="is-normal is-flex">
-          <label class="label">Temps d'affichage des questions par défaut</label>
+        <div class="is-normal">
+          Temps d'<b>affichage des questions</b> par défaut
         </div>
-        <div class="field is-inline-block mx-2">
+        <div class="field mx-2 valign-middle">
           <p class="control has-icons-left has-icons-right">
             <input type="number" class="input has-text-right" min="0" max="200" title="0 = illimité" value="15" on:input={handleDefaultTimeInput}>
             <span class="icon is-left"><i class="ri-timer-line"></i></span>
@@ -78,9 +85,9 @@
           </p>
         </div>
       </div>
-      <label class="label">Message d'introduction du diaporama</label>
+      <div class="is-title">Message d'introduction du diaporama</div>
       <input type="text" class="input is-link" id="messageFisrtSlide" placeholder="Texte d'introduction">
-      <label class="label">Couleurs des questions par défaut</label>
+      <div class="is-title">Couleurs des questions par défaut</div>
       <div class="field is-horizontal" id="defaultColors">
         <label for="defaultColor0" class="field-label">Réinitialiser</label>
         <button class="button" id="defaultColor0" on:click={resetDefaultColors}>Défaut</button>
@@ -96,3 +103,16 @@
     </div>
   </div>
 </div>
+
+<style>
+  .is-title {
+    font-weight: bold;
+    margin-top: 0.6em;
+    margin-bottom: 0.2em;
+  }
+  .is-horizontal {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+  }
+</style>
