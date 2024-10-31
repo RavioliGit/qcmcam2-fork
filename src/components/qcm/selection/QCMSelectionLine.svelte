@@ -63,7 +63,10 @@
 </script>
 
 <div class="qcm-line">
-    <div class="qcm-title">{title}</div>
+    <div class="floatting">
+      <input type="checkbox" value={id} id="qcm-selection-{index}" class="check-selection">
+    </div>
+    <label for="qcm-selection-{index}" class="qcm-title">{title}</label>
     <div class="button-list">
         <button class="btn-select-qcm" title="Modifier" on:click={editQcm}>
         <i class="ri-edit-line"></i>
@@ -84,6 +87,7 @@
     .qcm-line {
         margin-left: 1em;
         margin-bottom: 0.3em;
+        position: relative;
     }
     .qcm-line::before {
         content: '';
@@ -103,4 +107,22 @@
         display: inline-block;
         vertical-align: middle;
     }
+    .qcm-line .floatting {
+      position: absolute;
+      top:0.4rem;
+      left:-0.2rem;
+    }
+    .qcm-line .floatting input {
+      display: none;
+    }
+    .qcm-line .floatting input:checked {
+      display: block;
+    }
+    .qcm-line label {
+      cursor: pointer;
+    }
+    .qcm-line:hover .floatting input {
+      display: block;
+    }
+
 </style>

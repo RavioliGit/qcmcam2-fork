@@ -11,6 +11,7 @@
   // import type Question from '../../../lib/ts/models/question'
   import QcmSelectionCard from './QCMSelectionCard.svelte'
   import QcmSelectionLine from './QCMSelectionLine.svelte'
+    import QcmList from '../../../lib/ts/models/qcmsList';
 
   export let selectedQcmId: number
 
@@ -45,13 +46,50 @@
   }
 
   function downloadQcms () {
-    $qcms.export()
+    const selection = document.querySelectorAll('#qcms-list .check-selection:checked')
+    if (selection.length === 0) {
+      $qcms.export()
       .then(blob => {
         utils.file.download(blob, 'qcmcam-liste-des-qcm.txt')
       })
       .catch(err => {
         console.log(err)
-      })
+      })      
+    } else {
+      const lesQcms = new QcmList()
+      for (const element of Array.from(selection)) {
+        lesQcms.list.push($qcms.list.filter(o => o[0] === parseInt((element as HTMLInputElement).value))[0])
+      }
+      lesQcms.export()
+        .then(blob => {
+          utils.file.download(blob, 'qcmcam-liste-des-qcm.txt')
+        })
+        .catch(err => {
+          console.log(err)
+        })
+    }
+  }
+
+  async function deleteQcms () {
+    const selection = document.querySelectorAll('#qcms-list .check-selection:checked')
+    if(selection.length === 0) {
+      if (confirm('Voulez-vous supprimer tous les qcms ?')) {
+        for (const qcm of $qcms.list) {
+          await $qcms.deleteQcmById(qcm[0])
+        }
+        listQcms()
+      }
+    } else {
+      if (confirm('Voulez-vous supprimer les qcms sélectionnés ?')) {
+        for (const element of Array.from(selection)) {
+          await $qcms.deleteQcmById(parseInt((element as HTMLInputElement).value))
+        }
+        listQcms()
+        document.querySelectorAll('#qcms-list .check-selection:checked').forEach(element => {
+          (element as HTMLInputElement).checked = false
+        })
+      }
+    }
   }
 
   function setQCMCardsFontSize (): void {
@@ -88,6 +126,10 @@
         <Button on:click={downloadQcms}>
           <i class="ri-file-download-line"></i>
           Télécharger
+        </Button>
+        <Button on:click={deleteQcms}>
+          <i class="ri-delete-bin-line"></i>
+          Supprimer
         </Button>
         <!-- <a id="btn-save-qcms"><i class="ri-save-line"></i> Enregistrer</a>-->
       </div>

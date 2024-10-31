@@ -100,6 +100,7 @@ export default class QcmList {
   async export (): Promise<Blob> {
     const content: { uid: string, data: QcmList, qcms: Qcm[] } = { uid: 'QCMCamQcms', data: this, qcms: [] }
     for (const qcm of this.list) {
+      console.log(qcm)
       const theQcm = await Qcm.load(qcm[0])
       content.qcms.push(await theQcm.export())
     }

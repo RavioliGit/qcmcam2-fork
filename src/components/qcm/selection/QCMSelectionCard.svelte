@@ -74,11 +74,14 @@
 
 <article class="is-card m4">
   <div class="is-media mb4">
+    <div class="floatting">
+      <input type="checkbox" value={id} id="qcm-selection-{index}" class="check-selection">
+    </div>
     <div class="is-media-left">
       <i class="ri-file-line title is-3"></i>
     </div>
     <div class="is-media-content">
-      <p class="is-title">{title}</p>
+      <label class="is-title" for="qcm-selection-{index}">{title}</label>
     </div>
   </div>
   <div class="is-card-content p4">
@@ -138,6 +141,23 @@
   }
   .is-title {
     font-weight: bold;
+  }
+  .is-card .floatting {
+    position: absolute;
+    top: 1rem;
+    left: 1rem;
+  }
+  .is-card .floatting input {
+    display: none;
+  }
+  .is-card .floatting input:checked {
+    display: block;
+  }
+  .is-card label {
+    cursor: pointer;
+  }
+  .is-card:hover .floatting input {
+    display: block;
   }
   button.card-footer-item {
     align-items: center;
