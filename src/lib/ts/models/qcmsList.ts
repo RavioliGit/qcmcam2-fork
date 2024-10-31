@@ -16,7 +16,6 @@ export default class QcmList {
   async importQcm (content: string, name: string): Promise<Qcm | undefined> {
     const qcm = await Qcm.import(content, name)
     if (qcm !== undefined) {
-      // await qcm.save()
       this._list.push([qcm.id, qcm.name, qcm.questionsList[0], qcm.questionsList.length])
       return qcm
     } else return undefined

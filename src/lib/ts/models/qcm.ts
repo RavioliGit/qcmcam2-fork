@@ -168,8 +168,10 @@ export default class Qcm {
     try {
       if (typeof thingToImport === 'object') {
         if (thingToImport.type === 'qcmcam2') {
+          thingToImport.qcm._id = 0 // on fait en sorte qu'il n'y ait pas de conflit d'id
           await Qcm.remake(thingToImport.qcm).save()
           for (const question of thingToImport.questions) {
+            question._id = 0
             await Question.remake(question).save()
           }
         }
@@ -177,9 +179,11 @@ export default class Qcm {
         const json = JSON.parse(thingToImport)
         if (json !== null) {
           if (json.type === 'qcmcam2') {
+            json.qcm._id = 0
             const qcm = Qcm.remake(json.qcm)
             await qcm.save()
             for (const question of json.questions) {
+              question._id = 0
               Question.remake(question).save()
             }
             return qcm
