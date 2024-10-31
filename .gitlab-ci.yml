@@ -1,28 +1,40 @@
-image: node:latest
-
 stages:
+  - install
   - build
   - deploy
 
-before_script:
-  - npm install -g pnpm
+# Cache pour pnpm afin de réutiliser les dépendances déjà téléchargées
+cache:
+  paths:
+    - .pnpm-store
 
+# Étape d'installation des dépendances
+install_dependencies:
+  stage: install
+#  image: node:18 # ou la version de Node.js de votre choix
+  script:
+    - npm install -g pnpm # Installe pnpm globalement
+    - pnpm install        # Installe les dépendances du projet
+
+# Étape de compilation
 build:
   stage: build
+#  image: node:18
   script:
-    - pnpm install
-    - pnpm run build
+    - pnpm run build      # Compile les sources avec pnpm, génère le dossier `dist`
   artifacts:
     paths:
-      - dist/
+      - dist              # Sauvegarde le dossier `dist` en tant qu'artifact
+    expire_in: 1 week     # Définit la durée de rétention de l'artifact
 
+# Étape de déploiement (si nécessaire)
 deploy:
   stage: deploy
+#  image: node:18
   script:
-    - mkdir -p public
-    - cp -r dist/* /public/
-  artifacts:
-    paths:
-      - public/
+    - echo "Déploiement en cours..."
+    # Vous pouvez ajouter ici des commandes pour copier les fichiers du dossier dist vers un serveur, ou pour un déploiement spécifique (FTP, SSH, etc.)
   only:
-    - main
+    - main                # Déploie uniquement les modifications sur la branche `main`
+  dependencies:
+    - build               # Utilise l'artifact généré par l'étape de compilation
