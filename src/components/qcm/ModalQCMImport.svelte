@@ -11,8 +11,8 @@
 
   function replaceMathJax(str: string): string {
     return str
-      .replace(/\\\(/g, "<span class='math-tex'>")
-      .replace(/\\\)/g, "</span>")
+      .replace (/(?<!\\)\\\(/g, "<span class='math-tex'>")
+      .replace (/(?<!\\)\\\)/g, "</span>")
   }
 
   function openQCMFile (qcms: QcmsList, event: Event): void {
@@ -28,7 +28,8 @@
         reader.onload = async function () {
           if (typeof reader.result === 'string') {
             let data = replaceMathJax(reader.result)
-            const result = JSON.parse(data)
+            let result
+            try { result = JSON.parse(data) } catch (e) { console.log(e) }
             if (result.uid !== undefined) {
               let resultOfImport = await qcms.importQcmList(data, file.name)
               if (resultOfImport) {
