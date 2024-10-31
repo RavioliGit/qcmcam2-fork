@@ -17,8 +17,8 @@
   type InlineEditor = any // Sera réglé lorsqu'on utilisera le package ckeditor5 au lieu du js actuellement importé
 
   let qcm: Qcm
-  let questionToCopy = ''
-  let questionToCut = { question: '', QCMfrom: '', index: 0 }
+  let questionToCopy = 0
+  let questionToCut = { question: 0, QCMfrom: 0, index: 0 }
   let inlineEditor: InlineEditor
   let isQCMColored: boolean = false
 
@@ -63,7 +63,7 @@
       if (qcm !== undefined) {
         currentQcm.set(qcm)
         updateQCMColors()
-        editorQCMName.dataset.id = qcm.id
+        editorQCMName.dataset.id = String(qcm.id)
         const container = utils.DOM.create('div', { class: 'container' })
         isQCMColored = qcm.coloredAnswers
         qcm.loadQuestions().then(questions => {
@@ -75,13 +75,13 @@
           const divImageInCenter = utils.DOM.create('div', { class: 'has-text-centered pointer btn-add-answer' })
           const imagePlus = utils.DOM.createImage({ src: './images/plus-circle-1427-svgrepo-com.svg', title: 'Ajouter une question', class: 'is-inline-flex' })
           divImageInCenter.appendChild(imagePlus)
-          divImageInCenter.onclick = () => {
+          divImageInCenter.onclick = async () => {
           // création des deux premières questions
-            const newQuestion = qcm.createQuestion('<h3>Nouvelle question</h3>')
+            const newQuestion = await qcm.createQuestion('<h3>Nouvelle question</h3>')
             newQuestion.addAnwser('')
             newQuestion.addAnwser('')
-            newQuestion.save()
-            qcm.save()
+            await newQuestion.save()
+            await qcm.save()
             $qcms.updateQcm(qcm)
             container.appendChild(displayQuestionEditor(newQuestion, qcm.questionsList.length - 1, qcm, $qcms, ''))
           }
@@ -129,7 +129,7 @@
     if (confirm('Vous êtes sur le point de supprimer le QCM.\nConfirmer ?')) {
       const editorQCMName = utils.DOM.getById('editor-qcm-name')
       if (editorQCMName !== null) {
-        const qcmID = editorQCMName.dataset.id
+        const qcmID = Number(editorQCMName.dataset.id)
         if ($currentQcm !== undefined && qcmID === $currentQcm.id) {
           qcms.deleteQcmById(qcmID).then(() => {
             // qcms.save()
@@ -168,13 +168,13 @@
       const divImageInCenter = utils.DOM.create('div', { class: 'has-text-centered pointer btn-add-answer' })
       const imagePlus = utils.DOM.createImage({ src: './images/plus-circle-1427-svgrepo-com.svg', title: 'Ajouter une question' })
       divImageInCenter.appendChild(imagePlus)
-      divImageInCenter.onclick = () => {
+      divImageInCenter.onclick = async () => {
         // création des deux premières questions
-        const newQuestion = qcm.createQuestion('<h3>Nouvelle question</h3>')
+        const newQuestion = await qcm.createQuestion('<h3>Nouvelle question</h3>')
         newQuestion.addAnwser('')
         newQuestion.addAnwser('')
-        newQuestion.save()
-        qcm.save()
+        await newQuestion.save()
+        await qcm.save()
         container.appendChild(displayQuestionEditor(newQuestion, qcm.questionsList.length - 1, qcm, qcms, ''))
       }
       dom.appendChild(divImageInCenter)
@@ -208,8 +208,8 @@
     buttonCancel.title = 'Annuler la copie de question'
     buttonCancel.onclick = () => {
       removeCopyCutClasses()
-      questionToCopy = ''
-      questionToCut = { question: '', QCMfrom: '', index: 0 }
+      questionToCopy = 0
+      questionToCut = { question: 0, QCMfrom: 0, index: 0 }
     }
     questionNumero.appendChild(buttonCancel)
     const buttonCopy = utils.DOM.createButton({ class: 'button ml-4 is-pulled-right copy-btn', html: '<i class="ri-file-copy-line"></i>' })
@@ -231,9 +231,9 @@
     const buttonPasteBefore = utils.DOM.createButton({ class: 'button ml-4 is-pulled-right paste-btn is-hidden', html: '<i class="ri-file-upload-line"></i>' })
     buttonPasteBefore.title = 'Coller la question avant'
     buttonPasteBefore.onclick = async () => {
-      if (questionToCopy !== '') {
-        const newQuestionId = await Question.duplicate(questionToCopy)
-        if (newQuestionId !== '') {
+      if (questionToCopy !== 0) {
+        const newQuestionId = Number(await Question.duplicate(questionToCopy))
+        if (newQuestionId !== 0) {
           qcm.questionsList.splice(index, 0, newQuestionId)
           const newQuestion = await Question.load(newQuestionId)
           if (newQuestion !== undefined) {
@@ -243,7 +243,7 @@
           qcms.updateQcm(qcm)
           refreshQuestions(qcm, qcms, name)
         }
-      } else if (questionToCut.question !== '') {
+      } else if (questionToCut.question !== 0) {
         // insertion
         qcm.questionsList.splice(index, 0, questionToCut.question)
         qcm.save()
@@ -258,7 +258,7 @@
         QCMfrom.save()
         qcms.updateQcm(QCMfrom)
         refreshQuestions(qcm, qcms, name)
-        questionToCut = { question: '', QCMfrom: '', index: 0 }
+        questionToCut = { question: 0, QCMfrom: 0, index: 0 }
         removeCopyCutClasses()
       }
     }
@@ -266,9 +266,9 @@
     const buttonPasteAfter = utils.DOM.createButton({ class: 'button ml-4 is-pulled-right paste-btn is-hidden', html: '<i class="ri-file-download-line"></i>' })
     buttonPasteAfter.title = 'Coller la question après'
     buttonPasteAfter.onclick = async () => {
-      if (questionToCopy !== '') {
-        const newQuestionId = await Question.duplicate(questionToCopy)
-        if (newQuestionId !== '') {
+      if (questionToCopy !== 0) {
+        const newQuestionId = Number(await Question.duplicate(questionToCopy))
+        if (newQuestionId !== 0) {
           qcm.questionsList.splice(index + 1, 0, newQuestionId)
           qcm.save()
           qcms.updateQcm(qcm)
@@ -278,7 +278,7 @@
           }
           refreshQuestions(qcm, qcms, name)
         }
-      } else if (questionToCut.question !== '') {
+      } else if (questionToCut.question !== 0) {
         // insertion
         qcm.questionsList.splice(index + 1, 0, questionToCut.question)
         qcm.save()
@@ -292,8 +292,8 @@
         QCMfrom.questionsList.splice(questionToCut.index, 1)
         QCMfrom.save()
         qcms.updateQcm(QCMfrom)
-        await refreshQuestions(qcm, qcms, name)
-        questionToCut = { question: '', QCMfrom: '', index: 0 }
+        refreshQuestions(qcm, qcms, name)
+        questionToCut = { question: 0, QCMfrom: 0, index: 0 }
         removeCopyCutClasses()
       }
     }

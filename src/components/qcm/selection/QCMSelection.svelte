@@ -29,13 +29,15 @@
       })
   }
 
-  function addQcm () {
+  async function addQcm () {
     const qcm = new Qcm('Titre', 'qcmcam2')
-    const question = qcm.createQuestion('<h3>Question 1</h3>')
+    qcm.init()
+    const question = await qcm.createQuestion('<h3>Question 1</h3>')
+    console.log(question)
     question.addAnwser('')
     question.addAnwser('')
-    question.save()
-    qcm.save()
+    await question.save()
+    await qcm.save()
     // id du qcm, nom du qcm, id de la première question, nb de questions du qcm
     $qcms.list.push([qcm.id, qcm.name, qcm.questionsList[0], 1])
     selectedQcmId = $qcms.list.length - 1

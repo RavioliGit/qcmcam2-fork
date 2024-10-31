@@ -2,7 +2,7 @@ import Qcm from './qcm.js'
 import Question from './question.js'
 
 // [ qcm Id, qcm Name, qcm 1rst question Id, nb of questions ]
-type entry = [string, string, string, number]
+type entry = [number, string, number, number]
 
 export default class QcmList {
   private _list: entry[]
@@ -13,22 +13,16 @@ export default class QcmList {
     this._miniatures = []
   }
 
-  /* save (): void {
-    if (storage.isAvailable()) {
-      storage.db.store_data.put({ uid: 'QCMCamQcms', data: this })
-    }
-  } */
-
-  importQcm (content: string, name: string): Qcm | undefined {
-    const qcm = Qcm.import(content, name)
+  async importQcm (content: string, name: string): Promise<Qcm | undefined> {
+    const qcm = await Qcm.import(content, name)
     if (qcm !== undefined) {
-      qcm.save()
+      // await qcm.save()
       this._list.push([qcm.id, qcm.name, qcm.questionsList[0], qcm.questionsList.length])
       return qcm
     } else return undefined
   }
 
-  importQcmList (textContent: string, filename: string): boolean {
+  async importQcmList (textContent: string, filename: string): Promise<boolean> {
     if (textContent === '') return false
     try {
       const json = JSON.parse(textContent)
@@ -38,9 +32,8 @@ export default class QcmList {
           if (this.list.filter(o => o[1] === entry[0]).length === 1) continue
           this._list.push(entry)
         }
-        // this.save()
         for (const qcm of json.qcms) {
-          Qcm.import(qcm, qcm._name)
+          await Qcm.import(qcm, qcm._name)
         }
         return true
       } else return false
@@ -53,13 +46,12 @@ export default class QcmList {
   removeQcmReference (id: number): boolean {
     if (this._list[id] !== undefined) {
       this._list.splice(id, 1)
-      // this.save()
       return true
     } else return false
   }
   /** à revoir car il faut supprimer les questions aussi */
 
-  async deleteQcmById (qcmId: string): Promise<boolean> {
+  async deleteQcmById (qcmId: number): Promise<boolean> {
     let retour = true
     for (const [key, qcm] of this._list.entries()) {
       if (qcm[0] === qcmId) {
@@ -71,7 +63,7 @@ export default class QcmList {
     return retour
   }
 
-  getQcmIndex (qcmId: string): number | undefined {
+  getQcmIndex (qcmId: number): number | undefined {
     for (const [key, qcm] of this._list.entries()) {
       if (qcm[0] === qcmId) return key
     }
@@ -92,7 +84,6 @@ export default class QcmList {
     for (const [index, qcmEntry] of this.list.entries()) {
       if (qcm.id === qcmEntry[0]) {
         this.list[index] = [qcm.id, qcm.name, qcm.questionsList[0], qcm.questionsList.length]
-        // this.save()
         break
       }
     }

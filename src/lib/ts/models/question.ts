@@ -22,12 +22,14 @@ export default class Question {
   private _timedMode: boolean // chronomètrée ou pas
   private _duration: number // durée en secondes du temps d'affichage de la question
   private _textSize: number // taille du texte
-  private readonly _id: string
+  private _id: number
+  private _uniqueId: string
 
-  constructor (content: string, id?: string) {
-    this._id = id === undefined ? uuidv4() : id
+  constructor (content: string, id?: number) {
+    this._id = id ?? 0
     this._content = content
     this._source = ''
+    this._uniqueId = uuidv4()
     this._answers = []
     this._type = 'text'
     this._displayMode = 'classic'
@@ -36,6 +38,10 @@ export default class Question {
     this._timedMode = false
     this._duration = 0
     this._textSize = 1
+  }
+
+  async init () {
+    if (this._id === 0) await this.save()
   }
 
   addAnwser (answer: string): Answer {
@@ -86,31 +92,34 @@ export default class Question {
     }
   }
 
-  save (): void {
+  async save (): Promise<number> {
     if (storage.isAvailable()) {
-      storage.db.store_questions.put({ data: this, uid: this._id })
+      if (this._id === 0) {
+        this._id = Number(await storage.db.store_questions.add({ data: this }))
+      } else {
+        await storage.db.store_questions.put({ data: this, uid: this._id })
+      }
     }
+    return this._id
   }
 
-  static delete (uid: string): boolean {
+  static delete (uid: number): boolean {
     if (storage.isAvailable()) {
       storage.db.store_questions.delete(uid)
       return true
     } else return false
   }
 
-  static async duplicate (uid: string): Promise<string> {
+  static async duplicate (uid: number): Promise<string> {
     if (storage.isAvailable()) {
-      const newUid = uuidv4()
       const question = await storage.db.store_questions.get(uid)
       if (question !== undefined) {
-        storage.db.store_questions.put({ data: question.data, uid: newUid })
-        return newUid
+        return String(await storage.db.store_questions.put({ data: question.data }))
       } else return ''
     } else return ''
   }
 
-  static async load (uid: string): Promise<Question> {
+  static async load (uid: number): Promise<Question> {
     if (storage.isAvailable()) {
       const result = await storage.db.store_questions.get(uid)
       if (result !== undefined) {
@@ -151,7 +160,7 @@ export default class Question {
     if (Math.abs(this.textSize - 1) < 0.05) this.textSize = 1
   }
 
-  static importQcmV1 (json: { question: string, reponse?: string }): Question | undefined {
+  static async importQcmV1 (json: { question: string, reponse?: string }): Promise<Question | undefined> {
     let question: Question
     const exactAnswers = []
     let questionHTML: HTMLElement
@@ -164,6 +173,7 @@ export default class Question {
     }
     if (json.question !== undefined) {
       question = new Question('')
+      await question.init()
       questionHTML = document.createElement('div')
       questionHTML.innerHTML = json.question
       questionHTML.querySelectorAll('li').forEach(el => {
@@ -176,7 +186,7 @@ export default class Question {
       for (let i = 0; i < 4; i++) {
         if (exactAnswers[i]) question._answers[i].isCorrect = true
       }
-      question.save()
+      await question.save()
       return question
     }
     return undefined
@@ -192,6 +202,7 @@ export default class Question {
     newQuestion.timedMode = question._timedMode
     newQuestion.duration = question._duration
     newQuestion.textSize = question._textSize
+    newQuestion._uniqueId = question._uniqueId
     return newQuestion
   }
 
@@ -220,7 +231,7 @@ export default class Question {
     }
   }
 
-  get id (): string {
+  get id (): number {
     return this._id
   }
 

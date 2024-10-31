@@ -25,12 +25,13 @@
       for (let i = 0, len = input.files.length; i < len; i++) {
         const file = input.files[i]
         const reader = new FileReader()
-        reader.onload = function () {
+        reader.onload = async function () {
           if (typeof reader.result === 'string') {
             let data = replaceMathJax(reader.result)
             const result = JSON.parse(data)
             if (result.uid !== undefined) {
-              if (qcms.importQcmList(data, file.name)) {
+              let resultOfImport = await qcms.importQcmList(data, file.name)
+              if (resultOfImport) {
                 if (i === len - 1) {
                   utils.DOM.removeClass('qm-import-qcm', 'is-active')                  
                 }
@@ -38,7 +39,7 @@
                 (importModalFoot as HTMLElement).innerText = 'Erreur d\'import'
               }
             } else {
-              const qcm = qcms.importQcm(data, file.name)
+              const qcm = await qcms.importQcm(data, file.name)
               if (qcm !== undefined && i === len - 1) {
                 listQcms()
                 selectedQcmId = qcms.list.length - 1

@@ -14,17 +14,19 @@ function uuidv4 (): string {
 export default class Qcm {
   private _name: string
   private _type: qcmType
-  private _questionsList: string[]
-  private readonly _id: string
+  private _questionsList: number[]
+  private _id: number
+  private _uniqueId: string
   private _coloredAnswers: boolean
   private _colors: string[]
   private _vignette: string
   private _questions: Question[]
 
-  constructor (name: string, type: qcmType, id?: string) {
+  constructor (name: string, type: qcmType, id?: number) {
     this._name = name
     this._type = type
-    this._id = id === undefined ? uuidv4() : id
+    this._id = id ?? 0
+    this._uniqueId = uuidv4()
     this._questionsList = []
     this._coloredAnswers = false
     this._colors = ['', '', '', '']
@@ -32,17 +34,24 @@ export default class Qcm {
     this._questions = []
   }
 
+  async init () {
+    if (this._id === 0) {
+      await this.save()
+    }
+  }
+
   addQuestion (question: Question): void {
     this._questionsList.push(question.id)
   }
 
-  createQuestion (text: string): Question {
+  async createQuestion (text: string): Promise<Question> {
     const question = new Question(text)
+    await question.init()
     this._questionsList.push(question.id)
     return question
   }
 
-  removeQuestion (id: number): string[] {
+  removeQuestion (id: number): number[] {
     if (this._questionsList[id] !== undefined) {
       Question.delete(this._questionsList[id])
       this._questionsList.splice(id, 1)
@@ -51,7 +60,7 @@ export default class Qcm {
     return this._questionsList
   }
 
-  moveQuestionUp (id: number): string[] {
+  moveQuestionUp (id: number): number[] {
     if (this._questionsList[id] !== undefined || id > 0) {
       const question = this._questionsList[id]
       this._questionsList.splice(id, 1)
@@ -60,7 +69,7 @@ export default class Qcm {
     return this._questionsList
   }
 
-  moveQuestionDown (id: number): string[] {
+  moveQuestionDown (id: number): number[] {
     if (this._questionsList[id] !== undefined || id < this._questionsList.length - 1) {
       const question = this._questionsList[id]
       this._questionsList.splice(id, 1)
@@ -69,7 +78,7 @@ export default class Qcm {
     return this._questionsList
   }
 
-  moveQuestionOnTop (id: number): string[] {
+  moveQuestionOnTop (id: number): number[] {
     if (this._questionsList[id] !== undefined || id > 0) {
       const question = this._questionsList[id]
       this._questionsList.splice(id, 1)
@@ -78,7 +87,7 @@ export default class Qcm {
     return this._questionsList
   }
 
-  moveQuestionToBottom (id: number): string[] {
+  moveQuestionToBottom (id: number): number[] {
     if (this._questionsList[id] !== undefined || id < this._questionsList.length - 1) {
       const question = this._questionsList[id]
       this._questionsList.splice(id, 1)
@@ -96,10 +105,15 @@ export default class Qcm {
     })
   }
 
-  save (): void {
+  async save (): Promise<number> {
     if (storage.isAvailable()) {
-      storage.db.store_qcms.put({ data: this, uid: this._id })
+      if (this._id === 0) {
+        this._id = Number(await storage.db.store_qcms.add({ data: this }))
+      } else {
+        await storage.db.store_qcms.put({ data: this, uid: this._id })
+      }
     }
+    return this._id
   }
 
   async copy (): Promise<Qcm> {
@@ -114,13 +128,13 @@ export default class Qcm {
     return newQcm
   }
 
-  static async load (id: string): Promise<Qcm> {
+  static async load (id: number): Promise<Qcm> {
     const result = await storage.db.store_qcms.get(id)
     if (result !== undefined) return Qcm.remake(result.data)
     else return new Qcm('Qcm vide', 'qcmcam2')
   }
 
-  static getById (qcms: Qcm[], id: string): Qcm | undefined {
+  static getById (qcms: Qcm[], id: number): Qcm | undefined {
     for (const qcm of qcms) {
       if (qcm.id === id) return qcm
     }
@@ -128,7 +142,7 @@ export default class Qcm {
   }
 
   // delete the qcm from database
-  static async delete (id: string): Promise<boolean> {
+  static async delete (id: number): Promise<boolean> {
     // delete all questions
     const retour = await Qcm.load(id).then(qcm => {
       for (const qid of qcm.questionsList) {
@@ -149,14 +163,14 @@ export default class Qcm {
     return questions
   }
 
-  static import (thingToImport: string | importedObject, filename: string | undefined): Qcm {
+  static async import (thingToImport: string | importedObject, filename: string | undefined): Promise<Qcm> {
     if (thingToImport === '') return new Qcm('Qcm Vide', 'qcmcam2')
     try {
       if (typeof thingToImport === 'object') {
         if (thingToImport.type === 'qcmcam2') {
-          Qcm.remake(thingToImport.qcm).save()
+          await Qcm.remake(thingToImport.qcm).save()
           for (const question of thingToImport.questions) {
-            Question.remake(question).save()
+            await Question.remake(question).save()
           }
         }
       } else {
@@ -164,7 +178,7 @@ export default class Qcm {
         if (json !== null) {
           if (json.type === 'qcmcam2') {
             const qcm = Qcm.remake(json.qcm)
-            qcm.save()
+            await qcm.save()
             for (const question of json.questions) {
               Question.remake(question).save()
             }
@@ -174,11 +188,13 @@ export default class Qcm {
             let name = filename
             if (filename.includes('.')) name = filename.split('.').slice(0, -1).join('.')
             const qcm = new Qcm(name, 'qcmcam2')
+            await qcm.init()
             while (json[count] !== undefined) {
-              const question = Question.importQcmV1(json[count])
+              const question = await Question.importQcmV1(json[count])
               if (question !== undefined) qcm.addQuestion(question)
               count++
             }
+            await qcm.save()
             return qcm
           }
         }
@@ -222,15 +238,15 @@ export default class Qcm {
     this._type = type
   }
 
-  get id (): string {
+  get id (): number {
     return this._id
   }
 
-  get questionsList (): string[] {
+  get questionsList (): number[] {
     return this._questionsList
   }
 
-  set questionsList (questions: string[]) {
+  set questionsList (questions: number[]) {
     this._questionsList = questions
   }
 

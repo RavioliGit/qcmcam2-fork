@@ -11,7 +11,7 @@
   export let updateSelectedQcmId: (id: number) => void
   export let displayQcmEditor: () => void
 
-  let id: string
+  let id: number
   let title: string
   let miniature: Question
   let questionContent: string
@@ -32,7 +32,7 @@
 
   const editQcm = () => {
     try {
-      storage.db.store_data.put({ uid: 'QCMCamlatestSelectedQCM', data: id })
+      storage.db.store_data.put({ uid: 'QCMCamlatestSelectedQCM', data: String(id) })
       updateSelectedQcmId(index)
       displayQcmEditor()
     } catch (e) {

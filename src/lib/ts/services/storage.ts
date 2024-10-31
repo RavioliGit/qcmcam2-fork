@@ -12,12 +12,12 @@ export interface StoreData {
 }
 
 export interface StoreQuestions {
-  uid: string
+  uid?: number
   data: Question
 }
 
 export interface StoreQcms {
-  uid: string
+  uid?: number
   data: Qcm
 }
 
@@ -61,8 +61,8 @@ class MyDatabase extends Dexie {
     super('db_qcmcam2')
     this.version(4).stores({
       store_data: 'uid,data',
-      store_questions: 'uid,data',
-      store_qcms: 'uid,data',
+      store_questions: '++uid,data',
+      store_qcms: '++uid,data',
       store_settings: 'uid,data',
       store_sessions: '++uid,data',
       store_students: '++uid,data',
