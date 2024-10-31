@@ -24,7 +24,7 @@
     $qcms.getMiniatures()
       .then(() => {
         $qcms = $qcms
-        renderLatex('section-qcms-0')
+        setTimeout(() => {renderLatex('section-qcms-0')},250)
         setQCMCardsFontSize()
       })
   }
