@@ -21,6 +21,7 @@ build:
   stage: build
   image: node:18
   script:
+    - npm install -g pnpm   # Réinstalle pnpm pour l'étape build si nécessaire
     - pnpm run build      # Compile les sources avec pnpm, génère le dossier `dist`
   artifacts:
     paths:
