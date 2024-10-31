@@ -11,7 +11,7 @@ cache:
 # Étape d'installation des dépendances
 install_dependencies:
   stage: install
-#  image: node:18 # ou la version de Node.js de votre choix
+  image: node:18 # ou la version de Node.js de votre choix
   script:
     - npm install -g pnpm # Installe pnpm globalement
     - pnpm install        # Installe les dépendances du projet
@@ -19,7 +19,7 @@ install_dependencies:
 # Étape de compilation
 build:
   stage: build
-#  image: node:18
+  image: node:18
   script:
     - pnpm run build      # Compile les sources avec pnpm, génère le dossier `dist`
   artifacts:
@@ -30,7 +30,7 @@ build:
 # Étape de déploiement (si nécessaire)
 deploy:
   stage: deploy
-#  image: node:18
+  image: node:18
   script:
     - echo "Déploiement en cours..."
     # Vous pouvez ajouter ici des commandes pour copier les fichiers du dossier dist vers un serveur, ou pour un déploiement spécifique (FTP, SSH, etc.)
