@@ -9,6 +9,12 @@
   export let selectedQcmId: number
   let modal: HTMLElement
 
+  function replaceMathJax(str: string): string {
+    return str
+      .replace(/\\\(/g, "<span class='math-tex'>")
+      .replace(/\\\)/g, "</span>")
+  }
+
   function openQCMFile (qcms: QcmsList, event: Event): void {
     if (event.target !== null) {
       const importModalFoot = document.querySelector('#qm-import-qcm .has-text-danger')
@@ -21,9 +27,10 @@
         const reader = new FileReader()
         reader.onload = function () {
           if (typeof reader.result === 'string') {
-            const result = JSON.parse(reader.result)
+            let data = replaceMathJax(reader.result)
+            const result = JSON.parse(data)
             if (result.uid !== undefined) {
-              if (qcms.importQcmList(reader.result, file.name)) {
+              if (qcms.importQcmList(data, file.name)) {
                 if (i === len - 1) {
                   utils.DOM.removeClass('qm-import-qcm', 'is-active')                  
                 }
@@ -31,12 +38,11 @@
                 (importModalFoot as HTMLElement).innerText = 'Erreur d\'import'
               }
             } else {
-              const qcm = qcms.importQcm(reader.result, file.name)
+              const qcm = qcms.importQcm(data, file.name)
               if (qcm !== undefined && i === len - 1) {
                 listQcms()
                 selectedQcmId = qcms.list.length - 1
                 displayQcmEditor()
-                qcms.save()
                 utils.DOM.removeClass('qm-import-qcm', 'is-active')
               } else {
                 (importModalFoot as HTMLElement).innerText = 'Erreur d\'import'
@@ -81,7 +87,6 @@ function importOnlineFile (qcms: QcmsList, event: Event): void {
               listQcms()
               selectedQcmId = qcms.list.length - 1
               displayQcmEditor()
-              qcms.save()
               utils.DOM.removeClass('qm-import-qcm', 'is-active')
             } else if (importModalFoot !== null) {
               (importModalFoot as HTMLElement).innerText = 'Erreur de format de fichier'
@@ -109,7 +114,6 @@ function importQCMFromText (qcms: QcmsList, event: Event): void {
         listQcms()
         selectedQcmId = qcms.list.length - 1
         displayQcmEditor()
-        qcms.save()
         utils.DOM.removeClass('qm-import-qcm', 'is-active')
       } else if (importModalFoot !== null) {
         (importModalFoot as HTMLElement).innerText = 'Erreur de format de fichier'
