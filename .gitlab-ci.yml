@@ -3,9 +3,12 @@ stages:
   - build
   - deploy
 
+# Utilisation du cache pour le dossier node_modules et pnpm-store
 cache:
+  key: ${CI_COMMIT_REF_SLUG}
   paths:
     - .pnpm-store
+    - node_modules/
 
 # Étape d'installation des dépendances
 install_dependencies:
@@ -14,24 +17,18 @@ install_dependencies:
   script:
     - npm install -g pnpm          # Installe pnpm globalement
     - pnpm install                 # Installe toutes les dépendances du projet
-  artifacts:
-    paths:
-      - node_modules/              # Enregistre le dossier node_modules en tant qu’artifact pour les étapes suivantes
-    expire_in: 1 week
 
 # Étape de compilation
 build:
   stage: build
   image: node:18
   script:
-    - npm install -g pnpm          # Réinstalle pnpm si nécessaire
-    - pnpm install                 # Vérifie que les dépendances sont présentes
-    - pnpm run build               # Lance la commande de build (qui exécute vite build)
-  dependencies:
-    - install_dependencies         # Assure l'utilisation des artifacts de l'étape d'installation
+    - npm install -g pnpm          # Réinstalle pnpm pour être sûr qu'il est présent
+    - pnpm install                 # Assure que les dépendances sont présentes via le cache
+    - pnpm run build               # Compile le projet avec Vite
   artifacts:
     paths:
-      - dist                       # Sauvegarde le dossier dist en tant qu’artifact
+      - dist                       # Sauvegarde seulement le dossier `dist` en tant qu’artifact
     expire_in: 1 week
 
 # Étape de déploiement (si nécessaire)
