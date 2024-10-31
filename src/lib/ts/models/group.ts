@@ -1,10 +1,6 @@
 import Student from './student.js'
 import { storage } from '../services/storage.js'
-
-interface DataToSend {
-  data: Record<string, any>
-  uid?: number
-}
+import type { StoreGroups } from '../services/storage.js'
 
 export default class Group {
   private _name: string
@@ -21,11 +17,14 @@ export default class Group {
     this._size = 0
   }
 
-  async init (): Promise<void> {
-    if (this._id === 0) await this.save()
+  async init (): Promise<number> {
+    let id = 0
+    if (this._id === 0) id = await this.save()
+    return id
   }
 
   async addStudent (name: string, firstname: string, markerId: number, groups: string[] = [this._name]): Promise<number> {
+    if (this.id === 0) return 0
     for (const key in this.students) {
       const student = this._students[key]
       if (student.markerId === markerId) {
@@ -196,15 +195,22 @@ export default class Group {
     }
   }
 
-  async save (): Promise<void> {
+  async save (): Promise<number> {
     if (storage.isAvailable()) {
-      const dataToSend: DataToSend = { data: { _name: this._name, _id: this._id, _size: this._size, _subgroups: this._subgroups } }
-      if (this._id !== 0) {
+      const dataToSend: StoreGroups = { data: { _name: this._name, _id: this._id, _size: this._size, _subgroups: this._subgroups } }
+      if (this._id === 0) {
+        return storage.db.store_groups.add(dataToSend)
+        // premier enregistrement, on récupère l'id de la base et on l'enregistre.
+          .then(async (id: string) => { console.log('Enregistrement du groupe ' + String(id)); this._id = Number(id); await this.save(); return Number(id) })
+          .catch((e) => { console.error('Erreur d\'enregistrement des groupes', e); return 0 })
+      } else {
         dataToSend.uid = this._id
+        return storage.db.store_groups.put(dataToSend)
+          .then((id: string) => { console.log('Maj du groupe ' + id); return Number(id) })
+          .catch(() => { console.error('Erreur d\'enregistrement des groupes'); return 0 })
       }
-      await storage.db.store_groups.put(dataToSend)
-        .then((id: number) => { console.log('Maj du groupe ' + String(id)); this._id = id })
-        .catch(() => { console.error('Erreur d\'enregistrement des groupes') })
+    } else {
+      return 0
     }
   }
 

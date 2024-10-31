@@ -23,9 +23,11 @@ export default class Student {
     this._present = true
   }
 
-  async init (groupid: number): Promise<void> {
-    await this.save()
-    await this.saveLinkWithGroup(groupid)
+  async init (groupid: number): Promise<number> {
+    let id = 0
+    id = await this.save()
+    if (id > 0) await this.saveLinkWithGroup(groupid)
+    return id
   }
 
   async addToGroup (group: Group): Promise<boolean> {
@@ -56,12 +58,23 @@ export default class Student {
     return newStudents
   }
 
-  async save (): Promise<void> {
+  async save (): Promise<number> {
+    let id = 0
     if (storage.isAvailable()) {
-      const dataToSend: dataToSend = { data: this }
-      if (this._id !== 0) dataToSend.uid = this._id
-      await storage.db.store_students.put(dataToSend).then((id: number) => { this._id = id }).catch(() => { console.error('Erreur de sauvegarde de student ' + String(this._id)) })
+      if (this._id === 0) {
+        id = Number(await storage.db.store_students.add({ data: this }))
+        if (id > 0) {
+          this._id = id
+          this.save()
+        }
+      } else {
+        id = Number(await storage.db.store_students.put({ data: this, uid: this._id }))
+        if (id > 0) {
+          console.log('Mise à jour de l\'etudiant ' + String(this._id))
+        }
+      }
     }
+    return id
   }
 
   static async load (id: number): Promise<Student> {

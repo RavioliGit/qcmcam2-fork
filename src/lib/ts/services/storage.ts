@@ -4,7 +4,13 @@ import type Qcm from '../models/qcm'
 import type { Config } from '../models/config'
 import type Session from '../models/session'
 import type Student from '../models/student'
-import type Group from '../models/group'
+
+interface SerializableGroup {
+  _name: string;
+  _id: number;
+  _size: number;
+  _subgroups: number[][];
+}
 
 export interface StoreData {
   uid: string
@@ -37,14 +43,14 @@ export interface StoreStudents {
 }
 
 export interface StoreGroups {
-  uid: number
-  data: Group
+  uid?: number
+  data: SerializableGroup
 }
 
 export interface LinksGroupsStudents {
   uid?: number
-  groupid: string
-  studentid: string
+  groupid: number
+  studentid: number
 }
 
 class MyDatabase extends Dexie {
@@ -53,8 +59,8 @@ class MyDatabase extends Dexie {
   store_qcms!: Table<StoreQcms, string>
   store_settings!: Table<StoreSettings, string>
   store_sessions!: Table<StoreSessions, number>
-  store_students!: Table<StoreStudents, number>
-  store_groups!: Table<StoreGroups, number>
+  store_students!: Table<StoreStudents, string>
+  store_groups!: Table<StoreGroups, string>
   links_groups_students!: Table<LinksGroupsStudents, number>
 
   constructor () {
@@ -66,7 +72,7 @@ class MyDatabase extends Dexie {
       store_settings: 'uid,data',
       store_sessions: '++uid,data',
       store_students: '++uid,data',
-      store_groups: 'uid,data',
+      store_groups: '++uid,data',
       links_groups_students: '++uid,groupid,studentid'
     })
   }

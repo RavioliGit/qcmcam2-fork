@@ -176,15 +176,19 @@
           await importGroup.addStudent(newUser.nom, newUser.prenom, Number(newUser.marqueur), [defaultGroupName])
         } else {
           if (!groupNames.includes(newUser.groupe)) {
-            groupNumber++
             groupNames.push(newUser.groupe)
+            groupNumber++
             const group = new Group(newUser.groupe)
-            await group.init()
-            console.log(group.id)
             groups.push(group)
+            const id = await group.init()
+            if (id > 0) {
+              userNumber++
+              group.addStudent(newUser.nom, newUser.prenom, Number(newUser.marqueur), [newUser.groupe])
+            }
+          } else {
+            const id = await groups[groupNames.indexOf(newUser.groupe)].addStudent(newUser.nom, newUser.prenom, Number(newUser.marqueur), [newUser.groupe])
+            if (id > 0) userNumber++
           }
-          await groups[groupNames.indexOf(newUser.groupe)].addStudent(newUser.nom, newUser.prenom, Number(newUser.marqueur), [newUser.groupe])
-          userNumber++
         }
       }
       if (importGroup !== undefined) groups.push(importGroup)
