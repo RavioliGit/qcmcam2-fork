@@ -336,7 +336,7 @@ let session: Session
       }
       // get questions id for each QCM
       for (const qcmId of listsOfQCMs[0]) {
-        const qcm = await Qcm.load(qcmId)
+        const qcm = await Qcm.load(Number(qcmId))
         listsOfQuestions[0] = listsOfQuestions[0].concat(qcm.questionsList)
       }
       // check if extract n questions from list

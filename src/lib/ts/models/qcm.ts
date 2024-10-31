@@ -35,9 +35,11 @@ export default class Qcm {
   }
 
   async init () {
+    let id = 0
     if (this._id === 0) {
-      await this.save()
+      id = await this.save()
     }
+    return id
   }
 
   addQuestion (question: Question): void {
@@ -169,23 +171,31 @@ export default class Qcm {
       if (typeof thingToImport === 'object') {
         if (thingToImport.type === 'qcmcam2') {
           thingToImport.qcm._id = 0 // on fait en sorte qu'il n'y ait pas de conflit d'id
-          await Qcm.remake(thingToImport.qcm).save()
+          thingToImport.qcm._questionsList = []
+          const qcm = Qcm.remake(thingToImport.qcm)
+          await qcm.init()
           for (const question of thingToImport.questions) {
             question._id = 0
-            await Question.remake(question).save()
+            const questionId = await Question.remake(question).init()
+            qcm.questionsList.push(questionId)
           }
+          await qcm.save()
+          return qcm
         }
       } else {
         const json = JSON.parse(thingToImport)
         if (json !== null) {
           if (json.type === 'qcmcam2') {
             json.qcm._id = 0
+            json.qcm._questionsList = []
             const qcm = Qcm.remake(json.qcm)
-            await qcm.save()
+            await qcm.init()
             for (const question of json.questions) {
               question._id = 0
-              Question.remake(question).save()
+              const newQuestionId = await Question.remake(question).init()
+              qcm.questionsList.push(newQuestionId)
             }
+            await qcm.save()
             return qcm
           } else if (json[0] !== undefined && filename !== undefined) { // qcm v1 found
             let count = 0

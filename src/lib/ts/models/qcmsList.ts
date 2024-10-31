@@ -26,13 +26,9 @@ export default class QcmList {
     try {
       const json = JSON.parse(textContent)
       if (json.uid === 'QCMCamQcms') {
-        for (const entry of json.data._list) {
-          // entrée déjà dans la liste
-          if (this.list.filter(o => o[1] === entry[0]).length === 1) continue
-          this._list.push(entry)
-        }
         for (const qcm of json.qcms) {
-          await Qcm.import(qcm, qcm._name)
+          const newQcm = await Qcm.import(qcm, qcm._name)
+          this._list.push([newQcm.id, newQcm.name, newQcm.questionsList[0], newQcm.questionsList.length])
         }
         return true
       } else return false
@@ -99,7 +95,6 @@ export default class QcmList {
   async export (): Promise<Blob> {
     const content: { uid: string, data: QcmList, qcms: Qcm[] } = { uid: 'QCMCamQcms', data: this, qcms: [] }
     for (const qcm of this.list) {
-      console.log(qcm)
       const theQcm = await Qcm.load(qcm[0])
       content.qcms.push(await theQcm.export())
     }

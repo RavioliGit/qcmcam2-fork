@@ -41,7 +41,11 @@ export default class Question {
   }
 
   async init () {
-    if (this._id === 0) await this.save()
+    let id = 0
+    if (this._id === 0) {
+      id = await this.save()
+    }
+    return id
   }
 
   addAnwser (answer: string): Answer {
