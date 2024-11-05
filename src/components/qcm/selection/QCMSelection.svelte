@@ -16,15 +16,25 @@
   export let selectedQcmId: number
 
   let isCardList = true
+  let isAlphabeticallySorted = false
 
-  onMount(() => {
-    listQcms()
+  onMount(
+    async () => {
+      // todo: optimiser le chargement de la liste des qcms qui ne doit
+      // se produire qu'une fois que qcm a chargé toutes ses questions
+      if ($qcms.list.length === 0) {
+        setTimeout(() => {listQcms()}, 250)
+      } else {
+        listQcms()
+      }
   })
 
   function listQcms () {
     $qcms.getMiniatures()
       .then(() => {
         $qcms = $qcms
+        // todo: optimiser le chargement de la liste des qcms qui ne doit
+        // se produire qu'une fois que les miniatures se sont chargées
         setTimeout(() => {renderLatex('section-qcms-0')},250)
         setQCMCardsFontSize()
       })
@@ -105,6 +115,21 @@
   function updateSelectedQcmId (id: number): void {
     selectedQcmId = id
   }
+
+  function sortQcms (): void {
+    const iconSort = document.getElementById('icon-sort')
+    if (iconSort === null) return
+    if (isAlphabeticallySorted) {
+      $qcms.list.sort((a, b) => a[1].localeCompare(b[1]))
+      iconSort.classList.remove('ri-sort-alphabet-asc')
+      iconSort.classList.add('ri-sort-number-asc')
+    } else {
+      $qcms.list.sort((a, b) => a[0] - b[0])
+      iconSort.classList.remove('ri-sort-number-asc')
+      iconSort.classList.add('ri-sort-alphabet-asc')
+    }
+    listQcms()
+  }
   
 </script>
 
@@ -139,6 +164,9 @@
     <div class="flex flex-row border-b">
       <ul class="flex flex-row items-center">
         <li class="h-12 px-2 border-b border-transparent hover:border-black transition-colors duration-300 flex items-center"><button class="h-12">Mes questionnaires</button></li>
+        <li class="h-12 px-2 border-b border-transparent hover:border-black transition-colors duration-300 flex items-center">
+          <button class="h-12" title="Tri des QCM" on:click={() => { isAlphabeticallySorted = !isAlphabeticallySorted; sortQcms() }}><i id="icon-sort" class="ri-sort-alphabet-asc"></i></button>
+        </li>
         <li class="h-12 px-2 border-b border-transparent hover:border-black transition-colors duration-300 flex items-center"><button class="h-12" title="Affichage des QCM" on:click={() => { isCardList = !isCardList }}><i class="ri-list-settings-line"></i></button></li>
         <li class="h-12 px-2 border-b border-transparent hover:border-black transition-colors duration-300 flex items-center"><button class="h-12" title="Ajouter une section"><i class="ri-add-line"></i></button></li>
       </ul>

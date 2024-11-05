@@ -66,11 +66,11 @@ export default class QcmList {
 
   async getMiniatures (): Promise<void> {
     this._miniatures = []
-    for (const [index, datas] of this._list.entries()) {
+    for (const datas of this._list) {
       await Question.load(datas[2]).then(question => { this._miniatures.push(question) }).catch(err => {
         console.error('Erreur de récupération de vignette', err)
         // correction de l'erreur par suppression de la référence.
-        this._list.splice(index, 1)
+        // this._list.splice(index, 1)
       })
     }
   }
