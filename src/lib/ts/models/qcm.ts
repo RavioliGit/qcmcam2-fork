@@ -132,7 +132,7 @@ export default class Qcm {
 
   static async load (id: number): Promise<Qcm> {
     const result = await storage.db.store_qcms.get(id)
-    if (result !== undefined) return Qcm.remake(result.data)
+    if (result !== undefined) return Qcm.remake(result.data, result.uid)
     else return new Qcm('Qcm vide', 'qcmcam2')
   }
 
@@ -221,8 +221,8 @@ export default class Qcm {
     return new Qcm('Qcm Vide', 'qcmcam2')
   }
 
-  static remake (qcm: Qcm): Qcm {
-    const newQcm = new Qcm(qcm._name, qcm._type, qcm._id)
+  static remake (qcm: Qcm, uid?: number): Qcm {
+    const newQcm = new Qcm(qcm._name, qcm._type, uid)
     newQcm.coloredAnswers = qcm._coloredAnswers
     newQcm.colors = qcm._colors
     newQcm.vignette = qcm._vignette

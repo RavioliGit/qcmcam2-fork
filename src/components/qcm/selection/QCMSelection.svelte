@@ -44,7 +44,6 @@
     const qcm = new Qcm('Titre', 'qcmcam2')
     qcm.init()
     const question = await qcm.createQuestion('<h3>Question 1</h3>')
-    console.log(question)
     question.addAnwser('')
     question.addAnwser('')
     await question.save()

@@ -146,10 +146,10 @@ header button {
     color: rgb(167, 167, 167);
     transform: translateY(-130%);
 }
-.classic .answer-destroy {
+.classic .answer-destroy, .imageAbove .answer-destroy {
     transform: translateY(30%);
 }
-.classic .answer-is-good {
+.classic .answer-is-good, .imageAbove .answer-is-good {
     transform: translateY(-30%);
 }
 
@@ -420,7 +420,7 @@ header button {
 .question.imagesInAnswers .answers {
     flex-grow: 1;
 }
-.question.imagesInAnswers .answers .answer {
+.question.imagesInAnswers .answers .answer, .question.imageAbove .answers .answer {
     display: flex;
     align-items: center;
     justify-content: center;

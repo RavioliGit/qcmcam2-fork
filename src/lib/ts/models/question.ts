@@ -127,7 +127,7 @@ export default class Question {
     if (storage.isAvailable()) {
       const result = await storage.db.store_questions.get(uid)
       if (result !== undefined) {
-        return this.remake(result.data)
+        return this.remake(result.data, result.uid)
       } else return new Question('Nouvelle question')
     } else return new Question('Nouvelle question')
   }
@@ -196,8 +196,8 @@ export default class Question {
     return undefined
   }
 
-  static remake (question: Question): Question {
-    const newQuestion = new Question(question._content, question._id)
+  static remake (question: Question, uid?: number): Question {
+    const newQuestion = new Question(question._content, uid)
     newQuestion.answers = Answer.remake(question._answers)
     newQuestion.type = question._type
     newQuestion.shuffleMode = question._shuffleMode
