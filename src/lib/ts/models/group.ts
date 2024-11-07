@@ -2,6 +2,21 @@ import Student from './student.js'
 import { storage } from '../services/storage.js'
 import type { StoreGroups } from '../services/storage.js'
 
+interface StudentJson {
+  _name: string;
+  _firstname: string;
+  _groups: string[];
+  _markerId: number;
+}
+
+interface GroupJson {
+  _name: string;
+  _id: number;
+  _size: number;
+  _subgroups: number[][]; // or define a more specific type for _subgroups
+  _students: { [key: string]: StudentJson }; // or define a more specific type for _students
+}
+
 export default class Group {
   private _name: string
   private _students: Record<number, Student>
@@ -157,33 +172,21 @@ export default class Group {
     }
   }
 
-  static import (textContent: string, groups: Group[]): [Group[], true] | [ string, false] {
+  static async import (textContent: string, groups: Group[]): Promise<[Group[], true] | [ string, false]> {
     if (textContent === '') return ['', false]
     try {
       let groupsImported = JSON.parse(textContent)
-      groupsImported = this.remake(groupsImported)
+      groupsImported = await this.createGroupsFromJson(groupsImported)
       if (groups.length > 1) {
         if (confirm('Ok pour ajouter les groupes\nAnnuler pour remplacer les groupes.')) {
-          // todo : faire des catégories
-          const groupsNames = []
+          // on concatène
+          groups = [...groups, ...groupsImported]
+        } else {
+        // effacement des groupes actuels puis remplacement par les nouveaux groupes
           for (const group of groups) {
-            groupsNames.push(group.name)
+            await Group.deleteGroup(group)
           }
-          for (const group of groupsImported) {
-            while (groupsNames.includes(group.name)) {
-              const newName = String(group.name) + '_1'
-              for (const aStudent of group.students) {
-                // eslint-disable-next-line @typescript-eslint/strict-boolean-expressions
-                if (aStudent.groups.includes(group.name)) {
-                  for (const [index, value] of aStudent.groups.entries()) {
-                    if (value === group.name) aStudent.groups[index] = newName
-                  }
-                }
-              }
-              group.name = newName
-            }
-            groups.push(group)
-          }
+          groups = groupsImported
         }
       } else {
         groups = groupsImported
@@ -226,6 +229,25 @@ export default class Group {
       })
     }
     return newGroup
+  }
+
+  static async createGroupsFromJson (jsonParsed: GroupJson): Promise<Group[]> {
+    const importedGroups: Group[] = []
+    for (const group of jsonParsed) {
+      const newGroup = new Group(group._name)
+      await newGroup.init()
+      newGroup.size = group._size
+      newGroup._subgroups = group._subgroups
+      newGroup._students = {}
+      await newGroup.save()
+      for (const student of Object.values(group._students)) {
+        const newStudent = new Student(student._name, student._firstname, student._groups, student._markerId)
+        const studentId = await newStudent.init(newGroup.id)
+        newGroup._students[studentId] = newStudent
+      }
+      importedGroups.push(newGroup)
+    }
+    return importedGroups
   }
 
   static getGroupById (id: number, groups: Group[]): Group | undefined {

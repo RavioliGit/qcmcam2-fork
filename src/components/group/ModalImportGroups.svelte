@@ -13,9 +13,9 @@
     if (event.target !== null) {
       const input = event.target as unknown as HTMLInputElement
       const reader = new FileReader()
-      reader.onload = function () {
+      reader.onload = async function () {
         if (typeof reader.result === 'string') {
-          const result = Group.import(reader.result, $groups)
+          const result = await Group.import(reader.result, $groups)
           if (result[1]) {
             groups.set(result[0])
             GroupList($groups)
