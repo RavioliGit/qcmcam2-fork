@@ -44,7 +44,7 @@
               const qcm = await qcms.importQcm(data, file.name)
               if (qcm !== undefined && i === len - 1) {
                 // listQcms()
-                // selectedQcmId = qcms.list.length - 1
+                selectedQcmId = qcms.list.length - 1
                 displayQcmEditor()
                 utils.DOM.removeClass('qm-import-qcm', 'is-active')
               } else {
