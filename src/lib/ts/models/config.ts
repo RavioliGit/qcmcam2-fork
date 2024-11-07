@@ -10,6 +10,7 @@ export interface Config {
   language: string
   defaultColors: string[]
   isCardList: boolean
+  isAlphabeticallySorted: boolean
 }
 export function isConfig (obj: unknown): obj is Config {
   if (obj == null || typeof obj !== 'object') return false
@@ -19,7 +20,8 @@ export function isConfig (obj: unknown): obj is Config {
     'startMessage' in obj && typeof obj.startMessage === 'string' &&
     'language' in obj && typeof obj.language === 'string' &&
     'defaultColors' in obj && isStrings(obj.defaultColors) &&
-    'isCardList' in obj && typeof obj.isCardList === 'boolean'
+    'isCardList' in obj && typeof obj.isCardList === 'boolean' &&
+    'isAlphabeticallySorted' in obj && typeof obj.isAlphabeticallySorted === 'boolean'
 }
 export function isConfigs (obj: unknown): obj is Config[] {
   if (obj == null || !Array.isArray(obj)) return false
@@ -32,5 +34,6 @@ export const emptyConfig: Config = {
   language: 'fr',
   defaultSlideTime: 15,
   defaultColors: [...CONFIG_DEFAULT_COLORS],
-  isCardList: true
+  isCardList: true,
+  isAlphabeticallySorted: false
 }

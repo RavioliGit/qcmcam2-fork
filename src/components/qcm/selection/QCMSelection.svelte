@@ -11,7 +11,7 @@
   // import type Question from '../../../lib/ts/models/question'
   import QcmSelectionCard from './QCMSelectionCard.svelte'
   import QcmSelectionLine from './QCMSelectionLine.svelte'
-    import QcmList from '../../../lib/ts/models/qcmsList';
+  import QcmList from '../../../lib/ts/models/qcmsList';
 
   export let selectedQcmId: number
 
