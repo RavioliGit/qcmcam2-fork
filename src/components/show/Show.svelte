@@ -16,6 +16,7 @@
   import { setQCMQuestionFontSize, setStyleSheetColor } from '../../lib/ts/services/qcm'
   import { renderLatex } from '../../lib/ts/services/katex'
   import camera from '../../lib/ts/services/camera'
+    import { get } from 'svelte/store';
 
   onDestroy(() => {
     $tictoc.forEach((t) => {
@@ -546,68 +547,60 @@ let session: Session
     if (howTostart === 'hidden') addCache = true
     if (session.questions[0].length > 0) {
       // couleurs du qcm
-      const qcmparams = Qcm.load(session.qcms[0][0])
+      const qcmparams = await Qcm.load(Number(session.qcms[0][0]))
       const qcm1 = new Qcm('QCM 1', 'qcmcam2')
       for (const questionconf of session.questions[0]) {
-        qcm1.questionsList.push(questionconf[0])
+        qcm1.questionsList.push(Number(questionconf[0]))
       }
       // TODO : deux qcm possibles, en parallèle
-      if (qcmparams !== undefined) {
-        await qcmparams.then(async qcm => {
-          if (mode === 'double') {
-            currentQcm2.set(qcm1)
-          } else {
-            currentQcm.set(qcm1)
+      if (qcmparams.name !== 'QCM vide') {
+        if (mode === 'double') {
+          currentQcm2.set(qcm1)
+        } else {
+          currentQcm.set(qcm1)
+        }
+        setStyleSheetColor('1')
+        currentQuestionIndex = 1
+        const isColored = qcmparams.coloredAnswers
+        await qcm1.loadQuestions().then(
+          questions => {
+            currentQuestions.set(questions)
+            const destination = session.mode === 'double' ? '0' : ''
+            slidePopulate(questions, destination, addCache, isColored)
+            const numero = document.querySelectorAll('.qcm-numero' + destination)
+            numero.forEach(el => {
+              el.innerHTML = String(1) + ' / ' + String(questions.length)
+            })
           }
-          setStyleSheetColor('1')
-          currentQuestionIndex = 1
-          const isColored = qcm.coloredAnswers
-          await qcm1.loadQuestions().then(
-            questions => {
-              currentQuestions.set(questions)
-              const destination = session.mode === 'double' ? '0' : ''
-              slidePopulate(questions, destination, addCache, isColored)
-              const numero = document.querySelectorAll('.qcm-numero' + destination)
-              numero.forEach(el => {
-                el.innerHTML = String(1) + ' / ' + String(questions.length)
-              })
-            }
-          ).catch(err => { console.error('Erreur de chargement des questions.', err) })
-        }).catch(() => {
-          return false
-        })
+        ).catch(err => { console.error('Erreur de chargement des questions.', err) })
       }
       if (session.mode === 'duel') {
         utils.DOM.addClass('QCMCamShow', 'duel')
       }
       if (session.mode === 'double') {
         utils.DOM.addClass('QCMCamShow', 'double')
-        const getqcm = Qcm.load(session.qcms[1][0])
+        const getqcm = await Qcm.load(Number(session.qcms[1][0]))
         const qcm2 = new Qcm('QCM 2', 'qcmcam2')
         for (const questionconf of session.questions[1]) {
-          qcm2.questionsList.push(questionconf[0])
+          qcm2.questionsList.push(Number(questionconf[0]))
         }
-        if (getqcm !== undefined) {
-          await getqcm.then(async qcm => {
-            currentQcm.set(qcm2)
-            setStyleSheetColor('0')
-            currentQuestionIndex2 = 1
-            const isColored = qcm.coloredAnswers
-            let addCache = false
-            if (howTostart === 'hidden') addCache = true
-            await qcm2.loadQuestions().then(
-              questions => {
-                currentQuestions2.set(questions)
-                slidePopulate(questions, '', addCache, isColored)
-                const numero = document.querySelectorAll('#qcm-numero')
-                numero.forEach(el => {
-                  el.innerHTML = String(1) + ' / ' + String(questions.length)
-                })
-              }
-            ).catch(err => { console.error('Erreur de chargement des questions.', err) })
-          }).catch(() => {
-            return false
-          })
+        if (getqcm.name !== 'QCM vide') {
+          currentQcm.set(qcm2)
+          setStyleSheetColor('0')
+          currentQuestionIndex2 = 1
+          const isColored = getqcm.coloredAnswers
+          let addCache = false
+          if (howTostart === 'hidden') addCache = true
+          await qcm2.loadQuestions().then(
+            questions => {
+              currentQuestions2.set(questions)
+              slidePopulate(questions, '', addCache, isColored)
+              const numero = document.querySelectorAll('#qcm-numero')
+              numero.forEach(el => {
+                el.innerHTML = String(1) + ' / ' + String(questions.length)
+              })
+            }
+          ).catch(err => { console.error('Erreur de chargement des questions.', err) })
         }
       }
       if (group1 !== undefined && group2 === undefined) {
