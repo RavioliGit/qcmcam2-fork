@@ -2,7 +2,7 @@
   import ModalCallRoll from './ModalCallRoll.svelte'
   import ModalGroupMaker from './ModalGroupMaker.svelte'
   import { onMount } from 'svelte'
-  import { currentGroup, groups, qcms } from '../../../lib/ts/services/store'
+  import { currentGroup, groups, qcms, config } from '../../../lib/ts/services/store'
   import Group from '../../../lib/ts/models/group'
   import type QcmList from '../../../lib/ts/models/qcmsList'
   import storage from '../../../lib/ts/services/storage'
@@ -51,6 +51,9 @@
         const $nbQuestions0 = utils.DOM.getById('qcm-nb-slides0')
         let nbOfQuestions = 0
         let nbOfQuestions0 = 0
+        if (config.isAlphabeticallySorted) {
+          qcms.list.sort((a, b) => a[1].localeCompare(b[1]))
+        }
         for (const qcm of qcms.list) {
           const option = utils.DOM.createOption({ value: qcm[0], text: qcm[1] })
           const option0 = utils.DOM.createOption({ value: qcm[0], text: qcm[1] })

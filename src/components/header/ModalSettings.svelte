@@ -35,6 +35,7 @@
   }
   function changeOpinion (opinionOption: string) {
     $config.changeOpinion = opinionOption === 'yes'
+    console.log($config.changeOpinion)
     saveSettings()
   }
   function changeAutoStopOption (autoStopOption: string) {

@@ -3,20 +3,17 @@
   import ModalQcmImport from '../ModalQCMImport.svelte'
   import { showModal } from '../../../lib/ts/services/modal'
   import Qcm from '../../../lib/ts/models/qcm'
-  import { qcms } from '../../../lib/ts/services/store'
+  import { qcms, config } from '../../../lib/ts/services/store'
   import { displayQcmEditor, textToQuestionWidthFactor } from '../../../lib/ts/services/qcm'
   import utils from '../../../lib/ts/services/utils'
   import { onMount } from 'svelte'
   import { renderLatex } from '../../../lib/ts/services/katex'
-  // import type Question from '../../../lib/ts/models/question'
   import QcmSelectionCard from './QCMSelectionCard.svelte'
   import QcmSelectionLine from './QCMSelectionLine.svelte'
   import QcmList from '../../../lib/ts/models/qcmsList';
+  import { saveSettings } from '../../../lib/ts/services/settings'
 
   export let selectedQcmId: number
-
-  let isCardList = true
-  let isAlphabeticallySorted = false
 
   onMount(
     async () => {
@@ -118,7 +115,7 @@
   function sortQcms (): void {
     const iconSort = document.getElementById('icon-sort')
     if (iconSort === null) return
-    if (isAlphabeticallySorted) {
+    if ($config.isAlphabeticallySorted) {
       $qcms.list.sort((a, b) => a[1].localeCompare(b[1]))
       iconSort.classList.remove('ri-sort-alphabet-asc')
       iconSort.classList.add('ri-sort-number-asc')
@@ -164,14 +161,14 @@
       <ul class="flex flex-row items-center">
         <li class="h-12 px-2 border-b border-transparent hover:border-black transition-colors duration-300 flex items-center"><button class="h-12">Mes questionnaires</button></li>
         <li class="h-12 px-2 border-b border-transparent hover:border-black transition-colors duration-300 flex items-center">
-          <button class="h-12" title="Tri des QCM" on:click={() => { isAlphabeticallySorted = !isAlphabeticallySorted; sortQcms() }}><i id="icon-sort" class="ri-sort-alphabet-asc"></i></button>
+          <button class="h-12" title="Tri des QCM" on:click={() => { $config.isAlphabeticallySorted = !$config.isAlphabeticallySorted; saveSettings(); sortQcms() }}><i id="icon-sort" class="ri-sort-alphabet-asc"></i></button>
         </li>
-        <li class="h-12 px-2 border-b border-transparent hover:border-black transition-colors duration-300 flex items-center"><button class="h-12" title="Affichage des QCM" on:click={() => { isCardList = !isCardList }}><i class="ri-list-settings-line"></i></button></li>
+        <li class="h-12 px-2 border-b border-transparent hover:border-black transition-colors duration-300 flex items-center"><button class="h-12" title="Affichage des QCM" on:click={() => { $config.isCardList = !$config.isCardList; saveSettings(); }}><i class="ri-list-settings-line"></i></button></li>
         <li class="h-12 px-2 border-b border-transparent hover:border-black transition-colors duration-300 flex items-center"><button class="h-12" title="Ajouter une section"><i class="ri-add-line"></i></button></li>
       </ul>
     </div>
     <section id="section-qcms-0">
-      {#if isCardList}
+      {#if $config.isCardList}
         {#each $qcms.list.keys() as index}
           <QcmSelectionCard
             qcms={$qcms}
