@@ -14,6 +14,8 @@
   export let startQCM: (groups: Group[]) => Promise<void>
 
   let mode: 'normal' | 'double' | 'duel' = 'normal'
+  let filter1 = 'hidden', filter2 = 'hidden'
+  let initialSelect: string[] = ['', '']
 
   onMount(() => {
     QCMCamOptions($groups, $qcms)
@@ -21,6 +23,8 @@
 
   async function QCMCamOptions (groups: Group[], qcms: QcmList): Promise<void> {
     const $selectCameraChoice = document.getElementById('selectCameraChoice') as HTMLSelectElement
+    const selectQCM = utils.DOM.getById('select-qcm-choice') as HTMLSelectElement
+    const selectQCM0 = utils.DOM.getById('select-qcm-choice0') as HTMLSelectElement
     if ($selectCameraChoice.childNodes.length < 1) {
       await refreshCamerasList($selectCameraChoice)
     }
@@ -32,18 +36,16 @@
       const latestSelectedGroup = values[0].data
       const latestSelectedQCM = values[1].data
       const $selectGroup = utils.DOM.getById('select-group-choice')
-      const $selectQCM = utils.DOM.getById('select-qcm-choice') as HTMLSelectElement
-      const $selectQCM0 = utils.DOM.getById('select-qcm-choice0') as HTMLSelectElement
-      if ($selectGroup !== null && $selectQCM !== null) {
+      if ($selectGroup !== null && selectQCM !== null) {
         $selectGroup.innerHTML = ''
-        $selectQCM.innerHTML = ''
-        $selectQCM0.innerHTML = ''
+        selectQCM.innerHTML = ''
+        selectQCM0.innerHTML = ''
         for (const group of groups) {
           const option = utils.DOM.createOption({ value: String(group.id), text: group.name })
-          if (latestSelectedGroup === group.id) option.selected = true
+          if (latestSelectedGroup === String(group.id)) option.selected = true
           option.onclick = () => {
             currentGroup.set(group)
-            storage.db.store_data.put({ uid: 'QCMCamlatestSelectedGroup', data: group.id })
+            storage.db.store_data.put({ uid: 'QCMCamlatestSelectedGroup', data: String(group.id) })
           }
           $selectGroup.appendChild(option)
         }
@@ -55,11 +57,11 @@
           qcms.list.sort((a, b) => a[1].localeCompare(b[1]))
         }
         for (const qcm of qcms.list) {
-          const option = utils.DOM.createOption({ value: qcm[0], text: qcm[1] })
-          const option0 = utils.DOM.createOption({ value: qcm[0], text: qcm[1] })
+          const option = utils.DOM.createOption({ value: String(qcm[0]), text: qcm[1] })
+          const option0 = utils.DOM.createOption({ value: String(qcm[0]), text: qcm[1] })
           option.dataset.nbOfQuestions = String(qcm[3])
           option0.dataset.nbOfQuestions = String(qcm[3])
-          if (latestSelectedQCM === qcm[0]) {
+          if (latestSelectedQCM === String(qcm[0])) {
             option.selected = true
             nbOfQuestions = qcm[3]
           }
@@ -67,15 +69,15 @@
 
           option.onclick = () => {
             nbOfQuestions = 0
-            storage.db.store_data.put({ uid: 'QCMCamlatestSelectedQCM', data: qcm[0] })
+            storage.db.store_data.put({ uid: 'QCMCamlatestSelectedQCM', data: String(qcm[0]) })
             // mise à jour du nombre de questions
-            if ($nbQuestions !== null) {
-              $selectQCM.querySelectorAll('option').forEach((oneOption) => {
+            if (selectQCM !== null) {
+              selectQCM.querySelectorAll('option').forEach((oneOption) => {
                 if (oneOption.selected) {
                   nbOfQuestions += Number(oneOption.dataset.nbOfQuestions)
                 }
               })
-              $nbQuestions.innerText = '(' + String(nbOfQuestions) + ')'
+              selectQCM.innerText = '(' + String(nbOfQuestions) + ')'
               // mise à jour du nombre max du champ extrait
               const inputSlideNumber = utils.DOM.getById('qcm-slides-number') as HTMLInputElement
               inputSlideNumber.max = String(nbOfQuestions - 1)
@@ -84,39 +86,39 @@
           }
           option0.onclick = () => {
             nbOfQuestions0 = 0
-            if ($nbQuestions0 !== null) {
-              $selectQCM0.querySelectorAll('option').forEach((oneOption) => {
+            if (selectQCM0 !== null) {
+              selectQCM0.querySelectorAll('option').forEach((oneOption) => {
                 if (oneOption.selected) {
                   nbOfQuestions0 += Number(oneOption.dataset.nbOfQuestions)
                 }
               })
-              $nbQuestions0.innerText = '(' + String(nbOfQuestions0) + ')'
+              selectQCM0.innerText = '(' + String(nbOfQuestions0) + ')'
               // mise à jour du nombre max du champ extrait
               const inputSlideNumber = utils.DOM.getById('qcm-slides-number0') as HTMLInputElement
               inputSlideNumber.max = String(nbOfQuestions0 - 1)
               if (Number(inputSlideNumber.value) > nbOfQuestions0 - 1) inputSlideNumber.value = String(nbOfQuestions0 - 1)
             }
           }
-          $selectQCM.appendChild(option)
-          $selectQCM0.appendChild(option0)
+          selectQCM.appendChild(option)
+          selectQCM0.appendChild(option0)
         }
+        initialSelect = [selectQCM.innerHTML, selectQCM0.innerHTML]
       }
     }).catch(error => {
       console.log(error)
       const $selectGroup = utils.DOM.getById('select-group-choice')
-      const $selectQCM = utils.DOM.getById('select-qcm-choice')
-      if ($selectGroup !== null && $selectQCM !== null) {
+      if ($selectGroup !== null && selectQCM !== null) {
         $selectGroup.innerHTML = ''
-        $selectQCM.innerHTML = ''
+        selectQCM.innerHTML = ''
         for (const group of groups) {
           const option = utils.DOM.createOption({ value: group.name, text: group.name })
           option.onclick = () => { storage.db.store_data.put({ uid: 'QCMCamlatestSelectedGroup', data: group.name }) }
           $selectGroup.appendChild(option)
         }
         for (const qcm of qcms.list) {
-          const option = utils.DOM.createOption({ value: qcm[0], text: qcm[1] })
-          option.onclick = () => { storage.db.store_data.put({ uid: 'QCMCamlatestSelectedQCM', data: qcm[0] }) }
-          $selectQCM.appendChild(option)
+          const option = utils.DOM.createOption({ value: String(qcm[0]), text: qcm[1] })
+          option.onclick = () => { storage.db.store_data.put({ uid: 'QCMCamlatestSelectedQCM', data: String(qcm[0]) }) }
+          selectQCM.appendChild(option)
         }
       }
     })
@@ -176,6 +178,57 @@
         displaySubgroups($currentGroup)
       }
     }
+  }
+
+  function qcmsFilter(number: string): void {
+    const selectQCM = utils.DOM.getById('select-qcm-choice') as HTMLSelectElement
+    const selectQCM0 = utils.DOM.getById('select-qcm-choice0') as HTMLSelectElement
+    const qcmChoiceNumber = number
+    const value = (utils.DOM.getById('qcm-filter' + qcmChoiceNumber) as HTMLInputElement).value
+    if (value.length < 2) {
+      return
+    }
+    const selectQCMFiltered = qcmChoiceNumber === '' ? selectQCM : selectQCM0
+    selectQCMFiltered.innerHTML = ''
+    const $nbQuestions = utils.DOM.getById('qcm-nb-slides' + qcmChoiceNumber)
+    let nbOfQuestions = 0
+    const extractChoice = [...$qcms.list]
+    if (config.isAlphabeticallySorted) {
+      extractChoice.sort((a, b) => a[1].localeCompare(b[1]))
+    }
+    for (const qcm of extractChoice) {
+      if (!qcm[1].toLowerCase().includes(value.toLowerCase())) {
+        continue
+      }
+      const option = utils.DOM.createOption({ value: String(qcm[0]), text: qcm[1] })
+      option.dataset.nbOfQuestions = String(qcm[3])
+      if ($nbQuestions !== null) $nbQuestions.innerText = '(' + String(nbOfQuestions) + ')'
+      option.onclick = () => {
+        nbOfQuestions = 0
+        storage.db.store_data.put({ uid: 'QCMCamlatestSelectedQCM', data: String(qcm[0]) })
+        // mise à jour du nombre de questions
+        if ($nbQuestions !== null) {
+          selectQCMFiltered.querySelectorAll('option').forEach((oneOption) => {
+            if (oneOption.selected) {
+              nbOfQuestions += Number(oneOption.dataset.nbOfQuestions)
+            }
+          })
+          $nbQuestions.innerText = '(' + String(nbOfQuestions) + ')'
+          // mise à jour du nombre max du champ extrait
+          const inputSlideNumber = utils.DOM.getById('qcm-slides-number'+qcmChoiceNumber) as HTMLInputElement
+          inputSlideNumber.max = String(nbOfQuestions - 1)
+          if (Number(inputSlideNumber.value) > nbOfQuestions - 1) inputSlideNumber.value = String(nbOfQuestions - 1)
+        }
+      }
+      selectQCMFiltered.appendChild(option)
+    }
+  }
+
+  function restoreQcmList (number: string): void {
+    const selectQCM = utils.DOM.getById('select-qcm-choice') as HTMLSelectElement
+    const selectQCM0 = utils.DOM.getById('select-qcm-choice0') as HTMLSelectElement
+    const selectQCMFiltered = number === '' ? selectQCM : selectQCM0
+    selectQCMFiltered.innerHTML = initialSelect[number === '' ? 0 : 1]
   }
 
   function displaySubgroups (group: Group): void {
@@ -257,7 +310,8 @@
         }}>Sous-groupes</button>
       </div>
       <div class="column has-text-centered has-background-light">
-        <b>QCM</b><br>
+        <b>QCM</b><button title="Filtrer les QCM" id="icon-filter" on:click={() => {if(filter1 === 'hidden') filter1 = ''; else {filter1 = 'hidden'; restoreQcmList('')}}}><i class="ri-filter-line"></i></button>
+        <input type="text" placeholder="Commence par..." class="input {filter1}" id="qcm-filter" on:input={() => qcmsFilter('')}><br>
         Multisélection possible<br>
         <select name="qcm-choice" class="select is-info is-multiple border border-gray-400" id="select-qcm-choice" size="5"
           style="width: 95%;" multiple={true}>
@@ -268,7 +322,9 @@
           {mode === 'double' ? '' : 'is-hidden'}"
         id="qcm-choice2"
       >
-        <b>QCM 2</b><br>
+        <b>QCM 2</b>
+        <button id="icon-filter" title="Filtrer les QCM" on:click={() => {if(filter2 === 'hidden') filter2 = ''; else {filter2 = 'hidden'; restoreQcmList('0')}}}><i  class="ri-filter-line"></i></button>
+        <input type="text" placeholder="Commence par..." class="input {filter2}" id="qcm-filter0" on:input={() => qcmsFilter('0')}><br>
         Multisélection possible<br>
         <select name="qcm-choice0" class="select is-info is-multiple" id="select-qcm-choice0" size="5"
           style="width: 95%;" multiple={true}>

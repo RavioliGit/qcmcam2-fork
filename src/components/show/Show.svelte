@@ -16,7 +16,7 @@
   import { setQCMQuestionFontSize, setStyleSheetColor } from '../../lib/ts/services/qcm'
   import { renderLatex } from '../../lib/ts/services/katex'
   import camera from '../../lib/ts/services/camera'
-    import { get } from 'svelte/store';
+  import { get } from 'svelte/store';
 
   onDestroy(() => {
     $tictoc.forEach((t) => {
