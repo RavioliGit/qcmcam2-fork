@@ -240,7 +240,8 @@
     const containers = [$containerA, $containerB]
     for (const [key, subgroup] of group.subgroups.entries()) {
       containers[key].innerHTML = '';
-      ((containers[key].parentNode as HTMLElement).querySelector('label') as HTMLLabelElement).innerText = 'Groupe ' + ['A', 'B'][key] + ' (' + String(subgroup.length) + ')'
+      console.log('Groupe ' + ['A', 'B'][key] + ' (' + String(subgroup.length) + ')', containers[key].parentNode);
+      ((containers[key].parentNode as HTMLElement).querySelector('.label') as HTMLLabelElement).innerText = 'Groupe ' + ['A', 'B'][key] + ' (' + String(subgroup.length) + ')'
       for (const studentId of subgroup) {
         const student = group.students[studentId]
         const studentCard = createStudentCard(student)
