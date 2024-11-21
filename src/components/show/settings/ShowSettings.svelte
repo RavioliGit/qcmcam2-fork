@@ -49,8 +49,8 @@
           }
           $selectGroup.appendChild(option)
         }
-        const $nbQuestions = utils.DOM.getById('qcm-nb-slides')
-        const $nbQuestions0 = utils.DOM.getById('qcm-nb-slides0')
+        const $nbQuestions = utils.DOM.getById('qcm-nb-slides') as HTMLSpanElement
+        const $nbQuestions0 = utils.DOM.getById('qcm-nb-slides0') as HTMLSpanElement
         let nbOfQuestions = 0
         let nbOfQuestions0 = 0
         if (config.isAlphabeticallySorted) {
@@ -76,8 +76,8 @@
                 if (oneOption.selected) {
                   nbOfQuestions += Number(oneOption.dataset.nbOfQuestions)
                 }
-              })
-              selectQCM.innerText = '(' + String(nbOfQuestions) + ')'
+              })              
+              $nbQuestions.innerText = '(' + String(nbOfQuestions) + ')'
               // mise à jour du nombre max du champ extrait
               const inputSlideNumber = utils.DOM.getById('qcm-slides-number') as HTMLInputElement
               inputSlideNumber.max = String(nbOfQuestions - 1)
@@ -92,7 +92,7 @@
                   nbOfQuestions0 += Number(oneOption.dataset.nbOfQuestions)
                 }
               })
-              selectQCM0.innerText = '(' + String(nbOfQuestions0) + ')'
+              $nbQuestions0.innerText = '(' + String(nbOfQuestions0) + ')'
               // mise à jour du nombre max du champ extrait
               const inputSlideNumber = utils.DOM.getById('qcm-slides-number0') as HTMLInputElement
               inputSlideNumber.max = String(nbOfQuestions0 - 1)
