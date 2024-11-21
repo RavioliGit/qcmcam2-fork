@@ -43,6 +43,7 @@ let session: Session
 // let qcmChoice: number[] = []
   function answersStatistics (votes: Votes[], index: number, targetDiv: HTMLElement): void {
     const stats = votes[0].getAnswersOfQuestion(index - 1)
+    console.log(stats)
     if (votes[1] !== undefined) {
       const stats2 = votes[1].getAnswersOfQuestion(index - 1)
       for (const key in stats) {
@@ -118,19 +119,19 @@ let session: Session
     let target = '#qcm-container' + second
     let thisvotes, currentQ
     if (session.mode === 'normal') {
-      target += ' .question:nth-child(' + String(currentQuestionIndex) + ')'
+      target += ' .question:nth-of-type(' + String(currentQuestionIndex) + ')'
       thisvotes = [votes]
       currentQ = currentQuestionIndex
     } else if (session.mode === 'duel') {
-      target += ' .question:nth-child(' + String(currentQuestionIndex) + ')'
+      target += ' .question:nth-of-type(' + String(currentQuestionIndex) + ')'
       thisvotes = [votes, votes2]
       currentQ = currentQuestionIndex
     } else if (second === '') {
-      target += ' .question:nth-child(' + String(currentQuestionIndex2) + ')'
+      target += ' .question:nth-of-type(' + String(currentQuestionIndex2) + ')'
       thisvotes = [votes2]
       currentQ = currentQuestionIndex2
     } else {
-      target += ' .question:nth-child(' + String(currentQuestionIndex) + ')'
+      target += ' .question:nth-of-type(' + String(currentQuestionIndex) + ')'
       thisvotes = [votes]
       currentQ = currentQuestionIndex
     }
