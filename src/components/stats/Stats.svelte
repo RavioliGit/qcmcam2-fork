@@ -29,6 +29,7 @@
                 if (node === undefined) return
                 scoresContainer.innerHTML = node
               })
+              unActiveResultList($li)
             }
             const $btnExport = utils.DOM.createButton({ class: 'btn-export', html: '<i class="ri-download-line"></i>', title: 'Exporter pour tableur' })
             $li.appendChild($btnExport)
@@ -60,6 +61,13 @@
       }
       renderLatex('stats-container')
     } */
+  }
+  function unActiveResultList(elementToActive: HTMLElement): void {
+    const $lis = document.querySelectorAll('.list-item')
+    for (const $li of $lis) {
+      $li.classList.remove('is-active')
+    }
+    elementToActive.classList.add('is-active')
   }
   /*
   function questionStatistics (index, container, question?): void {
@@ -150,6 +158,9 @@
     const sess = await storage.db.store_sessions.get(sessionId)
     if (sess !== undefined) {
       const session = await Session.remake(sess.data)
+      if (typeof container !== 'string') {
+        container.appendChild(utils.DOM.create('h2', { text: 'QCM ' + String(session.mode), class: 'title' }))
+      }
       if (session !== undefined) {
         const qcm1 = new Qcm('QCM 1', 'qcmcam2')
         qcms.push(qcm1)
@@ -189,6 +200,7 @@
                 qcm2.questions = quests
                 // reorder answers as in conf
                 for (const [index, conf] of session.questions[1].entries()) {
+                  if (conf[1] === undefined) continue
                   const answers = [...qcm1.questions[index].answers]
                   for (let i = 0, len = answers.length; i < len; i++) {
                     qcm2.questions[index].answers[conf[1].indexOf(['A', 'B', 'C', 'D'][i])] = answers[i]
@@ -270,7 +282,7 @@
     const tr = utils.DOM.create('tr')
     const td = utils.DOM.create('td', { text: student.firstname + ' ' + student.name })
     if (results === undefined) {
-      console.warn('studentStatistics', 'results is undefined')
+      // console.warn('studentStatistics', 'results is undefined')
       tr.innerHTML += '<td>' + student.firstname + ' ' + student.name + '</td><td>-</td>'.repeat(questions.length + 1)
       return [tr,0]
     }
