@@ -12,7 +12,7 @@ export default class Session {
   // permet de récupérer les paramétrages des qcms
   private readonly _shuffleAnswersMode: boolean[] // mélange de l'ordre des réponses si autorisé ou pas
   private readonly _shuffleQuestionsMode: boolean[] // mélange de l'ordre des questions
-  private readonly _questions: Array<Array<[string, string | string[]]>> // à compléter si extraits des qcms ou params aléatoires,
+  private readonly _questions: Array<Array<[number, string | string[]]>> // à compléter si extraits des qcms ou params aléatoires,
   // [[[questionId0, ['A','D', ...]], [questionId1, ['B','C',...]], ...],
   // [[[questionId0, ['A','C', ...]], [questionId1: ['B','A', ...]], ...]]
   // ou [questionId0, '']
@@ -21,7 +21,7 @@ export default class Session {
   private readonly _constructedGroups: Group[]
   private readonly _results: Array<Array<[number, number, string]>>
 
-  constructor (mode: string, qcms: string[][], questions: Array<Array<[string, string | string[]]>>, groups: number[][], shuffleAnswersMode: boolean[], shuffleQuestionsMode: boolean[], id?: number, date?: number, results?: Array<Array<[number, number, string]>>) {
+  constructor (mode: string, qcms: string[][], questions: Array<Array<[number, string | string[]]>>, groups: number[][], shuffleAnswersMode: boolean[], shuffleQuestionsMode: boolean[], id?: number, date?: number, results?: Array<Array<[number, number, string]>>) {
     this._date = date ?? Date.now()
     this._id = id ?? 0
     this._mode = mode
@@ -115,7 +115,7 @@ export default class Session {
     return this._constructedGroups
   }
 
-  get questions (): Array<Array<[string, string | string[]]>> {
+  get questions (): Array<Array<[number, string | string[]]>> {
     return this._questions
   }
 

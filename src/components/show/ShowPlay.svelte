@@ -51,7 +51,7 @@
   </header>
   <div id="participant-container0" class="box">
     <button class="button" title="Montrer/cacher les noms" on:click={() => { showNamesOfStudents('0') }}><i class="ri-list-ordered-2"></i></button>
-    <button class="button" id="btn-showGoodAnswers0" title="Montrer qui a juste"><i class="ri-check-line"></i></button>
+    <button class="button" id="btn-showGoodAnswers0" title="Montrer qui a juste" on:click={() => { showGoodAnswersOfStudents('0') }}><i class="ri-check-line"></i></button>
     <button class="button" title="Montrer les réponses" on:click={() => { showAnswersOfStudents('0') }}><i class="ri-mail-open-line"></i></button>
     <button class="button" id="btn-selectOneUser0" title="Sélectionner un participant qui a répondu"><i class="ri-user-search-line"></i></button>
     <button class="button" id="btn-selectUserHasGood0" title="Sélectionner un participant qui a juste"><i class="ri-user-follow-line"></i></button>
@@ -69,16 +69,16 @@
     <img title="logo QCMCam" src="images/QCMCam-logo.png" alt="logo qcmcam" class="is-pulled-left">
     <canvas id="cameraCopy"></canvas>
   </article>
-  <div id="qcm-commands0"><button class="button" id="btn-slide-hide0" title="Cacher la question" on:click={() => launchCommand('btn-slide-hide0')}><i class="ri-prohibited-2-line"></i></button> <button class="has-text-weight-bold button" id="qcm-numero0"> 1 / 5 </button> <button class="button"
+  <div id="qcm-commands0"><button class="button" id="btn-slide-hide0" title="Cacher la question" on:click={() => launchCommand('btn-slide-hide0')}><i class="ri-prohibited-2-line"></i></button> <button class="has-text-weight-bold button qcm-numero" id="qcm-numero0"> 1 / 5 </button> <button class="button"
     id="btn-slide-next0" on:click={() => launchCommand('btn-slide-next0')}><i class="ri-skip-right-line"></i></button> <button class="button" id="btn-slide-goodAnswer0" on:click={() => launchCommand('btn-slide-goodAnswer0')}><i class="ri-question-mark"></i></button>
     <button class="button" id="btn-slide-stats0" on:click={() => launchCommand('btn-slide-stats0')}><i class="ri-bar-chart-2-line"></i></button>
     <button class="button" id="btn-slide-stop0" on:click={() => launchCommand('btn-slide-stop0')}><i class="ri-stop-large-line"></i></button></div>
   <div id="qcm-container0" class="box qcm-container">
   </div>
-  <div id="qcm-commands1"><button class="button" id="btn-slide-hide1" title="Cacher la question" on:click={() => launchCommand('btn-slide-hide1')}><i class="ri-prohibited-2-line"></i></button> <button class="has-text-weight-bold button qcm-numero" id="qcm-numero1"> 1 / 5 </button> <button class="button"
-    id="btn-slide-next1" on:click={() => launchCommand('btn-slide-next1')}><i class="ri-skip-right-line"></i></button> <button class="button" id="btn-slide-goodAnswer1" on:click={() => launchCommand('btn-slide-goodAnswer1')}><i class="ri-question-mark"></i></button>
-    <button class="button" id="btn-slide-stats" on:click={() => launchCommand('btn-slide-stats1')}><i class="ri-bar-chart-2-line"></i></button>
-    <button class="button" id="btn-slide-stop1" on:click={() => launchCommand('btn-slide-stop1')}><i class="ri-stop-large-line"></i></button></div>
+  <div id="qcm-commands1"><button class="button" id="btn-slide-hide1" title="Cacher la question" on:click={() => launchCommand('btn-slide-hide')}><i class="ri-prohibited-2-line"></i></button> <button class="has-text-weight-bold button qcm-numero" id="qcm-numero1"> 1 / 5 </button> <button class="button"
+    id="btn-slide-next1" on:click={() => launchCommand('btn-slide-next1')}><i class="ri-skip-right-line"></i></button> <button class="button" id="btn-slide-goodAnswer1" on:click={() => launchCommand('btn-slide-goodAnswer')}><i class="ri-question-mark"></i></button>
+    <button class="button" id="btn-slide-stats1" on:click={() => launchCommand('btn-slide-stats')}><i class="ri-bar-chart-2-line"></i></button>
+    <button class="button" id="btn-slide-stop1" on:click={() => launchCommand('btn-slide-stop')}><i class="ri-stop-large-line"></i></button></div>
   <div id="qcm-container" class="box qcm-container">
   </div>
   <div id="participant-container" class="box">

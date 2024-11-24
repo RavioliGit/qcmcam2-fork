@@ -260,6 +260,10 @@ header button {
     background-color: #f2f2f2;
 }
 
+#stats-container .is-active {
+    background-color: rgb(171, 230, 188);
+  }
+
 .statsbar {
     width: 100%;
     height: 7px;
@@ -678,7 +682,7 @@ header button {
 
 #QCMCamShow.duel #participant-container0,
 #QCMCamShow.double #participant-container0 {
-    grid-area: names0;
+    grid-area: names;
     display: unset;
 }
 
@@ -708,11 +712,11 @@ header button {
 }
 
 #qcm-commands1 {
-    grid-area: commands1;
+    grid-area: commands0;
 }
 
 #qcm-commands0 {
-    grid-area: commands0;
+    grid-area: commands1;
 }
 
 #qcm-container0 {
@@ -720,12 +724,20 @@ header button {
 }
 
 #QCMCamShow.double #qcm-container0 {
-    grid-area: questions0;
+    grid-area: questions;
     display: unset;
+}
+
+#QCMCamShow.double #qcm-container {
+    grid-area: questions0;
 }
 
 #qcm-container {
     grid-area: questions;
+}
+
+#QCMCamShow.double #participant-container, #QCMCamShow.duel #participant-container {
+    grid-area: names0;
 }
 
 #participant-container {

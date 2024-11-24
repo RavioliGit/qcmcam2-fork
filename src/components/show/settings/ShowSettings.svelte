@@ -45,6 +45,7 @@
           if (latestSelectedGroup === String(group.id)) option.selected = true
           option.onclick = () => {
             currentGroup.set(group)
+            setQcmGroupSelect()
             storage.db.store_data.put({ uid: 'QCMCamlatestSelectedGroup', data: String(group.id) })
           }
           $selectGroup.appendChild(option)
@@ -53,7 +54,7 @@
         const $nbQuestions0 = utils.DOM.getById('qcm-nb-slides0') as HTMLSpanElement
         let nbOfQuestions = 0
         let nbOfQuestions0 = 0
-        if (config.isAlphabeticallySorted) {
+        if ($config.isAlphabeticallySorted) {
           qcms.list.sort((a, b) => a[1].localeCompare(b[1]))
         }
         for (const qcm of qcms.list) {
@@ -149,6 +150,53 @@
       }
     })
   }
+  function setQcmGroupSelect() {
+    if (mode !== 'double') return
+    // récupération de la liste des groupes sélectionnés
+    const $selectGroup = utils.DOM.getById('select-group-choice') as HTMLSelectElement
+    const selectedGroups = []
+    if ($selectGroup !== null) {
+      for (const option of Array.from($selectGroup.options)) {
+        if (option.selected) {
+          selectedGroups.push(Number(option.index))
+        }
+      }
+      if (selectedGroups.length > 2) {
+        alert('Trop de groupes sélectionnés')
+      }
+      if (selectedGroups.length === 2) {
+        // alimenter les radios avec les noms des groupes
+        document.getElementById('groupqcmselect0label').innerHTML = $groups[selectedGroups[0]].name
+        document.getElementById('groupqcmselect0').value = $groups[selectedGroups[0]].id
+        document.getElementById('groupqcmselect20label').innerHTML = $groups[selectedGroups[0]].name
+        document.getElementById('groupqcmselect20').value = $groups[selectedGroups[0]].id
+        document.getElementById('groupqcmselect1label').innerHTML = $groups[selectedGroups[1]].name
+        document.getElementById('groupqcmselect1').value = $groups[selectedGroups[1]].id
+        document.getElementById('groupqcmselect21label').innerHTML = $groups[selectedGroups[1]].name
+        document.getElementById('groupqcmselect21').value = $groups[selectedGroups[1]].id
+      } else if (selectedGroups.length === 1) {
+        // alimenter les radios avec les sous-groupes s'ils existent
+        if ($groups[selectedGroups[0]].subgroups[0].length > 0) {
+          document.getElementById('groupqcmselect0label').innerHTML = 'Groupe A'
+          document.getElementById('groupqcmselect0').value = String($groups[selectedGroups[0]].id) + ',0'
+          document.getElementById('groupqcmselect20label').innerHTML = 'Groupe A'
+          document.getElementById('groupqcmselect20').value = String($groups[selectedGroups[0]].id) + ',0'
+          document.getElementById('groupqcmselect1label').innerHTML = 'Groupe B'
+          document.getElementById('groupqcmselect1').value = String($groups[selectedGroups[0]].id) + ',1'
+          document.getElementById('groupqcmselect21label').innerHTML = 'Groupe B'
+          document.getElementById('groupqcmselect21').value = String($groups[selectedGroups[0]].id) + ',1'
+        }
+      }
+    }
+  }
+
+  function checkGroups(a:number, b:number) {
+    let groupOfRadio = ''
+    if (a === 0) groupOfRadio = '2'
+    b = 1 - b
+    const otherRadio = document.getElementById('groupqcmselect' + groupOfRadio + String(b)) as HTMLInputElement
+    otherRadio.checked = true
+  }
 
   function createSubgroups (groups: Group[]) {
     // vérifier qu'il n'y a qu'un groupe sélectionné
@@ -193,7 +241,7 @@
     const $nbQuestions = utils.DOM.getById('qcm-nb-slides' + qcmChoiceNumber)
     let nbOfQuestions = 0
     const extractChoice = [...$qcms.list]
-    if (config.isAlphabeticallySorted) {
+    if ($config.isAlphabeticallySorted) {
       extractChoice.sort((a, b) => a[1].localeCompare(b[1]))
     }
     for (const qcm of extractChoice) {
@@ -282,7 +330,7 @@
       <div class="column">
         <input type="radio" class="is-checkradio is-success" value="double" name="qcm-mode-choice"
           id="qcm-mode-choice1"
-          on:click={() => { mode = 'double' }}
+          on:click={() => { mode = 'double';   setQcmGroupSelect(); }}
         >
           <label for="qcm-mode-choice1">Double QCM</label>
           <p class="help">2 QCM pour 2 (sous-)groupes</p>
@@ -315,20 +363,30 @@
         Multisélection possible<br>
         <select name="qcm-choice" class="select is-info is-multiple border border-gray-400" id="select-qcm-choice" size="5"
           style="width: 95%;" multiple={true}>
-        </select>
+        </select><br>
+        <div id="groupqcmselect" class="{mode === 'double' ? '' : 'is-hidden'}">
+          <input type="radio" name="groupqcmselect" class="is-checkradio is-info" id="groupqcmselect0" on:click={() => checkGroups(0,0)} checked> 
+          <label for="groupqcmselect0" id="groupqcmselect0label">Groupe A</label>
+          <input type="radio" name="groupqcmselect" class="is-checkradio is-info" id="groupqcmselect1"  on:click={() => checkGroups(0,1)}> 
+          <label for="groupqcmselect1" id="groupqcmselect1label">Groupe B</label>
+        </div>
       </div>
       <div
-        class="column has-text-centered has-background-light
-          {mode === 'double' ? '' : 'is-hidden'}"
-        id="qcm-choice2"
-      >
+        class="column has-text-centered has-background-light {mode === 'double' ? '' : 'is-hidden'}"
+        id="qcm-choice2">
         <b>QCM 2</b>
         <button id="icon-filter" title="Filtrer les QCM" on:click={() => {if(filter2 === 'hidden') filter2 = ''; else {filter2 = 'hidden'; restoreQcmList('0')}}}><i  class="ri-filter-line"></i></button>
         <input type="text" placeholder="Commence par..." class="input {filter2}" id="qcm-filter0" on:input={() => qcmsFilter('0')}><br>
         Multisélection possible<br>
         <select name="qcm-choice0" class="select is-info is-multiple" id="select-qcm-choice0" size="5"
           style="width: 95%;" multiple={true}>
-        </select>
+        </select><br>
+        <div id="groupqcmselect2">
+          <input type="radio" name="groupqcmselect2" class="is-checkradio is-info" id="groupqcmselect20" on:click={() => checkGroups(1,0)}> 
+          <label for="groupqcmselect20" id="groupqcmselect20label">Groupe A</label>
+          <input type="radio" name="groupqcmselect2" class="is-checkradio is-info" id="groupqcmselect21" on:click={() => checkGroups(1,1)} checked> 
+          <label for="groupqcmselect21" id="groupqcmselect21label">Groupe B</label>
+        </div>
       </div>
     </div>
   </div>

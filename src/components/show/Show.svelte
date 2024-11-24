@@ -43,7 +43,6 @@ let session: Session
 // let qcmChoice: number[] = []
   function answersStatistics (votes: Votes[], index: number, targetDiv: HTMLElement): void {
     const stats = votes[0].getAnswersOfQuestion(index - 1)
-    console.log(stats)
     if (votes[1] !== undefined) {
       const stats2 = votes[1].getAnswersOfQuestion(index - 1)
       for (const key in stats) {
@@ -104,12 +103,22 @@ let session: Session
     statsBar.appendChild(percentBar)
     li.appendChild(statsBar)
   }
-  function showGoodAnswersOfStudents (): void {
+  function showGoodAnswersOfStudents (second = ''): void {
+    let thisvotes, currentQ, currentQcm
+    if (second === '') {
+      thisvotes = votes
+      currentQ = currentQuestionIndex
+      currentQcm = $currentQuestions
+    } else {
+      thisvotes = votes2
+      currentQ = currentQuestionIndex2
+      currentQcm = $currentQuestions2
+    }
     if (currentGroup === undefined) return
-    for (const id in votes.markersAnswers) {
-      if (votes.markersAnswers[id][currentQuestionIndex - 1] !== undefined) {
-        const goodAnswers = utils.numberToLetter($currentQuestions[currentQuestionIndex - 1].getGoodAnswer())
-        if (utils.array.areEqual(votes.markersAnswers[id][currentQuestionIndex - 1].value, goodAnswers)) {
+    for (const id in thisvotes.markersAnswers) {
+      if (thisvotes.markersAnswers[id][currentQ - 1] !== undefined) {
+        const goodAnswers = utils.numberToLetter(currentQcm[currentQ - 1].getGoodAnswer())
+        if (utils.array.areEqual(thisvotes.markersAnswers[id][currentQ - 1].value, goodAnswers)) {
           utils.DOM.addClass('marker' + id, 'hasgood')
         }
       }
@@ -141,39 +150,31 @@ let session: Session
     }
   }
   function startDetection (second = ''): void {
+    const tictocId = second === '0' ? 0 : 1
+    const tictocTictocId = $tictoc[tictocId]
+    if (tictocTictocId !== null) {
+      clearInterval(tictocTictocId)
+      $tictoc[tictocId] = null
+    }
     if (second === '') {
-      if($currentQuestions[currentQuestionIndex-1] === undefined) return
+      if($currentQuestions[currentQuestionIndex - 1] === undefined) return
     } else {
-      if($currentQuestions2[currentQuestionIndex2-1] === undefined) return
+      if($currentQuestions2[currentQuestionIndex2 - 1] === undefined) return
     }
-    // TODO : gérer le second
     let thisvotes: Votes
-    if (session.mode === 'normal') {
-      thisvotes = votes
-    } else {
-      if (second === '0') {
-        thisvotes = votes
-      } else {
-        thisvotes = votes2
-      }
-    }
     let timeZero = Infinity
     let thisQuestion: Question
-    if (session.mode === 'normal') {
-      thisQuestion = $currentQuestions[currentQuestionIndex - 1]
-      thisvotes.setQuestion(currentQuestionIndex - 1, thisQuestion)
-    } else if (session.mode === 'duel') {
+    if (second === '') {
+      thisvotes = votes
       thisQuestion = $currentQuestions[currentQuestionIndex - 1]
       votes.setQuestion(currentQuestionIndex - 1, thisQuestion)
-      votes2.setQuestion(currentQuestionIndex2 - 1, thisQuestion)
     } else {
-      if (second === '0') {
-        thisQuestion = $currentQuestions[currentQuestionIndex - 1]
-        thisvotes.setQuestion(currentQuestionIndex - 1, thisQuestion)
-      } else {
-        thisQuestion = $currentQuestions2[currentQuestionIndex2 - 1]
-        thisvotes.setQuestion(currentQuestionIndex2 - 1, thisQuestion)
-      }
+      thisvotes = votes2
+      thisQuestion = $currentQuestions2[currentQuestionIndex2 - 1]
+      votes2.setQuestion(currentQuestionIndex2 - 1, thisQuestion)
+    }
+    if (session.mode === 'duel') {
+      votes2.setQuestion(currentQuestionIndex - 1, thisQuestion)
     }
     if (thisQuestion.timedMode) {
       const $divChrono = document.querySelector('#qcm-container' + second + ' .chrono') as HTMLDivElement
@@ -187,12 +188,6 @@ let session: Session
       }
     }
     utils.DOM.removeClass('cameraCopy', 'inactiv')
-    const tictocId = second === '0' ? 0 : 1
-    const tictocTictocId = $tictoc[tictocId]
-    if (tictocTictocId !== null) {
-      clearInterval(tictocTictocId)
-      $tictoc[tictocId] = null
-    }
     setTimeout(() => {
       timeZero = Date.now()
       $tictoc[tictocId] = setInterval(() => detectionInterval(thisQuestion, second, timeZero, thisvotes), 97)
@@ -201,12 +196,8 @@ let session: Session
   function startCountDown (second = ''): void {
     let timeZero = Infinity
     let thisQuestion = $currentQuestions[currentQuestionIndex - 1]
-    if (session.mode === 'double') {
-      if (second === '0') {
-        thisQuestion = $currentQuestions[currentQuestionIndex - 1]
-      } else {
-        thisQuestion = $currentQuestions2[currentQuestionIndex2 - 1]
-      }
+    if (second === '0') {
+      thisQuestion = $currentQuestions2[currentQuestionIndex2 - 1]
     }
     if (!thisQuestion.timedMode) {
       return
@@ -302,19 +293,12 @@ let session: Session
     if (tictocTictocId !== null) clearInterval(tictocTictocId)
     $tictoc[tictocId] = null
     // on enregistre les données de session plutôt que les données de vote
-    if (session.mode === 'normal') {
+    if (second === '') {
       session.results[0] = getResults(session.constructedGroups[0], votes.markersAnswers)
       session.save().catch(err => { console.error(err) })
-    } else if(session.mode === 'duel') {
-      session.results[0] = getResults(session.constructedGroups[0], votes2.markersAnswers)
-      session.results[1] = getResults(session.constructedGroups[1], votes.markersAnswers)
-      session.save().catch(err => { console.error(err) })
-    } else if(session.mode === 'double') {
-      if(second === '0') {
-        session.results[1] = getResults(session.constructedGroups[1], votes.markersAnswers)
-      } else {
-        session.results[0] = getResults(session.constructedGroups[0], votes2.markersAnswers)
-      }
+    }
+    if (second === '0' || session.mode === 'duel') {
+      session.results[1] = getResults(session.constructedGroups[1], votes2.markersAnswers)
       session.save().catch(err => { console.error(err) })
     }
     return true
@@ -325,7 +309,7 @@ let session: Session
     const shuffleAnswersMode: boolean[] = [false]
     const shuffleQuestionsMonde: boolean[] = [false]
     const listsOfQCMs: string[][] = [[]]
-    const listsOfQuestions: string[][] = [[]]
+    const listsOfQuestions: number[][] = [[]]
     const listOfConfigs: Array<Array<string | string[]>> = [[]]
     const listsOfStudents: number[][] = [[]]
     // liste des QCM sélectionnés
@@ -401,7 +385,7 @@ let session: Session
       }
       // get questions id for each QCM
       for (const qcmId of listsOfQCMs[1]) {
-        const qcm = await Qcm.load(qcmId)
+        const qcm = await Qcm.load(Number(qcmId))
         listsOfQuestions[1] = listsOfQuestions[1].concat(qcm.questionsList)
       }
       // check if extract n questions from list
@@ -451,7 +435,7 @@ let session: Session
     const selectGroup = utils.DOM.getById('select-group-choice') as HTMLSelectElement
     let group1, group2
     const groupIds = []
-    if (selectGroup !== null) {
+    if (selectGroup !== null && mode !== 'double') {
       for (const option of Array.from(selectGroup.options)) {
         if (option.selected && option.value !== '') {
           groupIds.push(Number(option.value))
@@ -466,7 +450,7 @@ let session: Session
       } else if (mode === 'normal') {
         group1 = Group.getGroupById(Number(groupIds[0]), groups) as Group
         listsOfStudents[0] = Object.keys(group1.students).map((i) => Number(i))
-      } else if (mode === 'double' || mode === 'duel') {
+      } else if (mode === 'duel') {
         if (groupIds.length === 1) {
           // usage des sous-groupes si existants
           const group0 = Group.getGroupById(Number(groupIds[0]), groups) as Group
@@ -486,8 +470,8 @@ let session: Session
             }
           }
         } else if (groupIds.length === 2) {
-          group1 = Group.getGroupById(Number(groupIds[0]), groups) as Group
-          group2 = Group.getGroupById(Number(groupIds[1]), groups) as Group
+          group1 = Group.getGroupById(Number(groupIds[1]), groups) as Group
+          group2 = Group.getGroupById(Number(groupIds[0]), groups) as Group
           // comparer les numéros de marqueurs des groupes
           let double = false
           for (const key of Object.keys(group1.students)) {
@@ -502,13 +486,36 @@ let session: Session
               return
             }
           }
-          // listsOfStudents[0] = Object.keys(group1.students).map((i) => Number(i))
-          // listsOfStudents[1] = Object.keys(group2.students).map((i) => Number(i))
+        }
+      }
+    } else {
+      // groupe double, donc id pris dans les radios
+      const groupIdRadio0 = utils.forms.getRadioValue('groupqcmselect')
+      const groupIdRadio1 = utils.forms.getRadioValue('groupqcmselect2')
+      if (groupIdRadio0 !== null && groupIdRadio1 !== null) {
+        if (groupIdRadio0.indexOf(',') > 0) {
+          // cas de sous groupes
+          const group0 = Group.getGroupById(Number(groupIdRadio0.split(',')[0]), groups) as Group
+          listsOfStudents[0] = group0.subgroups[groupIdRadio0.split(',')[1] === '0' ? 0 : 1]
+          listsOfStudents[1] = group0.subgroups[groupIdRadio0.split(',')[1] === '0' ? 1 : 0]
+          group1 = new Group('Groupe A')
+          for (const id of group0.subgroups[groupIdRadio0.split(',')[1] === '0' ? 0 : 1]) {
+            group1.pushStudent(await Student.load(id))
+          }
+          group2 = new Group('Groupe B')
+          for (const id of group0.subgroups[groupIdRadio0.split(',')[1] === '0' ? 1 : 0]) {
+            group2.pushStudent(await Student.load(id))
+          }
+        } else {
+          group1 = Group.getGroupById(Number(groupIdRadio0), groups) as Group
+          group2 = Group.getGroupById(Number(groupIdRadio1), groups) as Group
+          listsOfStudents[0] = Object.keys(group1.students).map((i) => Number(i))
+          listsOfStudents[1] = Object.keys(group2.students).map((i) => Number(i))
         }
       }
     }
     const groupsList = [groupIds, listsOfStudents[0], listsOfStudents[1]]
-    const questionsList: Array<Array<[string, string | string[]]>> = []
+    const questionsList: Array<Array<[number, string | string[]]>> = []
     questionsList.push([])
     for (const [index, question] of listsOfQuestions[0].entries()) {
       questionsList[0].push([question, listOfConfigs[0][index]])
@@ -555,25 +562,15 @@ let session: Session
       }
       // TODO : deux qcm possibles, en parallèle
       if (qcmparams.name !== 'QCM vide') {
-        if (mode === 'double') {
-          currentQcm2.set(qcm1)
-        } else {
-          currentQcm.set(qcm1)
-        }
+        currentQcm.set(qcm1)
         setStyleSheetColor('1')
         currentQuestionIndex = 1
         const isColored = qcmparams.coloredAnswers
-        await qcm1.loadQuestions().then(
-          questions => {
-            currentQuestions.set(questions)
-            const destination = session.mode === 'double' ? '0' : ''
-            slidePopulate(questions, destination, addCache, isColored)
-            const numero = document.querySelectorAll('.qcm-numero' + destination)
-            numero.forEach(el => {
-              el.innerHTML = String(1) + ' / ' + String(questions.length)
-            })
-          }
-        ).catch(err => { console.error('Erreur de chargement des questions.', err) })
+        const questions = await qcm1.loadQuestions()
+        currentQuestions.set(questions)
+        slidePopulate(questions, '', addCache, isColored)
+        const numero = document.getElementById('qcm-numero'+(session.mode === 'double' ? '1' : '')) as HTMLElement
+        numero.innerHTML = String(1) + ' / ' + String(questions.length)
       }
       if (session.mode === 'duel') {
         utils.DOM.addClass('QCMCamShow', 'duel')
@@ -586,35 +583,28 @@ let session: Session
           qcm2.questionsList.push(Number(questionconf[0]))
         }
         if (getqcm.name !== 'QCM vide') {
-          currentQcm.set(qcm2)
+          currentQcm2.set(qcm2)
           setStyleSheetColor('0')
           currentQuestionIndex2 = 1
           const isColored = getqcm.coloredAnswers
           let addCache = false
           if (howTostart === 'hidden') addCache = true
-          await qcm2.loadQuestions().then(
-            questions => {
-              currentQuestions2.set(questions)
-              slidePopulate(questions, '', addCache, isColored)
-              const numero = document.querySelectorAll('#qcm-numero')
-              numero.forEach(el => {
-                el.innerHTML = String(1) + ' / ' + String(questions.length)
-              })
-            }
-          ).catch(err => { console.error('Erreur de chargement des questions.', err) })
+          const questions = await qcm2.loadQuestions()
+          currentQuestions2.set(questions)
+          slidePopulate(questions, '0', addCache, isColored)
+          const numero = document.getElementById('qcm-numero0') as HTMLElement
+          numero.innerHTML = String(1) + ' / ' + String(questions.length)
         }
       }
-      if (group1 !== undefined && group2 === undefined) {
+      if (group1 !== undefined) {
         slideGroupPopulate(group1)
         slideMarkersReset()
         votes = new Votes(group1.getMarkerList())
-      } else if (group1 !== undefined && group2 !== undefined) {
-        slideGroupPopulate(group1, '0')
+      }
+      if (group2 !== undefined) {
+        slideGroupPopulate(group2, '0')
         slideMarkersReset('0')
-        slideGroupPopulate(group2)
-        slideMarkersReset()
-        votes = new Votes(group2.getMarkerList())
-        votes2 = new Votes(group1.getMarkerList())
+        votes2 = new Votes(group2.getMarkerList())
       }
       utils.DOM.removeClass('qm-diaporama-selection', 'is-active')
       // démarrer la détection ne peut commencer avant
@@ -721,7 +711,7 @@ let session: Session
       const answersList = [...question.answers]
       // if (question.shuffleMode) utils.array.shuffle(answersList)
       let thisIndex = 0
-      if (session.mode === 'double' && second === '') {
+      if (session.mode === 'double' && second === '0') {
         thisIndex = 1
       }
       if (session.questions[thisIndex][index][1] !== undefined) {
@@ -840,40 +830,42 @@ let session: Session
   }
   function nextQuestion (second = '') {
     let qcm, current, numero
-    if (second === '') {
-      qcm = $currentQcm
-      current = currentQuestionIndex
-      numero = document.querySelectorAll('.qcm-numero')
-    } else {
+    if (second === '0') {
       qcm = $currentQcm2
       current = currentQuestionIndex2
       numero = document.querySelectorAll('#qcm-numero0')
+    } else {
+      qcm = $currentQcm
+      current = currentQuestionIndex
+      numero = document.querySelectorAll('#qcm-numero, #qcm-numero1')
+    }
+    // on retire le chrono s'il y en a un
+    const $divChrono = document.querySelector('#qcm-container' + second + ' .chrono') as HTMLDivElement
+    if ($divChrono !== null) {
+      $divChrono.remove()
     }
     if (qcm !== undefined) {
       const total = qcm.questionsList.length
       if (total > current) {
-        const slide0 = document.querySelector('#qcm-container' + second + ' .question:nth-of-type(' + String(current) + ')')
-        if (slide0 !== null) {
-          slide0.classList.remove('slidein')
-          slide0.classList.add('slideout')
+        const actualSlide = document.querySelector('#qcm-container' + second + ' .question:nth-of-type(' + String(current) + ')')
+        if (actualSlide !== null) {
+          actualSlide.classList.remove('slidein')
+          actualSlide.classList.add('slideout')
           setTimeout(() => {
-            slide0.classList.add('is-hidden')
+            actualSlide.classList.add('is-hidden')
           }, 500)
         }
-        const slide1 = document.querySelector('#qcm-container' + second + ' .question:nth-of-type(' + String(current + 1) + ')')
-        if (slide1 !== null) {
-          slide1.classList.remove('minus100')
-          slide1.classList.add('slidein')
+        const nextSlide = document.querySelector('#qcm-container' + second + ' .question:nth-of-type(' + String(current + 1) + ')')
+        if (nextSlide !== null) {
+          nextSlide.classList.remove('minus100')
+          nextSlide.classList.add('slidein')
         }
         numero.forEach(el => {
           el.innerHTML = String(Number(current) + 1) + ' / ' + String(total)
         })
-        if (session.mode === 'duel') {
+        if (second === '') {
           currentQuestionIndex++
-          currentQuestionIndex2++
-        } else if (second === '') {
-          currentQuestionIndex++
-        } else {
+        } else if (session.mode === 'duel' || second === '0') {
           currentQuestionIndex2++
         }
         slideMarkersReset(second)
@@ -881,21 +873,32 @@ let session: Session
         else startCountDown(second)
       } else {
         // TODO : gestion du 2e QCM. Ne pas arrêter si pas tout fini
-        if (dectectionWithCamera) stopDetection(second, true)
-        // arrêt de la camera
-        const videoElement = utils.DOM.getById('videotest') as HTMLVideoElement
-        camera.stop(videoElement)
-        const slide0 = document.querySelector('#qcm-container' + second + ' .question:nth-of-type(' + String(current) + ')')
-        if (slide0 !== null) {
-          slide0.classList.remove('slidein')
-          slide0.classList.add('slideout', 'minus100')
+        // arrêt de la camera si tout fini
+        if (session.mode !== 'double') {
+          if (dectectionWithCamera) stopDetection()
+        } else {
+          const otherSlide = document.querySelector('#qcm-container' + (second === '0' ? '' : '0') + ' .question.fin')
+          if (otherSlide !== null) {
+            if (otherSlide.classList.contains('slidein')) { // l'autre est fini
+              if (dectectionWithCamera) stopDetection(second, true)
+              const videoElement = utils.DOM.getById('videotest') as HTMLVideoElement
+              camera.stop(videoElement)       
+            } else {
+              if (dectectionWithCamera) stopDetection(second)
+            }
+          }
+        }
+        const actualSlide = document.querySelector('#qcm-container' + second + ' .question:nth-of-type(' + String(current) + ')')
+        if (actualSlide !== null) {
+          actualSlide.classList.remove('slidein')
+          actualSlide.classList.add('slideout', 'minus100')
           setTimeout(() => {
-            slide0.classList.add('is-hidden')
+            actualSlide.classList.add('is-hidden')
           }, 500)
         }
-        const slideEnd = document.getElementById('slideEnd' + second)
-        slideEnd?.classList.remove('minus100')
-        slideEnd?.classList.add('slidein')
+        const slideEnd = document.getElementById('slideEnd' + second) as HTMLElement
+        slideEnd.classList.remove('minus100')
+        slideEnd.classList.add('slidein')
       }
     }
   }
