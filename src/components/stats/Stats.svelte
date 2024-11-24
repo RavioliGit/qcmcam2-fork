@@ -135,7 +135,7 @@
       console.warn('questionStatistics', 'Pas de stats à afficher')
     }
   } */
-  async function sessionStatistics (sessionId, type): Promise<string> {
+  async function sessionStatistics (sessionId:number, type:string): Promise<string> {
     if (sessionId === undefined) {
       console.warn('sessionStatistics', 'sessionId is undefined')
       return ''
@@ -202,6 +202,7 @@
         }
         // il peut y avoir deux groupes
         for (const [index, group] of session.constructedGroups.entries()) {
+          const scores = []
           const qcm = qcms[index] ?? qcm1
           // Affiche les stats pour le groupe
           if (typeof container !== 'string') {
@@ -223,11 +224,14 @@
               const goodAns = utils.numberToLetter(qcm.questions[i].getGoodAnswer()).join(',')
               tr2.appendChild(utils.DOM.create('td', { text: goodAns ?? 'N/A' }))
             }
-            tr2.appendChild(utils.DOM.create('td', { text: '--' }))
+            tr2.appendChild(utils.DOM.create('td', { text: '--', id: 'gp-score'+index }))
             for (const key in group.students) {
-              table.appendChild(studentStatistics(group.students[key], session.results[index], qcm.questions))
-            }
-            container.appendChild(table)
+              const result = studentStatistics(group.students[key], session.results[index], qcm.questions)
+              table.appendChild(result[0])
+              scores.push(result[1])
+            }            
+            container.appendChild(table);
+            (table.querySelector('#gp-score'+index) as HTMLElement).innerText = String(scores.reduce((a, b) => a + b, 0))
           } else {
             container += 'Participant'
             for (let id = 0; id < qcm.questionsList.length; id++) {
@@ -240,7 +244,7 @@
             }
             container += '\t--'
             for (const key in group.students) {
-              container += '\n' + studentStatistics(group.students[key], session.results[index], qcm.questions).innerText
+              container += '\n' + studentStatistics(group.students[key], session.results[index], qcm.questions)[0].innerText
             }
           }
         }
@@ -262,13 +266,13 @@
     link.setAttribute('download', 'Session-' + uid + '-resultats.csv')
     link.click()
   }
-  function studentStatistics (student, results, questions): HTMLElement {
+  function studentStatistics (student, results, questions): [HTMLElement, number] {
     const tr = utils.DOM.create('tr')
     const td = utils.DOM.create('td', { text: student.firstname + ' ' + student.name })
     if (results === undefined) {
       console.warn('studentStatistics', 'results is undefined')
       tr.innerHTML += '<td>' + student.firstname + ' ' + student.name + '</td><td>-</td>'.repeat(questions.length + 1)
-      return tr
+      return [tr,0]
     }
     const resultOfStudent = results.filter(result => result[1] === student.id)
     tr.appendChild(td)
@@ -290,7 +294,7 @@
     }
     const td3 = utils.DOM.create('td', { text: String(score) + '/' + String(questions.length) })
     tr.appendChild(td3)
-    return tr
+    return [tr, score]
   }
 </script>
 
