@@ -462,10 +462,16 @@ let session: Session
             listsOfStudents[1] = group0.subgroups[1]
             group1 = new Group('Groupe A')
             for (const id of group0.subgroups[0]) {
+              if(group0.students[id] === undefined) {
+                continue
+              }
               group1.pushStudent(await Student.load(id))
             }
             group2 = new Group('Groupe B')
             for (const id of group0.subgroups[1]) {
+              if(group0.students[id] === undefined) {
+                continue
+              }
               group2.pushStudent(await Student.load(id))
             }
           }
@@ -500,10 +506,16 @@ let session: Session
           listsOfStudents[1] = group0.subgroups[groupIdRadio0.split(',')[1] === '0' ? 1 : 0]
           group1 = new Group('Groupe A')
           for (const id of group0.subgroups[groupIdRadio0.split(',')[1] === '0' ? 0 : 1]) {
+            if(group0.students[id] === undefined) {
+              continue
+            }
             group1.pushStudent(await Student.load(id))
           }
           group2 = new Group('Groupe B')
           for (const id of group0.subgroups[groupIdRadio0.split(',')[1] === '0' ? 1 : 0]) {
+            if(group0.students[id] === undefined) {
+              continue
+            }
             group2.pushStudent(await Student.load(id))
           }
         } else {

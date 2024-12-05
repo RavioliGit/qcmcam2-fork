@@ -63,6 +63,14 @@ export default class Group {
     if (this._students[student.id] !== undefined) {
       const id = student.id
       await this._students[id].removeFromGroup(this)
+      // suppression de l'étudiant des sous-groupes
+      for (const subgroup of this._subgroups) {
+        const index = subgroup.indexOf(id)
+        if (index > -1) {
+          subgroup.splice(index, 1)
+          await this.save()
+        }
+      }
       if (this._students[id].groups.length === 0) {
         // supression de l'étudiant de la base de données
         Student.deleteStudent(id)

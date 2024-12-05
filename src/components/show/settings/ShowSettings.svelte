@@ -291,6 +291,13 @@
       ((containers[key].parentNode as HTMLElement).querySelector('.label') as HTMLLabelElement).innerText = 'Groupe ' + ['A', 'B'][key] + ' (' + String(subgroup.length) + ')'
       for (const studentId of subgroup) {
         const student = group.students[studentId]
+        if (student === undefined) {
+          // suppression du sous groupe
+          group.subgroups[key].splice(group.subgroups[key].indexOf(Number(studentId)), 1)
+          group.save()
+          displaySubgroups(group)
+          return // le student n'existe pas/plus
+        }
         const studentCard = createStudentCard(student)
         studentCard.onclick = () => {
           group.moveToSubgroup(1 - key, student.id)
