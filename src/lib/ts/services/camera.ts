@@ -81,7 +81,7 @@ const camera = {
     const constraints = {
       video: {
         width: {
-          min: 640,
+          min: 800,
           ideal: resolution
         },
         deviceId: videoSource !== '' ? { exact: videoSource } : undefined
