@@ -1,0 +1,209 @@
+# CLAUDE.md
+
+This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+
+## What this is
+
+QCMCam 2 is a rewrite of https://qcmcam.net — a classroom multiple-choice-quiz (QCM) polling tool. Teachers project questions; students hold up a printed card with an ArUco fiducial marker rotated to show A/B/C/D, and the app's webcam feed reads the answers live. It also manages student groups, quiz (QCM) authoring, and post-session statistics.
+
+The codebase and UI strings are predominantly in French (`qcm` = "questionnaire à choix multiples").
+
+## Commands
+
+Dependencies are installed with npm (`package-lock.json` is the committed lockfile, despite the README mentioning pnpm).
+
+- `npm install` — install dependencies
+- `npm start` — run the Vite dev server
+- `npm run build` — type-check-free production build to `dist/` (deploy by uploading `dist/` contents)
+- `npm run preview` — preview the production build locally
+- `npm run check` — type-check: runs `svelte-check` against `tsconfig.json` plus `tsc` against `tsconfig.node.json` (covers `vite.config.ts`)
+
+There is no test suite and no `lint` script defined; ESLint config exists (`.eslintrc.cjs`, `eslint-config-standard` + `@typescript-eslint` + `plugin:svelte/recommended`) and can be run ad hoc with `npx eslint`.
+
+## Architecture
+
+### File structure
+
+```
+src/
+  main.ts                    entry point — mounts App.svelte into #app
+  app.css                    global app styles
+  components/                one directory per feature area (see "Component layout")
+    App.svelte                top-level router/composition root
+    header/                   top nav bar + connect/new-user/settings modals
+    home/                     landing view
+    qcm/                       QCM authoring
+      selection/                QCM picker (list/grid of existing QCMs)
+    group/                    student group management, group import modal
+    marker/                   printable marker sheets
+      generate/                 single-marker generator UI
+      download/                 bulk marker sheet download UI
+    show/                     live session (the "play a QCM to the class" screen)
+      settings/                 pre-session setup (roll call, group maker)
+    stats/                    post-session statistics/results
+    about/                    about/credits view
+    shared/                   generic reusable UI (e.g. Button.svelte)
+  lib/
+    ts/
+      models/                 domain classes — data shape + persistence (see "Data models")
+      services/               stateless helpers, Svelte stores, and integrations:
+        store.ts                 all global writable Svelte stores
+        storage.ts                Dexie database + table definitions
+        navigation.ts             goToView() — the only sanctioned way to change view/action
+        settings.ts               persists the config store to store_settings
+        qcm.ts                    QCM display helpers (colors, font sizing)
+        camera.ts                 getUserMedia wrapper
+        markerdetection.ts        per-frame ArUco detection → answers
+        marker.ts                 marker sheet generation (canvas drawing)
+        communication.ts          PeerJS/PHP remote-scan channel (WIP)
+        colors.ts, modal.ts, slider.ts, ckeditor.ts, katex.ts, language.ts, utils.ts, types.ts
+    js/                       vendored third-party libraries (see "Vendored third-party libraries")
+  vite-env.d.ts
+public/
+  css/                        Bulma, Tailwind output, w3.css, qcmcam.css, katex CSS, fonts
+  images/                     logos, illustrations, icons
+```
+
+### No router — URL query params drive view state
+
+There's no SvelteKit/svelte-routing/etc. `App.svelte` reads `?view=` and `?action=` from the URL on mount and on `popstate`, validates them against the literal-union types `View`/`Action` (`src/lib/ts/models/navigation.ts`), and writes the result into the `currentView`/`currentAction` Svelte stores. `App.svelte` then conditionally renders one top-level feature component based on `$currentView` (`home`, `qcm`, `group`, `stats`, `show`, `marker`, `about`). Navigating is done by calling `goToView()` (`src/lib/ts/services/navigation.ts`), which updates the stores and pushes a new URL via `history.pushState` — never navigate by other means.
+
+### Global state: Svelte stores, one module
+
+All cross-component state lives as `writable` stores in `src/lib/ts/services/store.ts` (`groups`, `qcms`, `currentQcm`, `currentQuestions`, `config`, `currentView`/`currentAction`, etc.). There's no state-management library; components import the specific stores they need directly from this module.
+
+### Persistence: Dexie (IndexedDB), logic lives inside model classes
+
+`src/lib/ts/services/storage.ts` defines a single Dexie database (`db_qcmcam2`, currently schema `version(5)`) with one table per entity (`store_groups`, `store_qcms`, `store_questions`, `store_students`, `store_sessions`, `store_settings`, `store_sections`) plus a `links_groups_students` join table for the group↔student many-to-many relationship. There is no repository/DAO layer — each domain model class in `src/lib/ts/models/` (`Group`, `Student`, `Qcm`, `Question`, `Session`, `Section`) owns its own `save()`, static `load()`, and static `remake()` methods that call into `storage.db` directly.
+
+**`remake()` is a required pattern, not an optimization**: Dexie returns plain deserialized objects, not class instances, so every model has a static `remake(plainObject, id?)` that reconstructs a proper instance (getters/setters, methods) from that plain data. Any code reading model data back out of storage must go through `remake()`/`load()` — never trust a raw Dexie record to have the class's methods.
+
+Bumping the Dexie schema (adding/changing a table) means adding a new `this.version(n).stores({...})` block that repeats *every* table (not just the new one) in `storage.ts`, per Dexie's migration model — don't just edit the existing latest `version(n)` block in place. `version(5)` (adding `store_sections`) is the most recent example of this pattern.
+
+### Data models (`src/lib/ts/models/`)
+
+All entity classes follow the same shape: private fields prefixed `_`, public getter/setter pairs, an `async init()` that saves-if-new, an `async save()` that adds-or-puts to its Dexie table, a static `async load(id)`, and a static `remake(plainObject, id?)` for reconstructing an instance from a raw Dexie record (see the `remake()` note above — this is not optional boilerplate). Relationships are stored as numeric ids, not nested objects, and are resolved by loading related entities on demand.
+
+- **`Qcm`** (`qcm.ts`) — a quiz: `_name`, `_type` (`'qcmcam1' | 'markdown' | 'qcmcam2'` — `qcmcam1` is the legacy format converted on import), `_questionsList` (ordered array of `Question` ids, not embedded questions), `_uniqueId` (uuid), `_coloredAnswers`/`_colors` (per-answer background colors), `_vignette` (base64 thumbnail), `_sectionId` (the `Section` it's filed under, `0` = unfiled — see "QCM sections" below). Owns question ordering (`moveQuestionUp/Down/OnTop/ToBottom`), import/export to/from the app's own JSON format (`Qcm.import`/`export`, handling both `qcmcam2` and legacy `qcmcam1` shapes), and cascading delete of its questions (`Qcm.delete`).
+- **`Question`** (`question.ts`) — one question: `_content` (HTML), `_type` (`text | questionWithMedia | answersWithMedia | questionAndAnswersWithMedia`), `_displayMode` (layout), `_answers` (embedded `Answer[]`, max 4, not a separate table), `_shuffleMode`, `_multipleAnswerMode`, `_timedMode`/`_duration`, `_textSize` (adjusted via `zoomIn`/`zoomOut`). Unlike `Qcm`→`Question`, answers are embedded directly rather than referenced by id. `importQcmV1` parses the legacy `<ol><li>` HTML answer format.
+- **`Answer`** (`answer.ts`) — not persisted independently; always embedded inside a `Question`. `_content`, `_isCorrect`, `_color`. Only has a constructor and `remake` — no `save`/`load` of its own.
+- **`Group`** (`group.ts`) — a class of students: `_name`, `_size`, `_subgroups` (`number[][]`, exactly two buckets — "Group A"/"Group B" style splits — populated by `moveToSubgroup`/`randomSubgroups`/`setSubgroupsByVotes`). Students are **not** serialized onto the group record itself; `_students: Record<studentId, Student>` is rehydrated in `remake()` by querying the `links_groups_students` join table for that group id and loading each `Student`. Marker-id assignment is managed here too (`getListOfDisponibleMarkers`, `getStudentById(markerId)`).
+- **`Student`** (`student.ts`) — `_name`, `_firstname`, `_groups` (list of group *names*, a student can belong to several), `_markerId` (the number printed/encoded on their physical card), `_present` (session-local, not persisted meaningfully across loads). Maintains its own `links_groups_students` rows via `saveLinkWithGroup`/`deleteLinkWithGroup` whenever group membership changes — always go through `Group.addStudent`/`removeStudent` rather than mutating `_groups` directly, or the join table will drift out of sync.
+- **`QcmList`** (`qcmsList.ts`) — not a Dexie-backed entity; a lightweight in-memory index (`_list: [qcmId, qcmName, firstQuestionId, questionCount, sectionId][]`) used to populate the QCM picker without loading every full `Qcm`+`Question` graph. Backs the `qcms` store. Has its own JSON export/import for a *list* of QCMs (bundle format, `uid: 'QCMCamQcms'`), distinct from `Qcm.export`/`import` for a single quiz. `moveQcmToSection(qcmId, sectionId)` is the one sanctioned way to reassign a qcm's section — it loads the full `Qcm`, persists the change, and syncs the in-memory list entry via `updateQcm`; any other place that appends to `_list` must include the qcm's current `sectionId` as the 5th tuple element or it silently reads as unfiled (`?? 0` is the fallback used at every read site).
+- **`Section`** (`section.ts`) — a named folder qcm can be filed into, for the "Sections" feature (see below): `_name` only, plus the usual `_id`. Minimal by design — no ordering/nesting/color, just `save()`/`loadAll()`/`delete()`/`remake()`. Deleting a section does **not** cascade-delete its qcm; callers must first reassign every qcm in it back to section `0` (see `QCMSelection.svelte`'s `removeSection`).
+- **`Session`** (`session.ts`) — a record of one played session, for later playback/audit: `_mode` (`normal | double | duel`), `_qcms` (ids per side, since `double`/`duel` modes run two QCMs in parallel), `_questions` (per-side ordering + shuffled answer order actually shown), `_groups` (group ids, or explicit student-id lists if the group was constructed ad hoc for the session), `_results`. `remake()` reconstructs `_constructedGroups` (real `Group`/`Student` objects) from `_groups`, handling both the "reference an existing saved Group" and "ad hoc list of student ids" cases.
+- **`Votes`** (`votes.ts`) — not persisted; a runtime aggregator for the marker-detection pipeline (see "Marker-based answer capture" below).
+- **`Config`** (`config.ts`) — a plain interface, not a class (no `save`/`load` methods of its own — persisted as a single row via `settings.ts`/`saveSettings()` and via the `config` store). Holds app-wide preferences: `changeOpinion`, `scanAutoStop`, `defaultSlideTime`, `startMessage`, `language`, `defaultColors`, `isCardList`, `isAlphabeticallySorted`. `emptyConfig` is the default; `isConfig()` is a runtime type guard used when reading back from storage.
+- **`navigation.ts`** — not a data model but the same "literal union + runtime type guard" pattern: `View`/`Action`/`QcmAction`/`ShowAction`/`MarkerAction` with `isView`/`isAction`/etc., consumed by `App.svelte`'s query-param routing (see above).
+
+### QCM sections
+
+QCMs can be filed into named sections (folders) so teachers with many quizzes can find them again — this is the `sections` writable store (`store.ts`) backed by the `Section` model and the `store_sections` Dexie table, loaded alongside `groups`/`qcms` in `App.svelte`'s `updateDataFromStorage()`.
+
+The UI lives entirely in `src/components/qcm/selection/`:
+- **`QCMSelection.svelte`** groups the flat `$qcms.list` into per-section buckets with a local `groupQcmsBySection()` (derives original list indices per `sectionId`, so `QcmSelectionCard`/`QcmSelectionLine` keep working off the real index into `$qcms.list`/`$qcms.miniatures`, not a filtered copy). "Sans section" (id `0`) is only rendered when it's non-empty or no sections exist yet, so the layout is unchanged for teachers who never use this feature. `addSection`/`renameSection`/`removeSection` do the CRUD; `moveQcmToSection` is passed down as a prop.
+- **`QCMSelectionCard.svelte`** / **`QCMSelectionLine.svelte`** each render a `<select class="qcm-section-select">` (options = "Sans section" + `$sections`) that calls `moveQcmToSection(qcmId, sectionId)` on change.
+
+A qcm belongs to at most one section (`Qcm._sectionId`), sections aren't nested, and sections aren't part of the qcm export/import JSON format — reassign after import if needed.
+
+### Marker-based answer capture
+
+This is the core differentiator of the app, spread across a few files:
+
+- `src/lib/js/aruco*.js` — vendored ArUco fiducial marker detector/dictionary (not npm-managed; treat as third-party vendor code).
+- `src/lib/ts/services/marker.ts` — generates the printable marker cards (`generateMarker`), using the `QCMCAM_4X4_157h3` custom dictionary and drawing student name/marker number/A-B-C-D labels onto the canvas.
+- `src/lib/ts/services/camera.ts` — thin wrapper over `getUserMedia`/`MediaDevices` for webcam capture and device switching.
+- `src/lib/ts/services/markerdetection.ts` — per-frame: draws the video frame to a canvas, runs the ArUco detector, and derives an A/B/C/D answer per marker from the corner rotation of the detected square (`detectAnswers`).
+- `src/lib/ts/models/votes.ts` (`Votes` class) — debounces raw per-frame marker reads into confirmed answers: a reading must be seen `minVues` (4) consecutive times before being accepted, with separate timing windows for single- vs. multiple-answer questions (`_simpleInterval`/`_multiInterval`) and a `changeOpinion` config flag controlling whether a student can revote.
+
+When touching any of this pipeline, changes need to be reasoned about frame-by-frame (video → canvas → detector → per-frame answer → debounced vote), not just at the call-site level.
+
+### Real-time distribution (partial/legacy)
+
+`src/lib/ts/services/communication.ts` sets up a PeerJS-based P2P channel (with a stubbed PHP-polling fallback, `sessionapp.php`) intended to let a phone act as a remote scanner. `updateState`/`getSessionData` are empty stubs — treat this file as work-in-progress rather than a finished feature.
+
+### Component layout
+
+`src/components/` is organized by feature area, matching the `View` values: `header/`, `home/`, `qcm/` (authoring, with `qcm/selection/` for the QCM picker), `group/`, `marker/` (`marker/generate/`, `marker/download/`), `show/` (`show/settings/` — the live session/quiz-playing screen, the largest and most stateful component), `stats/`, `about/`, and `shared/` for generic UI (e.g. `Button.svelte`). `App.svelte` is the sole router/composition root.
+
+### Vendored third-party libraries
+
+`src/lib/js/` contains checked-in builds rather than npm packages: `aruco*.js`, `chartjs/`, `ckeditor5/build/` (rich text question editor, custom-built with `@isaul32/ckeditor5-math`), `katex/` (math rendering), `quilljs/`. Don't try to "clean these up" into npm deps as part of unrelated work — they're pinned/vendored deliberately.
+
+### i18n
+
+`src/lib/ts/services/language.ts` is only partially implemented — `loadLang`/`translate` reference a `js/lang/<lang>.json` file and a `data-translate` DOM convention that isn't actually wired up to load anything yet. `config.language` and `getNavigatorLanguage()` work, but don't assume the translation pipeline itself is functional.
+
+### Styling
+
+Bulma (`public/css/bulma.css` + `bulma-checkradio`/`bulma-switch`) is the primary component CSS, layered with Tailwind (`tailwind.config.js`) and a legacy `w3.css`, plus `qcmcam.css` for app-specific overrides. No CSS framework is npm-imported into components — everything is linked as static CSS in `public/css/`.
+
+### Todo list
+
+# Généralités
+- [ ] Schémas explicatifs
+- [ ] Base de données (qui permet d'avoir accès aux QCM de tout le monde, ou pas ?) - pas dans un avenir proche
+- [ ] Interface de connexion - pas dans un avenir proche
+- [ ] Interface de création de compte - pas dans un avenir proche
+- [ ] Internationalisation (gros boulot surtout que je n'ai pas pris les devants) doit être fait rapidement
+- [ ] Toutes les anciennes fonctionnalités (voir plus bas)
+- [ ] Documentation
+- [ ] Vidéos tuto et présentation
+
+# Anciennes fonctionnalités
+- [x] Éditeur de question
+- [x] Éditeur de groupes
+- [x] Import/export de groupes
+- [x] Import/export de QCM
+- [x] Scan avec une webcam
+- [ ] Scan avec un smartphone
+- [x] Réponse multiple possible
+- [x] Cacher la question pour discuter
+- [x] Afficher la bonne réponse
+- [x] Afficher les statistiques de réponses
+- [x] Afficher qui a bon ou pas
+- [x] Alterner noms des participants / numéros de cartes
+- [x] Faire l'appel
+- [x] Arrêt automatique du scan (après le dernier vote)
+- [x] Minutage des questions
+- [ ] outil de création de groupes hétérogènes ou homogènes suite au QCM
+- [ ] Interroger au hasard un participant
+- [ ] Pouvoir indiquer la réponse a posteriori (utile ?)
+- [x] Historique des QCM
+- [x] ouverture de QCM hébergé à distance
+- [ ] Afficher les réponses des participants (utile ?)
+- [x] Affichage des scores au QCM
+- [x] Générateur de cartes de vote
+- [x] Export des scores
+- [ ] Bibliothèque générale (accès à tous les QCM partagés - ou partagés pour tous ?)
+
+# Nouveaux développements
+- [x] Affichage des QCM sous forme de vignettes représentant la première question
+- [x] Import des QCM v1
+- [ ] Import des QCM v1 en mémoire (dans localstorage de qcmcam.net)
+- [x] Possibilité de copier/couper/coller des questions entre les QCM
+- [x] Import des anciens groupes
+- [x] Colorer les réponses
+- [x] Proposer plusieurs mise en forme de QCM
+- [x] Mise en page unique quelque soit la résolution de l'écran, format 4:3
+- [x] Configuration de la possibilité de changer de vote ou pas
+- [ ] Éditeur Markdown
+- [ ] Référencer des QCM non stockés sur QCMCam
+- [x] Proposer un extrait de questions d'un ou plusieurs QCM
+- [x] Proposer un affichage de deux QCM en parallèle
+- [ ] Proposer un mode duel (fonctionnement décrit plus bas)
+- [x] Historique des scores
+- [x] Pouvoir classer les QCM dans des dossiers
+- [x] Mélange des réponses
+- [x] Possibilité de mixer plusieurs QCM
+- [ ] Lecteur de QCM pour entrainement en autonomie
+- [ ] Stockage des données sur nuage.apps.education.fr (instance nextcloud, utiliser un proxy de l'incubateur education pour y accéder. L'utilisateur utilisera un dossier qu'il aura ouvert au partage avec mot de passe, ou pas)
+
+## Mode duel :
+Le(s) mode(s) duel serviront par exemple à :
+- émuler la classe :
+   - deux groupes sont créés (au hasard ou pas) parmi les présents (qui ont leur carte de vote), tout le monde répond en même temps et les plus rapides font gagner plus de point à leur équipe.
+   - deux groupes sont créés (au hasard ou pas) parmi les présents. Une question est affichée et un numéro est affiché indiquant qui doit répondre
+- différencier ou éviter la triche :
+   - deux QCM sont affichés en parallèle, les questions et les réponses sont mélangées, l'un pour le groupe de gauche, l'autre pour le groupe de droite.
+   - deux QCM complètement différents sont affichés, l'un sur un sujet, l'autre sur un autre. Tout le monde répond au rythme de son QCM.
