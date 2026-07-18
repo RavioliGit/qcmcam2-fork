@@ -264,6 +264,53 @@ header button {
     background-color: rgb(171, 230, 188);
   }
 
+.stats-filter {
+    margin-bottom: 1em;
+}
+
+.stats-session-list {
+    width: 100%;
+    border: 1px solid black;
+    border-bottom: none;
+}
+
+/* spécificité (2 classes) volontairement supérieure à la classe utilitaire
+   Tailwind .list-item (display: list-item) déjà utilisée sur ces lignes pour
+   le repérage/surbrillance de la ligne sélectionnée (unActiveResultList) */
+.stats-session-list .stats-session-row {
+    display: grid;
+    grid-template-columns: 6% 18% 22% 16% 28% 10%;
+}
+
+.stats-session-row > div {
+    border-bottom: 1px solid black;
+    border-right: 1px solid black;
+    text-align: center;
+    padding: 0.3em 0.5em;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.stats-session-row > div:last-child {
+    border-right: none;
+}
+
+.stats-session-header {
+    font-weight: bold;
+}
+
+.stats-session-row.list-item:nth-child(even) {
+    background-color: #f2f2f2;
+}
+
+.stats-session-actions {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: visible !important;
+}
+
 .statsbar {
     width: 100%;
     height: 7px;

@@ -4,35 +4,101 @@
   import storage, { type StoreSessions } from '../../lib/ts/services/storage'
   import Qcm from '../../lib/ts/models/qcm'
   import Session from '../../lib/ts/models/session'
+  import Group from '../../lib/ts/models/group'
+  import SectionModel from '../../lib/ts/models/section'
+  import { groups } from '../../lib/ts/services/store'
 
   let container: HTMLElement
   let scoresContainer: HTMLElement
+  let groupFilter = ''
 
   onMount(() => {
     statisticsDisplay()
   })
 
+  function truncate (text: string, max: number): string {
+    return text.length > max ? text.slice(0, max) + '…' : text
+  }
+
+  // "N°/A" (ou "N°/B") si le groupe complet a été partagé en sous-groupes pour cette session
+  async function groupLabel (groupIds: number[], students1: number[], students2: number[]): Promise<{ label: string, ids: number[] }> {
+    if (groupIds.length === 0) return { label: 'Groupe inconnu', ids: [] }
+    if (groupIds.length === 1) {
+      const group = await Group.load(groupIds[0])
+      const usesSubgroups =
+        (students1.length > 0 && students1.length < group.size) ||
+        (students2.length > 0 && students2.length < group.size)
+      return { label: group.name + (usesSubgroups ? ' (sous-groupes)' : ''), ids: [groupIds[0]] }
+    }
+    const names: string[] = []
+    for (const id of groupIds) {
+      const group = await Group.load(id)
+      names.push(group.name)
+    }
+    return { label: names.join(' / '), ids: groupIds }
+  }
+
+  async function qcmLabel (qcmIds: string[]): Promise<{ names: string, sectionName: string }> {
+    if (qcmIds.length === 0) return { names: '', sectionName: '' }
+    const sections = await SectionModel.loadAll()
+    const names: string[] = []
+    let sectionName = ''
+    for (const [index, qcmId] of qcmIds.entries()) {
+      const qcm = await Qcm.load(Number(qcmId))
+      names.push(truncate(qcm.name, 20))
+      if (index === 0) {
+        const section = sections.find(s => s.id === qcm.sectionId)
+        sectionName = section !== undefined ? section.name : 'Sans section'
+      }
+    }
+    return { names: names.join(', '), sectionName }
+  }
+
   // eslint-disable-next-line @typescript-eslint/no-misused-promises
   async function statisticsDisplay () {
-    // Affiche la liste des sessions enregistrées
+    // Affiche la liste des sessions enregistrées (le filtre par groupe est géré
+    // dans le template, réactif à $groups, pour ne pas dépendre de l'ordre de
+    // chargement entre le store et ce composant).
+    // Rendu en grille CSS (div) plutôt qu'en <table> : le layout <table> se
+    // révèle incohérent entre la ligne d'en-tête et les lignes de données ici
+    // (même avec table-layout: fixed), la grille CSS est prévisible.
     container.innerHTML = ''
-    const $ul = utils.DOM.create('div', { class: 'list' })
-    container.appendChild($ul)
+    const $list = utils.DOM.create('div', { class: 'stats-session-list' })
+    container.appendChild($list)
+    const $headerRow = utils.DOM.create('div', { class: 'stats-session-row stats-session-header' })
+    $list.appendChild($headerRow)
+    for (const label of ['N°', 'Date', 'Groupe', 'Section', 'QCM', '']) {
+      $headerRow.appendChild(utils.DOM.create('div', { text: label }))
+    }
     if (storage.isAvailable()) {
       storage.db.store_sessions.toArray()
         .then(async (entries: StoreSessions[]) => {
           for (const entry of entries) {
-            const $li = utils.DOM.create('div', { class: 'list-item pointer', text: entry.uid + ' - ' + 'Session du ' + new Date(entry.data._date).toLocaleString() })
-            $ul.appendChild($li)
-            $li.onclick = async () => {
+            const groupIds: number[] = entry.data._groups[0] ?? []
+            const students1: number[] = entry.data._groups[1] ?? []
+            const students2: number[] = entry.data._groups[2] ?? []
+            const group = await groupLabel(groupIds, students1, students2)
+            if (groupFilter !== '' && !group.ids.includes(Number(groupFilter))) continue
+            const qcmIds = entry.data._qcms[0] ?? []
+            const qcm = await qcmLabel(qcmIds)
+            const $row = utils.DOM.create('div', { class: 'stats-session-row list-item pointer' })
+            $list.appendChild($row)
+            $row.appendChild(utils.DOM.create('div', { text: String(entry.uid) }))
+            $row.appendChild(utils.DOM.create('div', { text: new Date(entry.data._date).toLocaleString() }))
+            $row.appendChild(utils.DOM.create('div', { text: group.label }))
+            $row.appendChild(utils.DOM.create('div', { text: qcm.sectionName }))
+            $row.appendChild(utils.DOM.create('div', { text: qcm.names }))
+            const $actions = utils.DOM.create('div', { class: 'stats-session-actions' })
+            $row.appendChild($actions)
+            $row.onclick = async () => {
               sessionStatistics(entry.uid, 'dom').then((node: string) => {
                 if (node === undefined) return
                 scoresContainer.innerHTML = node
               })
-              unActiveResultList($li)
+              unActiveResultList($row)
             }
             const $btnExport = utils.DOM.createButton({ class: 'btn-export', html: '<i class="ri-download-line"></i>', title: 'Exporter pour tableur' })
-            $li.appendChild($btnExport)
+            $actions.appendChild($btnExport)
             $btnExport.onclick = async (evt: Event) => {
               // prevent bubbling
               evt.stopPropagation()
@@ -40,7 +106,7 @@
               exportSession(text, entry.uid)
             }
             const $suppress = utils.DOM.create('div', { class: 'btn-close', text: 'X', title: 'Supprimer la session' })
-            $li.appendChild($suppress)
+            $actions.appendChild($suppress)
             $suppress.onclick = async (evt: Event) => {
               // prevent bubbling
               evt.stopPropagation()
@@ -54,15 +120,6 @@
           }
         }).catch((error: any) => { console.error('Problème chargement des sessions.', error) })
     }
-    // Affiche les statistiques enregistrées pour le qcm en cours.
-    /* if (session !== undefined) {
-      const $container2 = utils.DOM.getById('scores-container') as HTMLElement
-      await this.sessionStatistics($container2, session)
-      for (const [index, question] of get(currentQuestions).entries()) {
-        questionStatistics(index, $container, question)
-      }
-      renderLatex('stats-container')
-    } */
   }
   function unActiveResultList(elementToActive: HTMLElement): void {
     const $lis = document.querySelectorAll('.list-item')
@@ -314,10 +371,18 @@
 
 <div class="tab">
   <h1 class="title is-2">Dernières sessions de QCM</h1>
+  <div class="stats-filter">
+    <label for="stats-group-filter">Filtrer par groupe : </label>
+    <select id="stats-group-filter" bind:value={groupFilter} on:change={statisticsDisplay}>
+      <option value="">Tous les groupes</option>
+      {#each $groups as group}
+        <option value={String(group.id)}>{group.name}</option>
+      {/each}
+    </select>
+  </div>
   <div
     bind:this={container}
     id="stats-container"
-    class="grid is-col-min-12 is-gap-2"
   >
   </div>
   <div bind:this={scoresContainer} id="scores-container"></div>

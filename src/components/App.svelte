@@ -41,6 +41,7 @@
           result.forEach((element: { uid: number, data: Group }) => {
             Group.remake(element.data, element.uid).then((group: Group) => {
               $groups.push(group)
+              $groups = $groups
             }).catch(() => { console.log('Pb de chargement des groupes', element.uid) })
           })
         })
