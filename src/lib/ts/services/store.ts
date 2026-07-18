@@ -4,6 +4,7 @@ import type { Action, View } from '../models/navigation'
 import QcmList from '../models/qcmsList'
 import type Qcm from '../models/qcm'
 import type Question from '../models/question'
+import type Section from '../models/section'
 import { emptyConfig, type Config } from '../models/config'
 import { deepCopy } from './types'
 import type InlineEditor from '../../js/ckeditor5/build/ckeditor'
@@ -13,6 +14,7 @@ export const currentAction = writable<Action>('')
 export const groups = writable<Group[]>([])
 export const currentGroup = writable<Group | undefined>(undefined)
 export const qcms = writable<QcmList>(new QcmList())
+export const sections = writable<Section[]>([])
 export const currentQcm = writable<Qcm | undefined>(undefined)
 export const currentQcm2 = writable<Qcm | undefined>(undefined)
 export const currentQuestions = writable<Question[]>([])

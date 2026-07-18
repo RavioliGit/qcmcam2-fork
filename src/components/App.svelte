@@ -2,7 +2,7 @@
   import { onDestroy, onMount } from 'svelte'
   import { DEFAULT_VIEW, isAction, isView, type Action, type View } from '../lib/ts/models/navigation'
   import '../lib/js/katex/katex.min.css'
-  import { config, currentAction, currentView, groups, qcms } from '../lib/ts/services/store'
+  import { config, currentAction, currentView, groups, qcms, sections } from '../lib/ts/services/store'
   import Header from './header/Header.svelte'
   import Home from './home/Home.svelte'
   import QCM from './qcm/QCM.svelte'
@@ -14,6 +14,7 @@
   import storage, { type StoreData, type StoreQcms } from '../lib/ts/services/storage'
   import Group from '../lib/ts/models/group'
   import QcmsList from '../lib/ts/models/qcmsList.js'
+  import Section from '../lib/ts/models/section'
   import language from '../lib/ts/services/language'
   import { saveSettings } from '../lib/ts/services/settings'
   import { updateColors } from '../lib/ts/services/colors'
@@ -47,14 +48,22 @@
           console.log('Pb de chargement des groupes')
         })
 
-      const lesqcms: [string, string, string, number][] = []
+      const lesqcms: Array<[string, string, string, number, number]> = []
       // check if all QCM are in the list
       storage.db.store_qcms.each((item: StoreQcms) => {
         // create qcm ids list from qcms.list
-        lesqcms.push( [item.data._id, item.data._name, item.data._questionsList[0], item.data._questionsList.length])
+        lesqcms.push( [item.data._id, item.data._name, item.data._questionsList[0], item.data._questionsList.length, item.data._sectionId ?? 0])
       }).then(() => {
         $qcms.list = lesqcms
       })
+
+      storage.db.store_sections.toArray()
+        .then((result: Array<{ uid: number, data: Section }>) => {
+          $sections = result.map((element: { uid: number, data: Section }) => Section.remake(element.data, element.uid))
+        })
+        .catch(() => {
+          console.log('Pb de chargement des sections')
+        })
 
       storage.db.store_settings.get('config')
         .then((item: { data: Config } | undefined) => {

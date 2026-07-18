@@ -21,6 +21,7 @@ export default class Qcm {
   private _colors: string[]
   private _vignette: string
   private _questions: Question[]
+  private _sectionId: number
 
   constructor (name: string, type: qcmType, id?: number) {
     this._name = name
@@ -32,6 +33,7 @@ export default class Qcm {
     this._colors = ['', '', '', '']
     this._vignette = ''
     this._questions = []
+    this._sectionId = 0
   }
 
   async init () {
@@ -127,6 +129,7 @@ export default class Qcm {
     newQcm.coloredAnswers = this.coloredAnswers
     newQcm.colors = this.colors
     newQcm.vignette = this.vignette
+    newQcm.sectionId = this.sectionId
     return newQcm
   }
 
@@ -227,6 +230,7 @@ export default class Qcm {
     newQcm.colors = qcm._colors
     newQcm.vignette = qcm._vignette
     newQcm.questionsList = qcm._questionsList
+    newQcm.sectionId = qcm._sectionId ?? 0
     return newQcm
   }
 
@@ -294,6 +298,14 @@ export default class Qcm {
 
   set questions (questions: Question[]) {
     this._questions = questions
+  }
+
+  get sectionId (): number {
+    return this._sectionId
+  }
+
+  set sectionId (sectionId: number) {
+    this._sectionId = sectionId
   }
 }
 

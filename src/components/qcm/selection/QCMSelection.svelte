@@ -3,10 +3,11 @@
   import ModalQcmImport from '../ModalQCMImport.svelte'
   import { showModal } from '../../../lib/ts/services/modal'
   import Qcm from '../../../lib/ts/models/qcm'
-  import { qcms, config } from '../../../lib/ts/services/store'
+  import Section from '../../../lib/ts/models/section'
+  import { qcms, config, sections } from '../../../lib/ts/services/store'
   import { displayQcmEditor, textToQuestionWidthFactor } from '../../../lib/ts/services/qcm'
   import utils from '../../../lib/ts/services/utils'
-  import { onMount } from 'svelte'
+  import { onMount, tick } from 'svelte'
   import { renderLatex } from '../../../lib/ts/services/katex'
   import QcmSelectionCard from './QCMSelectionCard.svelte'
   import QcmSelectionLine from './QCMSelectionLine.svelte'
@@ -14,6 +15,67 @@
   import { saveSettings } from '../../../lib/ts/services/settings'
 
   export let selectedQcmId: number
+
+  interface SectionGroup { id: number, name: string, indices: number[] }
+
+  // "Sans section" (id 0) n'est affichée que si elle contient des qcm, ou qu'aucune section n'existe encore
+  $: sectionGroups = groupQcmsBySection($qcms.list, $sections)
+
+  function groupQcmsBySection (list: typeof $qcms.list, sectionList: Section[]): SectionGroup[] {
+    const indicesBySection: Record<number, number[]> = {}
+    list.forEach((entry, index) => {
+      const sectionId = entry[4] ?? 0
+      if (indicesBySection[sectionId] === undefined) indicesBySection[sectionId] = []
+      indicesBySection[sectionId].push(index)
+    })
+    const groups: SectionGroup[] = sectionList.map(section => ({
+      id: section.id,
+      name: section.name,
+      indices: indicesBySection[section.id] ?? []
+    }))
+    if ((indicesBySection[0]?.length ?? 0) > 0 || sectionList.length === 0) {
+      groups.unshift({ id: 0, name: 'Sans section', indices: indicesBySection[0] ?? [] })
+    }
+    return groups
+  }
+
+  async function addSection (): Promise<void> {
+    const name = window.prompt('Nom de la nouvelle section :')
+    if (name === null || name.trim() === '') return
+    const section = new Section(name.trim())
+    await section.init()
+    $sections = [...$sections, section]
+  }
+
+  async function renameSection (sectionId: number): Promise<void> {
+    const section = $sections.find(s => s.id === sectionId)
+    if (section === undefined) return
+    const name = window.prompt('Nouveau nom de la section :', section.name)
+    if (name === null || name.trim() === '') return
+    section.name = name.trim()
+    await section.save()
+    $sections = $sections
+  }
+
+  async function removeSection (sectionId: number): Promise<void> {
+    if (!confirm('Voulez-vous supprimer cette section ?\nLes qcm qu\'elle contient seront déplacés dans "Sans section".')) return
+    for (const entry of $qcms.list) {
+      if ((entry[4] ?? 0) === sectionId) {
+        await $qcms.moveQcmToSection(entry[0], 0)
+      }
+    }
+    await Section.delete(sectionId)
+    $sections = $sections.filter(s => s.id !== sectionId)
+    // les cartes déplacées changent de bloc #each (nouvelle section) : elles sont recréées avec
+    // le contenu brut, il faut donc redéclencher le rendu katex et le dimensionnement comme listQcms() le fait
+    listQcms()
+  }
+
+  async function moveQcmToSection (qcmId: number, sectionId: number): Promise<void> {
+    await $qcms.moveQcmToSection(qcmId, sectionId)
+    // idem : la carte est recréée dans la nouvelle section, il faut relancer le rendu katex/la mise à l'échelle
+    listQcms()
+  }
 
   onMount(
     async () => {
@@ -28,11 +90,14 @@
 
   function listQcms () {
     $qcms.getMiniatures()
-      .then(() => {
+      .then(async () => {
         $qcms = $qcms
         // todo: optimiser le chargement de la liste des qcms qui ne doit
         // se produire qu'une fois que les miniatures se sont chargées
-        setTimeout(() => {renderLatex('section-qcms-0')},250)
+        setTimeout(() => {renderLatex('qcms-list')},250)
+        // attend que Svelte ait posé les cartes dans le DOM (les cartes changeant
+        // de section sont détruites/recréées) avant de mesurer/appliquer la taille de police
+        await tick()
         setQCMCardsFontSize()
       })
   }
@@ -45,8 +110,8 @@
     question.addAnwser('')
     await question.save()
     await qcm.save()
-    // id du qcm, nom du qcm, id de la première question, nb de questions du qcm
-    $qcms.list.push([qcm.id, qcm.name, qcm.questionsList[0], 1])
+    // id du qcm, nom du qcm, id de la première question, nb de questions du qcm, id de la section
+    $qcms.list.push([qcm.id, qcm.name, qcm.questionsList[0], 1, qcm.sectionId])
     selectedQcmId = $qcms.list.length - 1
     displayQcmEditor()
   }
@@ -163,36 +228,64 @@
         <li class="h-12 px-2 border-b border-transparent hover:border-black transition-colors duration-300 flex items-center">
           <button class="h-12" title="Tri des QCM" on:click={() => { $config.isAlphabeticallySorted = !$config.isAlphabeticallySorted; saveSettings(); sortQcms() }}><i id="icon-sort" class="ri-sort-alphabet-asc"></i></button>
         </li>
-        <li class="h-12 px-2 border-b border-transparent hover:border-black transition-colors duration-300 flex items-center"><button class="h-12" title="Affichage des QCM" on:click={() => { $config.isCardList = !$config.isCardList; saveSettings(); }}><i class="ri-list-settings-line"></i></button></li>
-        <li class="h-12 px-2 border-b border-transparent hover:border-black transition-colors duration-300 flex items-center"><button class="h-12" title="Ajouter une section"><i class="ri-add-line"></i></button></li>
+        <li class="h-12 px-2 border-b border-transparent hover:border-black transition-colors duration-300 flex items-center"><button class="h-12" title="Affichage des QCM" on:click={() => { $config.isCardList = !$config.isCardList; saveSettings(); listQcms() }}><i class="ri-list-settings-line"></i></button></li>
+        <li class="h-12 px-2 border-b border-transparent hover:border-black transition-colors duration-300 flex items-center"><button class="h-12" title="Ajouter une section" on:click={addSection}><i class="ri-add-line"></i></button></li>
       </ul>
     </div>
-    <section id="section-qcms-0">
-      {#if $config.isCardList}
-        {#each $qcms.list.keys() as index}
-          <QcmSelectionCard
-            qcms={$qcms}
-            {index}
-            {listQcms}
-            {updateSelectedQcmId}
-            {displayQcmEditor}
-          />
-        {/each}
-      {:else}
-        {#each $qcms.list as question, index}
-          <QcmSelectionLine
-            qcms={$qcms}
-            {index}
-            {listQcms}
-            {updateSelectedQcmId}
-            {displayQcmEditor}
-          />
-        {/each}
-      {/if}
-    </section>
+    {#each sectionGroups as group (group.id)}
+      <section id="section-qcms-{group.id}" class="qcm-section">
+        {#if group.id !== 0}
+          <h3 class="qcm-section-title">
+            <i class="ri-folder-3-line"></i> {group.name}
+            <button class="button is-small" title="Renommer la section" on:click={() => renameSection(group.id)}><i class="ri-edit-line"></i></button>
+            <button class="button is-small" title="Supprimer la section" on:click={() => removeSection(group.id)}><i class="ri-delete-bin-line"></i></button>
+          </h3>
+        {:else if $sections.length > 0}
+          <h3 class="qcm-section-title">{group.name}</h3>
+        {/if}
+        {#if $config.isCardList}
+          {#each group.indices as index (index)}
+            <QcmSelectionCard
+              qcms={$qcms}
+              {index}
+              {listQcms}
+              {updateSelectedQcmId}
+              {displayQcmEditor}
+              sections={$sections}
+              {moveQcmToSection}
+            />
+          {/each}
+        {:else}
+          {#each group.indices as index (index)}
+            <QcmSelectionLine
+              qcms={$qcms}
+              {index}
+              {listQcms}
+              {updateSelectedQcmId}
+              {displayQcmEditor}
+              sections={$sections}
+              {moveQcmToSection}
+            />
+          {/each}
+        {/if}
+      </section>
+    {/each}
   </div>
 </div>
 <ModalQcmImport
   {listQcms}
   bind:selectedQcmId={selectedQcmId}
 />
+
+<style>
+  .qcm-section-title {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    margin: 1rem 0 0.5rem 0.5rem;
+    font-weight: bold;
+  }
+  .qcm-section-title .button.is-small {
+    padding: 0 0.4rem;
+  }
+</style>

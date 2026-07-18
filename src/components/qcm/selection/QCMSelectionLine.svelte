@@ -3,19 +3,24 @@
   import utils from '../../../lib/ts/services/utils'
   import Qcm from '../../../lib/ts/models/qcm'
   import storage from '../../../lib/ts/services/storage'
+  import type Section from '../../../lib/ts/models/section'
 
   export let qcms
   export let index
   export let listQcms: () => void
   export let updateSelectedQcmId: (id: number) => void
   export let displayQcmEditor: () => void
+  export let sections: Section[] = []
+  export let moveQcmToSection: (qcmId: number, sectionId: number) => Promise<void> = async () => {}
 
   let id: string
   let title: string
+  let sectionId: number = 0
 
   onMount(() => {
     id = qcms.list[index][0]
     title = qcms.list[index][1]
+    sectionId = qcms.list[index][4] ?? 0
   })
 
   const editQcm = () => {
@@ -34,7 +39,7 @@
       const qcm = await Qcm.load(id)
       const newQcm = await qcm.copy()
       await newQcm.save()
-      qcms.list.push([newQcm.id, newQcm.name, newQcm.questionsList[0], newQcm.questionsList.length])
+      qcms.list.push([newQcm.id, newQcm.name, newQcm.questionsList[0], newQcm.questionsList.length, newQcm.sectionId])
       await qcms.save()
       listQcms()
     } catch (err) {
@@ -67,6 +72,17 @@
       <input type="checkbox" value={id} id="qcm-selection-{index}" class="check-selection">
     </div>
     <label for="qcm-selection-{index}" class="qcm-title">{title}</label>
+    <select
+      class="qcm-section-select"
+      title="Déplacer vers une section"
+      value={sectionId}
+      on:change={(e) => { if (e.target instanceof HTMLSelectElement) moveQcmToSection(Number(id), Number(e.target.value)) }}
+    >
+      <option value={0}>Sans section</option>
+      {#each sections as section}
+        <option value={section.id}>{section.name}</option>
+      {/each}
+    </select>
     <div class="button-list">
         <button class="btn-select-qcm" title="Modifier" on:click={editQcm}>
         <i class="ri-edit-line"></i>
@@ -102,6 +118,12 @@
     .button-list {
         display: inline-block;
         vertical-align: middle;
+    }
+    .qcm-section-select {
+        display: inline-block;
+        vertical-align: middle;
+        margin-left: 0.5em;
+        margin-right: 0.5em;
     }
     .qcm-title {
         display: inline-block;

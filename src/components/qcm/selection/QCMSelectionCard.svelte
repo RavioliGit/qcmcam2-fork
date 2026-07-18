@@ -4,15 +4,19 @@
   import storage from '../../../lib/ts/services/storage'
   import type Answer from '../../../lib/ts/models/answer'
   import type Question from '../../../lib/ts/models/question'
+  import type Section from '../../../lib/ts/models/section'
 
   export let qcms
   export let index
   export let listQcms: () => void
   export let updateSelectedQcmId: (id: number) => void
   export let displayQcmEditor: () => void
+  export let sections: Section[] = []
+  export let moveQcmToSection: (qcmId: number, sectionId: number) => Promise<void> = async () => {}
 
   let id: number
   let title: string
+  let sectionId: number = 0
   let miniature: Question
   let questionContent: string
   let answersList: Answer[] = []
@@ -20,6 +24,7 @@
   $: if (qcms) {
     id = qcms.list[index][0]
     title = qcms.list[index][1]
+    sectionId = qcms.list[index][4] ?? 0
     if (qcms.miniatures[index] !== undefined) {
       miniature = qcms.miniatures[index]
       questionContent = miniature.content
@@ -46,7 +51,7 @@
       const qcm = await Qcm.load(id)
       const newQcm = await qcm.copy()
       await newQcm.save()
-      qcms.list.push([newQcm.id, newQcm.name, newQcm.questionsList[0], newQcm.questionsList.length])
+      qcms.list.push([newQcm.id, newQcm.name, newQcm.questionsList[0], newQcm.questionsList.length, newQcm.sectionId])
       // await qcms.save()
       listQcms()
     } catch (err) {
@@ -118,6 +123,19 @@
       <i class="ri-delete-bin-line"></i>
     </button>
   </footer>
+  <div class="p4 pb4">
+    <select
+      class="qcm-section-select"
+      title="Déplacer vers une section"
+      value={sectionId}
+      on:change={(e) => { if (e.target instanceof HTMLSelectElement) moveQcmToSection(id, Number(e.target.value)) }}
+    >
+      <option value={0}>Sans section</option>
+      {#each sections as section}
+        <option value={section.id}>{section.name}</option>
+      {/each}
+    </select>
+  </div>
 </article>
 
 <style>
@@ -199,5 +217,11 @@
   }
   .p4 {
     padding: 0 1rem;
+  }
+  .pb4 {
+    padding-bottom: 0.75rem;
+  }
+  .qcm-section-select {
+    width: 100%;
   }
 </style>
