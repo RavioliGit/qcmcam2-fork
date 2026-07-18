@@ -109,6 +109,14 @@ const AUTO_STOP_DELAY_MS = 5000
     li.appendChild(statsBar)
   }
   function showGoodAnswersOfStudents (second = ''): void {
+    const container = document.getElementById('participant-list' + second)
+    if (container === null) return
+    // bouton "montrer/cacher" : un second clic annule l'affichage précédent
+    const isShowing = container.classList.toggle('showingGood')
+    if (!isShowing) {
+      container.querySelectorAll('.markerid.hasgood').forEach(el => { el.classList.remove('hasgood') })
+      return
+    }
     let thisvotes, currentQ, currentQcm
     if (second === '') {
       thisvotes = votes
@@ -120,12 +128,15 @@ const AUTO_STOP_DELAY_MS = 5000
       currentQcm = $currentQuestions2
     }
     if (currentGroup === undefined) return
+    const question = currentQcm[currentQ - 1]
+    if (question === undefined) return
+    const goodAnswers = utils.numberToLetter(question.getGoodAnswer())
+    // pas de bonne réponse indiquée pour cette question : personne à colorer
+    if (goodAnswers.length === 0) return
     for (const id in thisvotes.markersAnswers) {
-      if (thisvotes.markersAnswers[id][currentQ - 1] !== undefined) {
-        const goodAnswers = utils.numberToLetter(currentQcm[currentQ - 1].getGoodAnswer())
-        if (utils.array.areEqual(thisvotes.markersAnswers[id][currentQ - 1].value, goodAnswers)) {
-          utils.DOM.addClass('marker' + id, 'hasgood')
-        }
+      const answer = thisvotes.markersAnswers[id][currentQ - 1]
+      if (answer !== undefined && answer.value.length > 0 && utils.array.areEqual(answer.value, goodAnswers)) {
+        utils.DOM.addClass('marker' + id, 'hasgood')
       }
     }
   }
@@ -829,16 +840,48 @@ const AUTO_STOP_DELAY_MS = 5000
     document.getElementById('participant-list' + String(second))?.classList.toggle('onlyNumbers')
   }
   function showAnswersOfStudents (second = ''): void {
-    const list = Array.from(document.querySelectorAll('#participant-list' + String(second) + ' .student'))
-    for (const el of list) {
-      continue
+    const container = document.getElementById('participant-list' + second)
+    if (container === null) return
+    // bouton "montrer/cacher" : un second clic retire les lettres affichées
+    const isShowing = container.classList.toggle('showingAnswers')
+    if (!isShowing) {
+      container.querySelectorAll('.markerid .given-answer').forEach(el => { el.remove() })
+      container.querySelectorAll('.markerid.showsAnswer').forEach(el => { el.classList.remove('showsAnswer') })
+      return
+    }
+    let thisvotes, currentQ, currentQcm
+    if (second === '') {
+      thisvotes = votes
+      currentQ = currentQuestionIndex
+      currentQcm = $currentQuestions
+    } else {
+      thisvotes = votes2
+      currentQ = currentQuestionIndex2
+      currentQcm = $currentQuestions2
+    }
+    if (currentGroup === undefined) return
+    const question = currentQcm[currentQ - 1]
+    const goodAnswers = question !== undefined ? utils.numberToLetter(question.getGoodAnswer()) : []
+    for (const id in thisvotes.markersAnswers) {
+      const answer = thisvotes.markersAnswers[id][currentQ - 1]
+      const givenLetters = answer !== undefined ? answer.value : []
+      if (givenLetters.length === 0) continue
+      const marker = utils.DOM.getById('marker' + id)
+      if (marker === null) continue
+      const isCorrect = goodAnswers.length > 0 && utils.array.areEqual(givenLetters, goodAnswers)
+      marker.classList.add('showsAnswer')
+      const letters = utils.DOM.create('span', { class: 'given-answer' + (isCorrect ? ' isGood' : ''), text: givenLetters.join('') })
+      marker.appendChild(letters)
     }
   }
   function slideMarkersReset (second = ''): void {
     const locationToReset = [second]
     if (session.mode === 'duel') locationToReset.push('0')
     for (const second of locationToReset) {
+      // nouvelle question : on repart d'un affichage masqué pour "qui a juste"/"réponses données"
+      document.getElementById('participant-list' + second)?.classList.remove('showingGood', 'showingAnswers')
       document.querySelectorAll('#participant-list' + second + ' .markerid').forEach(el => {
+        el.querySelectorAll('.given-answer').forEach(span => { span.remove() })
         el.className = 'markerid'
       })
     }

@@ -817,6 +817,30 @@ header button {
     color: aliceblue;
 }
 
+#participant-container .student .markerid.showsAnswer,
+#participant-container0 .student .markerid.showsAnswer {
+    width: auto;
+    min-width: 15%;
+    padding: 0 0.2em;
+}
+
+#participant-container .student .markerid .given-answer,
+#participant-container0 .student .markerid .given-answer {
+    margin-left: 0.3em;
+    font-weight: bold;
+    color: black;
+}
+
+#participant-container .student .markerid.hasgood .given-answer,
+#participant-container0 .student .markerid.hasgood .given-answer {
+    color: aliceblue;
+}
+
+#participant-container .student .markerid .given-answer.isGood,
+#participant-container0 .student .markerid .given-answer.isGood {
+    color: rgb(5, 192, 5);
+}
+
 #participant-container .student .studentname,
 #participant-container0 .student .studentname,
 #presents-container .student .studentname,
