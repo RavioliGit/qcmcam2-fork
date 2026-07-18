@@ -20,6 +20,8 @@
       clearInterval(tictoc0)
       $tictoc[0] = null
     }
+    // repart d'un vote vierge à chaque (re)lancement de la répartition A/B
+    detection.startSession(group.getMarkerList().map((markerId) => markerId - 1))
     $tictoc[0] = setInterval(() => {
       const mks: Record<number, string> | undefined = detection.detect()
       if (utils.object.getLength(mks) > 0 && mks !== undefined) {

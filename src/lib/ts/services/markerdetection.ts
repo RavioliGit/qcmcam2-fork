@@ -1,67 +1,227 @@
 import utils from './utils.js'
 import AR from '../../js/aruco.js'
 
-const detector = new AR.Detector()
+/**
+ * maxHammingDistance: 2 → accepte les lectures avec 1 bit d'erreur (distance < 2).
+ * Sans risque d'ambiguïté avec le dictionnaire 90h4 (distance min 4 entre codes),
+ * raisonnable avec le 157h3 (distance min 3). C'est le levier principal pour
+ * les marqueurs du fond de salle, légèrement flous ou petits à l'image.
+ */
+const detector = new AR.Detector({
+  dictionaryName: 'QCMCAM_4X4_157h3',
+  maxHammingDistance: 2
+})
+
 let videoReady = false
 let videoSource: HTMLVideoElement
 
+/** Réponse possible d'un élève, '' = orientation indéterminée (zone morte) */
+type Answer = 'A' | 'B' | 'C' | 'D' | ''
+
+interface MarkerCorner { x: number, y: number }
+
+interface DetectedMarker {
+  id: number
+  corners: MarkerCorner[]
+  hammingDistance: number
+}
+
+/** État d'un marqueur au sein d'une session de vote */
+interface MarkerVotes {
+  /** Poids cumulés par réponse */
+  weights: Record<string, number>
+  /** Dernière réponse vue (pour le feedback visuel immédiat) */
+  lastAnswer: Answer
+  /** Timestamp de dernière détection (ms) */
+  lastSeen: number
+}
+
+/**
+ * Poids d'un vote selon la qualité de lecture :
+ * lecture parfaite (distance 0) compte double par rapport à une lecture
+ * corrigée (1 bit d'erreur). Un faux positif ponctuel est ainsi noyé
+ * par les lectures propres.
+ */
+function voteWeight (hammingDistance: number): number {
+  return hammingDistance === 0 ? 2 : 1
+}
+
+/**
+ * Orientation du marqueur → réponse, via l'angle de la diagonale
+ * corners[0] → corners[2]. Contrairement au test de signe sur dx/dy,
+ * aucune orientation ne tombe dans un "trou" (dx ou dy nuls), et la
+ * zone morte évite les bascules erratiques quand le carton est
+ * présenté pile entre deux orientations.
+ */
+const DEAD_ZONE_DEG = 8
+
+function answerFromCorners (corners: MarkerCorner[]): Answer {
+  const dx = corners[0].x - corners[2].x
+  const dy = corners[0].y - corners[2].y
+  const angle = Math.atan2(dy, dx) * 180 / Math.PI // -180..180
+
+  // Distance angulaire aux axes (0°, 90°, 180°, -90°) : zone morte
+  const nearestAxis = Math.round(angle / 90) * 90
+  if (Math.abs(angle - nearestAxis) < DEAD_ZONE_DEG) return ''
+
+  // Quadrants (mêmes conventions que le code d'origine)
+  if (angle > 0 && angle < 90) return 'C'
+  if (angle > 90 && angle < 180) return 'B'
+  if (angle > -90 && angle < 0) return 'D'
+  return 'A' // angle entre -180 et -90
+}
+
 const detection = {
+  /** Nombre de points de vote requis pour valider une réponse (configurable) */
+  minVotes: 3,
+
+  /** Votes de la session courante, par id de marqueur */
+  _votes: new Map<number, MarkerVotes>(),
+  /** Ids attendus pour cette session (vide = pas de liste d'attendus) */
+  _expected: new Set<number>(),
+  _sessionActive: false,
+
   start (source: HTMLVideoElement): boolean {
     if (source === undefined) return false
     videoSource = source
+    // Force la reconfiguration du canvas si on (re)démarre avec une
+    // autre source ou une autre résolution
+    videoReady = false
     return true
   },
-  stop () {
+
+  stop (): void {
     videoReady = false
   },
-  isStarted () {
+
+  isStarted (): boolean {
     return videoReady
   },
-  detectAnswers (markers: any[]) {
-    const answers: Record<number, string> = {}
-    for (let i = 0; i < markers.length; i++) {
-      const corners = markers[i].corners
-      let reponse = ''
-      const dx = corners[0].x - corners[2].x
-      const dy = corners[0].y - corners[2].y
-      if (dx > 0) {
-        if (dy > 0) {
-          reponse = 'C'
-        } else if (dy < 0) {
-          reponse = 'D'
-        }
-      } else if (dx < 0) {
-        if (dy > 0) {
-          reponse = 'B'
-        } else if (dy < 0) {
-          reponse = 'A'
+
+  /**
+   * Démarre une session de vote.
+   * @param expectedIds ids des marqueurs attendus (ceux distribués aux élèves
+   *   présents). Vide ou omis : pas de suivi de complétude.
+   */
+  startSession (expectedIds: number[] = []): void {
+    this._votes.clear()
+    this._expected = new Set(expectedIds)
+    this._sessionActive = true
+  },
+
+  stopSession (): void {
+    this._sessionActive = false
+  },
+
+  isSessionActive (): boolean {
+    return this._sessionActive
+  },
+
+  /**
+   * Réponses validées : pour chaque marqueur, la réponse majoritaire
+   * si son poids cumulé atteint minVotes.
+   */
+  getResults (): Record<number, Answer> {
+    const results: Record<number, Answer> = {}
+    this._votes.forEach((votes, id) => {
+      let best: Answer = ''
+      let bestWeight = 0
+      for (const [answer, weight] of Object.entries(votes.weights)) {
+        if (weight > bestWeight) {
+          bestWeight = weight
+          best = answer as Answer
         }
       }
-      answers[markers[i].id] = reponse
+      if (bestWeight >= this.minVotes && best !== '') {
+        results[id] = best
+      }
+    })
+    return results
+  },
+
+  /** Ids attendus mais dont la réponse n'est pas encore validée */
+  getMissing (): number[] {
+    const results = this.getResults()
+    const missing: number[] = []
+    this._expected.forEach((id) => {
+      if (results[id] === undefined) missing.push(id)
+    })
+    return missing
+  },
+
+  /**
+   * true quand tous les marqueurs attendus ont une réponse validée.
+   * (La temporisation "quelques secondes après" reste côté UI : appeler
+   * ceci à chaque frame et armer/désarmer le timer selon le résultat.)
+   */
+  allExpectedDetected (): boolean {
+    return this._expected.size > 0 && this.getMissing().length === 0
+  },
+
+  /**
+   * Ids de tous les marqueurs vus au moins une fois depuis startSession(),
+   * indépendamment de l'orientation (donc de la réponse). Utile pour l'appel :
+   * la présence ne dépend pas de la lettre pointée par la carte.
+   */
+  getSeenIds (): number[] {
+    return [...this._votes.keys()]
+  },
+
+  /**
+   * Enregistre les détections d'une frame dans la session courante.
+   */
+  _accumulate (markers: DetectedMarker[]): void {
+    const now = Date.now()
+    for (const marker of markers) {
+      if (marker.id === undefined) continue
+      const answer = answerFromCorners(marker.corners)
+      let entry = this._votes.get(marker.id)
+      if (entry === undefined) {
+        entry = { weights: {}, lastAnswer: '', lastSeen: 0 }
+        this._votes.set(marker.id, entry)
+      }
+      entry.lastSeen = now
+      if (answer !== '') {
+        entry.lastAnswer = answer
+        entry.weights[answer] = (entry.weights[answer] ?? 0) + voteWeight(marker.hammingDistance)
+      }
+    }
+  },
+
+  /**
+   * Réponses de la frame courante uniquement (sans accumulation).
+   * Conservé pour compatibilité / debug.
+   */
+  detectAnswers (markers: DetectedMarker[]): Record<number, Answer> {
+    const answers: Record<number, Answer> = {}
+    for (const marker of markers) {
+      answers[marker.id] = answerFromCorners(marker.corners)
     }
     return answers
   },
-  drawMarkers (markers: any[]) {
+
+  drawMarkers (markers: DetectedMarker[]): void {
     const canvas = utils.DOM.getById('cameraCopy') as HTMLCanvasElement
     // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
     const context = canvas.getContext('2d')!
-    let corners, corner, i, j, x, y, xmax, ymax
-    context.strokeStyle = 'red'
+    const validated = this.getResults()
     context.textAlign = 'center'
     context.textBaseline = 'middle'
-    for (i = 0; i !== markers.length; ++i) {
-      // answers.affecte(markersIdUsed[markers[i].id], camera.derterminateResponse(markers[i].corners))
-      corners = markers[i].corners
-      x = Infinity
-      y = Infinity
-      xmax = -Infinity
-      ymax = -Infinity
+    for (const marker of markers) {
+      const corners = marker.corners
+      let x = Infinity
+      let y = Infinity
+      let xmax = -Infinity
+      let ymax = -Infinity
+      // Vert = réponse validée par le vote, rouge = en cours d'accumulation
+      const isValidated = validated[marker.id] !== undefined
+      context.strokeStyle = isValidated ? 'limegreen' : 'red'
       context.beginPath()
       context.moveTo(corners[0].x, corners[0].y)
       context.lineWidth = 3
       context.fillStyle = 'rgba(0,0,5,0.6)'
-      for (j = 0; j < 4; j++) {
-        corner = corners[(j + 1) % 4]
+      for (let j = 0; j < 4; j++) {
+        const corner = corners[(j + 1) % 4]
         context.lineTo(corner.x, corner.y)
         x = Math.min(x, corner.x)
         y = Math.min(y, corner.y)
@@ -71,19 +231,23 @@ const detection = {
       context.closePath()
       context.stroke()
       context.fill()
-      // id du marker
+      // id du marqueur (taille de police plancher à 14px pour rester lisible
+      // sur les petits marqueurs du fond de salle)
       context.fillStyle = 'white'
       context.lineWidth = 1
-      context.font = String(Math.max((ymax - y) / 2)) + 'px Arial' // defaut : 25 px
-      // Attention, l'id du marqueur doit être augmenté de 1 pour correspondre au marqueur distribué qui est décalé de 1.
-      if (markers[i].id !== undefined) {
-        context.fillText(String(Number(markers[i].id) + 1), (x + xmax) / 2, (y + ymax) / 2)
-      } else {
-        context.fillText('# ' + String(Number(markers[i].id) + 1) + ' #', (x + xmax) / 2, (y + ymax) / 2)
-      }
+      context.font = String(Math.max((ymax - y) / 2, 14)) + 'px Arial'
+      // L'id affiché est augmenté de 1 pour correspondre au numéro imprimé
+      // sur le marqueur distribué (décalage de 1).
+      context.fillText(String(marker.id + 1), (x + xmax) / 2, (y + ymax) / 2)
     }
   },
-  detect () {
+
+  /**
+   * Traite une frame : capture, détection, accumulation (si session active),
+   * affichage. Retourne les réponses validées de la session, ou undefined
+   * si la vidéo n'est pas prête.
+   */
+  detect (): Record<number, Answer> | undefined {
     const canvas = utils.DOM.getById('cameraCopy') as HTMLCanvasElement
     // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
     const context = canvas.getContext('2d')!
@@ -104,13 +268,17 @@ const detection = {
         ok = true
       }
     }
-    if (ok) {
-      const imageData = context.getImageData(0, 0, canvas.width, canvas.height)
-      const markers = detector.detect(imageData)
-      this.drawMarkers(markers)
-      return this.detectAnswers(markers)
+    if (!ok) return undefined
+
+    const imageData = context.getImageData(0, 0, canvas.width, canvas.height)
+    const markers: DetectedMarker[] = detector.detect(imageData)
+    if (this._sessionActive) {
+      this._accumulate(markers)
     }
+    this.drawMarkers(markers)
+    return this.getResults()
   }
 }
 
 export { detection as default }
+export type { Answer }

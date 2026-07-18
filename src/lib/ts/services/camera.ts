@@ -2,8 +2,25 @@ let videoSources: Array<[string, string, number]> = []
 let selectedSource = 0
 let resolution = 1920
 
+/**
+ * Types pour les capacités caméra non standard (focusMode, focusDistance).
+ * Supportés par Chrome/Edge uniquement — absents des types TS officiels.
+ */
+interface ExtendedCapabilities extends MediaTrackCapabilities {
+  focusMode?: string[]
+  focusDistance?: { min: number, max: number, step: number }
+}
+
+interface ExtendedConstraintSet extends MediaTrackConstraintSet {
+  focusMode?: string
+  focusDistance?: number
+}
+
 const camera = {
   isReady: false,
+  /** Infos sur le flux réellement obtenu (à afficher dans l'UI pour diagnostic) */
+  streamInfo: { width: 0, height: 0, frameRate: 0, focusMode: '' },
+
   /*
   * affiche l'erreur rencontrée passée en paramètre
   */
@@ -11,6 +28,7 @@ const camera = {
     console.log('navigator.getUserMedia error: ', error)
     return error
   },
+
   getVideoDevices (deviceInfos: MediaDeviceInfo[]): Array<[string, string, number]> {
     videoSources = []
     let count = 0
@@ -20,7 +38,7 @@ const camera = {
         let leLabel = ''
         if (deviceInfo.label !== '') leLabel = deviceInfo.label
         else leLabel = 'camera ' + String(videoSources.length + 1)
-        const source: [string, string, number] = [ deviceInfo.deviceId, leLabel, count++ ]
+        const source: [string, string, number] = [deviceInfo.deviceId, leLabel, count++]
         videoSources.push(source)
       }
     }
@@ -35,17 +53,35 @@ const camera = {
         delete localStorage.camera
       }
     } else {
-      selectedSource = 1 // 2nd camera
+      // Restaure le choix précédent de l'utilisateur s'il existe et reste valide,
+      // sinon 2e caméra par défaut
+      const saved = localStorage?.camera !== undefined ? Number(localStorage.camera) : NaN
+      if (!Number.isNaN(saved) && saved >= 0 && saved < videoSources.length) {
+        selectedSource = saved
+      } else {
+        selectedSource = 1
+      }
       // Add buttons to change cameras input
     }
     return videoSources
   },
-  detect (): PromiseLike<string | Array<[string, string, number]>> {
-    return navigator.mediaDevices.enumerateDevices().then(this.getVideoDevices).catch(this.handleError)
+
+  async detect (): Promise<string | Array<[string, string, number]>> {
+    try {
+      const devices = await navigator.mediaDevices.enumerateDevices()
+      return this.getVideoDevices(devices)
+    } catch (error) {
+      return this.handleError(error)
+    }
   },
+
   setSource (id: number) {
     selectedSource = id
+    if (localStorage !== undefined) {
+      localStorage.camera = selectedSource
+    }
   },
+
   change () {
     if (videoSources.length === 1) return false
     if (videoSources.length > 1) {
@@ -55,39 +91,100 @@ const camera = {
       localStorage.camera = selectedSource
     }
   },
+
   setResolution (resol: number): void {
     resolution = resol
   },
+
   stop (videoElement: HTMLVideoElement) {
     if (videoElement.srcObject !== null && videoElement.srcObject instanceof MediaStream) {
       const tracks = videoElement.srcObject.getTracks()
       tracks.forEach((track) => { track.stop() })
       videoElement.srcObject = null
     }
+    this.isReady = false
     videoElement.classList.add('is-hidden')
   },
-  start (videoElement: HTMLVideoElement) {
+
+  /**
+   * Construit les contraintes vidéo.
+   * strict = true  : résolution demandée avec minimum exigé
+   * strict = false : contraintes allégées (fallback si OverconstrainedError)
+   */
+  buildConstraints (videoSource: string, strict: boolean): MediaStreamConstraints {
+    const video: MediaTrackConstraints = strict
+      ? {
+          width: { min: 1280, ideal: resolution },
+          height: { ideal: Math.round(resolution * 9 / 16) },
+          // Framerate bas demandé volontairement : beaucoup de webcams sacrifient
+          // la résolution pour tenir 30 fps. 15 fps suffit pour la détection
+          // ArUco avec agrégation multi-frames, et allonge le temps d'exposition
+          // (image moins bruitée en salle peu lumineuse).
+          frameRate: { ideal: 15 }
+        }
+      : {
+          width: { ideal: resolution }
+        }
+    if (videoSource !== '') {
+      video.deviceId = { exact: videoSource }
+    }
+    return { video, audio: false }
+  },
+
+  /**
+   * Tente de fixer la mise au point (l'autofocus qui "pompe" entre le premier
+   * rang et le fond de salle est une cause majeure de frames floues).
+   * Chrome/Edge uniquement — sans effet ailleurs, sans erreur.
+   */
+  async lockFocus (track: MediaStreamTrack): Promise<void> {
+    try {
+      const caps = track.getCapabilities() as ExtendedCapabilities
+      if (caps.focusMode === undefined) return
+      if (caps.focusMode.includes('manual') && caps.focusDistance !== undefined) {
+        // Mise au point fixée loin : à ces distances, la profondeur de champ
+        // d'une webcam couvre toute la salle.
+        const constraint: ExtendedConstraintSet = {
+          focusMode: 'manual',
+          focusDistance: caps.focusDistance.max
+        }
+        await track.applyConstraints({ advanced: [constraint] })
+        this.streamInfo.focusMode = 'manual'
+      } else if (caps.focusMode.includes('continuous')) {
+        const constraint: ExtendedConstraintSet = { focusMode: 'continuous' }
+        await track.applyConstraints({ advanced: [constraint] })
+        this.streamInfo.focusMode = 'continuous'
+      }
+    } catch (e) {
+      // Non bloquant : certains navigateurs/caméras refusent applyConstraints
+      console.log('Focus non configurable :', e)
+    }
+  },
+
+  /** Mémorise les réglages réellement obtenus, pour affichage/diagnostic dans l'UI */
+  recordStreamInfo (track: MediaStreamTrack): void {
+    const settings = track.getSettings()
+    this.streamInfo.width = settings.width ?? 0
+    this.streamInfo.height = settings.height ?? 0
+    this.streamInfo.frameRate = Math.round(settings.frameRate ?? 0)
+    console.log('Camera infos', this.streamInfo.width, 'x', this.streamInfo.height,
+      '@', this.streamInfo.frameRate, 'fps')
+  },
+
+  start (videoElement: HTMLVideoElement, strict = true) {
     // stop all remaining streams
     if (videoElement.srcObject !== null && videoElement.srcObject instanceof MediaStream) {
       const tracks = videoElement.srcObject.getTracks()
       tracks.forEach((track) => { track.stop() })
       videoElement.srcObject = null
     }
+    this.isReady = false
     if (selectedSource < 0) {
       return
     }
     const videoSource = videoSources[selectedSource][0]
     videoElement.classList.remove('is-hidden')
-    const constraints = {
-      video: {
-        width: {
-          min: 800,
-          ideal: resolution
-        },
-        deviceId: videoSource !== '' ? { exact: videoSource } : undefined
-      },
-      audio: false
-    }
+    const constraints = this.buildConstraints(videoSource, strict)
+
     if (videoElement.onerror === undefined) {
       videoElement.onerror = () => {
         if (videoSources.length > 1) {
@@ -95,8 +192,11 @@ const camera = {
         }
       }
     }
-    navigator.mediaDevices.getUserMedia(constraints).then((stream) => {
-      console.log('Camera infos', stream.getVideoTracks()[0].getSettings().width, stream.getVideoTracks()[0].getSettings().height)
+
+    navigator.mediaDevices.getUserMedia(constraints).then(async (stream) => {
+      const track = stream.getVideoTracks()[0]
+      this.recordStreamInfo(track)
+      await this.lockFocus(track)
       videoElement.srcObject = stream
       videoElement.onloadedmetadata = () => { void videoElement.play() }
       this.isReady = true
@@ -108,10 +208,15 @@ const camera = {
         // webcam or mic are already in use
         console.log('Problème de lecture du flux :(')
       } else if (err.name === 'OverconstrainedError' || err.name === 'ConstraintNotSatisfiedError') {
-        // constraints can not be satisfied by avb. devices
+        // Contraintes trop exigeantes pour cette caméra :
+        // nouvel essai avec des contraintes allégées
+        if (strict) {
+          console.log('Contraintes non satisfaites, nouvel essai en mode dégradé')
+          this.start(videoElement, false)
+        }
       } else if (err.name === 'NotAllowedError' || err.name === 'PermissionDeniedError') {
         // permission denied in browser
-      } else if (err.name === 'TypeError' || err.name === 'TypeError') {
+      } else if (err.name === 'TypeError') {
         // empty constraints object
       } else {
         // other errors
@@ -119,4 +224,5 @@ const camera = {
     })
   }
 }
+
 export default camera

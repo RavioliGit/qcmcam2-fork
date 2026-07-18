@@ -30,6 +30,12 @@ module.exports = {
           typescript: '@typescript-eslint/parser'
         }
       }
+    },
+    {
+      files: ['*.ts', '*.svelte'],
+      rules: {
+        'no-undef': 'off'
+      }
     }
   ],
   parser: '@typescript-eslint/parser',

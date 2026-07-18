@@ -38,6 +38,11 @@ let votes2: Votes
 let dectectionWithCamera = false
 let currentGroup: Group | undefined
 let session: Session
+// délai (armé/désarmé selon detection.allExpectedDetected()) avant l'arrêt
+// automatique du scan, une fois que tous les marqueurs attendus sont détectés :
+// laisse la possibilité de changer d'avis avant de clôturer, par côté ('' / '0')
+const autoStopTimers: Record<string, number | null> = { '': null, 0: null }
+const AUTO_STOP_DELAY_MS = 5000
 
 // let goodAnswers: string[] = []
 // let qcmChoice: number[] = []
@@ -149,6 +154,13 @@ let session: Session
       answersStatistics(thisvotes, currentQ, targetDiv)
     }
   }
+  function clearAutoStopTimer (second: string): void {
+    const timer = autoStopTimers[second]
+    if (timer !== null) {
+      clearTimeout(timer)
+      autoStopTimers[second] = null
+    }
+  }
   function startDetection (second = ''): void {
     const tictocId = second === '0' ? 0 : 1
     const tictocTictocId = $tictoc[tictocId]
@@ -176,6 +188,11 @@ let session: Session
     if (session.mode === 'duel') {
       votes2.setQuestion(currentQuestionIndex - 1, thisQuestion)
     }
+    // nouvelle question : on repart d'un vote vierge côté détection.
+    // thisvotes.markers est en convention "markerId imprimé" (1-based), la
+    // session de détection travaille en id ArUco brut (0-based) : -1.
+    detection.startSession(thisvotes.markers.map((markerId) => markerId - 1))
+    clearAutoStopTimer(second)
     if (thisQuestion.timedMode) {
       const $divChrono = document.querySelector('#qcm-container' + second + ' .chrono') as HTMLDivElement
       if ($divChrono !== null) {
@@ -246,9 +263,18 @@ let session: Session
       clearInterval(tictoc0)
       $tictoc[0] = null
     }
+    const expectedIds = group1.getMarkerList().map((markerId) => markerId - 1)
+    if (group2 !== undefined) expectedIds.push(...group2.getMarkerList().map((markerId) => markerId - 1))
+    detection.startSession(expectedIds)
     $tictoc[0] = setInterval(() => {
-      const mks: Record<number, string> | undefined = detection.detect()
-      if (utils.object.getLength(mks) > 0 && mks !== undefined) {
+      detection.detect()
+      // l'appel ne dépend que de la présence du marqueur dans l'image, pas de
+      // l'orientation/réponse pointée : getResults() (réponses validées) ne convient
+      // pas ici, on utilise getSeenIds() (tout marqueur vu au moins une fois).
+      const seenIds = detection.getSeenIds()
+      if (seenIds.length > 0) {
+        const mks: Record<number, string> = {}
+        seenIds.forEach((id) => { mks[id] = 'seen' })
         group1.getPresents(mks)
         if (group2 !== undefined) group2.getPresents(mks)
         callRollSetPresentState(group1, group2)
@@ -256,6 +282,7 @@ let session: Session
     }, 97)
   }
   function stopCallRoll () {
+    detection.stopSession()
     const tictoc0 = $tictoc[0]
     if (tictoc0 !== null) {
       clearInterval(tictoc0)
@@ -287,6 +314,8 @@ let session: Session
       return results
     }
     detection.stop()
+    detection.stopSession()
+    clearAutoStopTimer(second)
     utils.DOM.addClass('cameraCopy', 'inactiv')
     const tictocId = second === '0' ? 0 : 1
     const tictocTictocId = $tictoc[tictocId]
@@ -956,6 +985,21 @@ function detectionInterval (thisQuestion: Question, second: string, timeZero: nu
       votes2.analyseAnswers(mks, $config.changeOpinion)
     }
     slideMarkerSetAnswerState()
+  }
+  // arrêt automatique du scan : on arme un délai de grâce dès que tous les marqueurs
+  // attendus ont une réponse validée, pour laisser la possibilité de changer d'avis ;
+  // le scan continue de tourner (et le vote peut donc encore bouger) pendant ce délai.
+  if ($config.scanAutoStop) {
+    if (detection.allExpectedDetected()) {
+      if (autoStopTimers[second] === null) {
+        autoStopTimers[second] = window.setTimeout(() => {
+          autoStopTimers[second] = null
+          stopDetection(second)
+        }, AUTO_STOP_DELAY_MS)
+      }
+    } else {
+      clearAutoStopTimer(second)
+    }
   }
 }
 

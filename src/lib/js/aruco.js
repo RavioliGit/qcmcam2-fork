@@ -99,7 +99,7 @@ AR.Dictionary.prototype.find = function (bits) {
   for (i = 0; i < this.codeList.length; i++) {
     const code = this.codeList[i]
     const distance = this._hammingDistance(val, code)
-    if (this._hammingDistance(val, code) < this.tau) {
+    if (distance < this.tau) {
       if (!minFound || minFound.distance > distance) {
         minFound = {
           id: this.codes[code].id,
@@ -404,6 +404,8 @@ AR.Detector.prototype.getMarker = function (imageSrc, candidate) {
   const bits = []
   const rotations = []
   let square; let inc; let i; let j
+  let borderErrors = 0
+  const maxBorderErrors = 1
 
   for (i = 0; i < markSize; ++i) {
     inc = (i === 0 || (markSize - 1) === i) ? 1 : (markSize - 1)
@@ -416,7 +418,8 @@ AR.Detector.prototype.getMarker = function (imageSrc, candidate) {
         height: width
       }
       if (CV.countNonZero(imageSrc, square) > minZero) {
-        return null
+        borderErrors++
+        if (borderErrors > maxBorderErrors) return null
       }
     }
   }
