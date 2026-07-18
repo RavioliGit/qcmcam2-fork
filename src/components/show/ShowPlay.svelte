@@ -51,7 +51,7 @@
   <div id="participant-container0" class="box">
     <button class="button" title="Montrer/cacher les noms" on:click={() => { showNamesOfStudents('0') }}><i class="ri-list-ordered-2"></i></button>
     <button class="button" id="btn-showGoodAnswers0" title="Montrer qui a juste" on:click={() => { showGoodAnswersOfStudents('0') }}><i class="ri-check-line"></i></button>
-    <button class="button" title="Montrer les réponses" on:click={() => { showAnswersOfStudents('0') }}><i class="ri-mail-open-line"></i></button>
+    <button class="button" id="btn-showAnswers0" title="Montrer les réponses" on:click={() => { showAnswersOfStudents('0') }}><i class="ri-mail-open-line"></i></button>
     <button class="button" id="btn-selectOneUser0" title="Sélectionner un participant qui a répondu"><i class="ri-user-search-line"></i></button>
     <button class="button" id="btn-selectUserHasGood0" title="Sélectionner un participant qui a juste"><i class="ri-user-follow-line"></i></button>
     <button class="button" id="btn-selectUserHasBad0" title="Sélectionner un participant qui a faux"><i class="ri-user-unfollow-line"></i></button>
@@ -82,8 +82,8 @@
   </div>
   <div id="participant-container" class="box">
     <button class="button" title="Montrer/cacher les noms" on:click={() => { showNamesOfStudents() }}><i class="ri-list-ordered-2"></i></button>
-    <button class="button" title="Montrer qui a juste" on:click={() => { showGoodAnswersOfStudents() }}><i class="ri-check-line"></i></button>
-    <button class="button" title="Montrer les réponses données" on:click={() => { showAnswersOfStudents() }}><i class="ri-mail-open-line"></i></button>
+    <button class="button" id="btn-showGoodAnswers" title="Montrer qui a juste" on:click={() => { showGoodAnswersOfStudents() }}><i class="ri-check-line"></i></button>
+    <button class="button" id="btn-showAnswers" title="Montrer les réponses données" on:click={() => { showAnswersOfStudents() }}><i class="ri-mail-open-line"></i></button>
     <button class="button" id="btn-selectOneUser" title="Sélectionner un participant qui a répondu"><i class="ri-user-search-line"></i></button>
     <button class="button" id="btn-selectUserHasGood" title="Sélectionner un participant qui a juste"><i class="ri-user-follow-line"></i></button>
     <button class="button" id="btn-selectUserHasBad" title="Sélectionner un participant qui a faux"><i class="ri-user-unfollow-line"></i></button>

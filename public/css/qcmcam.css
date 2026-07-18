@@ -32,6 +32,20 @@ aside {
     box-shadow: 0 0 10px #8BD7D2, 0 0 20px #8BD7D2, 0 0 40px #8BD7D2;
 }
 
+/* boutons on/off du show (qui a juste / réponses données / stats) : couleur
+   quand l'affichage correspondant est actif */
+.button.is-toggled-on {
+    background-color: #bfe9f2;
+    border-color: #a3dde9;
+    color: #1a5c66;
+}
+
+.button.is-toggled-on:hover {
+    background-color: #aee0ec;
+    border-color: #8fd3e2;
+    color: #1a5c66;
+}
+
 .qm-rel-top1 {
     position: relative;
     top: 0.1em;
@@ -333,6 +347,20 @@ header button {
     height: 100%;
 }
 
+/* nombre de votes, flottant à côté de la partie colorée de la barre (position
+   "left" fixée en JS au même pourcentage que .percentbar) : n'affecte pas la
+   mise en forme du qcm (statsbar est déjà position:absolute) */
+.statscount {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    margin-left: 0.4em;
+    font-size: 0.8em;
+    font-weight: bold;
+    white-space: nowrap;
+    color: rgb(62, 149, 205);
+}
+
 /** trucs pour empêcher les mises en formes de ck-editor **/
 .ck.ck-editor__editable_inline> :last-child {
     margin-bottom: 0 !important;
@@ -394,6 +422,7 @@ header button {
     max-height: calc(100vh - 200px - 1.5rem);
     margin: auto;
     position: relative;
+    overflow: clip;
 }
 
 .question.minus100,
@@ -873,27 +902,28 @@ header button {
     color: aliceblue;
 }
 
-#participant-container .student .markerid.showsAnswer,
-#participant-container0 .student .markerid.showsAnswer {
-    width: auto;
-    min-width: 15%;
-    padding: 0 0.2em;
-}
-
-#participant-container .student .markerid .given-answer,
-#participant-container0 .student .markerid .given-answer {
+/* réponse donnée : affichée à côté du numéro (::after), pas dans le div
+   .markerid lui-même, pour ne pas perturber sa taille/son alignement */
+#participant-container .student .markerid.showsAnswer::after,
+#participant-container0 .student .markerid.showsAnswer::after {
+    content: attr(data-answer);
+    position: absolute;
+    left: 100%;
+    top: 50%;
+    transform: translateY(-50%);
     margin-left: 0.3em;
+    padding: 0 0.3em;
+    background-color: white;
+    border: 1px solid #ddd;
+    border-radius: 0.3em;
     font-weight: bold;
     color: black;
+    white-space: nowrap;
+    z-index: 1;
 }
 
-#participant-container .student .markerid.hasgood .given-answer,
-#participant-container0 .student .markerid.hasgood .given-answer {
-    color: aliceblue;
-}
-
-#participant-container .student .markerid .given-answer.isGood,
-#participant-container0 .student .markerid .given-answer.isGood {
+#participant-container .student .markerid.answerIsGood::after,
+#participant-container0 .student .markerid.answerIsGood::after {
     color: rgb(5, 192, 5);
 }
 

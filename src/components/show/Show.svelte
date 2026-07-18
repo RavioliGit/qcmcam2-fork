@@ -44,6 +44,14 @@ let session: Session
 // laisse la possibilité de changer d'avis avant de clôturer, par côté ('' / '0')
 const autoStopTimers: Record<string, number | null> = { '': null, 0: null }
 const AUTO_STOP_DELAY_MS = 5000
+// bouton "btn-slide-stats" : affiche/masque les pourcentages de vote, par côté.
+// Reste vrai d'une question à l'autre : si un nouveau scan se termine pendant
+// que c'est actif, les pourcentages doivent être rafraîchis (cf stopDetection).
+const statsShown: Record<string, boolean> = { '': false, 0: false }
+// colore un/des bouton(s) on/off (id ou liste de sélecteurs séparés par une virgule)
+function setButtonActive (selector: string, active: boolean): void {
+  document.querySelectorAll(selector).forEach(el => { el.classList.toggle('is-toggled-on', active) })
+}
 
 // let goodAnswers: string[] = []
 // let qcmChoice: number[] = []
@@ -69,33 +77,33 @@ const AUTO_STOP_DELAY_MS = 5000
         const percent = Math.round((Number(stats.A) / total) * 100)
         const li = targetDiv.querySelector('li.answer:nth-child(1)') as HTMLLIElement
         if (li !== null) {
-          appendStatBar(li, colors[0], percent)
+          appendStatBar(li, colors[0], percent, Number(stats.A))
         }
       }
       if (stats.B !== undefined) {
         const percent = Math.round((Number(stats.B) / total) * 100)
         const li = targetDiv.querySelector('li.answer:nth-child(2)') as HTMLLIElement
         if (li !== null) {
-          appendStatBar(li, colors[1], percent)
+          appendStatBar(li, colors[1], percent, Number(stats.B))
         }
       }
       if (stats.C !== undefined) {
         const percent = Math.round((Number(stats.C) / total) * 100)
         const li = targetDiv.querySelector('li.answer:nth-child(3)') as HTMLLIElement
         if (li !== null) {
-          appendStatBar(li, colors[2], percent)
+          appendStatBar(li, colors[2], percent, Number(stats.C))
         }
       }
       if (stats.D !== undefined) {
         const percent = Math.round((Number(stats.D) / total) * 100)
         const li = targetDiv.querySelector('li.answer:nth-child(4)') as HTMLLIElement
         if (li !== null) {
-          appendStatBar(li, colors[3], percent)
+          appendStatBar(li, colors[3], percent, Number(stats.D))
         }
       }
     }
   }
-  function appendStatBar (li: HTMLLIElement, color: string, percent: number): void {
+  function appendStatBar (li: HTMLLIElement, color: string, percent: number, count: number): void {
     const child = li.querySelector('.statsbar')
     if (child !== null) {
       li.removeChild(child)
@@ -107,6 +115,12 @@ const AUTO_STOP_DELAY_MS = 5000
     percentBar.style.width = String(percent) + '%'
     percentBar.style.backgroundColor = color
     statsBar.appendChild(percentBar)
+    // nombre de votes affiché en flottant à côté de la partie colorée de la
+    // barre (pas à côté de .statsbar, qui fait toute la largeur de la ligne
+    // de réponse), sans influer sur la mise en forme du qcm
+    const statsCount = utils.DOM.create('div', { class: 'statscount', text: String(count) })
+    statsCount.style.left = String(percent) + '%'
+    statsBar.appendChild(statsCount)
     li.appendChild(statsBar)
   }
   function showGoodAnswersOfStudents (second = ''): void {
@@ -114,6 +128,7 @@ const AUTO_STOP_DELAY_MS = 5000
     if (container === null) return
     // bouton "montrer/cacher" : un second clic annule l'affichage précédent
     const isShowing = container.classList.toggle('showingGood')
+    setButtonActive('#btn-showGoodAnswers' + second, isShowing)
     if (!isShowing) {
       container.querySelectorAll('.markerid.hasgood').forEach(el => { el.classList.remove('hasgood') })
       return
@@ -141,30 +156,50 @@ const AUTO_STOP_DELAY_MS = 5000
       }
     }
   }
-  function displayStatsOfAnswers (second = ''): void {
+  function currentQuestionDiv (second: string): HTMLDivElement | null {
     let target = '#qcm-container' + second
+    if (session.mode === 'normal' || session.mode === 'duel') {
+      target += ' .question:nth-of-type(' + String(currentQuestionIndex) + ')'
+    } else if (second === '') {
+      target += ' .question:nth-of-type(' + String(currentQuestionIndex2) + ')'
+    } else {
+      target += ' .question:nth-of-type(' + String(currentQuestionIndex) + ')'
+    }
+    return document.querySelector(target) as HTMLDivElement | null
+  }
+  // recalcule et affiche les pourcentages/décomptes à partir des votes actuels,
+  // sans toucher à l'état affiché/masqué (statsShown)
+  function refreshStatsOfAnswers (second = ''): void {
     let thisvotes, currentQ
     if (session.mode === 'normal') {
-      target += ' .question:nth-of-type(' + String(currentQuestionIndex) + ')'
       thisvotes = [votes]
       currentQ = currentQuestionIndex
     } else if (session.mode === 'duel') {
-      target += ' .question:nth-of-type(' + String(currentQuestionIndex) + ')'
       thisvotes = [votes, votes2]
       currentQ = currentQuestionIndex
     } else if (second === '') {
-      target += ' .question:nth-of-type(' + String(currentQuestionIndex2) + ')'
       thisvotes = [votes2]
       currentQ = currentQuestionIndex2
     } else {
-      target += ' .question:nth-of-type(' + String(currentQuestionIndex) + ')'
       thisvotes = [votes]
       currentQ = currentQuestionIndex
     }
-    const targetDiv = document.querySelector(target) as HTMLDivElement
+    const targetDiv = currentQuestionDiv(second)
     if (targetDiv !== null) {
       answersStatistics(thisvotes, currentQ, targetDiv)
     }
+  }
+  // bouton "btn-slide-stats" : bascule l'affichage des pourcentages de vote
+  function displayStatsOfAnswers (second = ''): void {
+    const isShowing = !statsShown[second]
+    statsShown[second] = isShowing
+    // btn-slide-stats1 est un doublon de btn-slide-stats (même côté '')
+    setButtonActive(second === '' ? '#btn-slide-stats, #btn-slide-stats1' : '#btn-slide-stats0', isShowing)
+    if (!isShowing) {
+      currentQuestionDiv(second)?.querySelectorAll('.statsbar').forEach(el => { el.remove() })
+      return
+    }
+    refreshStatsOfAnswers(second)
   }
   function clearAutoStopTimer (second: string): void {
     const timer = autoStopTimers[second]
@@ -363,6 +398,9 @@ const AUTO_STOP_DELAY_MS = 5000
       session.results[1] = getResults(session.constructedGroups[1], votes2.markersAnswers)
       session.save().catch(err => { console.error(err) })
     }
+    // si les pourcentages étaient affichés, les données doivent être à jour
+    // maintenant que ce scan est terminé
+    if (statsShown[second]) refreshStatsOfAnswers(second)
     return true
   }
   async function startQCM (groups: Group[], rollCallIsOver = false) {
@@ -866,9 +904,12 @@ const AUTO_STOP_DELAY_MS = 5000
     if (container === null) return
     // bouton "montrer/cacher" : un second clic retire les lettres affichées
     const isShowing = container.classList.toggle('showingAnswers')
+    setButtonActive('#btn-showAnswers' + second, isShowing)
     if (!isShowing) {
-      container.querySelectorAll('.markerid .given-answer').forEach(el => { el.remove() })
-      container.querySelectorAll('.markerid.showsAnswer').forEach(el => { el.classList.remove('showsAnswer') })
+      container.querySelectorAll('.markerid.showsAnswer').forEach(el => {
+        el.classList.remove('showsAnswer', 'answerIsGood')
+        el.removeAttribute('data-answer')
+      })
       return
     }
     let thisvotes, currentQ, currentQcm
@@ -892,8 +933,10 @@ const AUTO_STOP_DELAY_MS = 5000
       if (marker === null) continue
       const isCorrect = goodAnswers.length > 0 && utils.array.areEqual(givenLetters, goodAnswers)
       marker.classList.add('showsAnswer')
-      const letters = utils.DOM.create('span', { class: 'given-answer' + (isCorrect ? ' isGood' : ''), text: givenLetters.join('') })
-      marker.appendChild(letters)
+      marker.classList.toggle('answerIsGood', isCorrect)
+      // la réponse s'affiche à côté du numéro (::after sur data-answer), pas
+      // dans le div .markerid lui-même
+      marker.dataset.answer = givenLetters.join('')
     }
   }
   function slideMarkersReset (second = ''): void {
@@ -902,9 +945,11 @@ const AUTO_STOP_DELAY_MS = 5000
     for (const second of locationToReset) {
       // nouvelle question : on repart d'un affichage masqué pour "qui a juste"/"réponses données"
       document.getElementById('participant-list' + second)?.classList.remove('showingGood', 'showingAnswers')
-      document.querySelectorAll('#participant-list' + second + ' .markerid').forEach(el => {
-        el.querySelectorAll('.given-answer').forEach(span => { span.remove() })
+      setButtonActive('#btn-showGoodAnswers' + second, false)
+      setButtonActive('#btn-showAnswers' + second, false)
+      document.querySelectorAll<HTMLElement>('#participant-list' + second + ' .markerid').forEach(el => {
         el.className = 'markerid'
+        delete el.dataset.answer
       })
     }
   }
