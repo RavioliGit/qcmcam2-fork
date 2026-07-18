@@ -16,10 +16,6 @@
     statisticsDisplay()
   })
 
-  function truncate (text: string, max: number): string {
-    return text.length > max ? text.slice(0, max) + '…' : text
-  }
-
   // "N°/A" (ou "N°/B") si le groupe complet a été partagé en sous-groupes pour cette session
   async function groupLabel (groupIds: number[], students1: number[], students2: number[]): Promise<{ label: string, ids: number[] }> {
     if (groupIds.length === 0) return { label: 'Groupe inconnu', ids: [] }
@@ -45,7 +41,7 @@
     let sectionName = ''
     for (const [index, qcmId] of qcmIds.entries()) {
       const qcm = await Qcm.load(Number(qcmId))
-      names.push(truncate(qcm.name, 20))
+      names.push(qcm.name)
       if (index === 0) {
         const section = sections.find(s => s.id === qcm.sectionId)
         sectionName = section !== undefined ? section.name : 'Sans section'

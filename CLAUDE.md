@@ -10,7 +10,7 @@ The codebase and UI strings are predominantly in French (`qcm` = "questionnaire 
 
 ## Commands
 
-Dependencies are installed with npm (`package-lock.json` is the committed lockfile, despite the README mentioning pnpm).
+Dependencies are installed with npm (`package-lock.json` is the committed lockfile).
 
 - `npm install` — install dependencies
 - `npm start` — run the Vite dev server
@@ -72,6 +72,8 @@ There's no SvelteKit/svelte-routing/etc. `App.svelte` reads `?view=` and `?actio
 
 All cross-component state lives as `writable` stores in `src/lib/ts/services/store.ts` (`groups`, `qcms`, `currentQcm`, `currentQuestions`, `config`, `currentView`/`currentAction`, etc.). There's no state-management library; components import the specific stores they need directly from this module.
 
+Mutating a store's array in place (`$groups.push(x)`) does **not** notify subscribers on its own — it must be followed by `$groups = $groups` (or an equivalent reassignment) for Svelte to re-run dependent reactive statements/`{#each}` blocks. `App.svelte`'s initial group load does this per-group after `Group.remake()` resolves; any other code that mutates a store's array contents directly needs the same reassignment.
+
 ### Persistence: Dexie (IndexedDB), logic lives inside model classes
 
 `src/lib/ts/services/storage.ts` defines a single Dexie database (`db_qcmcam2`, currently schema `version(5)`) with one table per entity (`store_groups`, `store_qcms`, `store_questions`, `store_students`, `store_sessions`, `store_settings`, `store_sections`) plus a `links_groups_students` join table for the group↔student many-to-many relationship. There is no repository/DAO layer — each domain model class in `src/lib/ts/models/` (`Group`, `Student`, `Qcm`, `Question`, `Session`, `Section`) owns its own `save()`, static `load()`, and static `remake()` methods that call into `storage.db` directly.
@@ -117,6 +119,18 @@ This is the core differentiator of the app, spread across a few files:
 - `src/lib/ts/models/votes.ts` (`Votes` class) — debounces raw per-frame marker reads into confirmed answers: a reading must be seen `minVues` (4) consecutive times before being accepted, with separate timing windows for single- vs. multiple-answer questions (`_simpleInterval`/`_multiInterval`) and a `changeOpinion` config flag controlling whether a student can revote.
 
 When touching any of this pipeline, changes need to be reasoned about frame-by-frame (video → canvas → detector → per-frame answer → debounced vote), not just at the call-site level.
+
+### Session history & statistics (`Stats.svelte`)
+
+Lists every recorded `Session` (`store_sessions`) as one row each: session number, date, group (+ `" (sous-groupes)"` suffix when the session only used part of a group rather than the whole thing — detected by comparing the stored student-id count against the live `Group.size`), the QCM's section, and its full title, plus a group filter above the list and per-row export/delete actions. Clicking a row renders its score table into `#scores-container` via `sessionStatistics()`.
+
+Group/QCM/section labels are resolved by reading the raw stored fields directly off the Dexie record (`entry.data._groups`, `entry.data._qcms`) rather than going through `Session.remake()` — cheaper (no need to hydrate full `Group`/`Student` graphs just for a label) and consistent with the `_date` access already in this file; see the `remake()` note above for why raw private-field access is required here, not just tolerated.
+
+**Two gotchas fixed here that will resurface if this list is touched again:**
+- The list renders as a CSS Grid of `<div>` rows (`.stats-session-row`), not a real `<table>`. A `<table>` was tried first and rendered with the header row and data rows using *different* column widths despite identical markup/CSS (reproducible even with `table-layout: fixed`) — root cause never fully isolated, grid sidesteps it entirely. Don't switch back to `<table>` without watching for this.
+- The row/column CSS lives on `.stats-session-row`, but the *rows* also carry the pre-existing `list-item` class (used app-wide, including by this file's `unActiveResultList()`, to mark the selected row). Tailwind ships its own `.list-item { display: list-item }` utility that collides and silently wins on equal specificity, breaking `display: grid` on data rows only (the header row doesn't carry `list-item`, so it looked fine — the mismatch was easy to misdiagnose as a table-layout bug rather than a class collision). Fixed by scoping the grid rule to `.stats-session-list .stats-session-row` (two classes) rather than renaming `list-item`. Any new class also named after a Tailwind display/utility keyword (`block`, `flex`, `hidden`, `list-item`, …) is at risk of the same silent collision.
+
+The group filter (`<select bind:value={groupFilter}>`) is driven directly by `{#each $groups as group}` in the template rather than built imperatively — this matters because `App.svelte` populates `$groups` asynchronously after mount, and a component that snapshots `$groups` once (imperatively, at its own mount time) can render empty on a fresh direct load of `?view=stats`, before the store has caught up. Prefer template-level `{#each $store}` over one-shot `$store` reads for anything that must reflect data loaded at app boot.
 
 ### Real-time distribution (partial/legacy)
 
@@ -171,7 +185,7 @@ Bulma (`public/css/bulma.css` + `bulma-checkradio`/`bulma-switch`) is the primar
 - [ ] Pouvoir indiquer la réponse a posteriori (utile ?)
 - [x] Historique des QCM
 - [x] ouverture de QCM hébergé à distance
-- [ ] Afficher les réponses des participants (utile ?)
+- [x] Afficher les réponses des participants
 - [x] Affichage des scores au QCM
 - [x] Générateur de cartes de vote
 - [x] Export des scores
@@ -194,6 +208,7 @@ Bulma (`public/css/bulma.css` + `bulma-checkradio`/`bulma-switch`) is the primar
 - [ ] Proposer un mode duel (fonctionnement décrit plus bas)
 - [x] Historique des scores
 - [x] Pouvoir classer les QCM dans des dossiers
+- [x] Filtrer l'historique des sessions par groupe
 - [x] Mélange des réponses
 - [x] Possibilité de mixer plusieurs QCM
 - [ ] Lecteur de QCM pour entrainement en autonomie

@@ -279,7 +279,7 @@ header button {
    le repérage/surbrillance de la ligne sélectionnée (unActiveResultList) */
 .stats-session-list .stats-session-row {
     display: grid;
-    grid-template-columns: 6% 18% 22% 16% 28% 10%;
+    grid-template-columns: 6% 16% 14% 10% 44% 10%;
 }
 
 .stats-session-row > div {
@@ -294,6 +294,15 @@ header button {
 
 .stats-session-row > div:last-child {
     border-right: none;
+}
+
+/* colonne QCM : titre affiché en entier, donc pas de troncature ni de
+   ligne unique forcée */
+.stats-session-row > div:nth-child(5) {
+    text-align: left;
+    overflow: visible;
+    text-overflow: clip;
+    white-space: normal;
 }
 
 .stats-session-header {
