@@ -1,6 +1,4 @@
 <script lang="ts">
-  import { hideQCMCamShow } from '../../lib/ts/services/modal'
-
   export let showNamesOfStudents: (id?: string) => void
   export let showGoodAnswersOfStudents: (id?: string) => void
   export let showAnswersOfStudents: (id?: string) => void
@@ -9,6 +7,7 @@
   export let nextQuestion: (id?: string) => void
   export let showGoodAnswer: (id?: string) => void
   export let stopDetection: (id?: string) => boolean
+  export let cancelShow: () => Promise<void>
 
   export function launchCommand (command: string): void {
     let zero = ''
@@ -47,7 +46,7 @@
 </script>
 
 <div id="QCMCamShow" class="is-hidden">
-  <header class="closeShowButton"><button class="delete closebutton" aria-label="close" on:click={hideQCMCamShow}></button>
+  <header class="closeShowButton"><button class="delete closebutton" aria-label="close" on:click={() => { cancelShow().catch(err => { console.error(err) }) }}></button>
   </header>
   <div id="participant-container0" class="box">
     <button class="button" title="Montrer/cacher les noms" on:click={() => { showNamesOfStudents('0') }}><i class="ri-list-ordered-2"></i></button>

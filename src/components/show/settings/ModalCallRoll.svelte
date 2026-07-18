@@ -1,23 +1,26 @@
 <script lang="ts">
     import type Group from '../../../lib/ts/models/group';
-  import { hideModal } from '../../../lib/ts/services/modal'
   import { groups } from '../../../lib/ts/services/store'
   import utils from '../../../lib/ts/services/utils'
 
   export let startQCM: (groups: Group[]) => Promise<void>
+  export let cancelShow: () => Promise<void>
 
   let modal: HTMLElement
 
+  function cancel (): void {
+    cancelShow().catch(err => { console.error(err) })
+  }
 </script>
 
 <!-- svelte-ignore a11y-no-static-element-interactions -->
 <!-- svelte-ignore a11y-click-events-have-key-events -->
 <div class="modal" id="qm-callroll" bind:this={modal}>
-  <div class="modal-background" on:click|self={() => hideModal(modal)}></div>
+  <div class="modal-background" on:click|self={cancel}></div>
   <div class="modal-card">
     <header class="modal-card-head">
       <p class="modal-card-title">Appel</p>
-      <button class="delete closebutton" aria-label="close" data-modal="qm-callroll" on:click={() => hideModal(modal)}></button>
+      <button class="delete closebutton" aria-label="close" data-modal="qm-callroll" on:click={cancel}></button>
     </header>
     <section class="modal-card-body">
       <div class="is-small">Présents</div>

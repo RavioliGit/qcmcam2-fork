@@ -46,6 +46,8 @@
               evt.stopPropagation()
               if (confirm('Voulez-vous supprimer la session ' + entry.uid + ' ?')) {
                 await storage.db.store_sessions.delete(entry.uid)
+                // la session supprimée peut être celle dont les stats sont affichées : on vide
+                scoresContainer.innerHTML = ''
                 statisticsDisplay()
               }
             }

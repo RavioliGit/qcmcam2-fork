@@ -16,6 +16,7 @@
   import { setQCMQuestionFontSize, setStyleSheetColor } from '../../lib/ts/services/qcm'
   import { renderLatex } from '../../lib/ts/services/katex'
   import camera from '../../lib/ts/services/camera'
+  import { hideQCMCamShow } from '../../lib/ts/services/modal'
   import { get } from 'svelte/store';
 
   onDestroy(() => {
@@ -171,6 +172,27 @@ const AUTO_STOP_DELAY_MS = 5000
       clearTimeout(timer)
       autoStopTimers[second] = null
     }
+  }
+  // Ferme/annule le show en cours. session.init() la sauvegarde dès le
+  // lancement (avant la moindre question) : si elle est annulée sans qu'aucun
+  // résultat n'ait été enregistré (pendant l'appel, ou avant la fin de la
+  // première question), on la supprime pour ne pas polluer la liste des stats.
+  async function cancelShow (): Promise<void> {
+    $tictoc.forEach((t, i) => {
+      if (t !== null) {
+        clearInterval(t)
+        $tictoc[i] = null
+      }
+    })
+    detection.stop()
+    detection.stopSession()
+    clearAutoStopTimer('')
+    clearAutoStopTimer('0')
+    if (session !== undefined && session.id !== 0 && session.results.length === 0) {
+      await Session.delete(session.id)
+    }
+    utils.DOM.removeClass('qm-callroll', 'is-active')
+    hideQCMCamShow()
   }
   function startDetection (second = ''): void {
     const tictocId = second === '0' ? 0 : 1
@@ -1057,7 +1079,9 @@ function detectionInterval (thisQuestion: Question, second: string, timeZero: nu
   {nextQuestion}
   {showGoodAnswer}
   {stopDetection}
+  {cancelShow}
 />
 <ShowSettings
   {startQCM}
+  {cancelShow}
 />

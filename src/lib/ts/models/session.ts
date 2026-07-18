@@ -52,6 +52,12 @@ export default class Session {
     }
   }
 
+  static async delete (id: number): Promise<void> {
+    if (storage.isAvailable()) {
+      await storage.db.store_sessions.delete(id)
+    }
+  }
+
   async load (id: number): Promise<Session> {
     if (storage.isAvailable()) {
       const result = await storage.db.store_sessions.get(id)

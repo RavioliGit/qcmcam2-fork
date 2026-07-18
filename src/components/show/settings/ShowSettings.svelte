@@ -12,6 +12,7 @@
   import type Student from '../../../lib/ts/models/student'
 
   export let startQCM: (groups: Group[]) => Promise<void>
+  export let cancelShow: () => Promise<void>
 
   let mode: 'normal' | 'double' | 'duel' = 'normal'
   let filter1 = 'hidden', filter2 = 'hidden'
@@ -494,6 +495,7 @@
 </div>
 <ModalCallRoll
   {startQCM}
+  {cancelShow}
 />
 <ModalGroupMaker
   {displaySubgroups}
