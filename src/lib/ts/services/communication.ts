@@ -1,3 +1,7 @@
+// eslint-disable-next-line @typescript-eslint/ban-ts-comment
+// @ts-nocheck work-in-progress/unused (not imported anywhere) — references
+// methods and globals (initialDatas, traiteJSON, deporterScan, peerConnexion,
+// answers, utils.isEmpty) that were never implemented. See CLAUDE.md.
 import language from './language.js'
 import utils from './utils.js'
 

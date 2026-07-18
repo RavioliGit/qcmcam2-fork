@@ -6,11 +6,25 @@
   import Session from '../../lib/ts/models/session'
   import Group from '../../lib/ts/models/group'
   import SectionModel from '../../lib/ts/models/section'
+  import type Student from '../../lib/ts/models/student'
+  import type Question from '../../lib/ts/models/question'
   import { groups } from '../../lib/ts/services/store'
 
   let container: HTMLElement
   let scoresContainer: HTMLElement
   let groupFilter = ''
+
+  // Forme réellement renvoyée par Dexie pour un enregistrement de session : un
+  // objet simple avec les mêmes champs privés que Session, mais sans ses
+  // méthodes/accesseurs (voir CLAUDE.md, section "remake()"). On y accède
+  // directement plutôt que via Session.remake() : plus léger (pas besoin
+  // d'hydrater groupes/étudiants juste pour un libellé), et cohérent avec le
+  // reste de ce fichier.
+  interface RawSessionData {
+    _date: number
+    _groups: number[][]
+    _qcms: string[][]
+  }
 
   onMount(() => {
     statisticsDisplay()
@@ -70,24 +84,29 @@
       storage.db.store_sessions.toArray()
         .then(async (entries: StoreSessions[]) => {
           for (const entry of entries) {
-            const groupIds: number[] = entry.data._groups[0] ?? []
-            const students1: number[] = entry.data._groups[1] ?? []
-            const students2: number[] = entry.data._groups[2] ?? []
+            // entry.uid n'est marqué optionnel dans StoreSessions que pour le cas
+            // "pas encore enregistré" ; ici on relit des enregistrements déjà
+            // persistés, il est toujours défini.
+            const sessionId = entry.uid as number
+            const data = entry.data as unknown as RawSessionData
+            const groupIds: number[] = data._groups[0] ?? []
+            const students1: number[] = data._groups[1] ?? []
+            const students2: number[] = data._groups[2] ?? []
             const group = await groupLabel(groupIds, students1, students2)
             if (groupFilter !== '' && !group.ids.includes(Number(groupFilter))) continue
-            const qcmIds = entry.data._qcms[0] ?? []
+            const qcmIds = data._qcms[0] ?? []
             const qcm = await qcmLabel(qcmIds)
             const $row = utils.DOM.create('div', { class: 'stats-session-row list-item pointer' })
             $list.appendChild($row)
-            $row.appendChild(utils.DOM.create('div', { text: String(entry.uid) }))
-            $row.appendChild(utils.DOM.create('div', { text: new Date(entry.data._date).toLocaleString() }))
+            $row.appendChild(utils.DOM.create('div', { text: String(sessionId) }))
+            $row.appendChild(utils.DOM.create('div', { text: new Date(data._date).toLocaleString() }))
             $row.appendChild(utils.DOM.create('div', { text: group.label }))
             $row.appendChild(utils.DOM.create('div', { text: qcm.sectionName }))
             $row.appendChild(utils.DOM.create('div', { text: qcm.names }))
             const $actions = utils.DOM.create('div', { class: 'stats-session-actions' })
             $row.appendChild($actions)
             $row.onclick = async () => {
-              sessionStatistics(entry.uid, 'dom').then((node: string) => {
+              sessionStatistics(sessionId, 'dom').then((node: string) => {
                 if (node === undefined) return
                 scoresContainer.innerHTML = node
               })
@@ -98,16 +117,16 @@
             $btnExport.onclick = async (evt: Event) => {
               // prevent bubbling
               evt.stopPropagation()
-              const text = await sessionStatistics(entry.uid, 'csv') as string
-              exportSession(text, entry.uid)
+              const text = await sessionStatistics(sessionId, 'csv') as string
+              exportSession(text, sessionId)
             }
             const $suppress = utils.DOM.create('div', { class: 'btn-close', text: 'X', title: 'Supprimer la session' })
             $actions.appendChild($suppress)
             $suppress.onclick = async (evt: Event) => {
               // prevent bubbling
               evt.stopPropagation()
-              if (confirm('Voulez-vous supprimer la session ' + entry.uid + ' ?')) {
-                await storage.db.store_sessions.delete(entry.uid)
+              if (confirm('Voulez-vous supprimer la session ' + sessionId + ' ?')) {
+                await storage.db.store_sessions.delete(sessionId)
                 // la session supprimée peut être celle dont les stats sont affichées : on vide
                 scoresContainer.innerHTML = ''
                 statisticsDisplay()
@@ -324,7 +343,7 @@
     }
     return ''
   }
-  function exportSession (data: string, uid: string): void {
+  function exportSession (data: string, uid: number): void {
     // export as CSV file
     const blob = new Blob([data], { type: 'text/csv;charset=utf-8;' })
     const url = URL.createObjectURL(blob)
@@ -333,7 +352,7 @@
     link.setAttribute('download', 'Session-' + uid + '-resultats.csv')
     link.click()
   }
-  function studentStatistics (student, results, questions): [HTMLElement, number] {
+  function studentStatistics (student: Student, results: Array<[number, number, string]> | undefined, questions: Question[]): [HTMLElement, number] {
     const tr = utils.DOM.create('tr')
     const td = utils.DOM.create('td', { text: student.firstname + ' ' + student.name })
     if (results === undefined) {

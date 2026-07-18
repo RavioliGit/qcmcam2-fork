@@ -1,3 +1,4 @@
+// @ts-nocheck vendored library, not written for type-checking — see CLAUDE.md
 /**
  * Lexing or parsing positional information for error reporting.
  * This object is immutable.

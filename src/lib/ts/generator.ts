@@ -1,6 +1,7 @@
 import utils from './services/utils.js'
 import Group from './models/group.js'
 import storage from './services/storage.js'
+import type { SerializableGroup } from './services/storage.js'
 import { generateMarker, dicLength } from './services/marker.js'
 
 let lettersColor = '#E0E0E0'
@@ -18,7 +19,7 @@ export async function runGenerator (): Promise<void> {
 async function getGroupFromStorageIfAny (): Promise<void> {
   if (storage.isAvailable()) {
     storage.db.store_groups.toArray()
-      .then(async (result: Array<{ uid: number, data: Group }>) => {
+      .then(async (result: Array<{ uid?: number, data: SerializableGroup }>) => {
         for (const element of result) {
           await Group.remake(element.data, element.uid).then(async (group: Group) => {
             groups.push(group)
@@ -110,9 +111,9 @@ function initializeForms (): void {
   const maxId = document.getElementById('maxid') as HTMLInputElement
   const mId = document.getElementById('mid') as HTMLInputElement
   if (minId !== null && maxId !== null && mId !== null) {
-    minId.max = dicLength
-    maxId.max = dicLength
-    mId.max = dicLength
+    minId.max = String(dicLength)
+    maxId.max = String(dicLength)
+    mId.max = String(dicLength)
   }
 }
 
@@ -270,14 +271,14 @@ function openFile (event: Event): void {
   if (event.target !== null) {
     const input = event.target as unknown as HTMLInputElement
     const reader = new FileReader()
-    reader.onload = function () {
+    reader.onload = async function () {
       if (typeof reader.result === 'string') {
-        const result = Group.import(reader.result, [])
+        const result = await Group.import(reader.result, [])
         if (result[1]) {
           groups = result[0]
           populateGroupsSelect('new')
           if (storage.isAvailable()) {
-            storage.db.store_data.put({ uid: 'QCMCamGroups', data: result })
+            storage.db.store_data.put({ uid: 'QCMCamGroups', data: reader.result })
           }
         }
         if (groups[0].name !== 'uploaded') {

@@ -5,7 +5,7 @@ export function showModal (id: string) {
   utils.DOM.addClass(id, 'is-active')
   if (id === 'qm-settings') {
     navigator.storage.estimate().then(({ usage, quota }) => {
-      const used = (usage / quota) * 100
+      const used = ((usage ?? 0) / (quota ?? 1)) * 100
       if (used > 90) {
         alert('Le quota de stockage dépasse 90% !\nVeuillez supprimer des données')
       }

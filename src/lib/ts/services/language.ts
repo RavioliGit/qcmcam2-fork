@@ -1,7 +1,7 @@
 type languageDictionary = Record<string, Record<string, string>>
 const language = {
   lang: '',
-  dictionary: {} satisfies languageDictionary,
+  dictionary: {} as languageDictionary,
   setLanguage: function (lang: string): void {
     language.lang = lang
   },
@@ -35,7 +35,7 @@ const language = {
         if (attr[0] !== undefined && attr[1] !== undefined && language.dictionary[attr[0]] !== undefined && attr[1] in language.dictionary[attr[0]]) {
           chaine = language.dictionary[attr[0]][attr[1]]
           if (chaine === 'html') item.innerHTML = chaine
-          else item[attr[0]] = chaine
+          else (item as unknown as Record<string, string>)[attr[0]] = chaine
         }
       }
     })
@@ -57,7 +57,7 @@ const language = {
     if (language.lang !== '') {
       // eslint-disable-next-line @typescript-eslint/restrict-plus-operands
       const jsonFile = 'js/lang/' + language.lang + '.json'
-      let callback = function (): boolean {
+      let callback: (() => boolean) | typeof language.translate = function (): boolean {
         return false
       }
       if (force) callback = language.translate

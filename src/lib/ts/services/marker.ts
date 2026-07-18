@@ -8,7 +8,7 @@ export const dicLength = dictionary.codeList.length
 export function generateMarker (groups: Group[], lettersColor: string, markerId: number | undefined = undefined, forceGroup: boolean = false): HTMLCanvasElement {
   emptyLog()
   markerId = formatMarkerId(markerId)
-  const canvas = dictionary.generateCANVAS(markerId - 1, 720, 720)
+  const canvas = dictionary.generateCANVAS(markerId - 1, 720)
   if (markerId === 0) return canvas
   addLettersAndStudentsNames(canvas, markerId, lettersColor, groups, forceGroup)
   return canvas

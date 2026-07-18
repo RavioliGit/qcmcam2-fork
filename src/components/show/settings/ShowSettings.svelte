@@ -11,7 +11,7 @@
   import { showModal } from '../../../lib/ts/services/modal'
   import type Student from '../../../lib/ts/models/student'
 
-  export let startQCM: (groups: Group[]) => Promise<void>
+  export let startQCM: (groups: Group[], rollCallIsOver?: boolean) => Promise<void>
   export let cancelShow: () => Promise<void>
 
   let mode: 'normal' | 'double' | 'duel' = 'normal'
@@ -34,8 +34,8 @@
       storage.db.store_data.get('QCMCamlatestSelectedQCM')
     ]
     Promise.all(promises).then((values) => {
-      const latestSelectedGroup = values[0].data
-      const latestSelectedQCM = values[1].data
+      const latestSelectedGroup = values[0]?.data
+      const latestSelectedQCM = values[1]?.data
       const $selectGroup = utils.DOM.getById('select-group-choice')
       if ($selectGroup !== null && selectQCM !== null) {
         $selectGroup.innerHTML = ''
@@ -167,25 +167,25 @@
       }
       if (selectedGroups.length === 2) {
         // alimenter les radios avec les noms des groupes
-        document.getElementById('groupqcmselect0label').innerHTML = $groups[selectedGroups[0]].name
-        document.getElementById('groupqcmselect0').value = $groups[selectedGroups[0]].id
-        document.getElementById('groupqcmselect20label').innerHTML = $groups[selectedGroups[0]].name
-        document.getElementById('groupqcmselect20').value = $groups[selectedGroups[0]].id
-        document.getElementById('groupqcmselect1label').innerHTML = $groups[selectedGroups[1]].name
-        document.getElementById('groupqcmselect1').value = $groups[selectedGroups[1]].id
-        document.getElementById('groupqcmselect21label').innerHTML = $groups[selectedGroups[1]].name
-        document.getElementById('groupqcmselect21').value = $groups[selectedGroups[1]].id
+        utils.DOM.text('groupqcmselect0label', $groups[selectedGroups[0]].name)
+        utils.forms.setValue('groupqcmselect0', String($groups[selectedGroups[0]].id))
+        utils.DOM.text('groupqcmselect20label', $groups[selectedGroups[0]].name)
+        utils.forms.setValue('groupqcmselect20', String($groups[selectedGroups[0]].id))
+        utils.DOM.text('groupqcmselect1label', $groups[selectedGroups[1]].name)
+        utils.forms.setValue('groupqcmselect1', String($groups[selectedGroups[1]].id))
+        utils.DOM.text('groupqcmselect21label', $groups[selectedGroups[1]].name)
+        utils.forms.setValue('groupqcmselect21', String($groups[selectedGroups[1]].id))
       } else if (selectedGroups.length === 1) {
         // alimenter les radios avec les sous-groupes s'ils existent
         if ($groups[selectedGroups[0]].subgroups[0].length > 0) {
-          document.getElementById('groupqcmselect0label').innerHTML = 'Groupe A'
-          document.getElementById('groupqcmselect0').value = String($groups[selectedGroups[0]].id) + ',0'
-          document.getElementById('groupqcmselect20label').innerHTML = 'Groupe A'
-          document.getElementById('groupqcmselect20').value = String($groups[selectedGroups[0]].id) + ',0'
-          document.getElementById('groupqcmselect1label').innerHTML = 'Groupe B'
-          document.getElementById('groupqcmselect1').value = String($groups[selectedGroups[0]].id) + ',1'
-          document.getElementById('groupqcmselect21label').innerHTML = 'Groupe B'
-          document.getElementById('groupqcmselect21').value = String($groups[selectedGroups[0]].id) + ',1'
+          utils.DOM.text('groupqcmselect0label', 'Groupe A')
+          utils.forms.setValue('groupqcmselect0', String($groups[selectedGroups[0]].id) + ',0')
+          utils.DOM.text('groupqcmselect20label', 'Groupe A')
+          utils.forms.setValue('groupqcmselect20', String($groups[selectedGroups[0]].id) + ',0')
+          utils.DOM.text('groupqcmselect1label', 'Groupe B')
+          utils.forms.setValue('groupqcmselect1', String($groups[selectedGroups[0]].id) + ',1')
+          utils.DOM.text('groupqcmselect21label', 'Groupe B')
+          utils.forms.setValue('groupqcmselect21', String($groups[selectedGroups[0]].id) + ',1')
         }
       }
     }

@@ -13,7 +13,7 @@
   export let sections: Section[] = []
   export let moveQcmToSection: (qcmId: number, sectionId: number) => Promise<void> = async () => {}
 
-  let id: string
+  let id: number
   let title: string
   let sectionId: number = 0
 
@@ -25,7 +25,7 @@
 
   const editQcm = () => {
     try {
-      storage.db.store_data.put({ uid: 'QCMCamlatestSelectedQCM', data: id })
+      storage.db.store_data.put({ uid: 'QCMCamlatestSelectedQCM', data: String(id) })
       updateSelectedQcmId(index)
       displayQcmEditor()
     } catch (e) {

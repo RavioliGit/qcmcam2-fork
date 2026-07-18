@@ -21,7 +21,7 @@
         const anchor = utils.DOM.createAnchor({ text: group.name })
         anchor.dataset.id = String(group.id)
         anchor.onclick = () => {
-          storage.db.store_data.put({ uid: 'QCMCamlatestSelectedGroup', data: group.id })
+          storage.db.store_data.put({ uid: 'QCMCamlatestSelectedGroup', data: String(group.id) })
           GroupStudentsList(group.id, groups)
           unActiveGroupList()
           anchor.classList.add('is-active')
@@ -130,7 +130,7 @@
                     for (const agroup of groups) {
                       data.push(agroup.id)
                     }
-                    storage.db.store_data.put({ uid: 'QCMCamGroups', data })
+                    storage.db.store_data.put({ uid: 'QCMCamGroups', data: JSON.stringify(data) })
                   }
                   GroupList(groups)
                   resetGroupStudentsList()

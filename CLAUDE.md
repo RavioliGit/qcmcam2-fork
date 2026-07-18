@@ -20,6 +20,8 @@ Dependencies are installed with npm (`package-lock.json` is the committed lockfi
 
 There is no test suite and no `lint` script defined; ESLint config exists (`.eslintrc.cjs`, `eslint-config-standard` + `@typescript-eslint` + `plugin:svelte/recommended`) and can be run ad hoc with `npx eslint`.
 
+**`npm run check` should report 0 errors.** `tsconfig.json` has `checkJs: true`, so TS also type-checks any vendored `.js`/`.mjs` file reached transitively via `import` (not just the `.ts`/`.svelte` files in `include`) — `katex.mjs`, `aruco.js`, and `cv.js` carry a `// @ts-nocheck` at the top for exactly this reason (without it they alone produced ~1400 spurious errors). `communication.ts` (the unused/unfinished PeerJS channel — see below) is `@ts-nocheck`'d too, since its errors are genuinely-missing implementation, not type annotations. If a change resurfaces errors here, first check whether it's from one of these four files before chasing it as a regression in your own code.
+
 ## Architecture
 
 ### File structure

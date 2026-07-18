@@ -1,3 +1,4 @@
+// @ts-nocheck vendored library, not written for type-checking — see CLAUDE.md
 /*
 Copyright (c) 2011 Juan Mellado
 

@@ -1,6 +1,6 @@
 import Student from './student.js'
 import { storage } from '../services/storage.js'
-import type { StoreGroups } from '../services/storage.js'
+import type { StoreGroups, SerializableGroup } from '../services/storage.js'
 
 interface StudentJson {
   _name: string;
@@ -176,7 +176,7 @@ export default class Group {
       await group.removeAllStudents()
       // suppression de tous les liens avec ces élèves
       storage.db.links_groups_students.where('groupid').equals(id).delete()
-      storage.db.store_groups.where('uid').equals(id).delete(id)
+      storage.db.store_groups.where('uid').equals(id).delete()
     }
   }
 
@@ -212,12 +212,12 @@ export default class Group {
       if (this._id === 0) {
         return storage.db.store_groups.add(dataToSend)
         // premier enregistrement, on récupère l'id de la base et on l'enregistre.
-          .then(async (id: string) => { console.log('Enregistrement du groupe ' + String(id)); this._id = Number(id); await this.save(); return Number(id) })
+          .then(async (id: number) => { console.log('Enregistrement du groupe ' + String(id)); this._id = Number(id); await this.save(); return Number(id) })
           .catch((e) => { console.error('Erreur d\'enregistrement des groupes', e); return 0 })
       } else {
         dataToSend.uid = this._id
         return storage.db.store_groups.put(dataToSend)
-          .then((id: string) => { console.log('Maj du groupe ' + id); return Number(id) })
+          .then((id: number) => { console.log('Maj du groupe ' + id); return Number(id) })
           .catch(() => { console.error('Erreur d\'enregistrement des groupes'); return 0 })
       }
     } else {
@@ -225,7 +225,7 @@ export default class Group {
     }
   }
 
-  static async remake (group: Group, id?: number): Promise<Group> {
+  static async remake (group: SerializableGroup, id?: number): Promise<Group> {
     const newGroup = new Group(group._name, id)
     // récupération des students du groupe
     newGroup.size = group._size
@@ -239,7 +239,7 @@ export default class Group {
     return newGroup
   }
 
-  static async createGroupsFromJson (jsonParsed: GroupJson): Promise<Group[]> {
+  static async createGroupsFromJson (jsonParsed: GroupJson[]): Promise<Group[]> {
     const importedGroups: Group[] = []
     for (const group of jsonParsed) {
       const newGroup = new Group(group._name)

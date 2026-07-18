@@ -6,7 +6,7 @@ import type Session from '../models/session'
 import type Student from '../models/student'
 import type Section from '../models/section'
 
-interface SerializableGroup {
+export interface SerializableGroup {
   _name: string;
   _id: number;
   _size: number;
@@ -61,12 +61,12 @@ export interface StoreSections {
 
 class MyDatabase extends Dexie {
   store_data!: Table<StoreData, string>
-  store_questions!: Table<StoreQuestions, string>
-  store_qcms!: Table<StoreQcms, string>
+  store_questions!: Table<StoreQuestions, number>
+  store_qcms!: Table<StoreQcms, number>
   store_settings!: Table<StoreSettings, string>
   store_sessions!: Table<StoreSessions, number>
-  store_students!: Table<StoreStudents, string>
-  store_groups!: Table<StoreGroups, string>
+  store_students!: Table<StoreStudents, number>
+  store_groups!: Table<StoreGroups, number>
   links_groups_students!: Table<LinksGroupsStudents, number>
   store_sections!: Table<StoreSections, number>
 

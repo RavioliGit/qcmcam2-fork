@@ -3,7 +3,7 @@
   import { groups } from '../../../lib/ts/services/store'
   import utils from '../../../lib/ts/services/utils'
 
-  export let startQCM: (groups: Group[]) => Promise<void>
+  export let startQCM: (groups: Group[], rollCallIsOver?: boolean) => Promise<void>
   export let cancelShow: () => Promise<void>
 
   let modal: HTMLElement

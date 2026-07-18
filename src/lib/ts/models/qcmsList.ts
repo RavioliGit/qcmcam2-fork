@@ -2,7 +2,7 @@ import Qcm from './qcm.js'
 import Question from './question.js'
 
 // [ qcm Id, qcm Name, qcm 1rst question Id, nb of questions, section Id (0 = sans section) ]
-type entry = [number, string, number, number, number]
+export type entry = [number, string, number, number, number]
 
 export default class QcmList {
   private _list: entry[]

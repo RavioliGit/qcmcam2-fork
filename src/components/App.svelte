@@ -11,9 +11,9 @@
   import About from './about/About.svelte'
   import Stats from './stats/Stats.svelte'
   import Show from './show/Show.svelte'
-  import storage, { type StoreData, type StoreQcms } from '../lib/ts/services/storage'
+  import storage, { type StoreData, type StoreQcms, type SerializableGroup } from '../lib/ts/services/storage'
   import Group from '../lib/ts/models/group'
-  import QcmsList from '../lib/ts/models/qcmsList.js'
+  import QcmsList, { type entry } from '../lib/ts/models/qcmsList.js'
   import Section from '../lib/ts/models/section'
   import language from '../lib/ts/services/language'
   import { saveSettings } from '../lib/ts/services/settings'
@@ -34,11 +34,21 @@
 
   window.onresize = () => { setQuestionFontSize(); setQCMQuestionFontSize() }
 
+  // Forme réellement renvoyée par Dexie pour un enregistrement de qcm : un
+  // objet simple avec les mêmes champs privés que Qcm, sans ses méthodes/
+  // accesseurs (voir CLAUDE.md, section "remake()").
+  interface RawQcmData {
+    _id: number
+    _name: string
+    _questionsList: number[]
+    _sectionId: number
+  }
+
   function updateDataFromStorage () {
     if (storage.isAvailable()) {
       storage.db.store_groups.toArray()
-        .then(async (result: Array<{ uid: number, data: Group }>) => {
-          result.forEach((element: { uid: number, data: Group }) => {
+        .then(async (result: Array<{ uid?: number, data: SerializableGroup }>) => {
+          result.forEach((element: { uid?: number, data: SerializableGroup }) => {
             Group.remake(element.data, element.uid).then((group: Group) => {
               $groups.push(group)
               $groups = $groups
@@ -49,18 +59,19 @@
           console.log('Pb de chargement des groupes')
         })
 
-      const lesqcms: Array<[string, string, string, number, number]> = []
+      const lesqcms: entry[] = []
       // check if all QCM are in the list
       storage.db.store_qcms.each((item: StoreQcms) => {
         // create qcm ids list from qcms.list
-        lesqcms.push( [item.data._id, item.data._name, item.data._questionsList[0], item.data._questionsList.length, item.data._sectionId ?? 0])
+        const data = item.data as unknown as RawQcmData
+        lesqcms.push([data._id, data._name, data._questionsList[0], data._questionsList.length, data._sectionId ?? 0])
       }).then(() => {
         $qcms.list = lesqcms
       })
 
       storage.db.store_sections.toArray()
-        .then((result: Array<{ uid: number, data: Section }>) => {
-          $sections = result.map((element: { uid: number, data: Section }) => Section.remake(element.data, element.uid))
+        .then((result: Array<{ uid?: number, data: Section }>) => {
+          $sections = result.map((element: { uid?: number, data: Section }) => Section.remake(element.data, element.uid))
         })
         .catch(() => {
           console.log('Pb de chargement des sections')
