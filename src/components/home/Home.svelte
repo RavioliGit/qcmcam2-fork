@@ -11,7 +11,7 @@
       <h2 class="title">Amusez-vous !</h2>
       <p>Animez vos cours à l'aide de cette application web qui vous permet de sonder rapidement une classe à
         l'aide d'une webcam (ou <span class="has-text-danger">bientôt d'un smartphone</span>) et de cartes distribuées à vos élèves !</p>
-      <button class="button mt-4" id="btn-about">En savoir plus</button>
+      <a class="button mt-4" id="btn-about" href="docs/guide/index.html">En savoir plus</a>
     </div>
   </div>
   <div class="columns" style="margin: 6em;">
