@@ -191,18 +191,30 @@
         utils.forms.setValue('groupqcmselect1', String($groups[selectedGroups[1]].id))
         utils.DOM.text('groupqcmselect21label', $groups[selectedGroups[1]].name)
         utils.forms.setValue('groupqcmselect21', String($groups[selectedGroups[1]].id))
-      } else if (selectedGroups.length === 1) {
-        // alimenter les radios avec les sous-groupes s'ils existent
-        if ($groups[selectedGroups[0]].subgroups[0].length > 0) {
-          utils.DOM.text('groupqcmselect0label', 'Groupe A')
-          utils.forms.setValue('groupqcmselect0', String($groups[selectedGroups[0]].id) + ',0')
-          utils.DOM.text('groupqcmselect20label', 'Groupe A')
-          utils.forms.setValue('groupqcmselect20', String($groups[selectedGroups[0]].id) + ',0')
-          utils.DOM.text('groupqcmselect1label', 'Groupe B')
-          utils.forms.setValue('groupqcmselect1', String($groups[selectedGroups[0]].id) + ',1')
-          utils.DOM.text('groupqcmselect21label', 'Groupe B')
-          utils.forms.setValue('groupqcmselect21', String($groups[selectedGroups[0]].id) + ',1')
-        }
+      } else if (selectedGroups.length === 1 && $groups[selectedGroups[0]].subgroups[0].length > 0 && $groups[selectedGroups[0]].subgroups[1].length > 0) {
+        // alimenter les radios avec les sous-groupes, si les deux sont définis
+        utils.DOM.text('groupqcmselect0label', 'Groupe A')
+        utils.forms.setValue('groupqcmselect0', String($groups[selectedGroups[0]].id) + ',0')
+        utils.DOM.text('groupqcmselect20label', 'Groupe A')
+        utils.forms.setValue('groupqcmselect20', String($groups[selectedGroups[0]].id) + ',0')
+        utils.DOM.text('groupqcmselect1label', 'Groupe B')
+        utils.forms.setValue('groupqcmselect1', String($groups[selectedGroups[0]].id) + ',1')
+        utils.DOM.text('groupqcmselect21label', 'Groupe B')
+        utils.forms.setValue('groupqcmselect21', String($groups[selectedGroups[0]].id) + ',1')
+      } else {
+        // rien de valide (0 groupe, plus de 2 groupes, ou 1 groupe sans ses
+        // deux sous-groupes) : on efface plutôt que de garder affichée une
+        // sélection précédente qui ne correspond plus au choix actuel -
+        // startQCM revalide de toute façon tout à partir de zéro au démarrage,
+        // mais l'affichage ne doit pas mentir en attendant
+        utils.DOM.text('groupqcmselect0label', 'Groupe A')
+        utils.forms.setValue('groupqcmselect0', '')
+        utils.DOM.text('groupqcmselect20label', 'Groupe A')
+        utils.forms.setValue('groupqcmselect20', '')
+        utils.DOM.text('groupqcmselect1label', 'Groupe B')
+        utils.forms.setValue('groupqcmselect1', '')
+        utils.DOM.text('groupqcmselect21label', 'Groupe B')
+        utils.forms.setValue('groupqcmselect21', '')
       }
     }
   }

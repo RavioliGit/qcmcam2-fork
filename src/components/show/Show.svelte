@@ -548,6 +548,10 @@ function setPlayButtonState (second: string, running: boolean, disabled = false)
           }
         }
       }
+      if (listsOfQCMs[1].length === 0) {
+        alert('Veuillez sélectionner au moins un 2e QCM')
+        return
+      }
       // get questions id for each QCM
       for (const qcmId of listsOfQCMs[1]) {
         const qcm = await Qcm.load(Number(qcmId))
@@ -660,35 +664,71 @@ function setPlayButtonState (second: string, running: boolean, disabled = false)
         }
       }
     } else {
-      // groupe double, donc id pris dans les radios
-      const groupIdRadio0 = utils.forms.getRadioValue('groupqcmselect')
-      const groupIdRadio1 = utils.forms.getRadioValue('groupqcmselect2')
-      if (groupIdRadio0 !== null && groupIdRadio1 !== null) {
-        if (groupIdRadio0.indexOf(',') > 0) {
-          // cas de sous groupes
-          const group0 = Group.getGroupById(Number(groupIdRadio0.split(',')[0]), groups) as Group
-          listsOfStudents[0] = group0.subgroups[groupIdRadio0.split(',')[1] === '0' ? 0 : 1]
-          listsOfStudents[1] = group0.subgroups[groupIdRadio0.split(',')[1] === '0' ? 1 : 0]
-          group1 = new Group('Groupe A')
-          for (const id of group0.subgroups[groupIdRadio0.split(',')[1] === '0' ? 0 : 1]) {
-            if(group0.students[id] === undefined) {
-              continue
-            }
-            group1.pushStudent(await Student.load(id))
-          }
-          group2 = new Group('Groupe B')
-          for (const id of group0.subgroups[groupIdRadio0.split(',')[1] === '0' ? 1 : 0]) {
-            if(group0.students[id] === undefined) {
-              continue
-            }
-            group2.pushStudent(await Student.load(id))
-          }
-        } else {
-          group1 = Group.getGroupById(Number(groupIdRadio0), groups) as Group
-          group2 = Group.getGroupById(Number(groupIdRadio1), groups) as Group
-          listsOfStudents[0] = Object.keys(group1.students).map((i) => Number(i))
-          listsOfStudents[1] = Object.keys(group2.students).map((i) => Number(i))
+      // mode double : quel groupe/sous-groupe est assigné à chaque qcm est
+      // déterminé par l'état "checked" des radios groupqcmselect(0|1) et
+      // groupqcmselect2(0|1) (toujours à jour), jamais par la valeur qu'elles
+      // portent (groupId[,sous-groupe]) qui peut dater d'une sélection de
+      // groupe précédente si setQcmGroupSelect() n'a pas eu l'occasion de se
+      // resynchroniser depuis (ex. sous-groupes définis après coup via la
+      // modale "Sous-groupes", qui ne rappelle pas setQcmGroupSelect()).
+      // On revalide donc tout ici à partir de la sélection actuelle plutôt
+      // que de faire confiance à cet état potentiellement obsolète.
+      const doubleSelectGroup = utils.DOM.getById('select-group-choice') as HTMLSelectElement
+      const selectedGroupIds: number[] = []
+      if (doubleSelectGroup !== null) {
+        for (const option of Array.from(doubleSelectGroup.options)) {
+          if (option.selected && option.value !== '') selectedGroupIds.push(Number(option.value))
         }
+      }
+      if (selectedGroupIds.length !== 1 && selectedGroupIds.length !== 2) {
+        alert('Sélectionnez soit un groupe (avec deux sous-groupes définis), soit deux groupes, pour le mode double')
+        return
+      }
+      const qcm1WantsFirstOption = (document.getElementById('groupqcmselect0') as HTMLInputElement | null)?.checked === true
+      const qcm2WantsFirstOption = (document.getElementById('groupqcmselect20') as HTMLInputElement | null)?.checked === true
+      if (selectedGroupIds.length === 1) {
+        const group0 = Group.getGroupById(selectedGroupIds[0], groups) as Group
+        if (group0.subgroups[0].length === 0 || group0.subgroups[1].length === 0) {
+          alert('Le groupe sélectionné n\'a pas deux sous-groupes définis')
+          return
+        }
+        const idx1 = qcm1WantsFirstOption ? 0 : 1
+        const idx2 = qcm2WantsFirstOption ? 0 : 1
+        listsOfStudents[0] = group0.subgroups[idx1]
+        listsOfStudents[1] = group0.subgroups[idx2]
+        group1 = new Group('Groupe A')
+        for (const id of group0.subgroups[idx1]) {
+          if (group0.students[id] === undefined) continue
+          group1.pushStudent(await Student.load(id))
+        }
+        group2 = new Group('Groupe B')
+        for (const id of group0.subgroups[idx2]) {
+          if (group0.students[id] === undefined) continue
+          group2.pushStudent(await Student.load(id))
+        }
+      } else {
+        const groupA = Group.getGroupById(selectedGroupIds[0], groups) as Group
+        const groupB = Group.getGroupById(selectedGroupIds[1], groups) as Group
+        // comparer les numéros de marqueurs des groupes : sinon impossible de
+        // savoir à quel qcm rattacher la réponse d'un marqueur détecté
+        let duplicate = false
+        for (const key of Object.keys(groupA.students)) {
+          for (const key2 of Object.keys(groupB.students)) {
+            if (groupA.students[Number(key)].markerId === groupB.students[Number(key2)].markerId) {
+              duplicate = true
+              break
+            }
+          }
+          if (duplicate) break
+        }
+        if (duplicate) {
+          alert('Il y a au moins une carte de numéro identique dans les 2 groupes')
+          return
+        }
+        group1 = qcm1WantsFirstOption ? groupA : groupB
+        group2 = qcm2WantsFirstOption ? groupA : groupB
+        listsOfStudents[0] = Object.keys(group1.students).map((i) => Number(i))
+        listsOfStudents[1] = Object.keys(group2.students).map((i) => Number(i))
       }
     }
     const groupsList = [groupIds, listsOfStudents[0], listsOfStudents[1]]
