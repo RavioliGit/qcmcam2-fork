@@ -400,7 +400,7 @@ function setPlayButtonState (second: string, running: boolean, disabled = false)
     if (group2 !== undefined) expectedIds.push(...group2.getMarkerList().map((markerId) => markerId - 1))
     detection.startSession(expectedIds)
     $tictoc[0] = setInterval(() => {
-      detection.detect()
+      throttledDetect()
       // l'appel ne dépend que de la présence du marqueur dans l'image, pas de
       // l'orientation/réponse pointée : getResults() (réponses validées) ne convient
       // pas ici, on utilise getSeenIds() (tout marqueur vu au moins une fois).
@@ -754,8 +754,15 @@ function setPlayButtonState (second: string, running: boolean, disabled = false)
     await session.init()
     // démarrage de la détection
     dectectionWithCamera = false
+    const videoElement = utils.DOM.getById('videotest') as HTMLVideoElement
+    if (!camera.isReady && videoElement !== null) {
+      // la session précédente a coupé la webcam en se terminant
+      // (camera.stop(), cf nextQuestion/cancelShow) : on la rallume avant de
+      // vérifier isReady, sinon une nouvelle session enchaînée juste après
+      // démarrait toujours sans caméra
+      await camera.start(videoElement)
+    }
     if (camera.isReady) {
-      const videoElement = utils.DOM.getById('videotest') as HTMLVideoElement
       dectectionWithCamera = detection.start(videoElement)
     }
     const howTostart = utils.forms.getRadioValue('qcm-start')
@@ -1149,6 +1156,10 @@ function setPlayButtonState (second: string, running: boolean, disabled = false)
       // compris après une diapo FIN qui les avait désactivés (cf nextQuestion)
       setButtonDisabled('#btn-showGoodAnswers' + second, false)
       setButtonDisabled('#btn-showAnswers' + second, false)
+      setButtonDisabled(second === '' ? '#btn-slide-next, #btn-slide-next1' : '#btn-slide-next0', false)
+      setButtonDisabled(second === '' ? '#btn-slide-hide, #btn-slide-hide1' : '#btn-slide-hide0', false)
+      setButtonDisabled(second === '' ? '#btn-slide-goodAnswer, #btn-slide-goodAnswer1' : '#btn-slide-goodAnswer0', false)
+      setButtonDisabled(second === '' ? '#btn-slide-stats, #btn-slide-stats1' : '#btn-slide-stats0', false)
       document.querySelectorAll<HTMLElement>('#participant-list' + second + ' .markerid').forEach(el => {
         el.className = 'markerid'
         delete el.dataset.answer
@@ -1399,13 +1410,21 @@ function setPlayButtonState (second: string, running: boolean, disabled = false)
         slideMarkersReset(second)
         if (dectectionWithCamera) startDetection(second)
         else startCountDown(second)
+        // icône démarrer/stop : "en cours" pour cette nouvelle question,
+        // et réactivé si la diapo précédente était FIN (slideMarkersReset
+        // ne s'occupe que des autres boutons, cf setButtonDisabled ci-dessus)
+        setPlayButtonState(second, true)
       } else {
         // TODO : gestion du 2e QCM. Ne pas arrêter si pas tout fini
         // arrêt de la camera si tout fini (webcam éteinte dès qu'elle ne sert
         // plus, pas seulement le suivi de marqueurs)
         if (session.mode !== 'double') {
           if (dectectionWithCamera) {
-            stopDetection()
+            // force=true : sans ça, si cette diapo FIN est atteinte une 2e
+            // fois (ex. bouton "suivant" cliqué à nouveau, cf plus bas pour
+            // l'empêcher), stopDetection() considère que rien n'est démarré
+            // et RELANCE le scan au lieu de le laisser arrêté
+            stopDetection(second, true)
             camera.stop(utils.DOM.getById('videotest') as HTMLVideoElement)
           }
         } else {
@@ -1441,6 +1460,15 @@ function setPlayButtonState (second: string, running: boolean, disabled = false)
         for (const disabledSide of disabledSides) {
           setButtonDisabled('#btn-showGoodAnswers' + disabledSide, true)
           setButtonDisabled('#btn-showAnswers' + disabledSide, true)
+          // plus rien à faire sur cette diapo FIN : "suivant" en particulier
+          // ne doit plus être cliquable, sans quoi il relance nextQuestion()
+          // sur une FIN déjà atteinte (et donc le scan via stopDetection, cf
+          // ci-dessus) ; les autres (cacher/bonne réponse/stats) n'ont plus
+          // de question courante à quoi s'appliquer.
+          setButtonDisabled(disabledSide === '' ? '#btn-slide-next, #btn-slide-next1' : '#btn-slide-next0', true)
+          setButtonDisabled(disabledSide === '' ? '#btn-slide-hide, #btn-slide-hide1' : '#btn-slide-hide0', true)
+          setButtonDisabled(disabledSide === '' ? '#btn-slide-goodAnswer, #btn-slide-goodAnswer1' : '#btn-slide-goodAnswer0', true)
+          setButtonDisabled(disabledSide === '' ? '#btn-slide-stats, #btn-slide-stats1' : '#btn-slide-stats0', true)
         }
         // mode relais : le mini-groupe de la dernière question (surlignage +
         // estompage du reste) ne doit pas rester affiché sur la diapo FIN
@@ -1477,6 +1505,19 @@ function setPlayButtonState (second: string, running: boolean, disabled = false)
     }
   }
 
+// detection.detect() (capture + détection ArUco) est coûteux en 4K : on ne
+// l'exécute au maximum que toutes les 200ms plutôt qu'à chaque tick de 97ms,
+// pour rester fluide. Partagé entre tous les appelants (vote pendant une
+// question, appel) puisqu'il n'y a qu'une seule caméra/canvas physique
+// derrière detection.detect(), quel que soit le côté ('' / '0') qui appelle.
+let lastDetectTime = 0
+const DETECT_THROTTLE_MS = 200
+function throttledDetect (): Record<number, string> | undefined {
+  const now = Date.now()
+  if (now - lastDetectTime < DETECT_THROTTLE_MS) return undefined
+  lastDetectTime = now
+  return detection.detect()
+}
 function detectionInterval (thisQuestion: Question, second: string, timeZero: number, thisvotes: Votes) {
   if (thisQuestion.timedMode) {
     const $divChrono = document.querySelector('#qcm-container' + second + ' .chrono') as HTMLDivElement
@@ -1493,7 +1534,7 @@ function detectionInterval (thisQuestion: Question, second: string, timeZero: nu
       }
     }
   }
-  const mks: Record<number, string> | undefined = detection.detect()
+  const mks: Record<number, string> | undefined = throttledDetect()
   if (utils.object.getLength(mks) > 0 && mks !== undefined) {
     if (session.mode === 'normal' || session.mode === 'double') {
       thisvotes.analyseAnswers(mks, $config.changeOpinion)

@@ -160,12 +160,26 @@
         container.onchange = () => {
           camera.setSource(Number(container.value))
           const $cameraVideo = document.getElementById('videotest') as HTMLVideoElement
+          utils.DOM.text('camera-stream-info', '')
           if ($cameraVideo !== null) {
             camera.start($cameraVideo)
+              .then(() => { updateCameraStreamInfo() })
+              .catch((err: unknown) => { console.error(err) })
           }
         }
       }
     })
+  }
+  // résolution/fps réellement obtenus, affichés à côté de l'aperçu caméra une
+  // fois le flux ouvert (camera.streamInfo n'est renseigné qu'une fois
+  // camera.start() résolu, cf recordStreamInfo dans camera.ts)
+  function updateCameraStreamInfo (): void {
+    if (!camera.isReady) {
+      utils.DOM.text('camera-stream-info', '')
+      return
+    }
+    const { width, height, frameRate } = camera.streamInfo
+    utils.DOM.text('camera-stream-info', width > 0 ? String(width) + '×' + String(height) + ' @ ' + String(frameRate) + ' fps' : '')
   }
   function setQcmGroupSelect() {
     if (mode !== 'double') return
@@ -348,7 +362,7 @@
 </script>
 
 <div id="show-settings" class="tab mx-6">
-  <h1 class="title is-2 has-text-centered">Paramètres du diaporama</h1>
+  <h1 class="title is-3 has-text-centered">Paramètres du diaporama</h1>
   <div class="block">
     <div class="columns">
       <div class="column">
@@ -526,7 +540,10 @@
         <div>
           Camera : <select id="selectCameraChoice"></select> <button on:click={() => refreshCamerasList()} title="Rafraichir la liste des caméras"><i class="ri-refresh-line"></i></button>
         </div>
-        <video autoplay muted playsinline id="videotest" class="is-hidden" style="width:150px;margin: 1em 0 0 3em;"></video>
+        <div class="is-flex is-align-items-center">
+          <video autoplay muted playsinline id="videotest" class="is-hidden" style="width:150px;margin: 1em 0 0 3em;"></video>
+          <span id="camera-stream-info" class="ml-3 has-text-grey"></span>
+        </div>
       </div>
       <div class="column">
           <button class="button is-light is-large" on:click={() => { startQCM($groups).catch(err => { console.log(err) }) }}>

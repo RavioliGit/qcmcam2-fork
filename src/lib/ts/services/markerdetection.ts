@@ -250,7 +250,7 @@ const detection = {
   detect (): Record<number, Answer> | undefined {
     const canvas = utils.DOM.getById('cameraCopy') as HTMLCanvasElement
     // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
-    const context = canvas.getContext('2d')!
+    const context = canvas.getContext('2d', { willReadFrequently: true })!
     let ok = false
     // copie la vidéo dans une image.
     if (videoSource.readyState === 4) {

@@ -19,12 +19,10 @@
     if (command.indexOf('hide') > 0) {
       slideAddCache(zero)
     } else if (command.indexOf('next') > 0) {
+      // l'icône démarrer/stop est désormais gérée par nextQuestion() lui-même
+      // (via setPlayButtonState) : la forcer ici sur "stop" écrasait l'état
+      // "inactif/play" qu'il pose en atteignant la diapo FIN
       nextQuestion(zero)
-      if (zero === '') {
-          document.querySelectorAll('#qcm-commands .ri-play-large-line, #qcm-commands1 .ri-play-large-line').forEach(el => { el.classList.remove('ri-play-large-line'); el.classList.add('ri-stop-large-line') })
-      } else {
-        document.querySelectorAll('#qcm-commands0 .ri-play-large-line').forEach(el => { el.classList.remove('ri-play-large-line'); el.classList.add('ri-stop-large-line') })
-      }
     } else if (command.indexOf('goodAnswer') > 0) {
       showGoodAnswer(zero)
     } else if (command.indexOf('stop') > 0) {

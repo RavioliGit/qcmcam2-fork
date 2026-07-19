@@ -196,7 +196,13 @@ const camera = {
       '@', this.streamInfo.frameRate, 'fps')
   },
 
-  start (videoElement: HTMLVideoElement, strict = true) {
+  /**
+   * async/awaitable (plutôt qu'un .then()/.catch() fire-and-forget) : les
+   * appelants qui redémarrent une session juste après en avoir fermé une
+   * (camera.stop() a coupé le flux) doivent pouvoir attendre la fin de la
+   * (re)connexion avant de lire this.isReady - cf startQCM dans Show.svelte.
+   */
+  async start (videoElement: HTMLVideoElement, strict = true): Promise<void> {
     // stop all remaining streams
     if (videoElement.srcObject !== null && videoElement.srcObject instanceof MediaStream) {
       const tracks = videoElement.srcObject.getTracks()
@@ -204,7 +210,9 @@ const camera = {
       videoElement.srcObject = null
     }
     this.isReady = false
-    if (selectedSource < 0) {
+    if (selectedSource < 0 || videoSources[selectedSource] === undefined) {
+      // pas de caméra choisie, ou liste pas encore/plus disponible (ex.
+      // start() rappelé avant tout detect() réussi)
       return
     }
     const videoSource = videoSources[selectedSource][0]
@@ -219,7 +227,8 @@ const camera = {
       }
     }
 
-    navigator.mediaDevices.getUserMedia(constraints).then(async (stream) => {
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia(constraints)
       const track = stream.getVideoTracks()[0]
       if (strict) await this.maximizeResolution(track)
       this.recordStreamInfo(track)
@@ -227,7 +236,7 @@ const camera = {
       videoElement.srcObject = stream
       videoElement.onloadedmetadata = () => { void videoElement.play() }
       this.isReady = true
-    }).catch((err) => {
+    } catch (err: any) {
       console.log(String(err.name) + ': ' + String(err.message))
       if (err.name === 'NotFoundError' || err.name === 'DevicesNotFoundError') {
         // required track is missing
@@ -239,7 +248,7 @@ const camera = {
         // nouvel essai avec des contraintes allégées
         if (strict) {
           console.log('Contraintes non satisfaites, nouvel essai en mode dégradé')
-          this.start(videoElement, false)
+          await this.start(videoElement, false)
         }
       } else if (err.name === 'NotAllowedError' || err.name === 'PermissionDeniedError') {
         // permission denied in browser
@@ -248,7 +257,7 @@ const camera = {
       } else {
         // other errors
       }
-    })
+    }
   }
 }
 

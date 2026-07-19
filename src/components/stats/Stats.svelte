@@ -376,7 +376,7 @@
               const result = studentStatistics(group.students[key], session.results[index], qcm.questions)
               table.appendChild(result[0])
               scores.push(result[1])
-            }            
+            }
             container.appendChild(table);
             (table.querySelector('#gp-score'+index) as HTMLElement).innerText = String(scores.reduce((a, b) => a + b, 0))
           } else {
@@ -623,7 +623,7 @@
 </script>
 
 <div class="tab">
-  <h1 class="title is-2">Dernières sessions de QCM</h1>
+  <h1 class="title is-3">Dernières sessions de QCM</h1>
   <div class="stats-filter">
     <label for="stats-group-filter">Filtrer par groupe : </label>
     <select id="stats-group-filter" bind:value={groupFilter} on:change={statisticsDisplay}>
