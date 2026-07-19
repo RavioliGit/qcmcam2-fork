@@ -64,7 +64,7 @@
   <article id="commands-container" class="box has-text-centered">
     <span id="qcm-commands">
     <button class="button" id="btn-slide-hide" title="Cacher la question" on:click={() => launchCommand('btn-slide-hide')}><i class="ri-prohibited-2-line"></i></button> <button class="has-text-weight-bold button qcm-numero" id="qcm-numero"> 1 / 5 </button> <button class="button"
-    id="btn-slide-next" on:click={() => launchCommand('btn-slide-next')}><i class="ri-skip-right-line"></i></button> <button class="button" id="btn-slide-goodAnswer" on:click={() => launchCommand('btn-slide-goodAnswer')}><i class="ri-question-mark"></i></button>
+    id="btn-slide-next" on:click={() => launchCommand('btn-slide-next')}><i class="ri-skip-right-line"></i></button> <button class="button" id="btn-slide-goodAnswer" on:click={() => launchCommand('btn-slide-goodAnswer')}><i class="ri-check-line"></i></button>
     <button class="button" id="btn-slide-stats" on:click={() => launchCommand('btn-slide-stats')}><i class="ri-bar-chart-2-line"></i></button>
       <button class="button" id="btn-slide-stop" on:click={() => launchCommand('btn-slide-stop')}><i class="ri-stop-large-line"></i></button></span>
   </article>
@@ -73,7 +73,7 @@
     <canvas id="cameraCopy"></canvas>
   </article>
   <div id="qcm-commands0"><button class="button" id="btn-slide-hide0" title="Cacher la question" on:click={() => launchCommand('btn-slide-hide0')}><i class="ri-prohibited-2-line"></i></button> <button class="has-text-weight-bold button qcm-numero" id="qcm-numero0"> 1 / 5 </button> <button class="button"
-    id="btn-slide-next0" on:click={() => launchCommand('btn-slide-next0')}><i class="ri-skip-right-line"></i></button> <button class="button" id="btn-slide-goodAnswer0" on:click={() => launchCommand('btn-slide-goodAnswer0')}><i class="ri-question-mark"></i></button>
+    id="btn-slide-next0" on:click={() => launchCommand('btn-slide-next0')}><i class="ri-skip-right-line"></i></button> <button class="button" id="btn-slide-goodAnswer0" on:click={() => launchCommand('btn-slide-goodAnswer0')}><i class="ri-check-line"></i></button>
     <button class="button" id="btn-slide-stats0" on:click={() => launchCommand('btn-slide-stats0')}><i class="ri-bar-chart-2-line"></i></button>
     <button class="button" id="btn-slide-stop0" on:click={() => launchCommand('btn-slide-stop0')}><i class="ri-stop-large-line"></i></button></div>
   <div id="qcm-container0" class="box qcm-container">
