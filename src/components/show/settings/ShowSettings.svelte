@@ -94,7 +94,7 @@
                 if (oneOption.selected) {
                   nbOfQuestions += Number(oneOption.dataset.nbOfQuestions)
                 }
-              })              
+              })
               $nbQuestions.innerText = '(' + String(nbOfQuestions) + ')'
               // mise à jour du nombre max du champ extrait
               const inputSlideNumber = utils.DOM.getById('qcm-slides-number') as HTMLInputElement
@@ -401,9 +401,9 @@
           style="width: 95%;" multiple={true}>
         </select><br>
         <div id="groupqcmselect" class="{mode === 'double' ? '' : 'is-hidden'}">
-          <input type="radio" name="groupqcmselect" class="is-checkradio is-info" id="groupqcmselect0" on:click={() => checkGroups(0,0)} checked> 
+          <input type="radio" name="groupqcmselect" class="is-checkradio is-info" id="groupqcmselect0" on:click={() => checkGroups(0,0)} checked>
           <label for="groupqcmselect0" id="groupqcmselect0label">Groupe A</label>
-          <input type="radio" name="groupqcmselect" class="is-checkradio is-info" id="groupqcmselect1"  on:click={() => checkGroups(0,1)}> 
+          <input type="radio" name="groupqcmselect" class="is-checkradio is-info" id="groupqcmselect1"  on:click={() => checkGroups(0,1)}>
           <label for="groupqcmselect1" id="groupqcmselect1label">Groupe B</label>
         </div>
       </div>
@@ -418,9 +418,9 @@
           style="width: 95%;" multiple={true}>
         </select><br>
         <div id="groupqcmselect2">
-          <input type="radio" name="groupqcmselect2" class="is-checkradio is-info" id="groupqcmselect20" on:click={() => checkGroups(1,0)}> 
+          <input type="radio" name="groupqcmselect2" class="is-checkradio is-info" id="groupqcmselect20" on:click={() => checkGroups(1,0)}>
           <label for="groupqcmselect20" id="groupqcmselect20label">Groupe A</label>
-          <input type="radio" name="groupqcmselect2" class="is-checkradio is-info" id="groupqcmselect21" on:click={() => checkGroups(1,1)} checked> 
+          <input type="radio" name="groupqcmselect2" class="is-checkradio is-info" id="groupqcmselect21" on:click={() => checkGroups(1,1)} checked>
           <label for="groupqcmselect21" id="groupqcmselect21label">Groupe B</label>
         </div>
       </div>
@@ -528,13 +528,13 @@
         </div>
         <video autoplay muted playsinline id="videotest" class="is-hidden" style="width:150px;margin: 1em 0 0 3em;"></video>
       </div>
+      <div class="column">
+          <button class="button is-light is-large" on:click={() => { startQCM($groups).catch(err => { console.log(err) }) }}>
+            <img src="images/play-circle-line.svg" alt="Play button">
+          </button>
+      </div>
     </div>
   </div>
-  <footer class="modal-card-foot is-justify-content-center">
-    <button class="button is-light is-large" on:click={() => { startQCM($groups).catch(err => { console.log(err) }) }}>
-      <img src="images/play-circle-line.svg" alt="Play button">
-    </button>
-  </footer>
 </div>
 <ModalCallRoll
   {startQCM}
