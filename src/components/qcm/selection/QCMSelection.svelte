@@ -28,11 +28,13 @@
       if (indicesBySection[sectionId] === undefined) indicesBySection[sectionId] = []
       indicesBySection[sectionId].push(index)
     })
-    const groups: SectionGroup[] = sectionList.map(section => ({
-      id: section.id,
-      name: section.name,
-      indices: indicesBySection[section.id] ?? []
-    }))
+    const groups: SectionGroup[] = [...sectionList]
+      .sort((a, b) => a.name.localeCompare(b.name))
+      .map(section => ({
+        id: section.id,
+        name: section.name,
+        indices: indicesBySection[section.id] ?? []
+      }))
     if ((indicesBySection[0]?.length ?? 0) > 0 || sectionList.length === 0) {
       groups.unshift({ id: 0, name: 'Sans section', indices: indicesBySection[0] ?? [] })
     }
