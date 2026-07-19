@@ -69,7 +69,7 @@
       <button class="button" id="btn-slide-stop" on:click={() => launchCommand('btn-slide-stop')}><i class="ri-stop-large-line"></i></button></span>
   </article>
   <article id="camera-container" class="box">
-    <img title="logo QCMCam" src="images/QCMCam-logo.png" alt="logo qcmcam" class="is-pulled-left">
+    <img id="show-logo" title="logo QCMCam" src="images/QCMCam-logo.png" alt="logo qcmcam" class="is-pulled-left">
     <canvas id="cameraCopy"></canvas>
   </article>
   <div id="qcm-commands0"><button class="button" id="btn-slide-hide0" title="Cacher la question" on:click={() => launchCommand('btn-slide-hide0')}><i class="ri-prohibited-2-line"></i></button> <button class="has-text-weight-bold button qcm-numero" id="qcm-numero0"> 1 / 5 </button> <button class="button"

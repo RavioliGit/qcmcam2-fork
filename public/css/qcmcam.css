@@ -896,6 +896,13 @@ strong {
 }
 
 #QCMCamShow.double {
+    /* 2 colonnes, comme à l'origine : une 3e colonne médiane créait un trou
+       permanent entre qcm-container0 et qcm-container (elle s'appliquait à
+       toutes les lignes, questions comprise). Logo et webcam sont à la place
+       placés en explicite (grid-row/grid-column, cf #show-logo/#cameraCopy
+       plus bas) en span sur les 2 colonnes de leur ligne, centrés avec
+       justify-self - donc à cheval sur les deux zones existantes sans
+       réserver d'espace propre sur les autres lignes. */
     grid-template-areas:
         'commands camera'
         'commands0 commands1'
@@ -948,6 +955,68 @@ strong {
 
 #camera-container {
     grid-area: camera;
+}
+
+/* mode double : logo centré entre qcm-commands0/qcm-commands1 (ligne 2),
+   webcam centrée entre participant-container/participant-container0 (ligne
+   4) - en span sur les 2 colonnes de leur ligne (grid-column: 1 / 3) plutôt
+   que dans une colonne dédiée, pour ne pas créer un espace vide permanent
+   entre qcm-container0 et qcm-container sur la ligne des questions.
+   #camera-container passe en display:contents : sa propre boîte (et son
+   style .box) disparaît, mais ses enfants (l'image du logo et le canvas
+   #cameraCopy) deviennent alors des éléments de grille à part entière,
+   placés indépendamment - display:contents ne fonctionne que sur un parent
+   direct du conteneur grid, donc uniquement utile ici en mode double. */
+#QCMCamShow.double #camera-container {
+    display: contents;
+}
+
+#QCMCamShow.double #show-logo {
+    grid-row: 2 / 3;
+    grid-column: 1 / 3;
+    justify-self: center;
+    align-self: center;
+    height: 50px;
+    /* sans ça, qcm-commands0/qcm-commands1 (même ligne, après lui dans le
+       DOM) le recouvrent : à spécificité de grille égale, l'ordre du DOM
+       décide, et #camera-container (display:contents) est avant eux */
+    z-index: 20;
+}
+
+#QCMCamShow.double #cameraCopy {
+    grid-row: 4 / 5;
+    grid-column: 1 / 3;
+    justify-self: center;
+    align-self: center;
+    /* écrase le height:100% posé en inline par markerdetection.ts (pensé
+       pour la zone "camera" normale/duel) */
+    height: 150px !important;
+    border: 1px solid #ccc;
+    background-color: black;
+    /* même raison que #show-logo : sans ça, participant-container/0 (même
+       ligne, après lui dans le DOM) le recouvrent */
+    z-index: 20;
+}
+
+/* le logo/la webcam étant centrés à cheval sur les deux colonnes (pas de
+   colonne dédiée, cf plus haut), leur contenu recouvrirait sinon les boutons
+   les plus proches du centre (qcm-commands1/0) et les premières entrées de
+   chaque liste de participants (participant-container/0) : on les repousse
+   vers l'extérieur avec un padding du côté qui touche le centre. */
+#QCMCamShow.double #qcm-commands1 {
+    padding-right: 4.5em;
+}
+
+#QCMCamShow.double #qcm-commands0 {
+    padding-left: 4.5em;
+}
+
+#QCMCamShow.double #participant-container {
+    padding-right: 9.5em;
+}
+
+#QCMCamShow.double #participant-container0 {
+    padding-left: 9.5em;
 }
 
 #qcm-commands1 {

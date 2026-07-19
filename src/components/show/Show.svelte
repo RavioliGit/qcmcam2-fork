@@ -832,6 +832,12 @@ function setPlayButtonState (second: string, running: boolean, disabled = false)
         slideMarkersReset('0')
         votes2 = new Votes(group2.getMarkerList())
       }
+      if (mode === 'double') {
+        // deux qcm affichés côte à côte : les noms cachés (numéros seuls)
+        // laissent plus de place et évitent de mélanger les deux listes
+        document.getElementById('participant-list')?.classList.add('onlyNumbers')
+        document.getElementById('participant-list0')?.classList.add('onlyNumbers')
+      }
       utils.DOM.removeClass('qm-diaporama-selection', 'is-active')
       // démarrer la détection ne peut commencer avant
       if (dectectionWithCamera && !addCache) {
