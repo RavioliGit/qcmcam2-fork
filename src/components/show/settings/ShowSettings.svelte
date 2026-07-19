@@ -7,7 +7,7 @@
   import type QcmList from '../../../lib/ts/models/qcmsList'
   import storage from '../../../lib/ts/services/storage'
   import utils from '../../../lib/ts/services/utils'
-  import camera from '../../../lib/ts/services/camera'
+  import camera, { RESOLUTION_PRESETS } from '../../../lib/ts/services/camera'
   import { showModal } from '../../../lib/ts/services/modal'
   import type Student from '../../../lib/ts/models/student'
 
@@ -158,12 +158,18 @@
           alert(data)
         }
         container.onchange = () => {
+          camera.useMaxResolution()
           camera.setSource(Number(container.value))
           const $cameraVideo = document.getElementById('videotest') as HTMLVideoElement
           utils.DOM.text('camera-stream-info', '')
           if ($cameraVideo !== null) {
             camera.start($cameraVideo)
-              .then(() => { updateCameraStreamInfo() })
+              .then(async () => {
+                updateCameraStreamInfo()
+                await camera.testResolutions($cameraVideo)
+                updateCameraStreamInfo()
+                populateResolutionChoices()
+              })
               .catch((err: unknown) => { console.error(err) })
           }
         }
@@ -181,6 +187,69 @@
     const { width, height, frameRate } = camera.streamInfo
     utils.DOM.text('camera-stream-info', width > 0 ? String(width) + '×' + String(height) + ' @ ' + String(frameRate) + ' fps' : '')
   }
+
+  // Libellé de l'option "maximale" : dérive le nom court (4K, 2K, Full HD, HD...)
+  // du preset RESOLUTION_PRESETS qui correspond exactement à camera.maxResolution
+  // plutôt que de l'écrire en dur, puisque la résolution native maximale dépend
+  // de la caméra (pas toujours 4K).
+  function maxResolutionLabel (): string {
+    const max = camera.maxResolution
+    if (max === null) return 'maximale (native)'
+    const preset = RESOLUTION_PRESETS.find(p => p.width === max.width && p.height === max.height)
+    if (preset !== undefined) {
+      const shortName = /\(([^)]+)\)/.exec(preset.label)?.[1] ?? preset.label
+      return 'maximale (' + shortName + ' native)'
+    }
+    return 'maximale (' + String(max.width) + '×' + String(max.height) + ' native)'
+  }
+
+  // reconstruit le sélecteur de résolution à partir de camera.resolutionTestResults
+  // (rempli par camera.testResolutions, appelé après chaque changement de caméra) :
+  // une option par résolution compatible, plus "maximale (…)" en tête - sans
+  // dupliquer une résolution testée qui correspond déjà à la résolution
+  // maximale (camera.maxResolution). Les résolutions ≤720p sont affichées en
+  // rouge avec une infobulle : la détection ArUco fonctionne moins bien à
+  // basse résolution (marqueurs trop petits/peu de pixels), sans empêcher pour
+  // autant de choisir cette option.
+  function populateResolutionChoices (): void {
+    const select = document.getElementById('cameraResolutionChoice') as HTMLSelectElement | null
+    if (select === null) return
+    select.innerHTML = ''
+    const maxOption = utils.DOM.createOption({ value: 'max', text: maxResolutionLabel() })
+    maxOption.selected = camera.getPreferredResolution() === null
+    select.appendChild(maxOption)
+    for (const result of camera.resolutionTestResults) {
+      if (!result.supported) continue
+      const max = camera.maxResolution
+      if (max !== null && result.width === max.width && result.height === max.height) continue
+      const option = utils.DOM.createOption({ value: String(result.width) + 'x' + String(result.height), text: result.label })
+      const preferred = camera.getPreferredResolution()
+      if (preferred !== null && preferred.width === result.width && preferred.height === result.height) {
+        option.selected = true
+      }
+      if (result.height <= 720) {
+        option.style.color = 'red'
+        option.title = 'Résolution un peu basse pour bien fonctionner'
+      }
+      select.appendChild(option)
+    }
+  }
+
+  function onResolutionChoiceChange (): void {
+    const select = document.getElementById('cameraResolutionChoice') as HTMLSelectElement | null
+    const $cameraVideo = document.getElementById('videotest') as HTMLVideoElement | null
+    if (select === null || $cameraVideo === null) return
+    if (select.value === 'max') {
+      camera.useMaxResolution()
+    } else {
+      const [width, height] = select.value.split('x').map(Number)
+      camera.setPreferredResolution(width, height)
+    }
+    camera.start($cameraVideo)
+      .then(() => { updateCameraStreamInfo() })
+      .catch((err: unknown) => { console.error(err) })
+  }
+
   function setQcmGroupSelect() {
     if (mode !== 'double') return
     // récupération de la liste des groupes sélectionnés
@@ -539,6 +608,12 @@
       <div class="column">
         <div>
           Camera : <select id="selectCameraChoice"></select> <button on:click={() => refreshCamerasList()} title="Rafraichir la liste des caméras"><i class="ri-refresh-line"></i></button>
+        </div>
+        <div class="mt-2">
+            Résolution(s) :
+          <select id="cameraResolutionChoice" on:change={onResolutionChoiceChange}>
+            <option value="max">maximale (native)</option>
+          </select>
         </div>
         <div class="is-flex is-align-items-center">
           <video autoplay muted playsinline id="videotest" class="is-hidden" style="width:150px;margin: 1em 0 0 3em;"></video>
