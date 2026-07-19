@@ -943,7 +943,7 @@ function setButtonActive (selector: string, active: boolean): void {
     const locationToReset = [second]
     if (session.mode === 'duel') locationToReset.push('0')
     for (const second of locationToReset) {
-      // nouvelle question : on repart d'un affichage masqué pour "qui a juste"/"réponses données"
+      // nouvelle question : on repart d'un affichage masqué pour "qui a juste"/"réponses données"/stats
       document.getElementById('participant-list' + second)?.classList.remove('showingGood', 'showingAnswers')
       setButtonActive('#btn-showGoodAnswers' + second, false)
       setButtonActive('#btn-showAnswers' + second, false)
@@ -951,6 +951,8 @@ function setButtonActive (selector: string, active: boolean): void {
         el.className = 'markerid'
         delete el.dataset.answer
       })
+      statsShown[second] = false
+      setButtonActive(second === '' ? '#btn-slide-stats, #btn-slide-stats1' : '#btn-slide-stats0', false)
     }
   }
   function slideMarkerSetAnswerState () {
