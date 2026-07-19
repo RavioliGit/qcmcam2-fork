@@ -370,6 +370,11 @@ header button {
     margin-top: 0 !important;
 }
 
+/* bulma force une couleur noire sur <strong>, ce qui écrase la couleur du texte colorée (éditeur, vignettes, diaporama) */
+strong {
+    color: inherit;
+}
+
 #questions-list .question-commands {
     font-size: 1rem;
 }
