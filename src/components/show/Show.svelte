@@ -12,8 +12,9 @@
   import detection from '../../lib/ts/services/markerdetection.js'
   import Votes from '../../lib/ts/models/votes.js'
   import Session from '../../lib/ts/models/session.js'
-  import { config, currentQcm, currentQcm2, currentQuestions, currentQuestions2, tictoc } from '../../lib/ts/services/store'
+  import { config, currentQcm, currentQcm2, currentQuestions, currentQuestions2, tictoc, pendingStatsSessionId } from '../../lib/ts/services/store'
   import { setQCMQuestionFontSize, setStyleSheetColor } from '../../lib/ts/services/qcm'
+  import { goToView } from '../../lib/ts/services/navigation'
   import { renderLatex } from '../../lib/ts/services/katex'
   import camera from '../../lib/ts/services/camera'
   import { hideQCMCamShow } from '../../lib/ts/services/modal'
@@ -972,9 +973,24 @@ function setPlayButtonState (second: string, running: boolean, disabled = false)
     }
     renderLatex('qcm-container' + second)
     const fin = utils.DOM.create('div', { id: 'slideEnd' + second, class: 'question fin minus100' })
-    fin.innerHTML = 'FIN'
+    const finLabel = utils.DOM.create('div', { text: 'FIN' })
+    fin.appendChild(finLabel)
+    fin.appendChild(createSeeScoresButton())
     qcmContainer?.appendChild(fin)
     setQCMQuestionFontSize()
+  }
+  // session.id est déjà attribué à ce stade (session.init() est attendu au
+  // démarrage du show, cf startQCM) : pas besoin d'attendre la fin de la
+  // session pour le connaître. Appelée à la fois par slidePopulate() (contenu
+  // par défaut de la diapo FIN) et showDuelFinale() (qui réécrit entièrement
+  // #slideEnd avec le podium, donc doit rajouter le bouton après coup).
+  function createSeeScoresButton (): HTMLButtonElement {
+    const btnSeeScores = utils.DOM.createButton({ class: 'button is-info mt-4', text: 'Voir les scores' })
+    btnSeeScores.onclick = (event) => {
+      pendingStatsSessionId.set(session.id)
+      goToView(event, 'stats')
+    }
+    return btnSeeScores
   }
   function slideAddCache (second = '') {
     if (dectectionWithCamera && detection.isStarted()) {
@@ -1353,6 +1369,9 @@ function setPlayButtonState (second: string, running: boolean, disabled = false)
     }
     finale.appendChild(podium)
     slideEnd.appendChild(finale)
+    // slideEnd.innerHTML a été vidé plus haut : le bouton "Voir les scores"
+    // posé par slidePopulate() a disparu avec le reste, il faut le remettre
+    slideEnd.appendChild(createSeeScoresButton())
     // le feu d'artifice se déclenche juste au-dessus de la barre de l'équipe
     // gagnante ; en cas d'égalité, centré au-dessus du podium entier
     const fireworksParent = winnerColumn ?? podium

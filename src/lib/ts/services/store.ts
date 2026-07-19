@@ -22,3 +22,9 @@ export const currentQuestions2 = writable<Question[]>([])
 export const inlineEditors = writable<InlineEditor[]>([])
 export const config = writable<Config>(deepCopy(emptyConfig))
 export const tictoc = writable<Array<number | null>>([null, null])
+// id de session à ouvrir directement dans Stats.svelte au prochain montage -
+// posé par Show.svelte (bouton "Voir les scores" sur la diapo FIN), lu puis
+// remis à undefined par Stats.svelte dès consommation (aucun autre view/action
+// ne transporte de payload arbitraire, cf goToView() qui ne prend que
+// destinationView/destinationAction)
+export const pendingStatsSessionId = writable<number | undefined>(undefined)

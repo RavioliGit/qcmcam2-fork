@@ -8,7 +8,8 @@
   import SectionModel from '../../lib/ts/models/section'
   import type Student from '../../lib/ts/models/student'
   import type Question from '../../lib/ts/models/question'
-  import { groups } from '../../lib/ts/services/store'
+  import { groups, pendingStatsSessionId } from '../../lib/ts/services/store'
+  import { get } from 'svelte/store'
 
   let container: HTMLElement
   let scoresContainer: HTMLElement
@@ -107,6 +108,12 @@
     for (const label of ['N°', 'Date', 'Groupe', 'Section', 'QCM', '']) {
       $headerRow.appendChild(utils.DOM.create('div', { text: label }))
     }
+    // session à ouvrir directement une fois la liste construite (posée par
+    // Show.svelte, bouton "Voir les scores" sur la diapo FIN) - lue puis
+    // aussitôt vidée, cf pendingStatsSessionId dans store.ts
+    const targetSessionId = get(pendingStatsSessionId)
+    if (targetSessionId !== undefined) pendingStatsSessionId.set(undefined)
+    let $targetRow: HTMLElement | undefined
     if (storage.isAvailable()) {
       storage.db.store_sessions.toArray()
         .then(async (entries: StoreSessions[]) => {
@@ -125,6 +132,7 @@
             const qcm = await qcmLabel(qcmIds)
             const $row = utils.DOM.create('div', { class: 'stats-session-row list-item pointer' })
             $list.appendChild($row)
+            if (sessionId === targetSessionId) $targetRow = $row
             const $checkboxCell = utils.DOM.create('div')
             const $checkbox = utils.DOM.createInput({ type: 'checkbox' })
             $checkbox.dataset.sessionId = String(sessionId)
@@ -170,6 +178,13 @@
                 statisticsDisplay()
               }
             }
+          }
+          if ($targetRow !== undefined) {
+            sessionStatistics(targetSessionId as number, 'dom').then((node: string) => {
+              if (node === undefined) return
+              scoresContainer.innerHTML = node
+            })
+            unActiveResultList($targetRow)
           }
         }).catch((error: any) => { console.error('Problème chargement des sessions.', error) })
     }
