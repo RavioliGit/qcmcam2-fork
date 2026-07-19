@@ -58,7 +58,9 @@
         selectQCM.innerHTML = ''
         selectQCM0.innerHTML = ''
         for (const group of groups) {
-          const option = utils.DOM.createOption({ value: String(group.id), text: group.name })
+          const hasSubgroups = group.subgroups[0].length > 0 && group.subgroups[1].length > 0
+          const label = hasSubgroups ? group.name + ' (sous-groupes)' : group.name
+          const option = utils.DOM.createOption({ value: String(group.id), text: label })
           if (latestSelectedGroup === String(group.id)) option.selected = true
           option.onclick = () => {
             currentGroup.set(group)
@@ -492,13 +494,15 @@
       </div>
       <div class="column has-text-centered has-background-light">
         <b>QCM</b><button title="Filtrer les QCM" id="icon-filter" on:click={() => {if(filter1 === 'hidden') filter1 = ''; else {filter1 = 'hidden'; restoreQcmList('')}}}><i class="ri-filter-line"></i></button>
-        <input type="text" placeholder="Commence par..." class="input {filter1}" id="qcm-filter" on:input={() => qcmsFilter('')}>
-        <select class="select {filter1}" id="qcm-section-filter" on:change={() => qcmsFilter('')}>
-          <option value="">Toutes les sections</option>
-          {#each $sections as section}
-            <option value={section.id}>{section.name}</option>
-          {/each}
-        </select><br>
+        <div class="is-flex is-align-items-center {filter1 === 'hidden' ? 'is-hidden' : ''}" style="gap: 0.4em;">
+          <input type="text" placeholder="Commence par..." class="input" id="qcm-filter" on:input={() => qcmsFilter('')}>
+          <select class="select" id="qcm-section-filter" on:change={() => qcmsFilter('')}>
+            <option value="">Toutes les sections</option>
+            {#each $sections as section}
+              <option value={section.id}>{section.name}</option>
+            {/each}
+          </select>
+        </div>
         Multisélection possible<br>
         <select name="qcm-choice" class="select is-info is-multiple border border-gray-400" id="select-qcm-choice" size="5"
           style="width: 95%;" multiple={true}>
@@ -515,13 +519,15 @@
         id="qcm-choice2">
         <b>QCM 2</b>
         <button id="icon-filter" title="Filtrer les QCM" on:click={() => {if(filter2 === 'hidden') filter2 = ''; else {filter2 = 'hidden'; restoreQcmList('0')}}}><i  class="ri-filter-line"></i></button>
-        <input type="text" placeholder="Commence par..." class="input {filter2}" id="qcm-filter0" on:input={() => qcmsFilter('0')}>
-        <select class="select {filter2}" id="qcm-section-filter0" on:change={() => qcmsFilter('0')}>
-          <option value="">Toutes les sections</option>
-          {#each $sections as section}
-            <option value={section.id}>{section.name}</option>
-          {/each}
-        </select><br>
+        <div class="is-flex is-align-items-center {filter2 === 'hidden' ? 'is-hidden' : ''}" style="gap: 0.4em;">
+          <input type="text" placeholder="Commence par..." class="input" id="qcm-filter0" on:input={() => qcmsFilter('0')}>
+          <select class="select" id="qcm-section-filter0" on:change={() => qcmsFilter('0')}>
+            <option value="">Toutes les sections</option>
+            {#each $sections as section}
+              <option value={section.id}>{section.name}</option>
+            {/each}
+          </select>
+        </div>
         Multisélection possible<br>
         <select name="qcm-choice0" class="select is-info is-multiple" id="select-qcm-choice0" size="5"
           style="width: 95%;" multiple={true}>
