@@ -22,6 +22,13 @@
     QCMCamOptions($groups, $qcms)
   })
 
+  // $groups/$qcms sont chargés de façon asynchrone par App.svelte au démarrage :
+  // sur un chargement direct de ?view=show, onMount peut s'exécuter avant que ces
+  // stores soient peuplés. On reconstruit la liste dès qu'ils le sont réellement.
+  $: if ($groups.length > 0 || $qcms.list.length > 0) {
+    QCMCamOptions($groups, $qcms)
+  }
+
   async function QCMCamOptions (groups: Group[], qcms: QcmList): Promise<void> {
     const $selectCameraChoice = document.getElementById('selectCameraChoice') as HTMLSelectElement
     const selectQCM = utils.DOM.getById('select-qcm-choice') as HTMLSelectElement

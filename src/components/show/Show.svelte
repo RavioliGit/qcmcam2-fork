@@ -48,6 +48,10 @@ const AUTO_STOP_DELAY_MS = 5000
 // Reste vrai d'une question à l'autre : si un nouveau scan se termine pendant
 // que c'est actif, les pourcentages doivent être rafraîchis (cf stopDetection).
 const statsShown: Record<string, boolean> = { '': false, 0: false }
+// marqueurs déjà tirés au sort (tous boutons confondus) pour la question en cours,
+// par côté : évite de réinterroger le même élève tant qu'il en reste d'autres.
+// Réinitialisé à chaque nouvelle question (cf slideMarkersReset).
+const alreadySelectedStudents: Record<string, Set<number>> = { '': new Set(), 0: new Set() }
 // colore un/des bouton(s) on/off (id ou liste de sélecteurs séparés par une virgule)
 function setButtonActive (selector: string, active: boolean): void {
   document.querySelectorAll(selector).forEach(el => { el.classList.toggle('is-toggled-on', active) })
@@ -939,6 +943,61 @@ function setButtonActive (selector: string, active: boolean): void {
       marker.dataset.answer = givenLetters.join('')
     }
   }
+  // sélectionne au hasard un participant répondant au critère demandé et l'affiche
+  // en valeur (surlignage dans la liste + modale) ; pas d'indication juste/faux
+  function selectRandomStudent (second: string, filter: 'any' | 'good' | 'bad'): void {
+    let thisvotes, currentQ, currentQcm
+    if (second === '') {
+      thisvotes = votes
+      currentQ = currentQuestionIndex
+      currentQcm = $currentQuestions
+    } else {
+      thisvotes = votes2
+      currentQ = currentQuestionIndex2
+      currentQcm = $currentQuestions2
+    }
+    if (currentGroup === undefined) return
+    const question = currentQcm[currentQ - 1]
+    const goodAnswers = question !== undefined ? utils.numberToLetter(question.getGoodAnswer()) : []
+    const candidates: string[] = []
+    for (const id in thisvotes.markersAnswers) {
+      const answer = thisvotes.markersAnswers[id][currentQ - 1]
+      const givenLetters = answer !== undefined ? answer.value : []
+      if (givenLetters.length === 0) continue
+      const isCorrect = goodAnswers.length > 0 && utils.array.areEqual(givenLetters, goodAnswers)
+      if (filter === 'good' && !isCorrect) continue
+      if (filter === 'bad' && (isCorrect || goodAnswers.length === 0)) continue
+      candidates.push(id)
+    }
+    if (candidates.length === 0) return
+    const alreadySelected = alreadySelectedStudents[second]
+    // on évite de retirer un élève déjà interrogé sur cette question tant qu'il
+    // en reste d'autres ; une fois tous tirés, on relance un cycle complet
+    let pool = candidates.filter(id => !alreadySelected.has(Number(id)))
+    if (pool.length === 0) {
+      alreadySelected.clear()
+      pool = candidates
+    }
+    const markerId = Number(pool[Math.floor(Math.random() * pool.length)])
+    const student = currentGroup.getStudentById(markerId)
+    if (student === undefined) return
+    alreadySelected.add(markerId)
+    showSelectedUser(markerId, ((student.firstname ?? '') + ' ' + (student.name ?? '')).trim())
+  }
+  function showSelectedUser (markerId: number, name: string): void {
+    document.querySelectorAll('.student.is-selected-user').forEach(el => { el.classList.remove('is-selected-user') })
+    document.getElementById('marker' + String(markerId))?.closest('.student')?.classList.add('is-selected-user')
+    const nameEl = document.getElementById('selected-user-name')
+    if (nameEl !== null) nameEl.textContent = name
+    document.getElementById('selected-user-modal')?.classList.add('is-active')
+  }
+  function closeSelectedUser (): void {
+    document.getElementById('selected-user-modal')?.classList.remove('is-active')
+    document.querySelectorAll('.student.is-selected-user').forEach(el => { el.classList.remove('is-selected-user') })
+  }
+  function selectOneUser (second = ''): void { selectRandomStudent(second, 'any') }
+  function selectUserHasGood (second = ''): void { selectRandomStudent(second, 'good') }
+  function selectUserHasBad (second = ''): void { selectRandomStudent(second, 'bad') }
   function slideMarkersReset (second = ''): void {
     const locationToReset = [second]
     if (session.mode === 'duel') locationToReset.push('0')
@@ -953,7 +1012,9 @@ function setButtonActive (selector: string, active: boolean): void {
       })
       statsShown[second] = false
       setButtonActive(second === '' ? '#btn-slide-stats, #btn-slide-stats1' : '#btn-slide-stats0', false)
+      alreadySelectedStudents[second].clear()
     }
+    closeSelectedUser()
   }
   function slideMarkerSetAnswerState () {
     const thisvotes = [votes]
@@ -1127,6 +1188,10 @@ function detectionInterval (thisQuestion: Question, second: string, timeZero: nu
   {showGoodAnswer}
   {stopDetection}
   {cancelShow}
+  {selectOneUser}
+  {selectUserHasGood}
+  {selectUserHasBad}
+  {closeSelectedUser}
 />
 <ShowSettings
   {startQCM}

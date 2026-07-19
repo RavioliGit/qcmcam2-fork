@@ -932,6 +932,64 @@ strong {
     color: rgb(5, 192, 5);
 }
 
+/* mise en valeur du participant tiré au sort (pas d'indication juste/faux) */
+#participant-container .student.is-selected-user,
+#participant-container0 .student.is-selected-user {
+    outline: 3px solid #f2a71b;
+    outline-offset: 2px;
+    border-radius: 0.3em;
+    animation: selectedUserPulse 1s ease-in-out infinite alternate;
+}
+
+@keyframes selectedUserPulse {
+    from { box-shadow: 0 0 0 0 rgba(242, 167, 27, 0.5); }
+    to { box-shadow: 0 0 0 8px rgba(242, 167, 27, 0); }
+}
+
+/* modale "participant tiré au sort" : une bannière en haut de l'interface
+   (pas une modale plein écran) : fond très peu assombri pour que le reste
+   de l'écran (question, scan en cours) reste visible ; se ferme par le
+   bouton ou un clic en dehors de la bannière */
+#selected-user-modal.modal {
+    z-index: 200;
+    /* flex-direction est column ici : justify-content pilote l'axe vertical,
+       align-items l'horizontal (garde le centrage) */
+    justify-content: flex-start;
+    padding-top: 1em;
+}
+
+#selected-user-modal .modal-background {
+    background-color: rgba(10, 10, 10, 0.12);
+}
+
+#selected-user-modal .modal-content {
+    width: auto;
+    max-width: 90vw;
+    background-color: white;
+    border-radius: 0.6em;
+    padding: 1.5em 3em;
+    text-align: center;
+    box-shadow: 0 0.5em 2em rgba(0, 0, 0, 0.35);
+    animation: selectedUserPopIn 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+@keyframes selectedUserPopIn {
+    from { transform: scale(0.4) translateY(-40px); opacity: 0; }
+    to { transform: scale(1) translateY(0); opacity: 1; }
+}
+
+.selected-user-modal-close {
+    position: absolute;
+    top: 0.5em;
+    right: 0.5em;
+}
+
+#selected-user-name {
+    font-size: 3rem;
+    font-weight: bold;
+    margin: 0.2em 1em;
+}
+
 #participant-container .student .studentname,
 #participant-container0 .student .studentname,
 #presents-container .student .studentname,

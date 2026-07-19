@@ -8,6 +8,10 @@
   export let showGoodAnswer: (id?: string) => void
   export let stopDetection: (id?: string) => boolean
   export let cancelShow: () => Promise<void>
+  export let selectOneUser: (id?: string) => void
+  export let selectUserHasGood: (id?: string) => void
+  export let selectUserHasBad: (id?: string) => void
+  export let closeSelectedUser: () => void
 
   export function launchCommand (command: string): void {
     let zero = ''
@@ -52,9 +56,9 @@
     <button class="button" title="Montrer/cacher les noms" on:click={() => { showNamesOfStudents('0') }}><i class="ri-list-ordered-2"></i></button>
     <button class="button" id="btn-showGoodAnswers0" title="Montrer qui a juste" on:click={() => { showGoodAnswersOfStudents('0') }}><i class="ri-check-line"></i></button>
     <button class="button" id="btn-showAnswers0" title="Montrer les réponses" on:click={() => { showAnswersOfStudents('0') }}><i class="ri-mail-open-line"></i></button>
-    <button class="button" id="btn-selectOneUser0" title="Sélectionner un participant qui a répondu"><i class="ri-user-search-line"></i></button>
-    <button class="button" id="btn-selectUserHasGood0" title="Sélectionner un participant qui a juste"><i class="ri-user-follow-line"></i></button>
-    <button class="button" id="btn-selectUserHasBad0" title="Sélectionner un participant qui a faux"><i class="ri-user-unfollow-line"></i></button>
+    <button class="button" id="btn-selectOneUser0" title="Sélectionner un participant qui a répondu" on:click={() => { selectOneUser('0') }}><i class="ri-user-search-line"></i></button>
+    <button class="button" id="btn-selectUserHasGood0" title="Sélectionner un participant qui a juste" on:click={() => { selectUserHasGood('0') }}><i class="ri-user-follow-line"></i></button>
+    <button class="button" id="btn-selectUserHasBad0" title="Sélectionner un participant qui a faux" on:click={() => { selectUserHasBad('0') }}><i class="ri-user-unfollow-line"></i></button>
     <div id="participant-list0"></div>
   </div>
   <article id="commands-container" class="box has-text-centered">
@@ -84,9 +88,16 @@
     <button class="button" title="Montrer/cacher les noms" on:click={() => { showNamesOfStudents() }}><i class="ri-list-ordered-2"></i></button>
     <button class="button" id="btn-showGoodAnswers" title="Montrer qui a juste" on:click={() => { showGoodAnswersOfStudents() }}><i class="ri-check-line"></i></button>
     <button class="button" id="btn-showAnswers" title="Montrer les réponses données" on:click={() => { showAnswersOfStudents() }}><i class="ri-mail-open-line"></i></button>
-    <button class="button" id="btn-selectOneUser" title="Sélectionner un participant qui a répondu"><i class="ri-user-search-line"></i></button>
-    <button class="button" id="btn-selectUserHasGood" title="Sélectionner un participant qui a juste"><i class="ri-user-follow-line"></i></button>
-    <button class="button" id="btn-selectUserHasBad" title="Sélectionner un participant qui a faux"><i class="ri-user-unfollow-line"></i></button>
+    <button class="button" id="btn-selectOneUser" title="Sélectionner un participant qui a répondu" on:click={() => { selectOneUser() }}><i class="ri-user-search-line"></i></button>
+    <button class="button" id="btn-selectUserHasGood" title="Sélectionner un participant qui a juste" on:click={() => { selectUserHasGood() }}><i class="ri-user-follow-line"></i></button>
+    <button class="button" id="btn-selectUserHasBad" title="Sélectionner un participant qui a faux" on:click={() => { selectUserHasBad() }}><i class="ri-user-unfollow-line"></i></button>
     <div id="participant-list"></div>
+  </div>
+  <div id="selected-user-modal" class="modal selected-user-modal">
+    <div class="modal-background" on:click|self={() => { closeSelectedUser() }}></div>
+    <div class="modal-content">
+      <button class="delete is-large selected-user-modal-close" aria-label="close" on:click={() => { closeSelectedUser() }}></button>
+      <p id="selected-user-name"></p>
+    </div>
   </div>
 </div>
