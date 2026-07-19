@@ -56,6 +56,19 @@ const alreadySelectedStudents: Record<string, Set<number>> = { '': new Set(), 0:
 function setButtonActive (selector: string, active: boolean): void {
   document.querySelectorAll(selector).forEach(el => { el.classList.toggle('is-toggled-on', active) })
 }
+// synchronise le bouton "démarrer/stop" (icône play/stop, éventuellement désactivé)
+// pour les cas où l'état du scan change ailleurs qu'en cliquant dessus : cache
+// masqué/révélé, ou diapo FIN atteinte (plus rien à scanner).
+function setPlayButtonState (second: string, running: boolean, disabled = false): void {
+  const selector = second === '' ? '#btn-slide-stop, #btn-slide-stop1' : '#btn-slide-stop0'
+  document.querySelectorAll<HTMLButtonElement>(selector).forEach(btn => {
+    btn.disabled = disabled
+    const icon = btn.querySelector('i')
+    if (icon === null) return
+    icon.classList.toggle('ri-play-large-line', !running)
+    icon.classList.toggle('ri-stop-large-line', running)
+  })
+}
 
 // let goodAnswers: string[] = []
 // let qcmChoice: number[] = []
@@ -854,7 +867,10 @@ function setButtonActive (selector: string, active: boolean): void {
     setQCMQuestionFontSize()
   }
   function slideAddCache (second = '') {
-    if (dectectionWithCamera && detection.isStarted()) stopDetection(second)
+    if (dectectionWithCamera && detection.isStarted()) {
+      stopDetection(second)
+      setPlayButtonState(second, false)
+    }
     const qcmContainer = utils.DOM.getById('qcm-container' + second)
     const cacheIsActiv = document.querySelector('#qcm-container' + second + ' .qcm-cache')
     if (cacheIsActiv !== null) {
@@ -862,6 +878,7 @@ function setButtonActive (selector: string, active: boolean): void {
       // on démarre la détection quand on enlève le cache
       if (dectectionWithCamera) startDetection(second)
       else startCountDown(second)
+      setPlayButtonState(second, true)
       return
     }
     const divCache = utils.DOM.create('div', { id: 'qcm-cache' + second, class: 'qcm-cache' })
@@ -870,6 +887,7 @@ function setButtonActive (selector: string, active: boolean): void {
       qcmContainer?.removeChild(divCache)
       if (dectectionWithCamera) startDetection(second)
       else startCountDown(second)
+      setPlayButtonState(second, true)
     }
     qcmContainer?.appendChild(divCache)
   }
@@ -1113,6 +1131,9 @@ function setButtonActive (selector: string, active: boolean): void {
         const slideEnd = document.getElementById('slideEnd' + second) as HTMLElement
         slideEnd.classList.remove('minus100')
         slideEnd.classList.add('slidein')
+        // plus de question à scanner sur cette diapo FIN : le bouton démarrer/stop
+        // doit être inactif plutôt que de proposer de relancer un scan dans le vide
+        setPlayButtonState(second, false, true)
       }
     }
   }
