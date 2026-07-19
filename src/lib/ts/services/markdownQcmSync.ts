@@ -19,6 +19,8 @@ function applyParsedQuestion (question: Question, parsed: ParsedQuestion): void 
   question.multipleAnswerMode = parsed.multipleAnswerMode
   question.timedMode = parsed.timedMode
   question.duration = parsed.duration
+  question.displayMode = parsed.displayMode
+  question.textSize = parsed.textSize
   question.answers = parsed.answers.map(parsedAnswer => {
     const answer = new Answer(parsedAnswer.content)
     answer.isCorrect = parsedAnswer.isCorrect
@@ -39,6 +41,7 @@ export async function syncMarkdownQcm (qcm: Qcm, source: string): Promise<Parsed
   const parsed = compileMarkdownQcm(source)
   qcm.markdownSource = source
   if (parsed.name !== undefined && parsed.name !== '') qcm.name = parsed.name
+  qcm.coloredAnswers = parsed.coloredAnswers
 
   const existingQuestions = await qcm.loadQuestions()
   const newQuestionsList: number[] = []

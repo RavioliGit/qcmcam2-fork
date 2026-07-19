@@ -9,6 +9,8 @@ export interface ParsedAnswer {
   isCorrect: boolean
 }
 
+export type DisplayMode = 'classic' | 'imageAbove' | 'imageAside' | 'imagesInAnswers' | 'answerWithoutContent'
+
 export interface ParsedQuestion {
   content: string // HTML
   answers: ParsedAnswer[]
@@ -16,11 +18,14 @@ export interface ParsedQuestion {
   timedMode: boolean
   duration: number
   shuffleMode: boolean
+  displayMode: DisplayMode
+  textSize: number
   errors: string[]
 }
 
 export interface ParsedQcm {
   name: string | undefined
+  coloredAnswers: boolean
   questions: ParsedQuestion[]
 }
 
@@ -98,27 +103,64 @@ function buildQuestionContent (contentLines: string[]): string {
   return html
 }
 
+const DISPLAY_MODES: DisplayMode[] = ['classic', 'imageAbove', 'imageAside', 'imagesInAnswers', 'answerWithoutContent']
+
+/**
+ * Extrait le suffixe optionnel "{clé=valeur clé2=valeur2 flag}" en fin de
+ * ligne (titre de QCM ou de question) : une clé sans "=" vaut "true" (flag),
+ * ex. "{colored}". Générique - chaque appelant (titre de QCM, titre de
+ * question) n'utilise que les clés qui le concernent et ignore les autres.
+ */
+function extractMetadataBlock (line: string): { text: string, meta: Record<string, string> } {
+  const match = /\{([^}]*)\}\s*$/.exec(line)
+  if (match === null) return { text: line, meta: {} }
+  const text = line.slice(0, match.index).trim()
+  const meta: Record<string, string> = {}
+  const pairs = match[1].trim().split(/[\s,]+/).filter(p => p.length > 0)
+  for (const pair of pairs) {
+    const [key, value] = pair.split('=')
+    meta[key] = value ?? 'true'
+  }
+  return { text, meta }
+}
+
 interface HeadingMetadata {
   headingText: string
   timedMode: boolean
   duration: number
   shuffleMode: boolean
+  displayMode: DisplayMode
+  textSize: number
+  error: string | undefined
 }
 
-/** Extrait le suffixe optionnel {timer=30 shuffle=false} d'une ligne de titre de question */
+/** Interprète le bloc {timer=N shuffle=false zoom=N disposition=...} d'une ligne de titre de question */
 function parseHeadingMetadata (headingLine: string): HeadingMetadata {
-  const result: HeadingMetadata = { headingText: headingLine, timedMode: false, duration: 0, shuffleMode: true }
-  const match = /\{([^}]*)\}\s*$/.exec(headingLine)
-  if (match === null) return result
-  result.headingText = headingLine.slice(0, match.index).trim()
-  const pairs = match[1].trim().split(/[\s,]+/).filter(p => p.length > 0)
-  for (const pair of pairs) {
-    const [key, value] = pair.split('=')
-    if (key === 'timer' && value !== undefined && !isNaN(Number(value))) {
-      result.timedMode = true
-      result.duration = Number(value)
-    } else if (key === 'shuffle' && value !== undefined) {
-      result.shuffleMode = value.trim().toLowerCase() !== 'false'
+  const { text, meta } = extractMetadataBlock(headingLine)
+  const result: HeadingMetadata = {
+    headingText: text,
+    timedMode: false,
+    duration: 0,
+    shuffleMode: true,
+    displayMode: 'classic',
+    textSize: 1,
+    error: undefined
+  }
+  if (meta.timer !== undefined && !isNaN(Number(meta.timer))) {
+    result.timedMode = true
+    result.duration = Number(meta.timer)
+  }
+  if (meta.shuffle !== undefined) {
+    result.shuffleMode = meta.shuffle.toLowerCase() !== 'false'
+  }
+  if (meta.zoom !== undefined && !isNaN(Number(meta.zoom))) {
+    result.textSize = Number(meta.zoom)
+  }
+  if (meta.disposition !== undefined) {
+    if ((DISPLAY_MODES as string[]).includes(meta.disposition)) {
+      result.displayMode = meta.disposition as DisplayMode
+    } else {
+      result.error = 'disposition inconnue "' + meta.disposition + '" (valeurs possibles : ' + DISPLAY_MODES.join(', ') + ')'
     }
   }
   return result
@@ -132,14 +174,17 @@ const QCM_TITLE = /^#\s+(.*)$/
 export function compileMarkdownQcm (source: string): ParsedQcm {
   const lines = source.replace(/\r\n/g, '\n').split('\n')
   let name: string | undefined
+  let coloredAnswers = false
   let startIndex = 0
 
-  // titre "# Nom du QCM" optionnel, uniquement en tête de document
+  // titre "# Nom du QCM {colored}" optionnel, uniquement en tête de document
   for (let i = 0; i < lines.length; i++) {
     if (lines[i].trim() === '') continue
     const titleMatch = QCM_TITLE.exec(lines[i])
     if (titleMatch !== null) {
-      name = titleMatch[1].trim()
+      const { text, meta } = extractMetadataBlock(titleMatch[1].trim())
+      name = text
+      coloredAnswers = meta.colored !== undefined && meta.colored.toLowerCase() !== 'false'
       startIndex = i + 1
     }
     break
@@ -155,6 +200,7 @@ export function compileMarkdownQcm (source: string): ParsedQcm {
   function flushQuestion (): void {
     if (currentHeading === null || currentMeta === null) return
     const errors: string[] = []
+    if (currentMeta.error !== undefined) errors.push(currentMeta.error)
     const rawAnswers = answerLines.map(line => {
       const answerMatch = ANSWER_LINE.exec(line)
       return {
@@ -177,6 +223,8 @@ export function compileMarkdownQcm (source: string): ParsedQcm {
       timedMode: currentMeta.timedMode,
       duration: currentMeta.duration,
       shuffleMode: currentMeta.shuffleMode,
+      displayMode: currentMeta.displayMode,
+      textSize: currentMeta.textSize,
       errors
     })
   }
@@ -206,7 +254,7 @@ export function compileMarkdownQcm (source: string): ParsedQcm {
   }
   flushQuestion()
 
-  return { name, questions }
+  return { name, coloredAnswers, questions }
 }
 
 /**
@@ -235,13 +283,19 @@ export function renderMarkdownPreview (source: string): string {
   const parsed = compileMarkdownQcm(source)
   const parts: string[] = []
   parsed.questions.forEach((question, index) => {
+    const meta = [
+      question.timedMode ? '⏱ ' + String(question.duration) + ' s' : null,
+      !question.shuffleMode ? 'non mélangé' : null,
+      question.displayMode !== 'classic' ? question.displayMode : null
+    ].filter(m => m !== null)
     parts.push('<div class="md-qcm-preview-question">')
     parts.push('<div class="md-qcm-preview-label">Question ' + String(index + 1) +
-      (question.timedMode ? ' · ⏱ ' + String(question.duration) + ' s' : '') + '</div>')
+      (meta.length > 0 ? ' · ' + meta.join(' · ') : '') + '</div>')
     if (question.errors.length > 0) {
       parts.push('<div class="md-qcm-preview-errors">' + question.errors.map(e => escapeHtml(e)).join('<br>') + '</div>')
     }
-    parts.push('<div class="question classic showCorrectAnswers">')
+    const questionClasses = 'question ' + question.displayMode + ' showCorrectAnswers' + (parsed.coloredAnswers ? ' colored' : '')
+    parts.push('<div class="' + questionClasses + '" style="font-size: ' + String(question.textSize) + 'em">')
     parts.push('<header class="question-content text"><div>' + question.content + '</div></header>')
     parts.push('<ol class="answers text">')
     question.answers.forEach(answer => {

@@ -1,8 +1,8 @@
 <script lang="ts">
   import { onMount, tick } from 'svelte'
   import Qcm from '../../lib/ts/models/qcm'
-  import { currentQcm, qcms } from '../../lib/ts/services/store'
-  import { renderMarkdownPreview } from '../../lib/ts/services/markdownQcm'
+  import { currentQcm, qcms, config } from '../../lib/ts/services/store'
+  import { renderMarkdownPreview, compileMarkdownQcm } from '../../lib/ts/services/markdownQcm'
   import { syncMarkdownQcm } from '../../lib/ts/services/markdownQcmSync'
   import { renderLatex } from '../../lib/ts/services/katex'
   import { goToView } from '../../lib/ts/services/navigation'
@@ -19,13 +19,28 @@
 - [ ] Réponse fausse
 - [ ] Réponse fausse
 `
+  // aide-mémoire affiché en filigrane en haut à droite de la zone de texte -
+  // toute la syntaxe tient sur ces lignes, pour éviter d'avoir à retourner
+  // consulter CLAUDE.md/la doc pendant la frappe
+  const LEGEND = `# Titre {colored}
+## Question {timer=30 zoom=1.2 shuffle=false disposition=...}
+disposition: classic imageAbove imageAside imagesInAnswers answerWithoutContent
+- [ ]  - [x]    $maths$  $$maths$$`
 
   let qcm: Qcm
   let source = ''
   let lastSavedSource = ''
   let previewHtml = ''
+  let coloredAnswers = false
   let saving = false
   let debounceTimer: ReturnType<typeof setTimeout> | null = null
+
+  // mêmes règles de repli que setStyleSheetColor() (services/qcm.ts) : couleur
+  // propre au qcm si définie, sinon couleur par défaut de la config
+  $: colorA = qcm?.colors[0] !== undefined && qcm.colors[0] !== '' ? qcm.colors[0] : $config.defaultColors[0]
+  $: colorB = qcm?.colors[1] !== undefined && qcm.colors[1] !== '' ? qcm.colors[1] : $config.defaultColors[1]
+  $: colorC = qcm?.colors[2] !== undefined && qcm.colors[2] !== '' ? qcm.colors[2] : $config.defaultColors[2]
+  $: colorD = qcm?.colors[3] !== undefined && qcm.colors[3] !== '' ? qcm.colors[3] : $config.defaultColors[3]
 
   onMount(async () => {
     qcm = await Qcm.load($qcms.list[selectedQcmId][0])
@@ -36,6 +51,7 @@
   })
 
   async function updatePreview (): Promise<void> {
+    coloredAnswers = compileMarkdownQcm(source).coloredAnswers
     previewHtml = renderMarkdownPreview(source)
     await tick()
     renderLatex(PREVIEW_ID)
@@ -142,14 +158,22 @@
     </button>
   </div>
   <div class="qcm-edition-markdown-panes">
-    <textarea
-      class="qcm-edition-markdown-source"
-      spellcheck="false"
-      bind:value={source}
-      on:input={onInput}
-      on:keydown={onKeydown}
-    ></textarea>
-    <div id={PREVIEW_ID} class="qcm-edition-markdown-preview">
+    <div class="qcm-edition-markdown-source-wrapper">
+      <textarea
+        class="qcm-edition-markdown-source"
+        spellcheck="false"
+        bind:value={source}
+        on:input={onInput}
+        on:keydown={onKeydown}
+      ></textarea>
+      <pre class="qcm-edition-markdown-legend">{LEGEND}</pre>
+    </div>
+    <div
+      id={PREVIEW_ID}
+      class="qcm-edition-markdown-preview"
+      class:colored={coloredAnswers}
+      style="--color-a: {colorA}; --color-b: {colorB}; --color-c: {colorC}; --color-d: {colorD}"
+    >
       {@html previewHtml}
     </div>
   </div>
@@ -177,25 +201,67 @@
   }
   .qcm-edition-markdown-panes {
     display: flex;
-    flex-grow: 1;
-    min-height: 70vh;
+    /* hauteur FIXE (pas juste min-height) : sans ancêtre à hauteur bornée
+       (ni html/body ni le conteneur de vue n'ont de height:100% dans cette
+       appli), un simple min-height ne plafonne rien - le panneau grandit avec
+       son contenu et c'est la PAGE entière qui défile, faisant défiler
+       éditeur et aperçu ensemble au lieu de chacun indépendamment. Calculée
+       par rapport au viewport moins la barre du haut de l'appli et la barre
+       d'outils de cet éditeur, pour que chaque volet obtienne sa propre
+       hauteur bornée et donc son propre ascenseur interne. */
+    height: calc(100vh - 100px);
     gap: 1em;
     padding: 0 1em 1em;
   }
-  .qcm-edition-markdown-source,
+  .qcm-edition-markdown-source-wrapper,
   .qcm-edition-markdown-preview {
     flex: 1 1 50%;
     min-width: 0;
-    overflow-y: auto;
+    overflow: hidden;
+  }
+  .qcm-edition-markdown-source-wrapper {
+    position: relative;
+    background: white;
+    border: 1px solid #ccc;
   }
   .qcm-edition-markdown-source {
+    /* fond transparent + z-index explicite, indispensable pour que la légende
+       (positionnée derrière, z-index inférieur) soit visible "en arrière-plan" :
+       une <textarea> est un élément natif opaque, un sibling absolute peint
+       toujours au-dessus d'elle par défaut quel que soit l'ordre dans le DOM -
+       seule une textarea transparente laisse apparaître ce qu'il y a dessous */
+    position: relative;
+    z-index: 1;
+    background: transparent;
+    width: 100%;
+    height: 100%;
+    box-sizing: border-box;
     font-family: monospace;
     font-size: 0.95em;
     padding: 1em;
-    border: 1px solid #ccc;
+    border: none;
     resize: none;
   }
+  /* aide-mémoire de syntaxe, en filigrane derrière le texte tapé - z-index
+     inférieur à la textarea (cf ci-dessus), pointer-events:none pour ne
+     jamais gêner la frappe/le clic */
+  .qcm-edition-markdown-legend {
+    position: absolute;
+    z-index: 0;
+    top: 0.6em;
+    right: 1em;
+    margin: 0;
+    font-family: monospace;
+    font-size: 0.68em;
+    line-height: 1.5;
+    color: #d8d8d8;
+    text-align: right;
+    pointer-events: none;
+    user-select: none;
+    white-space: pre;
+  }
   .qcm-edition-markdown-preview {
+    overflow-y: auto;
     border: 1px solid #ccc;
     padding: 1em;
   }
@@ -212,6 +278,23 @@
     font-weight: bold;
     color: #555;
     margin-bottom: 0.3em;
+  }
+  /* couleur des réponses ("{colored}" sur le titre du qcm) : mêmes règles de
+     repli que setStyleSheetColor() (services/qcm.ts) - couleurs du qcm si
+     définies, sinon couleurs par défaut de la config, passées en variables
+     CSS depuis le composant. Seule la variante ":not(.is-correct)" est utile
+     ici puisque chaque carte a en permanence la classe showCorrectAnswers. */
+  .qcm-edition-markdown-preview.colored :global(.answer:not(.is-correct):nth-of-type(1)) {
+    background-color: var(--color-a) !important;
+  }
+  .qcm-edition-markdown-preview.colored :global(.answer:not(.is-correct):nth-of-type(2)) {
+    background-color: var(--color-b) !important;
+  }
+  .qcm-edition-markdown-preview.colored :global(.answer:not(.is-correct):nth-of-type(3)) {
+    background-color: var(--color-c) !important;
+  }
+  .qcm-edition-markdown-preview.colored :global(.answer:not(.is-correct):nth-of-type(4)) {
+    background-color: var(--color-d) !important;
   }
   .qcm-edition-markdown-preview :global(.md-qcm-preview-errors) {
     color: #c00;
