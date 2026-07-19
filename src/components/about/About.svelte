@@ -77,7 +77,7 @@
         en ligne et d'autres déclinaisons.
       </p>
       <p class="block">
-          En juillet 2026, j'ai commencé à utiliser l'outil de Vibe Coding <a href="https://claude.ai/code">Claude code</a> pour terminer le développement de QCMCam. Il m'a permis de corriger des bugs, d'améliorer l'interface, d'ajouter des fonctionnalités prévues depuis longtemps car il m'a donné l'énergie pour terminer le projet.
+          En juillet 2026, il a commencé à utiliser l'outil de Vibe Coding <a href="https://claude.ai/code">Claude code</a> pour terminer le développement de QCMCam. Il a permis de corriger des bugs, d'améliorer l'interface, d'ajouter des fonctionnalités prévues depuis longtemps à ce projet en pause de développement depuis trop longtemps.
       </p>
     </div>
   </div>
