@@ -67,8 +67,7 @@
       <p class="block">
         <b>QCM<span style="color: #FF7214;">Cam</span></b> est une webapplication codée en typeScript exporté en Vanilla script 2016, utilisant les possibilité
         de CSS 3, HTML5 et les bases de données internes aux navigateurs : indexedDB.
-        Son développement s’est fait avec l’éditeur Visual Studio Code, Node.js, et Inkscape pour la création d’éléments
-        graphiques.
+        Son développement s’est fait avec l’éditeur Visual Studio Code, puis Zed, Node.js, et Inkscape pour la création d’éléments graphiques.
       </p>
       <p class="block">
         Le code source du logiciel est disponible sur la <a href="https://forge.apps.education.fr/sebastien.cogez">forge gitlab
@@ -76,6 +75,9 @@
         MathsMentales. MathsMentales est une application opensource qui permet de travailler les automatismes en
         mathématiques à l'aide de diaporamas, de fiches d'exercices, de ceintures de calcul mental que l'on crée
         en ligne et d'autres déclinaisons.
+      </p>
+      <p class="block">
+          En juillet 2026, j'ai utiliser l'outil de Vibe Coding <a href="https://claude.ai/code">Claude code</a> pour terminer le développement de QCMCam. Il m'a permis de corriger des bugs, d'améliorer l'interface, d'ajouter des fonctionnalités prévues depuis longtemps et surtout de retrouver l'énergie pour terminer le projet.
       </p>
     </div>
   </div>

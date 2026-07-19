@@ -52,6 +52,17 @@ const statsShown: Record<string, boolean> = { '': false, 0: false }
 // par côté : évite de réinterroger le même élève tant qu'il en reste d'autres.
 // Réinitialisé à chaque nouvelle question (cf slideMarkersReset).
 const alreadySelectedStudents: Record<string, Set<number>> = { '': new Set(), 0: new Set() }
+// mode duel : "en équipe" (tout le monde répond en même temps, comportement
+// historique) ou "en relais" (un mini-groupe tiré au sort répond par question)
+let duelSubMode: 'team' | 'relay' = 'team'
+let relayRevealDelay = 3
+// mini-groupes du mode relais, un tableau de marqueurs (convention imprimée,
+// 1-based) par question, calculés une fois au démarrage du duel (cf computeRelayGroups)
+let relayGroupsA: number[][] = []
+let relayGroupsB: number[][] = []
+// affichage différé (relayRevealDelay) du mini-groupe actif : annulé si la
+// question change avant l'échéance (cf clearRelayReveal)
+let relayRevealTimer: number | null = null
 // colore un/des bouton(s) on/off (id ou liste de sélecteurs séparés par une virgule)
 function setButtonActive (selector: string, active: boolean): void {
   document.querySelectorAll(selector).forEach(el => { el.classList.toggle('is-toggled-on', active) })
@@ -286,8 +297,26 @@ function setPlayButtonState (second: string, running: boolean, disabled = false)
     // nouvelle question : on repart d'un vote vierge côté détection.
     // thisvotes.markers est en convention "markerId imprimé" (1-based), la
     // session de détection travaille en id ArUco brut (0-based) : -1.
-    detection.startSession(thisvotes.markers.map((markerId) => markerId - 1))
+    // mode relais : seul le mini-groupe actif (des deux équipes) est attendu,
+    // pas toute l'équipe - cf currentRelayMarkers/detectionInterval
+    const relay = currentRelayMarkers()
+    const expectedMarkers = relay !== undefined ? [...relay.a, ...relay.b] : thisvotes.markers
+    detection.startSession(expectedMarkers.map((markerId) => markerId - 1))
     clearAutoStopTimer(second)
+    clearRelayReveal()
+    if (relay !== undefined) {
+      const revealMarkers = [...relay.a, ...relay.b]
+      relayRevealTimer = window.setTimeout(() => {
+        relayRevealTimer = null
+        // le reste de la liste s'estompe (cf CSS) pour que les élèves
+        // interrogés ressortent depuis le fond de la salle
+        document.getElementById('participant-list')?.classList.add('relay-revealed')
+        document.getElementById('participant-list0')?.classList.add('relay-revealed')
+        for (const markerId of revealMarkers) {
+          document.getElementById('marker' + String(markerId))?.closest('.student')?.classList.add('is-relay-active')
+        }
+      }, relayRevealDelay * 1000)
+    }
     if (thisQuestion.timedMode) {
       const $divChrono = document.querySelector('#qcm-container' + second + ' .chrono') as HTMLDivElement
       if ($divChrono !== null) {
@@ -713,6 +742,15 @@ function setPlayButtonState (second: string, running: boolean, disabled = false)
       }
       if (session.mode === 'duel') {
         utils.DOM.addClass('QCMCamShow', 'duel')
+        duelSubMode = utils.forms.getRadioValue('qcm-duel-mode') === 'relay' ? 'relay' : 'team'
+        relayRevealDelay = Number(utils.forms.getValue('qcm-duel-relay-delay') ?? '3')
+        if (duelSubMode === 'relay' && group1 !== undefined && group2 !== undefined) {
+          relayGroupsA = computeRelayGroups(group1, qcm1.questionsList.length)
+          relayGroupsB = computeRelayGroups(group2, qcm1.questionsList.length)
+        } else {
+          relayGroupsA = []
+          relayGroupsB = []
+        }
       }
       if (session.mode === 'double') {
         utils.DOM.addClass('QCMCamShow', 'double')
@@ -1065,6 +1103,7 @@ function setPlayButtonState (second: string, running: boolean, disabled = false)
       alreadySelectedStudents[second].clear()
     }
     closeSelectedUser()
+    clearRelayReveal()
   }
   function slideMarkerSetAnswerState () {
     const thisvotes = [votes]
@@ -1092,13 +1131,52 @@ function setPlayButtonState (second: string, running: boolean, disabled = false)
       }
     }
   }
+  // tirage des mini-groupes du mode duel "en relais" : divise l'effectif de
+  // l'équipe par le nombre de questions (groupes de 1 si plus de questions que
+  // d'élèves). Un élève ne peut être retiré une 2e fois tant que tout le monde
+  // n'est pas passé : quand la file s'épuise, on la recharge d'un cycle
+  // complet (mélangé) de l'effectif plutôt que de piocher au coup par coup.
+  function computeRelayGroups (group: Group, numQuestions: number): number[][] {
+    const roster = group.getMarkerList()
+    const n = roster.length
+    if (n === 0 || numQuestions === 0) return []
+    const groupSize = numQuestions > n ? 1 : Math.max(1, Math.floor(n / numQuestions))
+    const queue: number[] = []
+    const result: number[][] = []
+    for (let q = 0; q < numQuestions; q++) {
+      while (queue.length < groupSize) {
+        const shuffled = [...roster]
+        utils.array.shuffle(shuffled)
+        queue.push(...shuffled)
+      }
+      result.push(queue.splice(0, groupSize))
+    }
+    return result
+  }
+  // mini-groupe actif de chaque équipe pour la question en cours (mode duel
+  // "en relais" uniquement - undefined sinon, y compris en mode "en équipe")
+  function currentRelayMarkers (): { a: number[], b: number[] } | undefined {
+    if (session.mode !== 'duel' || duelSubMode !== 'relay') return undefined
+    return { a: relayGroupsA[currentQuestionIndex - 1] ?? [], b: relayGroupsB[currentQuestionIndex - 1] ?? [] }
+  }
+  // annule l'affichage différé du mini-groupe (et son minuteur si pas encore
+  // écoulé) : appelé à chaque changement de question
+  function clearRelayReveal (): void {
+    if (relayRevealTimer !== null) {
+      clearTimeout(relayRevealTimer)
+      relayRevealTimer = null
+    }
+    document.querySelectorAll('.student.is-relay-active').forEach(el => { el.classList.remove('is-relay-active') })
+    document.getElementById('participant-list')?.classList.remove('relay-revealed')
+    document.getElementById('participant-list0')?.classList.remove('relay-revealed')
+  }
   // score moyen d'une équipe pour le podium final du mode duel : +1 par bonne
   // réponse, pénalité par mauvaise réponse (les questions non répondues ne
   // comptent pas) pour limiter l'effet d'une réponse donnée au hasard - sur
   // une question à n choix, 1/(n-1) annule l'espérance de gain du hasard.
   // Moyenne rapportée à l'effectif de l'équipe (et non au nombre de votants),
   // pour rester comparable entre deux équipes de tailles différentes.
-  function computeDuelTeamScore (group: Group, results: Array<[number, number, string]> | undefined, questions: Question[]): { average: number, participants: number } {
+  function computeDuelTeamScore (group: Group, results: Array<[number, number, string]> | undefined, questions: Question[]): { value: number, label: string } {
     const roster = Object.values(group.students)
     let total = 0
     for (const student of roster) {
@@ -1117,7 +1195,30 @@ function setPlayButtonState (second: string, running: boolean, disabled = false)
       }
       total += studentScore
     }
-    return { average: roster.length > 0 ? total / roster.length : 0, participants: roster.length }
+    return { value: roster.length > 0 ? total / roster.length : 0, label: 'pt/élève' }
+  }
+  // score total d'une équipe en mode duel "en relais" : pour chaque question,
+  // la proportion de bonnes réponses au sein du seul mini-groupe qui répondait
+  // ce jour-là (0 si personne n'a répondu), sans pénalité pour une mauvaise
+  // réponse - additionné (pas moyenné) sur toutes les questions, puisque
+  // chaque question ne mobilise qu'un mini-groupe et non toute l'équipe
+  function computeRelayTeamScore (group: Group, relayGroups: number[][], results: Array<[number, number, string]> | undefined, questions: Question[]): { value: number, label: string } {
+    let total = 0
+    for (let qIndex = 0; qIndex < questions.length; qIndex++) {
+      const miniGroup = relayGroups[qIndex] ?? []
+      if (miniGroup.length === 0) continue
+      const goodAnswer = utils.numberToLetter(questions[qIndex].getGoodAnswer()).join(',')
+      if (goodAnswer === '') continue
+      let correctCount = 0
+      for (const markerId of miniGroup) {
+        const student = group.getStudentById(markerId)
+        if (student === undefined) continue
+        const answer = (results ?? []).find(r => r[0] === qIndex && r[1] === student.id)
+        if (answer !== undefined && answer[2] === goodAnswer) correctCount++
+      }
+      total += correctCount / miniGroup.length
+    }
+    return { value: total, label: 'pt au total' }
   }
   // construit le paquet d'étincelles du feu d'artifice CSS (positionné par le
   // CSS du parent dans lequel on l'insère : au-dessus de la barre gagnante,
@@ -1147,34 +1248,33 @@ function setPlayButtonState (second: string, running: boolean, disabled = false)
     const teamB = session.constructedGroups[1]
     if (teamA === undefined || teamB === undefined) return
     const questions = $currentQuestions
-    const scoreA = computeDuelTeamScore(teamA, session.results[0], questions)
-    const scoreB = computeDuelTeamScore(teamB, session.results[1], questions)
+    const scoreA = duelSubMode === 'relay'
+      ? computeRelayTeamScore(teamA, relayGroupsA, session.results[0], questions)
+      : computeDuelTeamScore(teamA, session.results[0], questions)
+    const scoreB = duelSubMode === 'relay'
+      ? computeRelayTeamScore(teamB, relayGroupsB, session.results[1], questions)
+      : computeDuelTeamScore(teamB, session.results[1], questions)
     const slideEnd = document.getElementById('slideEnd') as HTMLElement | null
     if (slideEnd === null) return
     slideEnd.innerHTML = ''
     const finale = utils.DOM.create('div', { class: 'duel-finale' })
     const podium = utils.DOM.create('div', { class: 'podium' })
-    const tie = Math.abs(scoreA.average - scoreB.average) < 0.001
-    // les scores pénalisés peuvent être négatifs (mauvaises réponses) : les
-    // barres se positionnent relativement à l'écart réel entre les deux
-    // équipes (0 inclus comme repère) plutôt que d'être plafonnées à 0, sinon
-    // deux scores négatifs s'affichent tous les deux à hauteur minimale sans
-    // aucune différenciation visuelle
-    const minScore = Math.min(scoreA.average, scoreB.average, 0)
-    const maxScore = Math.max(scoreA.average, scoreB.average, 0)
-    const range = maxScore - minScore
-    const MAX_BAR_HEIGHT_EM = 9
-    const MIN_BAR_HEIGHT_EM = 1.5
+    const tie = Math.abs(scoreA.value - scoreB.value) < 0.001
+    // marches de hauteur fixe (podium classique) plutôt que proportionnelles
+    // au score : peu importe l'écart réel entre les équipes (y compris
+    // négatif en mode équipe), et ça tenait moins de hauteur disponible sur
+    // la diapo FIN (les barres proportionnelles pouvaient se faire rogner)
+    const FIXED_HEIGHT_EM: Record<'winner' | 'tie' | 'loser', number> = { winner: 6, tie: 4.5, loser: 3 }
     const bars: Array<{ bar: HTMLElement, targetEm: number }> = []
     let winnerColumn: HTMLElement | null = null
     for (const team of [{ group: teamA, score: scoreA }, { group: teamB, score: scoreB }]) {
-      const isWinner = !tie && team.score.average === Math.max(scoreA.average, scoreB.average)
+      const isWinner = !tie && team.score.value === Math.max(scoreA.value, scoreB.value)
       const rank = tie ? 'tie' : (isWinner ? 'winner' : 'loser')
       const column = utils.DOM.create('div', { class: 'podium-column podium-' + rank })
       const trophy = utils.DOM.create('div', { class: 'podium-trophy' })
       trophy.innerHTML = rank === 'winner' ? '<i class="ri-trophy-fill"></i>' : (rank === 'tie' ? '<i class="ri-scales-3-fill"></i>' : '')
       const name = utils.DOM.create('div', { class: 'podium-team-name', text: team.group.name })
-      const scoreLabel = utils.DOM.create('div', { class: 'podium-score', text: team.score.average.toFixed(2) + ' pt/élève' })
+      const scoreLabel = utils.DOM.create('div', { class: 'podium-score', text: team.score.value.toFixed(2) + ' ' + team.score.label })
       const bar = utils.DOM.create('div', { class: 'podium-bar' })
       column.appendChild(trophy)
       column.appendChild(name)
@@ -1182,9 +1282,7 @@ function setPlayButtonState (second: string, running: boolean, disabled = false)
       column.appendChild(bar)
       podium.appendChild(column)
       if (rank === 'winner') winnerColumn = column
-      const ratio = range > 0.01 ? (team.score.average - minScore) / range : 0.6
-      const targetEm = MIN_BAR_HEIGHT_EM + ratio * (MAX_BAR_HEIGHT_EM - MIN_BAR_HEIGHT_EM)
-      bars.push({ bar, targetEm })
+      bars.push({ bar, targetEm: FIXED_HEIGHT_EM[rank] })
     }
     finale.appendChild(podium)
     slideEnd.appendChild(finale)
@@ -1284,6 +1382,9 @@ function setPlayButtonState (second: string, running: boolean, disabled = false)
           setButtonDisabled('#btn-showGoodAnswers' + disabledSide, true)
           setButtonDisabled('#btn-showAnswers' + disabledSide, true)
         }
+        // mode relais : le mini-groupe de la dernière question (surlignage +
+        // estompage du reste) ne doit pas rester affiché sur la diapo FIN
+        clearRelayReveal()
         // mode duel : un seul déroulé de diapos partagé par les deux équipes (second
         // vaut toujours '' dans ce mode), donc atteindre FIN ici signifie que le duel
         // est terminé pour les deux côtés à la fois
@@ -1329,8 +1430,20 @@ function detectionInterval (thisQuestion: Question, second: string, timeZero: nu
     if (session.mode === 'normal' || session.mode === 'double') {
       thisvotes.analyseAnswers(mks, $config.changeOpinion)
     } else if (session.mode === 'duel') {
-      votes.analyseAnswers(mks, $config.changeOpinion)
-      votes2.analyseAnswers(mks, $config.changeOpinion)
+      // mode relais : seules les réponses venant des marqueurs du mini-groupe
+      // actif de la question en cours sont prises en compte, le reste de
+      // l'équipe est ignoré même si détecté par la caméra
+      let duelMks = mks
+      const relay = currentRelayMarkers()
+      if (relay !== undefined) {
+        const activeMarkers = new Set([...relay.a, ...relay.b].map(markerId => markerId - 1))
+        duelMks = {}
+        for (const key in mks) {
+          if (activeMarkers.has(Number(key))) duelMks[key] = mks[key]
+        }
+      }
+      votes.analyseAnswers(duelMks, $config.changeOpinion)
+      votes2.analyseAnswers(duelMks, $config.changeOpinion)
     }
     slideMarkerSetAnswerState()
   }

@@ -122,6 +122,15 @@ This is the core differentiator of the app, spread across a few files:
 
 When touching any of this pipeline, changes need to be reasoned about frame-by-frame (video → canvas → detector → per-frame answer → debounced vote), not just at the call-site level.
 
+### Duel mode sub-modes ("en équipe" / "en relais")
+
+`ShowSettings.svelte` shows a "Duel" column (only when `mode === 'duel'`, to the right of the existing QCM params) with two radios (`qcm-duel-mode`, values `team`/`relay`) and, when relay is selected, a reveal-delay number input (`qcm-duel-relay-delay`, default 3s). `Show.svelte`'s `startQCM` reads these into `duelSubMode`/`relayRevealDelay` when `session.mode === 'duel'`.
+
+- **`team`** (default) is the original duel behavior: both teams' full rosters answer every question simultaneously; final score is `computeDuelTeamScore()` — per-student average (+1 correct, `-1/(n-1)` wrong on an n-choice question to cancel a random guess's expectancy, 0 unanswered), divided by roster size so teams of different sizes stay comparable.
+- **`relay`**: `computeRelayGroups(group, numQuestions)` draws, once at QCM start, one mini-group of markers per question — size `floor(rosterSize / numQuestions)`, forced to 1 if there are more questions than students. It's a shuffle-and-consume queue (refilled with a fresh full-roster shuffle whenever it runs short), which guarantees nobody repeats before everyone in the roster has had a turn. `currentRelayMarkers()` returns the active mini-group (both teams) for `currentQuestionIndex`. `startDetection()` passes only the active mini-group's markers to `detection.startSession()` (not the whole team) and, after `relayRevealDelay` seconds (`relayRevealTimer`, cancelled on question change via `clearRelayReveal()`), adds `.is-relay-active` to those students' rows so the class shows who must answer. `detectionInterval()` filters each frame's detections (`mks`) down to the active mini-group's marker ids *before* calling `votes.analyseAnswers()`/`votes2.analyseAnswers()` — non-active teammates' markers are invisible to the vote pipeline for that question, even if the camera sees them. Final score is `computeRelayTeamScore()` — sum (not average-of-students) across questions of `correctAnswersInMiniGroup / miniGroupSize` for that question, no penalty for wrong answers — since each question only ever involves one mini-group rather than the whole team, a plain per-student average wouldn't be meaningful the way it is in `team` mode.
+
+`showDuelFinale()` branches on `duelSubMode` to pick the scoring function; both now return `{ value, label }` so the podium rendering code stays mode-agnostic.
+
 ### Session history & statistics (`Stats.svelte`)
 
 Lists every recorded `Session` (`store_sessions`) as one row each: session number, date, group (+ `" (sous-groupes)"` suffix when the session only used part of a group rather than the whole thing — detected by comparing the stored student-id count against the live `Group.size`), the QCM's section, and its full title, plus a group filter above the list and per-row export/delete actions. Clicking a row renders its score table into `#scores-container` via `sessionStatistics()`.
@@ -207,7 +216,7 @@ Bulma (`public/css/bulma.css` + `bulma-checkradio`/`bulma-switch`) is the primar
 - [ ] Référencer des QCM non stockés sur QCMCam
 - [x] Proposer un extrait de questions d'un ou plusieurs QCM
 - [x] Proposer un affichage de deux QCM en parallèle
-- [ ] Proposer un mode duel (fonctionnement décrit plus bas)
+- [x] Proposer un mode duel (fonctionnement décrit plus bas) - modes "en équipe" et "en relais"
 - [x] Historique des scores
 - [x] Pouvoir classer les QCM dans des dossiers
 - [x] Filtrer l'historique des sessions par groupe

@@ -15,6 +15,7 @@
   export let cancelShow: () => Promise<void>
 
   let mode: 'normal' | 'double' | 'duel' = 'normal'
+  let duelRelay = false
   let filter1 = 'hidden', filter2 = 'hidden'
   let initialSelect: string[] = ['', '']
 
@@ -469,6 +470,21 @@
             id="qcm-order-answers-choice00" checked={true} value="ordered"><label for="qcm-order-answers-choice00">tel quel</label>
           <input type="radio" class="is-checkradio is-info" name="qcm-order-answers0"
             id="qcm-order-answers-choice01" value="random"><label for="qcm-order-answers-choice01" title="si autorisé">aleatoire</label>
+        </div>
+      </div>
+      <div class="column {mode === 'duel' ? '' : 'is-hidden'}" id="qcm-duel-choice">
+        <b>Duel</b>
+        <div class="field">
+          &nbsp;<input type="radio" class="is-checkradio is-info" name="qcm-duel-mode" id="qcm-duel-mode-choice0" value="team" checked={true} on:click={() => { duelRelay = false }}>
+          <label for="qcm-duel-mode-choice0">En équipe</label>
+          <p class="help">Tous les élèves répondent en même temps (mode actuel)</p>
+          <input type="radio" class="is-checkradio is-info" name="qcm-duel-mode" id="qcm-duel-mode-choice1" value="relay" on:click={() => { duelRelay = true }}>
+          <label for="qcm-duel-mode-choice1">En relais</label>
+          <p class="help">À chaque question, un mini-groupe tiré au sort répond seul pour l'équipe ; tout le monde passe avant qu'un participant repasse</p>
+        </div>
+        <div class="field {duelRelay ? '' : 'is-hidden'}" id="qcm-duel-relay-options">
+          <label for="qcm-duel-relay-delay">Délai avant affichage du mini-groupe (secondes)</label>
+          <input type="number" name="qcm-duel-relay-delay" id="qcm-duel-relay-delay" size="4" min="0" max="30" value="3">
         </div>
       </div>
     </div>

@@ -1095,6 +1095,38 @@ strong {
     to { box-shadow: 0 0 0 8px rgba(242, 167, 27, 0); }
 }
 
+/* mode duel "en relais" : mini-groupe actif de la question en cours, révélé
+   après le délai réglé dans les options du duel (cf relayRevealDelay) */
+#participant-container .student.is-relay-active,
+#participant-container0 .student.is-relay-active {
+    outline: 3px solid #3e95cd;
+    outline-offset: 2px;
+    border-radius: 0.3em;
+    animation: relayActivePulse 1s ease-in-out infinite alternate;
+}
+
+/* le nom des élèves interrogés grossit pour rester lisible depuis le fond de
+   la salle ; les autres s'estompent pour ne pas concurrencer visuellement
+   (classe posée sur #participant-list/0 au moment de la révélation, cf
+   startDetection/clearRelayReveal) */
+#participant-container .student.is-relay-active .studentname,
+#participant-container0 .student.is-relay-active .studentname {
+    font-size: 1.6em;
+    font-weight: bold;
+    color: #205a7a;
+}
+
+#participant-list.relay-revealed .student:not(.is-relay-active),
+#participant-list0.relay-revealed .student:not(.is-relay-active) {
+    opacity: 0.25;
+    transition: opacity 0.4s;
+}
+
+@keyframes relayActivePulse {
+    from { box-shadow: 0 0 0 0 rgba(62, 149, 205, 0.5); }
+    to { box-shadow: 0 0 0 8px rgba(62, 149, 205, 0); }
+}
+
 /* modale "participant tiré au sort" : une bannière en haut de l'interface
    (pas une modale plein écran) : fond très peu assombri pour que le reste
    de l'écran (question, scan en cours) reste visible ; se ferme par le
