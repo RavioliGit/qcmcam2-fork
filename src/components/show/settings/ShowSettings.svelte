@@ -2,7 +2,7 @@
   import ModalCallRoll from './ModalCallRoll.svelte'
   import ModalGroupMaker from './ModalGroupMaker.svelte'
   import { onMount, onDestroy } from 'svelte'
-  import { currentGroup, groups, qcms, config } from '../../../lib/ts/services/store'
+  import { currentGroup, groups, qcms, config, sections } from '../../../lib/ts/services/store'
   import Group from '../../../lib/ts/models/group'
   import type QcmList from '../../../lib/ts/models/qcmsList'
   import storage from '../../../lib/ts/services/storage'
@@ -340,12 +340,21 @@
     }
   }
 
+  // Filtre texte (nom du qcm) et filtre section combinés en ET logique : les
+  // deux se rebâtissent depuis $qcms.list à chaque appel plutôt que de
+  // filtrer le DOM déjà affiché, donc l'ordre dans lequel le texte/la section
+  // ont été renseignés n'a pas d'importance - le résultat est toujours
+  // recalculé à partir des deux critères actuels.
   function qcmsFilter(number: string): void {
     const selectQCM = utils.DOM.getById('select-qcm-choice') as HTMLSelectElement
     const selectQCM0 = utils.DOM.getById('select-qcm-choice0') as HTMLSelectElement
     const qcmChoiceNumber = number
-    const value = (utils.DOM.getById('qcm-filter' + qcmChoiceNumber) as HTMLInputElement).value
-    if (value.length < 2) {
+    const textValue = (utils.DOM.getById('qcm-filter' + qcmChoiceNumber) as HTMLInputElement).value
+    const sectionValue = (utils.DOM.getById('qcm-section-filter' + qcmChoiceNumber) as HTMLSelectElement).value
+    const hasTextFilter = textValue.length >= 2
+    const hasSectionFilter = sectionValue !== ''
+    if (!hasTextFilter && !hasSectionFilter) {
+      restoreQcmList(number)
       return
     }
     const selectQCMFiltered = qcmChoiceNumber === '' ? selectQCM : selectQCM0
@@ -357,7 +366,10 @@
       extractChoice.sort((a, b) => a[1].localeCompare(b[1]))
     }
     for (const qcm of extractChoice) {
-      if (!qcm[1].toLowerCase().includes(value.toLowerCase())) {
+      if (hasTextFilter && !qcm[1].toLowerCase().includes(textValue.toLowerCase())) {
+        continue
+      }
+      if (hasSectionFilter && String(qcm[4] ?? 0) !== sectionValue) {
         continue
       }
       const option = utils.DOM.createOption({ value: String(qcm[0]), text: qcm[1] })
@@ -389,6 +401,8 @@
     const selectQCM0 = utils.DOM.getById('select-qcm-choice0') as HTMLSelectElement
     const selectQCMFiltered = number === '' ? selectQCM : selectQCM0
     selectQCMFiltered.innerHTML = initialSelect[number === '' ? 0 : 1]
+    const sectionFilter = utils.DOM.getById('qcm-section-filter' + number) as HTMLSelectElement | null
+    if (sectionFilter !== null) sectionFilter.value = ''
   }
 
   function displaySubgroups (group: Group): void {
@@ -478,7 +492,13 @@
       </div>
       <div class="column has-text-centered has-background-light">
         <b>QCM</b><button title="Filtrer les QCM" id="icon-filter" on:click={() => {if(filter1 === 'hidden') filter1 = ''; else {filter1 = 'hidden'; restoreQcmList('')}}}><i class="ri-filter-line"></i></button>
-        <input type="text" placeholder="Commence par..." class="input {filter1}" id="qcm-filter" on:input={() => qcmsFilter('')}><br>
+        <input type="text" placeholder="Commence par..." class="input {filter1}" id="qcm-filter" on:input={() => qcmsFilter('')}>
+        <select class="select {filter1}" id="qcm-section-filter" on:change={() => qcmsFilter('')}>
+          <option value="">Toutes les sections</option>
+          {#each $sections as section}
+            <option value={section.id}>{section.name}</option>
+          {/each}
+        </select><br>
         Multisélection possible<br>
         <select name="qcm-choice" class="select is-info is-multiple border border-gray-400" id="select-qcm-choice" size="5"
           style="width: 95%;" multiple={true}>
@@ -495,7 +515,13 @@
         id="qcm-choice2">
         <b>QCM 2</b>
         <button id="icon-filter" title="Filtrer les QCM" on:click={() => {if(filter2 === 'hidden') filter2 = ''; else {filter2 = 'hidden'; restoreQcmList('0')}}}><i  class="ri-filter-line"></i></button>
-        <input type="text" placeholder="Commence par..." class="input {filter2}" id="qcm-filter0" on:input={() => qcmsFilter('0')}><br>
+        <input type="text" placeholder="Commence par..." class="input {filter2}" id="qcm-filter0" on:input={() => qcmsFilter('0')}>
+        <select class="select {filter2}" id="qcm-section-filter0" on:change={() => qcmsFilter('0')}>
+          <option value="">Toutes les sections</option>
+          {#each $sections as section}
+            <option value={section.id}>{section.name}</option>
+          {/each}
+        </select><br>
         Multisélection possible<br>
         <select name="qcm-choice0" class="select is-info is-multiple" id="select-qcm-choice0" size="5"
           style="width: 95%;" multiple={true}>
