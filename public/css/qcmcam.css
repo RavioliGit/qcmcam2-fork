@@ -468,6 +468,144 @@ strong {
     font-size: 3em;
 }
 
+/* diapo FIN du mode duel : podium animé + feu d'artifice CSS avec le score
+   moyen (pénalisé) de chaque équipe, calculé/injecté par showDuelFinale().
+   Tailles en clamp()/vw plutôt que rem/% : lisibles projetées en classe, et
+   les hauteurs de barres sont fixées en em par le JS (pas en %) pour éviter
+   toute ambiguïté de résolution de pourcentage le long de la chaîne de
+   parents (.fin n'a pas de hauteur définie explicitement). */
+.qcm-container .fin .duel-finale {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    font-size: clamp(1.4rem, 2.6vw, 2.4rem);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    /* overflow-y visible : .duel-finale n'a pas de hauteur définie (.fin non
+       plus), donc sa propre boîte se contente d'englober son contenu et
+       rognerait le feu d'artifice qui déborde au-dessus de la barre gagnante
+       si l'axe vertical était masqué (le vrai cadrage vertical vient de
+       .qcm-container, overflow:hidden, qui a lui une hauteur réelle).
+       overflow-x reste masqué : contrairement à la hauteur, la largeur de
+       .duel-finale EST définie (100%), donc un débordement horizontal du
+       podium sur petit écran doit bien être coupé ici plutôt que de déborder
+       visuellement hors de la diapo. */
+    overflow-x: hidden;
+    overflow-y: visible;
+}
+
+/* étincelles : centrées sur le bord haut de leur parent (à hauteur du trophée),
+   pas entièrement au-dessus (bottom:100% demandait trop de place au-dessus du
+   podium et se faisait rogner par endroits). Le JS place ce conteneur soit
+   dans la colonne gagnante (podium-column, gagnant net), soit directement
+   dans .podium (égalité) - les deux sont position:relative */
+.duel-finale .fireworks {
+    position: absolute;
+    left: 50%;
+    top: 0;
+    transform: translate(-50%, -50%);
+    width: 5.5em;
+    height: 5.5em;
+    pointer-events: none;
+}
+
+.duel-finale .spark {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 0.4em;
+    height: 0.4em;
+    border-radius: 50%;
+    opacity: 0;
+    animation: duelSparkBurst 1.6s ease-out infinite;
+}
+
+@keyframes duelSparkBurst {
+    0% {
+        transform: translate(-50%, -50%) translate(0, 0) scale(1);
+        opacity: 1;
+    }
+    70% {
+        opacity: 1;
+    }
+    100% {
+        transform: translate(-50%, -50%) translate(var(--dx), var(--dy)) scale(0.2);
+        opacity: 0;
+    }
+}
+
+.duel-finale .podium {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    align-items: flex-end;
+    max-width: 100%;
+    /* en vw plutôt qu'en em : indépendant de la taille de police (déjà un
+       clamp()) pour rester sûr de tenir sur un petit écran (ex. 1280x720),
+       où 2 colonnes de 12em + 4em d'écart dépassaient largement la largeur
+       disponible et se faisaient tronquer/pousser hors cadre */
+    gap: clamp(1em, 3vw, 3em);
+}
+
+.duel-finale .podium-column {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: clamp(7em, 16vw, 11em);
+    min-width: 0;
+}
+
+.duel-finale .podium-trophy {
+    font-size: 3em;
+    height: 1.2em;
+    color: #ffd60a;
+    animation: duelTrophyBounce 1.2s ease-in-out infinite;
+}
+
+.duel-finale .podium-team-name {
+    font-weight: bold;
+    font-size: 1.3em;
+    text-align: center;
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.duel-finale .podium-score {
+    font-size: 1.1em;
+    font-weight: 600;
+    margin-bottom: 0.4em;
+}
+
+.duel-finale .podium-bar {
+    width: 100%;
+    height: 0;
+    border-radius: 0.4em 0.4em 0 0;
+    transition: height 1.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+    box-shadow: 0 0 1.5em rgba(0, 0, 0, 0.15);
+}
+
+.duel-finale .podium-winner .podium-bar {
+    background: linear-gradient(180deg, #ffd60a, #f4a300);
+}
+
+.duel-finale .podium-loser .podium-bar {
+    background: linear-gradient(180deg, #adb5bd, #6c757d);
+}
+
+.duel-finale .podium-tie .podium-bar {
+    background: linear-gradient(180deg, #8ecae6, #4a90b8);
+}
+
+@keyframes duelTrophyBounce {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-0.15em); }
+}
+
 #qcm-container .chrono-container,
 #qcm-container1 .chrono-container {
     position: absolute;

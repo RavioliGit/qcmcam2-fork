@@ -158,9 +158,9 @@ Bulma (`public/css/bulma.css` + `bulma-checkradio`/`bulma-switch`) is the primar
 
 # Généralités
 - [ ] Schémas explicatifs
-- [ ] Base de données (qui permet d'avoir accès aux QCM de tout le monde, ou pas ?) - pas dans un avenir proche
-- [ ] Interface de connexion - pas dans un avenir proche
-- [ ] Interface de création de compte - pas dans un avenir proche
+- [ ] Base de données (qui permet d'avoir accès aux QCM de tout le monde, ou pas ?)
+~~- [ ] Interface de connexion - pas dans un avenir proche~~
+~~- [ ] Interface de création de compte - pas dans un avenir proche~~
 - [ ] Internationalisation (gros boulot surtout que je n'ai pas pris les devants) doit être fait rapidement
 - [ ] Toutes les anciennes fonctionnalités (voir plus bas)
 - [ ] Documentation
@@ -183,7 +183,7 @@ Bulma (`public/css/bulma.css` + `bulma-checkradio`/`bulma-switch`) is the primar
 - [x] Arrêt automatique du scan (après le dernier vote)
 - [x] Minutage des questions
 - [ ] outil de création de groupes hétérogènes ou homogènes suite au QCM
-- [ ] Interroger au hasard un participant
+- [x] Interroger au hasard un participant
 - [ ] Pouvoir indiquer la réponse a posteriori (utile ?)
 - [x] Historique des QCM
 - [x] ouverture de QCM hébergé à distance
@@ -213,7 +213,7 @@ Bulma (`public/css/bulma.css` + `bulma-checkradio`/`bulma-switch`) is the primar
 - [x] Filtrer l'historique des sessions par groupe
 - [x] Mélange des réponses
 - [x] Possibilité de mixer plusieurs QCM
-- [ ] Lecteur de QCM pour entrainement en autonomie
+- [ ] Lecteur de QCM pour entrainement en autonomie (possible si accès à nextcloud ou autre)
 - [ ] Stockage des données sur nuage.apps.education.fr (instance nextcloud, utiliser un proxy de l'incubateur education pour y accéder. L'utilisateur utilisera un dossier qu'il aura ouvert au partage avec mot de passe, ou pas)
 
 ## Mode duel :

@@ -56,6 +56,10 @@ const alreadySelectedStudents: Record<string, Set<number>> = { '': new Set(), 0:
 function setButtonActive (selector: string, active: boolean): void {
   document.querySelectorAll(selector).forEach(el => { el.classList.toggle('is-toggled-on', active) })
 }
+// active/désactive un/des bouton(s) (id ou liste de sélecteurs séparés par une virgule)
+function setButtonDisabled (selector: string, disabled: boolean): void {
+  document.querySelectorAll<HTMLButtonElement>(selector).forEach(btn => { btn.disabled = disabled })
+}
 // synchronise le bouton "démarrer/stop" (icône play/stop, éventuellement désactivé)
 // pour les cas où l'état du scan change ailleurs qu'en cliquant dessus : cache
 // masqué/révélé, ou diapo FIN atteinte (plus rien à scanner).
@@ -153,6 +157,12 @@ function setPlayButtonState (second: string, running: boolean, disabled = false)
     let thisvotes, currentQ, currentQcm
     if (second === '') {
       thisvotes = votes
+      currentQ = currentQuestionIndex
+      currentQcm = $currentQuestions
+    } else if (session.mode === 'duel') {
+      // mode duel : un seul déroulé de diapos partagé par les deux équipes,
+      // donc même question/qcm que le côté '' - seuls les votes diffèrent
+      thisvotes = votes2
       currentQ = currentQuestionIndex
       currentQcm = $currentQuestions
     } else {
@@ -939,6 +949,12 @@ function setPlayButtonState (second: string, running: boolean, disabled = false)
       thisvotes = votes
       currentQ = currentQuestionIndex
       currentQcm = $currentQuestions
+    } else if (session.mode === 'duel') {
+      // mode duel : un seul déroulé de diapos partagé par les deux équipes,
+      // donc même question/qcm que le côté '' - seuls les votes diffèrent
+      thisvotes = votes2
+      currentQ = currentQuestionIndex
+      currentQcm = $currentQuestions
     } else {
       thisvotes = votes2
       currentQ = currentQuestionIndex2
@@ -969,12 +985,24 @@ function setPlayButtonState (second: string, running: boolean, disabled = false)
       thisvotes = votes
       currentQ = currentQuestionIndex
       currentQcm = $currentQuestions
+    } else if (session.mode === 'duel') {
+      // mode duel : un seul déroulé de diapos partagé par les deux équipes,
+      // donc même question/qcm que le côté '' - seuls les votes diffèrent
+      thisvotes = votes2
+      currentQ = currentQuestionIndex
+      currentQcm = $currentQuestions
     } else {
       thisvotes = votes2
       currentQ = currentQuestionIndex2
       currentQcm = $currentQuestions2
     }
-    if (currentGroup === undefined) return
+    // currentGroup est un état global écrasé par le dernier groupe peuplé
+    // (slideGroupPopulate) : en duel/double, resoudre l'équipe via
+    // session.constructedGroups, indexé comme dans stopDetection/getResults
+    // ('' -> 0, '0' -> 1), pas via currentGroup qui pointerait sur la
+    // mauvaise équipe pour le côté ''
+    const group = session.constructedGroups[second === '0' ? 1 : 0]
+    if (group === undefined) return
     const question = currentQcm[currentQ - 1]
     const goodAnswers = question !== undefined ? utils.numberToLetter(question.getGoodAnswer()) : []
     const candidates: string[] = []
@@ -997,7 +1025,7 @@ function setPlayButtonState (second: string, running: boolean, disabled = false)
       pool = candidates
     }
     const markerId = Number(pool[Math.floor(Math.random() * pool.length)])
-    const student = currentGroup.getStudentById(markerId)
+    const student = group.getStudentById(markerId)
     if (student === undefined) return
     alreadySelected.add(markerId)
     showSelectedUser(markerId, ((student.firstname ?? '') + ' ' + (student.name ?? '')).trim())
@@ -1024,6 +1052,10 @@ function setPlayButtonState (second: string, running: boolean, disabled = false)
       document.getElementById('participant-list' + second)?.classList.remove('showingGood', 'showingAnswers')
       setButtonActive('#btn-showGoodAnswers' + second, false)
       setButtonActive('#btn-showAnswers' + second, false)
+      // nouvelle question (ou nouveau qcm) : ces boutons repartent actifs, y
+      // compris après une diapo FIN qui les avait désactivés (cf nextQuestion)
+      setButtonDisabled('#btn-showGoodAnswers' + second, false)
+      setButtonDisabled('#btn-showAnswers' + second, false)
       document.querySelectorAll<HTMLElement>('#participant-list' + second + ' .markerid').forEach(el => {
         el.className = 'markerid'
         delete el.dataset.answer
@@ -1059,6 +1091,116 @@ function setPlayButtonState (second: string, running: boolean, disabled = false)
         }
       }
     }
+  }
+  // score moyen d'une équipe pour le podium final du mode duel : +1 par bonne
+  // réponse, pénalité par mauvaise réponse (les questions non répondues ne
+  // comptent pas) pour limiter l'effet d'une réponse donnée au hasard - sur
+  // une question à n choix, 1/(n-1) annule l'espérance de gain du hasard.
+  // Moyenne rapportée à l'effectif de l'équipe (et non au nombre de votants),
+  // pour rester comparable entre deux équipes de tailles différentes.
+  function computeDuelTeamScore (group: Group, results: Array<[number, number, string]> | undefined, questions: Question[]): { average: number, participants: number } {
+    const roster = Object.values(group.students)
+    let total = 0
+    for (const student of roster) {
+      let studentScore = 0
+      for (let qIndex = 0; qIndex < questions.length; qIndex++) {
+        const question = questions[qIndex]
+        const goodAnswer = utils.numberToLetter(question.getGoodAnswer()).join(',')
+        if (goodAnswer === '') continue
+        const answer = (results ?? []).find(r => r[0] === qIndex && r[1] === student.id)
+        if (answer === undefined) continue
+        if (answer[2] === goodAnswer) {
+          studentScore += 1
+        } else {
+          studentScore -= question.answers.length > 1 ? 1 / (question.answers.length - 1) : 0
+        }
+      }
+      total += studentScore
+    }
+    return { average: roster.length > 0 ? total / roster.length : 0, participants: roster.length }
+  }
+  // construit le paquet d'étincelles du feu d'artifice CSS (positionné par le
+  // CSS du parent dans lequel on l'insère : au-dessus de la barre gagnante,
+  // ou du podium entier en cas d'égalité - cf showDuelFinale)
+  function buildFireworks (): HTMLElement {
+    const fireworks = utils.DOM.create('div', { class: 'fireworks' })
+    const sparkColors = ['#ff4d4d', '#ffb703', '#8ecae6', '#06d6a0', '#f72585', '#ffffff']
+    const totalSparks = 16
+    for (let i = 0; i < totalSparks; i++) {
+      const spark = utils.DOM.create('span', { class: 'spark' })
+      const angle = (i / totalSparks) * 360 + Math.random() * 20
+      const distance = 55 + Math.random() * 45
+      const dx = Math.round(Math.cos(angle * Math.PI / 180) * distance)
+      const dy = Math.round(Math.sin(angle * Math.PI / 180) * distance)
+      spark.style.setProperty('--dx', String(dx) + 'px')
+      spark.style.setProperty('--dy', String(dy) + 'px')
+      spark.style.animationDelay = String(Math.random() * 1.4) + 's'
+      spark.style.backgroundColor = sparkColors[i % sparkColors.length]
+      fireworks.appendChild(spark)
+    }
+    return fireworks
+  }
+  // podium animé + feu d'artifice CSS affiché sur la diapo FIN en mode duel,
+  // avec le score moyen (pénalisé) de chaque équipe
+  function showDuelFinale (): void {
+    const teamA = session.constructedGroups[0]
+    const teamB = session.constructedGroups[1]
+    if (teamA === undefined || teamB === undefined) return
+    const questions = $currentQuestions
+    const scoreA = computeDuelTeamScore(teamA, session.results[0], questions)
+    const scoreB = computeDuelTeamScore(teamB, session.results[1], questions)
+    const slideEnd = document.getElementById('slideEnd') as HTMLElement | null
+    if (slideEnd === null) return
+    slideEnd.innerHTML = ''
+    const finale = utils.DOM.create('div', { class: 'duel-finale' })
+    const podium = utils.DOM.create('div', { class: 'podium' })
+    const tie = Math.abs(scoreA.average - scoreB.average) < 0.001
+    // les scores pénalisés peuvent être négatifs (mauvaises réponses) : les
+    // barres se positionnent relativement à l'écart réel entre les deux
+    // équipes (0 inclus comme repère) plutôt que d'être plafonnées à 0, sinon
+    // deux scores négatifs s'affichent tous les deux à hauteur minimale sans
+    // aucune différenciation visuelle
+    const minScore = Math.min(scoreA.average, scoreB.average, 0)
+    const maxScore = Math.max(scoreA.average, scoreB.average, 0)
+    const range = maxScore - minScore
+    const MAX_BAR_HEIGHT_EM = 9
+    const MIN_BAR_HEIGHT_EM = 1.5
+    const bars: Array<{ bar: HTMLElement, targetEm: number }> = []
+    let winnerColumn: HTMLElement | null = null
+    for (const team of [{ group: teamA, score: scoreA }, { group: teamB, score: scoreB }]) {
+      const isWinner = !tie && team.score.average === Math.max(scoreA.average, scoreB.average)
+      const rank = tie ? 'tie' : (isWinner ? 'winner' : 'loser')
+      const column = utils.DOM.create('div', { class: 'podium-column podium-' + rank })
+      const trophy = utils.DOM.create('div', { class: 'podium-trophy' })
+      trophy.innerHTML = rank === 'winner' ? '<i class="ri-trophy-fill"></i>' : (rank === 'tie' ? '<i class="ri-scales-3-fill"></i>' : '')
+      const name = utils.DOM.create('div', { class: 'podium-team-name', text: team.group.name })
+      const scoreLabel = utils.DOM.create('div', { class: 'podium-score', text: team.score.average.toFixed(2) + ' pt/élève' })
+      const bar = utils.DOM.create('div', { class: 'podium-bar' })
+      column.appendChild(trophy)
+      column.appendChild(name)
+      column.appendChild(scoreLabel)
+      column.appendChild(bar)
+      podium.appendChild(column)
+      if (rank === 'winner') winnerColumn = column
+      const ratio = range > 0.01 ? (team.score.average - minScore) / range : 0.6
+      const targetEm = MIN_BAR_HEIGHT_EM + ratio * (MAX_BAR_HEIGHT_EM - MIN_BAR_HEIGHT_EM)
+      bars.push({ bar, targetEm })
+    }
+    finale.appendChild(podium)
+    slideEnd.appendChild(finale)
+    // le feu d'artifice se déclenche juste au-dessus de la barre de l'équipe
+    // gagnante ; en cas d'égalité, centré au-dessus du podium entier
+    const fireworksParent = winnerColumn ?? podium
+    fireworksParent.appendChild(buildFireworks())
+    // les barres démarrent à 0 (cf CSS) : on ne fixe leur hauteur cible qu'une
+    // fois insérées dans le DOM, pour que la transition CSS soit bien jouée
+    requestAnimationFrame(() => {
+      requestAnimationFrame(() => {
+        for (const { bar, targetEm } of bars) {
+          bar.style.height = String(targetEm) + 'em'
+        }
+      })
+    })
   }
   function nextQuestion (second = '') {
     let qcm, current, numero
@@ -1131,9 +1273,21 @@ function setPlayButtonState (second: string, running: boolean, disabled = false)
         const slideEnd = document.getElementById('slideEnd' + second) as HTMLElement
         slideEnd.classList.remove('minus100')
         slideEnd.classList.add('slidein')
-        // plus de question à scanner sur cette diapo FIN : le bouton démarrer/stop
-        // doit être inactif plutôt que de proposer de relancer un scan dans le vide
+        // plus de question à scanner sur cette diapo FIN : le bouton démarrer/stop,
+        // ainsi que "qui a juste"/"réponses données", doivent être inactifs plutôt
+        // que d'agir sur la dernière question déjà terminée
         setPlayButtonState(second, false, true)
+        // en duel, second vaut toujours '' (diaporama partagé) mais FIN concerne
+        // les deux équipes à la fois : on désactive aussi les boutons du côté '0'
+        const disabledSides = session.mode === 'duel' ? ['', '0'] : [second]
+        for (const disabledSide of disabledSides) {
+          setButtonDisabled('#btn-showGoodAnswers' + disabledSide, true)
+          setButtonDisabled('#btn-showAnswers' + disabledSide, true)
+        }
+        // mode duel : un seul déroulé de diapos partagé par les deux équipes (second
+        // vaut toujours '' dans ce mode), donc atteindre FIN ici signifie que le duel
+        // est terminé pour les deux côtés à la fois
+        if (session.mode === 'duel') showDuelFinale()
       }
     }
   }
