@@ -13,6 +13,18 @@
   let container: HTMLElement
   let scoresContainer: HTMLElement
   let groupFilter = ''
+  // sessions cochées dans la liste (id de session) : alimente les actions du
+  // bandeau (Exporter/Créer une note/Supprimer). Réinitialisé à chaque
+  // reconstruction de la liste (changement de filtre, suppression, ...)
+  const selectedSessions = new Set<number>()
+  let selectedCount = 0
+
+  interface NoteRow { studentId: number, name: string, raw: number, max: number, participated: boolean }
+  let noteModalOpen = false
+  let noteRows: NoteRow[] = []
+  let noteRawMax = 0
+  let noteTarget = 20
+  let noteGroupLabel = ''
 
   // Forme réellement renvoyée par Dexie pour un enregistrement de session : un
   // objet simple avec les mêmes champs privés que Session, mais sans ses
@@ -73,10 +85,25 @@
     // révèle incohérent entre la ligne d'en-tête et les lignes de données ici
     // (même avec table-layout: fixed), la grille CSS est prévisible.
     container.innerHTML = ''
+    selectedSessions.clear()
+    selectedCount = 0
     const $list = utils.DOM.create('div', { class: 'stats-session-list' })
     container.appendChild($list)
     const $headerRow = utils.DOM.create('div', { class: 'stats-session-row stats-session-header' })
     $list.appendChild($headerRow)
+    const $selectAllCell = utils.DOM.create('div')
+    const $selectAll = utils.DOM.createInput({ type: 'checkbox', title: 'Tout sélectionner' })
+    $selectAllCell.appendChild($selectAll)
+    $headerRow.appendChild($selectAllCell)
+    $selectAll.onchange = () => {
+      $list.querySelectorAll<HTMLInputElement>('.stats-session-row:not(.stats-session-header) input[type=checkbox]').forEach($cb => {
+        $cb.checked = $selectAll.checked
+        const id = Number($cb.dataset.sessionId)
+        if ($selectAll.checked) selectedSessions.add(id)
+        else selectedSessions.delete(id)
+      })
+      selectedCount = selectedSessions.size
+    }
     for (const label of ['N°', 'Date', 'Groupe', 'Section', 'QCM', '']) {
       $headerRow.appendChild(utils.DOM.create('div', { text: label }))
     }
@@ -98,6 +125,17 @@
             const qcm = await qcmLabel(qcmIds)
             const $row = utils.DOM.create('div', { class: 'stats-session-row list-item pointer' })
             $list.appendChild($row)
+            const $checkboxCell = utils.DOM.create('div')
+            const $checkbox = utils.DOM.createInput({ type: 'checkbox' })
+            $checkbox.dataset.sessionId = String(sessionId)
+            $checkbox.onclick = (evt: Event) => { evt.stopPropagation() }
+            $checkbox.onchange = () => {
+              if ($checkbox.checked) selectedSessions.add(sessionId)
+              else selectedSessions.delete(sessionId)
+              selectedCount = selectedSessions.size
+            }
+            $checkboxCell.appendChild($checkbox)
+            $row.appendChild($checkboxCell)
             $row.appendChild(utils.DOM.create('div', { text: String(sessionId) }))
             $row.appendChild(utils.DOM.create('div', { text: new Date(data._date).toLocaleString() }))
             $row.appendChild(utils.DOM.create('div', { text: group.label }))
@@ -217,6 +255,80 @@
       console.warn('questionStatistics', 'Pas de stats à afficher')
     }
   } */
+  // recharge une session et reconstruit ses QCM (questions dans l'ordre joué,
+  // réponses réordonnées selon le mélange effectif de la session) : logique
+  // partagée par sessionStatistics (affichage/export d'une session) et
+  // buildSessionBlock (export combiné de plusieurs sessions)
+  async function loadSessionWithQcms (sessionId: number): Promise<{ session: Session, qcms: Qcm[] } | undefined> {
+    const sess = await storage.db.store_sessions.get(sessionId)
+    if (sess === undefined) return undefined
+    const session = await Session.remake(sess.data)
+    const qcms: Qcm[] = []
+    const qcm1 = new Qcm('QCM 1', 'qcmcam2')
+    qcms.push(qcm1)
+    let qcm2: Qcm
+    // recréation des QCM
+    if (session.questions[0].length > 0) {
+      for (const questionconf of session.questions[0]) {
+        qcm1.questionsList.push(questionconf[0])
+      }
+      await qcm1.loadQuestions()
+        .then(
+          quests => {
+            qcm1.questions = quests
+            // reorder answers
+            for (const [index, conf] of session.questions[0].entries()) {
+              if (conf[1] === undefined) continue
+              const answers = [...qcm1.questions[index].answers]
+              for (let i = 0, len = answers.length; i < len; i++) {
+                qcm1.questions[index].answers[conf[1].indexOf(['A', 'B', 'C', 'D'][i])] = answers[i]
+              }
+            }
+          }
+        ).catch((error: any) => {
+          console.error(error)
+          return ''
+        })
+    }
+    if (session.questions[1] !== undefined && session.questions[1].length > 0) {
+      qcm2 = new Qcm('QCM 2', 'qcmcam2')
+      qcms.push(qcm2)
+      for (const questionconf of session.questions[1]) {
+        qcm2.questionsList.push(questionconf[0])
+      }
+      await qcm2.loadQuestions()
+        .then(
+          async quests => {
+            qcm2.questions = quests
+            // reorder answers as in conf
+            for (const [index, conf] of session.questions[1].entries()) {
+              if (conf[1] === undefined) continue
+              const answers = [...qcm1.questions[index].answers]
+              for (let i = 0, len = answers.length; i < len; i++) {
+                qcm2.questions[index].answers[conf[1].indexOf(['A', 'B', 'C', 'D'][i])] = answers[i]
+              }
+            }
+          })
+        .catch((error: any) => {
+          console.error(error)
+          return ''
+        })
+    }
+    return { session, qcms }
+  }
+  // score brut (nombre de bonnes réponses) d'un élève sur un jeu de questions donné
+  function computeScore (student: Student, results: Array<[number, number, string]> | undefined, questions: Question[]): number {
+    if (results === undefined) return 0
+    const resultOfStudent = results.filter(result => result[1] === student.id)
+    let score = 0
+    for (let id = 0; id < questions.length; id++) {
+      const answerOfStudent = resultOfStudent.filter(result => result[0] === id)
+      if (answerOfStudent[0] === undefined) continue
+      const goodAnswer = utils.numberToLetter(questions[id].getGoodAnswer()).join(',')
+      if (answerOfStudent[0][2] === goodAnswer) score++
+    }
+    return score
+  }
   async function sessionStatistics (sessionId:number, type:string): Promise<string> {
     if (sessionId === undefined) {
       console.warn('sessionStatistics', 'sessionId is undefined')
@@ -228,68 +340,17 @@
     } else {
       container = ''
     }
-    const qcms: Qcm[] = []
-    const sess = await storage.db.store_sessions.get(sessionId)
-    if (sess !== undefined) {
-      const session = await Session.remake(sess.data)
+    const loaded = await loadSessionWithQcms(sessionId)
+    if (loaded !== undefined) {
+      const { session, qcms } = loaded
       if (typeof container !== 'string') {
         container.appendChild(utils.DOM.create('h2', { text: 'QCM ' + String(session.mode), class: 'title' }))
       }
       if (session !== undefined) {
-        const qcm1 = new Qcm('QCM 1', 'qcmcam2')
-        qcms.push(qcm1)
-        let qcm2: Qcm
-        // recréation des QCM
-        if (session.questions[0].length > 0) {
-          for (const questionconf of session.questions[0]) {
-            qcm1.questionsList.push(questionconf[0])
-          }
-          await qcm1.loadQuestions()
-            .then(
-              quests => {
-                qcm1.questions = quests
-                // reorder answers
-                for (const [index, conf] of session.questions[0].entries()) {
-                  if (conf[1] === undefined) continue
-                  const answers = [...qcm1.questions[index].answers]
-                  for (let i = 0, len = answers.length; i < len; i++) {
-                    qcm1.questions[index].answers[conf[1].indexOf(['A', 'B', 'C', 'D'][i])] = answers[i]
-                  }
-                }
-              }
-            ).catch((error: any) => {
-              console.error(error)
-              return ''
-            })
-        }
-        if (session.questions[1] !== undefined && session.questions[1].length > 0) {
-          qcm2 = new Qcm('QCM 2', 'qcmcam2')
-          qcms.push(qcm2)
-          for (const questionconf of session.questions[1]) {
-            qcm2.questionsList.push(questionconf[0])
-          }
-          await qcm2.loadQuestions()
-            .then(
-              async quests => {
-                qcm2.questions = quests
-                // reorder answers as in conf
-                for (const [index, conf] of session.questions[1].entries()) {
-                  if (conf[1] === undefined) continue
-                  const answers = [...qcm1.questions[index].answers]
-                  for (let i = 0, len = answers.length; i < len; i++) {
-                    qcm2.questions[index].answers[conf[1].indexOf(['A', 'B', 'C', 'D'][i])] = answers[i]
-                  }
-                }
-              })
-            .catch((error: any) => {
-              console.error(error)
-              return ''
-            })
-        }
         // il peut y avoir deux groupes
         for (const [index, group] of session.constructedGroups.entries()) {
           const scores = []
-          const qcm = qcms[index] ?? qcm1
+          const qcm = qcms[index] ?? qcms[0]
           // Affiche les stats pour le groupe
           if (typeof container !== 'string') {
             const table = utils.DOM.create('table')
@@ -382,6 +443,183 @@
     tr.appendChild(td3)
     return [tr, score]
   }
+  function csvEscape (cell: string): string {
+    if (/["\n\r,]/.test(cell)) {
+      return '"' + cell.replace(/"/g, '""') + '"'
+    }
+    return cell
+  }
+  function downloadCsv (text: string, filename: string): void {
+    // BOM en tête pour qu'Excel détecte l'UTF-8 (accents des noms/QCM)
+    const blob = new Blob(['﻿' + text], { type: 'text/csv;charset=utf-8;' })
+    const url = URL.createObjectURL(blob)
+    const link = document.createElement('a')
+    link.setAttribute('href', url)
+    link.setAttribute('download', filename)
+    link.click()
+    URL.revokeObjectURL(url)
+  }
+  // construit le bloc (lignes/colonnes) d'une session pour l'export combiné :
+  // un petit en-tête d'identification puis, par groupe joué (double/duel),
+  // le même tableau Participant/Q.../Scores que sessionStatistics
+  async function buildSessionBlock (sessionId: number): Promise<string[][]> {
+    const rows: string[][] = []
+    const entry = await storage.db.store_sessions.get(sessionId)
+    const loaded = await loadSessionWithQcms(sessionId)
+    if (entry === undefined || loaded === undefined) {
+      rows.push(['Session ' + String(sessionId) + ' introuvable'])
+      return rows
+    }
+    const { session, qcms } = loaded
+    const data = entry.data as unknown as RawSessionData
+    const group = await groupLabel(data._groups[0] ?? [], data._groups[1] ?? [], data._groups[2] ?? [])
+    const qcm = await qcmLabel(data._qcms[0] ?? [])
+    rows.push(['Session ' + String(sessionId)])
+    rows.push(['Date', new Date(data._date).toLocaleString()])
+    rows.push(['Groupe', group.label])
+    rows.push(['QCM', qcm.names])
+    for (const [index, cGroup] of session.constructedGroups.entries()) {
+      const sideQcm = qcms[index] ?? qcms[0]
+      const header = ['Participant']
+      for (let id = 0; id < sideQcm.questionsList.length; id++) header.push('Q' + String(id + 1))
+      header.push('Scores')
+      rows.push(header)
+      const goodRow = ['Bonnes réponses']
+      for (let i = 0; i < sideQcm.questions.length; i++) {
+        goodRow.push(utils.numberToLetter(sideQcm.questions[i].getGoodAnswer()).join(',') || 'N/A')
+      }
+      goodRow.push('--')
+      rows.push(goodRow)
+      const results = session.results[index]
+      for (const key in cGroup.students) {
+        const student = cGroup.students[key]
+        const resultOfStudent = (results ?? []).filter(r => r[1] === student.id)
+        const studentRow = [student.firstname + ' ' + student.name]
+        for (let id = 0; id < sideQcm.questions.length; id++) {
+          const answer = resultOfStudent.find(r => r[0] === id)
+          studentRow.push(answer !== undefined ? answer[2] : '-')
+        }
+        const score = computeScore(student, results, sideQcm.questions)
+        studentRow.push(String(score) + '/' + String(sideQcm.questions.length))
+        rows.push(studentRow)
+      }
+    }
+    return rows
+  }
+  // exporte toutes les sessions cochées dans un seul fichier csv, chaque
+  // session formant un bloc de colonnes séparé des autres par une colonne vide
+  async function exportSelectedSessions (): Promise<void> {
+    const ids = Array.from(selectedSessions).sort((a, b) => a - b)
+    if (ids.length === 0) {
+      alert('Sélectionnez au moins une session à exporter.')
+      return
+    }
+    const blocks = await Promise.all(ids.map(async id => await buildSessionBlock(id)))
+    const blockWidths = blocks.map(block => Math.max(1, ...block.map(row => row.length)))
+    const maxRows = Math.max(...blocks.map(block => block.length))
+    const combinedRows: string[] = []
+    for (let r = 0; r < maxRows; r++) {
+      const cells: string[] = []
+      blocks.forEach((block, blockIndex) => {
+        const row = block[r] ?? []
+        for (let c = 0; c < blockWidths[blockIndex]; c++) {
+          cells.push(csvEscape(row[c] ?? ''))
+        }
+        if (blockIndex < blocks.length - 1) cells.push('') // colonne séparatrice entre deux questionnaires
+      })
+      combinedRows.push(cells.join(','))
+    }
+    downloadCsv(combinedRows.join('\r\n'), (ids.length === 1 ? 'Session-' + String(ids[0]) : 'Sessions-' + ids.join('-')) + '-resultats.csv')
+  }
+  async function deleteSelectedSessions (): Promise<void> {
+    const ids = Array.from(selectedSessions)
+    if (ids.length === 0) {
+      alert('Sélectionnez au moins une session à supprimer.')
+      return
+    }
+    if (!confirm('Voulez-vous supprimer les ' + String(ids.length) + ' session(s) sélectionnée(s) ?')) return
+    await storage.db.store_sessions.bulkDelete(ids)
+    scoresContainer.innerHTML = ''
+    statisticsDisplay()
+  }
+  // "Créer une note" : n'est possible que si toutes les sessions cochées
+  // concernent un seul et même groupe (pas de double/duel mêlant deux
+  // groupes : on ne saurait pas lequel noter) ; agrège ensuite les scores
+  // bruts de chaque élève sur l'ensemble des sessions sélectionnées.
+  async function openCreateNoteModal (): Promise<void> {
+    const ids = Array.from(selectedSessions).sort((a, b) => a - b)
+    if (ids.length === 0) {
+      alert('Sélectionnez au moins une session pour créer une note.')
+      return
+    }
+    let targetGroupId: number | undefined
+    let rawMax = 0
+    // un élève absent à une session (aucune réponse enregistrée pour lui, quelle
+    // que soit la question) n'est compté ni au numérateur ni au dénominateur de
+    // cette session : sa note est calculée proportionnellement aux seules
+    // sessions où il était présent (ABS s'il n'en a suivi aucune)
+    const scores = new Map<number, { name: string, raw: number, max: number, participated: boolean }>()
+    for (const id of ids) {
+      const entry = await storage.db.store_sessions.get(id)
+      if (entry === undefined) continue
+      const data = entry.data as unknown as RawSessionData
+      const groupIds: number[] = data._groups[0] ?? []
+      if (groupIds.length !== 1) {
+        alert('La session ' + String(id) + ' concerne plusieurs groupes : sélectionnez uniquement des sessions à groupe unique pour créer une note.')
+        return
+      }
+      if (targetGroupId === undefined) targetGroupId = groupIds[0]
+      else if (targetGroupId !== groupIds[0]) {
+        alert('Les sessions sélectionnées ne correspondent pas toutes au même groupe.')
+        return
+      }
+      const loaded = await loadSessionWithQcms(id)
+      if (loaded === undefined) continue
+      const { session, qcms } = loaded
+      const cGroup = session.constructedGroups[0]
+      const qcm = qcms[0]
+      if (cGroup === undefined || qcm === undefined) continue
+      const sessionMax = qcm.questions.length
+      rawMax += sessionMax
+      const results = session.results[0] ?? []
+      for (const key in cGroup.students) {
+        const student = cGroup.students[key]
+        const name = (student.name + ' ' + student.firstname).trim()
+        const previous = scores.get(student.id) ?? { name, raw: 0, max: 0, participated: false }
+        const wasPresent = results.some(r => r[1] === student.id)
+        if (wasPresent) {
+          previous.raw += computeScore(student, results, qcm.questions)
+          previous.max += sessionMax
+          previous.participated = true
+        }
+        scores.set(student.id, previous)
+      }
+    }
+    if (targetGroupId === undefined) return
+    const group = await Group.load(targetGroupId)
+    noteGroupLabel = group.name
+    noteRawMax = rawMax
+    noteTarget = rawMax
+    noteRows = Array.from(scores.entries())
+      .map(([studentId, v]) => ({ studentId, name: v.name, raw: v.raw, max: v.max, participated: v.participated }))
+      .sort((a, b) => a.name.localeCompare(b.name))
+    noteModalOpen = true
+  }
+  function closeNoteModal (): void {
+    noteModalOpen = false
+  }
+  function adaptedGrade (row: NoteRow): number | null {
+    if (!row.participated || row.max === 0) return null
+    return Math.round((row.raw / row.max) * noteTarget * 100) / 100
+  }
+  function downloadNoteCsv (): void {
+    const rows: string[][] = [['Élève', 'Note brute', 'Note (/' + String(noteTarget) + ')']]
+    for (const row of noteRows) {
+      const grade = adaptedGrade(row)
+      rows.push([row.name, row.participated ? String(row.raw) + '/' + String(row.max) : 'ABS', grade === null ? 'ABS' : grade.toFixed(2)])
+    }
+    downloadCsv(rows.map(r => r.map(csvEscape).join(',')).join('\r\n'), 'Note-' + noteGroupLabel.replace(/[^\w-]+/g, '_') + '.csv')
+  }
 </script>
 
 <div class="tab">
@@ -394,6 +632,11 @@
         <option value={String(group.id)}>{group.name}</option>
       {/each}
     </select>
+    <div class="stats-toolbar">
+      <button class="button" disabled={selectedCount === 0} on:click={exportSelectedSessions}><i class="ri-download-line mr-1"></i>Exporter</button>
+      <button class="button" disabled={selectedCount === 0} on:click={openCreateNoteModal}><i class="ri-file-edit-line mr-1"></i>Créer une note</button>
+      <button class="button is-danger" disabled={selectedCount === 0} on:click={deleteSelectedSessions}><i class="ri-delete-bin-line mr-1"></i>Supprimer</button>
+    </div>
   </div>
   <div
     bind:this={container}
@@ -402,3 +645,43 @@
   </div>
   <div bind:this={scoresContainer} id="scores-container"></div>
 </div>
+
+{#if noteModalOpen}
+  <div class="modal is-active" id="qm-create-note">
+    <div class="modal-background" on:click|self={closeNoteModal}></div>
+    <div class="modal-card">
+      <header class="modal-card-head">
+        <p class="modal-card-title">Créer une note — {noteGroupLabel}</p>
+        <button class="delete" aria-label="close" on:click={closeNoteModal}></button>
+      </header>
+      <section class="modal-card-body">
+        <div class="field">
+          <label class="label" for="note-target">Note sur</label>
+          <input class="input" type="number" id="note-target" min="1" step="0.5" bind:value={noteTarget}>
+        </div>
+        <table class="table is-fullwidth is-striped">
+          <thead>
+            <tr>
+              <th>Élève</th>
+              <th>Note brute</th>
+              <th>Note (/{noteTarget})</th>
+            </tr>
+          </thead>
+          <tbody>
+            {#each noteRows as row (row.studentId)}
+              <tr>
+                <td>{row.name}</td>
+                <td>{row.participated ? row.raw + '/' + row.max : 'ABS'}</td>
+                <td>{row.participated && row.max > 0 ? ((row.raw / row.max) * noteTarget).toFixed(2) : 'ABS'}</td>
+              </tr>
+            {/each}
+          </tbody>
+        </table>
+      </section>
+      <footer class="modal-card-foot is-justify-content-flex-end">
+        <button class="button is-link" on:click={downloadNoteCsv}><i class="ri-download-line mr-2"></i>Télécharger le csv</button>
+        <button class="button" on:click={closeNoteModal}>Fermer</button>
+      </footer>
+    </div>
+  </div>
+{/if}

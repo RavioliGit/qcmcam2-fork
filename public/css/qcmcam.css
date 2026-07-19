@@ -280,6 +280,16 @@ header button {
 
 .stats-filter {
     margin-bottom: 1em;
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.75em;
+}
+
+.stats-toolbar {
+    display: flex;
+    gap: 0.5em;
+    margin-left: auto;
 }
 
 .stats-session-list {
@@ -293,7 +303,8 @@ header button {
    le repérage/surbrillance de la ligne sélectionnée (unActiveResultList) */
 .stats-session-list .stats-session-row {
     display: grid;
-    grid-template-columns: 6% 16% 14% 10% 44% 10%;
+    /* case à cocher, N°, Date, Groupe, Section, QCM, actions */
+    grid-template-columns: 4% 5% 15% 13% 9% 41% 13%;
 }
 
 .stats-session-row > div {
@@ -310,9 +321,9 @@ header button {
     border-right: none;
 }
 
-/* colonne QCM : titre affiché en entier, donc pas de troncature ni de
-   ligne unique forcée */
-.stats-session-row > div:nth-child(5) {
+/* colonne QCM (6e : case à cocher, N°, Date, Groupe, Section, QCM) : titre
+   affiché en entier, donc pas de troncature ni de ligne unique forcée */
+.stats-session-row > div:nth-child(6) {
     text-align: left;
     overflow: visible;
     text-overflow: clip;
