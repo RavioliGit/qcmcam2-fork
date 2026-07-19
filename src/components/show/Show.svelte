@@ -237,6 +237,12 @@ function setPlayButtonState (second: string, running: boolean, disabled = false)
       currentQuestionDiv(second)?.querySelectorAll('.statsbar').forEach(el => { el.remove() })
       return
     }
+    // révéler les pourcentages arrête le scan : on ne veut plus que les votes
+    // bougent une fois que la classe voit les résultats
+    if (dectectionWithCamera && detection.isStarted()) {
+      stopDetection(second)
+      setPlayButtonState(second, false)
+    }
     refreshStatsOfAnswers(second)
   }
   function clearAutoStopTimer (second: string): void {
@@ -1103,6 +1109,7 @@ function setPlayButtonState (second: string, running: boolean, disabled = false)
       })
       statsShown[second] = false
       setButtonActive(second === '' ? '#btn-slide-stats, #btn-slide-stats1' : '#btn-slide-stats0', false)
+      setButtonActive(second === '' ? '#btn-slide-goodAnswer, #btn-slide-goodAnswer1' : '#btn-slide-goodAnswer0', false)
       alreadySelectedStudents[second].clear()
     }
     closeSelectedUser()
@@ -1411,7 +1418,15 @@ function setPlayButtonState (second: string, running: boolean, disabled = false)
     if (current !== undefined && qcmIndex >= 0) {
       const slide = document.querySelector('#qcm-container' + second + ' #questionContainer' + String(qcmIndex))
       if (slide !== null) {
-        slide.classList.toggle('showCorrectAnswers')
+        const isShowing = slide.classList.toggle('showCorrectAnswers')
+        // btn-slide-goodAnswer1 est un doublon de btn-slide-goodAnswer (même côté '')
+        setButtonActive(second === '' ? '#btn-slide-goodAnswer, #btn-slide-goodAnswer1' : '#btn-slide-goodAnswer0', isShowing)
+        // révéler la bonne réponse arrête le scan, pour la même raison que
+        // pour les pourcentages (cf displayStatsOfAnswers)
+        if (isShowing && dectectionWithCamera && detection.isStarted()) {
+          stopDetection(second)
+          setPlayButtonState(second, false)
+        }
       }
     }
   }

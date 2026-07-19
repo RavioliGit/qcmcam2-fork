@@ -123,6 +123,8 @@ This is the core differentiator of the app, spread across a few files:
 
 When touching any of this pipeline, changes need to be reasoned about frame-by-frame (video → canvas → detector → per-frame answer → debounced vote), not just at the call-site level.
 
+Revealing results to the class (`displayStatsOfAnswers`/`btn-slide-stats`, `showGoodAnswer`/`btn-slide-goodAnswer`) stops an active scan first (`stopDetection` + `setPlayButtonState`, mirroring the `dectectionWithCamera && detection.isStarted()` guard already used by `slideAddCache`) — votes shouldn't keep moving once the class can see the results. Both buttons follow the same on/off convention as the rest of the show toolbar (`.is-toggled-on` via `setButtonActive`), reset to off in `slideMarkersReset()` on every new question — `showGoodAnswer`'s toggle state is button-scoped, not slide-scoped, so it needs resetting explicitly even though the underlying `showCorrectAnswers` class lives on each question's own (never-revisited) DOM node and doesn't strictly need resetting itself.
+
 ### Duel mode sub-modes ("en équipe" / "en relais")
 
 `ShowSettings.svelte` shows a "Duel" column (only when `mode === 'duel'`, to the right of the existing QCM params) with two radios (`qcm-duel-mode`, values `team`/`relay`) and, when relay is selected, a reveal-delay number input (`qcm-duel-relay-delay`, default 3s). `Show.svelte`'s `startQCM` reads these into `duelSubMode`/`relayRevealDelay` when `session.mode === 'duel'`.
