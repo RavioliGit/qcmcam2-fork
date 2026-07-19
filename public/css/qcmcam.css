@@ -135,6 +135,12 @@ header button {
     padding-top: 0.75rem;
 }
 
+.qcm-title-row {
+    display: flex;
+    align-items: center;
+    gap: 0.5em;
+}
+
 .editable {
     color: darkblue;
     border: 1px solid cornflowerblue;

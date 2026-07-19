@@ -22,6 +22,7 @@ export default class Qcm {
   private _vignette: string
   private _questions: Question[]
   private _sectionId: number
+  private _markdownSource: string
 
   constructor (name: string, type: qcmType, id?: number) {
     this._name = name
@@ -34,6 +35,7 @@ export default class Qcm {
     this._vignette = ''
     this._questions = []
     this._sectionId = 0
+    this._markdownSource = ''
   }
 
   async init () {
@@ -130,6 +132,7 @@ export default class Qcm {
     newQcm.colors = this.colors
     newQcm.vignette = this.vignette
     newQcm.sectionId = this.sectionId
+    newQcm.markdownSource = this.markdownSource
     return newQcm
   }
 
@@ -231,6 +234,7 @@ export default class Qcm {
     newQcm.vignette = qcm._vignette
     newQcm.questionsList = qcm._questionsList
     newQcm.sectionId = qcm._sectionId ?? 0
+    newQcm.markdownSource = qcm._markdownSource ?? ''
     return newQcm
   }
 
@@ -306,6 +310,14 @@ export default class Qcm {
 
   set sectionId (sectionId: number) {
     this._sectionId = sectionId
+  }
+
+  get markdownSource (): string {
+    return this._markdownSource
+  }
+
+  set markdownSource (markdownSource: string) {
+    this._markdownSource = markdownSource
   }
 }
 

@@ -51,7 +51,7 @@
       const qcm = await Qcm.load(id)
       const newQcm = await qcm.copy()
       await newQcm.save()
-      qcms.list.push([newQcm.id, newQcm.name, newQcm.questionsList[0], newQcm.questionsList.length, newQcm.sectionId])
+      qcms.list.push([newQcm.id, newQcm.name, newQcm.questionsList[0], newQcm.questionsList.length, newQcm.sectionId, newQcm.type])
       // await qcms.save()
       listQcms()
     } catch (err) {

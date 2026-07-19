@@ -1,0 +1,221 @@
+<script lang="ts">
+  import { onMount, tick } from 'svelte'
+  import Qcm from '../../lib/ts/models/qcm'
+  import { currentQcm, qcms } from '../../lib/ts/services/store'
+  import { renderMarkdownPreview } from '../../lib/ts/services/markdownQcm'
+  import { syncMarkdownQcm } from '../../lib/ts/services/markdownQcmSync'
+  import { renderLatex } from '../../lib/ts/services/katex'
+  import { goToView } from '../../lib/ts/services/navigation'
+
+  export let selectedQcmId: number
+
+  const PREVIEW_ID = 'md-qcm-preview'
+  const PLACEHOLDER = `# Nom du QCM
+
+## Ma première question ?
+
+- [ ] Réponse fausse
+- [x] Réponse correcte
+- [ ] Réponse fausse
+- [ ] Réponse fausse
+`
+
+  let qcm: Qcm
+  let source = ''
+  let lastSavedSource = ''
+  let previewHtml = ''
+  let saving = false
+  let debounceTimer: ReturnType<typeof setTimeout> | null = null
+
+  onMount(async () => {
+    qcm = await Qcm.load($qcms.list[selectedQcmId][0])
+    currentQcm.set(qcm)
+    source = qcm.markdownSource !== '' ? qcm.markdownSource : PLACEHOLDER
+    lastSavedSource = qcm.markdownSource
+    await updatePreview()
+  })
+
+  async function updatePreview (): Promise<void> {
+    previewHtml = renderMarkdownPreview(source)
+    await tick()
+    renderLatex(PREVIEW_ID)
+  }
+
+  function onInput (): void {
+    if (debounceTimer !== null) clearTimeout(debounceTimer)
+    debounceTimer = setTimeout(() => { updatePreview().catch(err => { console.error(err) }) }, 200)
+  }
+
+  const ANSWER_LINE = /^(-\s*\[[ xX]?\]\s*)(.*)$/
+
+  /** Nombre de lignes-réponse ("- [ ]"/"- [x]") depuis le début du bloc de la question courante (le dernier "##" avant cursorPos, ou le début du document) */
+  function countAnswersInCurrentBlock (text: string, cursorPos: number): number {
+    const lines = text.slice(0, cursorPos).split('\n')
+    let count = 0
+    for (let i = lines.length - 1; i >= 0; i--) {
+      if (/^##\s/.test(lines[i])) break
+      if (ANSWER_LINE.test(lines[i])) count++
+    }
+    return count
+  }
+
+  /** Repositionne le curseur après que Svelte ait reflété la nouvelle valeur de `source` dans le textarea */
+  function setCaret (el: HTMLTextAreaElement, pos: number): void {
+    tick().then(() => { el.selectionStart = el.selectionEnd = pos }).catch(err => { console.error(err) })
+  }
+
+  // Complétion des crochets ("[" ouvre automatiquement "]", "]" tapé juste
+  // avant un "]" déjà là saute par-dessus plutôt que d'en insérer un second)
+  // et poursuite automatique de la liste de réponses ("- [ ] ") tant que la
+  // question courante n'en compte pas déjà 4 - une ligne-réponse vide (Entrée
+  // sur "- [ ] " sans texte) sort de la liste au lieu de la poursuivre à
+  // l'infini, convention standard des éditeurs Markdown à listes "intelligentes".
+  function onKeydown (event: KeyboardEvent): void {
+    const el = event.currentTarget as HTMLTextAreaElement
+    const { selectionStart, selectionEnd, value } = el
+    if (selectionStart === null || selectionEnd === null) return
+
+    if (event.key === '[' && selectionStart === selectionEnd) {
+      event.preventDefault()
+      source = value.slice(0, selectionStart) + '[]' + value.slice(selectionEnd)
+      setCaret(el, selectionStart + 1)
+      onInput()
+      return
+    }
+
+    if (event.key === ']' && selectionStart === selectionEnd && value[selectionStart] === ']') {
+      event.preventDefault()
+      setCaret(el, selectionStart + 1)
+      return
+    }
+
+    if (event.key === 'Enter' && selectionStart === selectionEnd) {
+      const lineStart = value.lastIndexOf('\n', selectionStart - 1) + 1
+      const currentLine = value.slice(lineStart, selectionStart)
+      const answerMatch = ANSWER_LINE.exec(currentLine)
+      if (answerMatch === null) return
+      event.preventDefault()
+      if (answerMatch[2].trim() === '') {
+        // ligne-réponse vide : on quitte la liste en retirant juste son "- [ ] " -
+        // le saut de ligne de la touche Entrée elle-même n'a pas besoin d'être
+        // ajouté séparément, la ligne (et son \n final s'il y en avait un) reste
+        // intacte une fois son préfixe de liste effacé
+        source = value.slice(0, lineStart) + value.slice(selectionEnd)
+        setCaret(el, lineStart)
+        onInput()
+        return
+      }
+      const insertion = countAnswersInCurrentBlock(value, selectionStart) < 4 ? '\n- [ ] ' : '\n'
+      source = value.slice(0, selectionStart) + insertion + value.slice(selectionEnd)
+      setCaret(el, selectionStart + insertion.length)
+      onInput()
+    }
+  }
+
+  async function save (): Promise<void> {
+    saving = true
+    try {
+      await syncMarkdownQcm(qcm, source)
+      $qcms.updateQcm(qcm)
+      lastSavedSource = source
+    } finally {
+      saving = false
+    }
+  }
+
+  $: isDirty = source !== lastSavedSource
+</script>
+
+<div class="qcm-edition-markdown">
+  <div class="qcm-edition-markdown-toolbar">
+    <button class="button" on:click={(mouseEvent) => { goToView(mouseEvent, 'qcm') }}>
+      <i class="ri-arrow-left-line mr-2"></i>Retour à la liste
+    </button>
+    <span class="qcm-edition-markdown-name">{qcm?.name ?? ''}</span>
+    {#if isDirty}<span class="qcm-edition-markdown-dirty">Modifications non enregistrées</span>{/if}
+    <button
+      class="button is-success"
+      disabled={saving}
+      on:click={() => { save().catch(err => { console.error(err) }) }}
+    >
+      {saving ? 'Enregistrement…' : 'Enregistrer'}
+    </button>
+  </div>
+  <div class="qcm-edition-markdown-panes">
+    <textarea
+      class="qcm-edition-markdown-source"
+      spellcheck="false"
+      bind:value={source}
+      on:input={onInput}
+      on:keydown={onKeydown}
+    ></textarea>
+    <div id={PREVIEW_ID} class="qcm-edition-markdown-preview">
+      {@html previewHtml}
+    </div>
+  </div>
+</div>
+
+<style>
+  .qcm-edition-markdown {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+  }
+  .qcm-edition-markdown-toolbar {
+    display: flex;
+    align-items: center;
+    gap: 1em;
+    padding: 0.5em 1em;
+  }
+  .qcm-edition-markdown-name {
+    font-weight: bold;
+    flex-grow: 1;
+  }
+  .qcm-edition-markdown-dirty {
+    color: #b45f06;
+    font-size: 0.9em;
+  }
+  .qcm-edition-markdown-panes {
+    display: flex;
+    flex-grow: 1;
+    min-height: 70vh;
+    gap: 1em;
+    padding: 0 1em 1em;
+  }
+  .qcm-edition-markdown-source,
+  .qcm-edition-markdown-preview {
+    flex: 1 1 50%;
+    min-width: 0;
+    overflow-y: auto;
+  }
+  .qcm-edition-markdown-source {
+    font-family: monospace;
+    font-size: 0.95em;
+    padding: 1em;
+    border: 1px solid #ccc;
+    resize: none;
+  }
+  .qcm-edition-markdown-preview {
+    border: 1px solid #ccc;
+    padding: 1em;
+  }
+  /* la carte de question elle-même (.question/.answers/.answer/.is-correct) est
+     stylée par public/css/qcmcam.css - ce sont des classes globales, non
+     scopées à Show.svelte, réutilisées ici volontairement pour que l'aperçu
+     corresponde exactement à ce qui sera affiché en direct (cf le commentaire
+     de renderMarkdownPreview dans markdownQcm.ts). Seuls les éléments propres
+     à l'éditeur (label "Question N", bandeau d'erreur) sont stylés ici. */
+  .qcm-edition-markdown-preview :global(.md-qcm-preview-question) {
+    margin-bottom: 1.5em;
+  }
+  .qcm-edition-markdown-preview :global(.md-qcm-preview-label) {
+    font-weight: bold;
+    color: #555;
+    margin-bottom: 0.3em;
+  }
+  .qcm-edition-markdown-preview :global(.md-qcm-preview-errors) {
+    color: #c00;
+    font-weight: bold;
+    margin-bottom: 0.5em;
+  }
+</style>

@@ -1,8 +1,8 @@
 import Qcm from './qcm.js'
 import Question from './question.js'
 
-// [ qcm Id, qcm Name, qcm 1rst question Id, nb of questions, section Id (0 = sans section) ]
-export type entry = [number, string, number, number, number]
+// [ qcm Id, qcm Name, qcm 1rst question Id, nb of questions, section Id (0 = sans section), qcm type ]
+export type entry = [number, string, number, number, number, 'qcmcam1' | 'markdown' | 'qcmcam2']
 
 export default class QcmList {
   private _list: entry[]
@@ -16,7 +16,7 @@ export default class QcmList {
   async importQcm (content: string, name: string): Promise<Qcm | undefined> {
     const qcm = await Qcm.import(content, name)
     if (qcm !== undefined) {
-      this._list.push([qcm.id, qcm.name, qcm.questionsList[0], qcm.questionsList.length, qcm.sectionId])
+      this._list.push([qcm.id, qcm.name, qcm.questionsList[0], qcm.questionsList.length, qcm.sectionId, qcm.type])
       return qcm
     } else return undefined
   }
@@ -28,7 +28,7 @@ export default class QcmList {
       if (json.uid === 'QCMCamQcms') {
         for (const qcm of json.qcms) {
           const newQcm = await Qcm.import(qcm, qcm._name)
-          this._list.push([newQcm.id, newQcm.name, newQcm.questionsList[0], newQcm.questionsList.length, newQcm.sectionId])
+          this._list.push([newQcm.id, newQcm.name, newQcm.questionsList[0], newQcm.questionsList.length, newQcm.sectionId, newQcm.type])
         }
         return true
       } else return false
@@ -88,7 +88,7 @@ export default class QcmList {
   updateQcm (qcm: Qcm): void {
     for (const [index, qcmEntry] of this.list.entries()) {
       if (qcm.id === qcmEntry[0]) {
-        this.list[index] = [qcm.id, qcm.name, qcm.questionsList[0], qcm.questionsList.length, qcm.sectionId]
+        this.list[index] = [qcm.id, qcm.name, qcm.questionsList[0], qcm.questionsList.length, qcm.sectionId, qcm.type]
         break
       }
     }

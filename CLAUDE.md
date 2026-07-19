@@ -110,6 +110,58 @@ The UI lives entirely in `src/components/qcm/selection/`:
 
 A qcm belongs to at most one section (`Qcm._sectionId`), sections aren't nested, and sections aren't part of the qcm export/import JSON format — reassign after import if needed.
 
+### Markdown QCM editor (implemented)
+
+A second authoring mode for QCMs, alongside the existing CKEditor-based `QCMEdition.svelte`: a split-pane editor (raw Markdown on the left, live-rendered preview on the right). This is a distinct *authoring* mode, not a new storage format — a Markdown-authored QCM still persists as ordinary `Question`/`Answer` records with HTML `_content`, so `Show.svelte`, vignettes, `Stats.svelte`, and export/import are entirely unaffected and need no changes. `Qcm._type === 'markdown'` (the type literal already existed, unused, before this feature) records which editor authored the QCM, so re-opening it for editing routes to the right UI. The raw Markdown document is the sole source of truth for re-editing — no HTML→MD round-trip — stored verbatim in a new `Qcm._markdownSource: string` field. No Dexie schema bump needed for this: `store_qcms: '++uid,data'` stores the whole `Qcm` instance as one opaque `data` blob (only `uid` is an indexed column), so a new plain field on the class just serializes along with everything else — a version bump is only required when a *new indexed/queryable column* is added.
+
+**Syntax ("QCMCam-Markdown")**:
+```markdown
+# Géographie et maths de base
+
+## Quelle est la capitale de la France ?
+
+- [ ] Lyon
+- [x] Paris
+- [ ] Marseille
+- [ ] Toulouse
+
+## Parmi ces nombres, lesquels sont premiers ?
+
+- [x] 2
+- [ ] 4
+- [x] 7
+- [ ] 9
+
+## Calculer $\int_0^1 x^2\,dx$ {timer=30}
+
+- [ ] $\frac{1}{2}$
+- [x] $\frac{1}{3}$
+- [ ] $1$
+```
+- `# Titre` at the top of the document (optional) sets the QCM name; if absent, the name already entered at QCM creation is kept.
+- `## Énoncé` starts a new question; everything until the first answer line is the question content (standard markdown formatting/links/math allowed). The heading line itself always compiles to `<h3>Énoncé</h3>` (any further lines before the first answer become normal paragraphs after it) — matching `QCMSelection.svelte`'s `addQcm()`, which seeds every classic-editor question with `<h3>Question 1</h3>` by default; `.question header h3` has its own sizing in `qcmcam.css`, so a Markdown-authored question needs the same wrapper to look consistent with a classic one.
+- `- [ ] texte` / `- [x] texte` is an answer, max 4 per question; `[x]` marks it correct.
+- Single- vs. multiple-answer mode is **inferred, not authored**: exactly one `[x]` → single-answer; two or more → `_multipleAnswerMode = true` automatically. Zero `[x]` is an invalid question, flagged inline in the preview pane (non-blocking — doesn't stop editing elsewhere in the document).
+- `$...$` (inline) / `$$...$$` (block) math compiles to the same `<span class="math-tex">` markup CKEditor's math plugin already produces (`ckeditor.ts`'s `math: { engine: 'katex', outputType: 'span', className: 'math-tex' }`), so the existing `renderLatex()` (`katex.ts`) renders it unchanged in the diaporama/vignettes — no parallel math pipeline.
+- An optional `{timer=30}` metadata suffix on the `##` line sets `_timedMode`/`_duration` for that question; absent means today's defaults (untimed, shuffle allowed).
+- Images and `_displayMode` layouts are out of scope for v1 (stay exclusive to the classic CKEditor editor); may be added later if teachers ask for it.
+
+**Parser (implemented)**: `markdown-it` (new npm dependency — small, no runtime deps) drives `src/lib/ts/services/markdownQcm.ts`, exposing `compileMarkdownQcm(source): ParsedQcm` (→ structured `{ name?, questions: [{ content, answers, multipleAnswerMode, timedMode, duration, shuffleMode, errors }] }`, used on save) and `renderMarkdownPreview(source): string` (HTML, used for the live preview pane). `$...$`/`$$...$$` math is extracted with a regex *before* the text ever reaches markdown-it — each match is swapped for an opaque Unicode placeholder token (`extractMath`/`restoreMath`), so markdown-it's emphasis/underscore parsing never sees the raw LaTeX at all (avoids corruption without needing a custom markdown-it inline rule); the placeholders are swapped back for `<span class="math-tex">…</span>` after rendering. Both math forms compile to the same inline `<span>`, matching CKEditor's `outputType: 'span'` config, so `renderLatex()` needs no changes. `renderMarkdownPreview()` does **not** run the raw document through generic markdown rendering (that would show literal `[ ] Lyon` text with no real value) — it calls `compileMarkdownQcm()` and renders its *compiled* result. Each question reuses **exactly** the DOM structure `Show.svelte`'s `slidePopulate()` builds for a real diaporama slide — `.question.classic > header.question-content.text > div` + `ol.answers.text > li.answer.text.is-correct` — because these are plain global classes in `public/css/qcmcam.css`, not scoped to the Show component (the same base `.question` card style already backs `QCMEdition.svelte`'s own `#questions-list`), reusing them costs nothing and guarantees the preview looks like what the class will actually see, not an editor-only approximation. `showCorrectAnswers` is added permanently (not toggled, unlike the live reveal button) since an authoring context always wants the correct answer visible — this reuses the exact same `greenyellow` highlight (`.showCorrectAnswers .is-correct`) as the real in-session reveal. Per-question parse errors (e.g. "no `[x]` checked") are shown in an editor-only banner above the card (`.md-qcm-preview-errors`, not part of the reused slide markup), so the preview always matches exactly what will be persisted plus a clear warning when it wouldn't play correctly. The QCM name is deliberately **not** rendered in the preview — it's already shown in the editor's toolbar and in the raw `# Titre` line the teacher is looking at on the left, so a third copy would be redundant.
+
+**Question-id preservation**: because `Session._questions` (see `Session` model above) stores historical answer data keyed by question id, saving a Markdown QCM must not blindly delete-and-recreate every `Question` on every save — that would orphan past sessions' statistics. `src/lib/ts/services/markdownQcmSync.ts`'s `syncMarkdownQcm(qcm, source)` matches purely by **position**: it calls `compileMarkdownQcm(source)`, then walks `qcm.loadQuestions()` (already ordered per `qcm.questionsList`) alongside the parsed questions by index — index *i* reuses the existing question's `_id` (updates its content/answers/settings in place and `save()`s it) if one exists at that index, otherwise creates a new `Question` (`init()`); any existing questions beyond the new count are `Question.delete()`d. `qcm.markdownSource`/`qcm.name` (from the document's `# Titre`, if present) are updated the same call, followed by one `qcm.save()`. This is a pure index match, not content-similarity — reordering questions in the raw Markdown is indistinguishable from replacing them, an accepted v1 limitation. Compilation errors (e.g. a question with no `[x]`) never block the sync — they're informational only, surfaced in the editor's preview pane, matching the existing WYSIWYG editor's permissiveness (e.g. `Question.addAnwser` only `alert()`s past 4 answers rather than blocking). Verified end-to-end via Playwright: syncing a 3-question document then a 1-question revision preserves question index 0's `_id` and actually removes the other two rows from `store_questions` (checked directly against Dexie, not just `qcm.questionsList`).
+
+**UI and routing**: `src/components/qcm/QCMEditionMarkdown.svelte` is the split-pane editor — a `<textarea>` (left) bound to `source`, debounced 200ms `on:input` re-render into a preview `<div>` (right, via `renderMarkdownPreview()` + `{@html}` + `renderLatex()` after `tick()`), an "Enregistrer" button calling `syncMarkdownQcm()`, and a dirty-state indicator (`source !== lastSavedSource`). A brand new Markdown QCM starts with an empty `_markdownSource`; the component detects this and seeds the textarea with a placeholder template (not a blank box), without persisting it until the teacher actually saves.
+
+**Editing assistance** (`onKeydown` on the textarea, since a plain `<textarea>` has no native hooks for this — everything is done by hand with `selectionStart`/`selectionEnd` + reassigning `source` + `tick()` to restore the caret afterward, since Svelte's `bind:value` re-render resets it otherwise):
+- Typing `[` auto-inserts the matching `]` and leaves the caret between them; typing `]` when the very next character is already a `]` skips over it instead of inserting a second one (standard bracket-pair completion).
+- Pressing Enter at the end of a non-empty `- [ ]`/`- [x]` answer line auto-inserts `\n- [ ] ` to start the next answer — but only while the current question's block (since the last `##`) has fewer than 4 answer lines already; at 4, Enter behaves like a plain newline so a 5th isn't offered.
+- Pressing Enter on an **empty** answer line (`- [ ] ` with no text typed after the brackets) exits the list instead of continuing it forever: the `- [ ] ` prefix is stripped from that line, with no extra newline inserted (the line's own trailing `\n`, or lack thereof at end-of-document, is preserved as-is) — the standard "empty list item exits the list" convention used by most Markdown editors. Without this, a teacher who deliberately writes fewer than 4 answers would get stuck having to manually delete an unwanted trailing `- [ ] ` before typing their next question heading.
+- Every keydown-triggered edit calls `onInput()` too (not just the native `bind:value`/`on:input` path) — programmatically reassigning `source` doesn't fire a DOM `input` event, so the debounced preview re-render has to be triggered explicitly or it goes stale.
+
+`QCM.svelte` — previously a flat `{#if $currentAction === 'edit'} <QcmEdition> {:else} <QcmSelection>` — now branches a level deeper on the QCM's type: `$qcms.list[selectedQcmId]?.[5] === 'markdown'` picks `QcmEditionMarkdown` instead of `QcmEdition`. This required extending `QcmList`'s `entry` tuple (`qcmsList.ts`) from 5 to 6 elements, appending the qcm's `type` — mirroring exactly how `sectionId` was added as the 5th element previously (same "every construction site must append the new field or it's silently missing" pattern). The construction sites that needed the new 6th element: `App.svelte`'s boot-time load from Dexie, `QcmList.importQcm`/`importQcmList`/`updateQcm`, `QCMSelectionCard.svelte`/`QCMSelectionLine.svelte`'s `copyQcm`, and `QCMSelection.svelte`'s `addQcm`. `QCMSelection.svelte` also gained `addMarkdownQcm()` (a new "Créer un qcm (Markdown)" button) — creates a `Qcm('Titre', 'markdown')` with **zero** questions (no starter question, unlike `addQcm()`'s classic flow) and pushes its list entry with `0` as the placeholder first-question-id (not `undefined`, which would throw when later code calls `Question.load()` on it — `0` is safe because Dexie's `++uid` autoincrement never assigns `0`, so it resolves to today's existing "not found" fallback with no error).
+
+Verified end-to-end via Playwright against a real dev server: create → type a document → live preview shows the correct answer marked (`is-correct`) → save → direct Dexie check confirms `_type: 'markdown'` and `_markdownSource` persisted verbatim → full page reload → reopening the same QCM via "Modifier" routes to `QcmEditionMarkdown` (not the classic editor) with the saved document restored in the textarea.
+
 ### Marker-based answer capture
 
 This is the core differentiator of the app, spread across a few files:
@@ -217,7 +269,7 @@ Bulma (`public/css/bulma.css` + `bulma-checkradio`/`bulma-switch`) is the primar
 - [x] Proposer plusieurs mise en forme de QCM
 - [x] Mise en page unique quelque soit la résolution de l'écran, format 4:3
 - [x] Configuration de la possibilité de changer de vote ou pas
-- [ ] Éditeur Markdown
+- [x] Éditeur Markdown
 - [ ] Référencer des QCM non stockés sur QCMCam
 - [x] Proposer un extrait de questions d'un ou plusieurs QCM
 - [x] Proposer un affichage de deux QCM en parallèle

@@ -7,6 +7,7 @@
   import Qcm from '../../lib/ts/models/qcm'
   import { hideModal } from '../../lib/ts/services/modal'
   import Question from '../../lib/ts/models/question'
+  import { goToView } from '../../lib/ts/services/navigation'
 
   // quand le plugin math sera implémenté pour un usage compatible import du package
   // sans erreur Uncaught CKEditorError: ckeditor-duplicated-modules
@@ -759,7 +760,12 @@
       <div id="qcm-name-commands">
         <button class="button is-danger" on:click={() => QCMDelete($qcms)}><i class="ri-delete-bin-line"></i></button>
       </div>
-      <h4 id="question-list-name" class="title p-3 mb-0">Sélectionner un QCM...</h4>
+      <div class="qcm-title-row">
+        <button class="button" on:click={(mouseEvent) => { goToView(mouseEvent, 'qcm') }}>
+          <i class="ri-arrow-left-line mr-2"></i>Retour à la liste
+        </button>
+        <h4 id="question-list-name" class="title p-3 mb-0">Sélectionner un QCM...</h4>
+      </div>
       <div id="questions-list-general-commands">
         <input
           id="switchShowCorrectAnswers"

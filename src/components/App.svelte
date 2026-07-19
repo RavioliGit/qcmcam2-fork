@@ -42,6 +42,7 @@
     _name: string
     _questionsList: number[]
     _sectionId: number
+    _type: 'qcmcam1' | 'markdown' | 'qcmcam2'
   }
 
   function updateDataFromStorage () {
@@ -64,7 +65,7 @@
       storage.db.store_qcms.each((item: StoreQcms) => {
         // create qcm ids list from qcms.list
         const data = item.data as unknown as RawQcmData
-        lesqcms.push([data._id, data._name, data._questionsList[0], data._questionsList.length, data._sectionId ?? 0])
+        lesqcms.push([data._id, data._name, data._questionsList[0], data._questionsList.length, data._sectionId ?? 0, data._type ?? 'qcmcam2'])
       }).then(() => {
         $qcms.list = lesqcms
       })

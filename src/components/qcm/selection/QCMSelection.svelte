@@ -110,8 +110,22 @@
     question.addAnwser('')
     await question.save()
     await qcm.save()
-    // id du qcm, nom du qcm, id de la première question, nb de questions du qcm, id de la section
-    $qcms.list.push([qcm.id, qcm.name, qcm.questionsList[0], 1, qcm.sectionId])
+    // id du qcm, nom du qcm, id de la première question, nb de questions du qcm, id de la section, type
+    $qcms.list.push([qcm.id, qcm.name, qcm.questionsList[0], 1, qcm.sectionId, qcm.type])
+    selectedQcmId = $qcms.list.length - 1
+    displayQcmEditor()
+  }
+
+  // QCM démarrant vide (aucune question) : l'éditeur Markdown compile le
+  // document dès sa première sauvegarde, cf QCMEditionMarkdown.svelte. Le
+  // sentinel "0" pour l'id de la 1re question (au lieu de undefined, qui
+  // ferait planter Question.load) est traité par le reste du code comme
+  // "aucune question chargeable" sans erreur (uid Dexie auto-incrémenté
+  // démarre à 1, donc 0 n'existera jamais).
+  async function addMarkdownQcm () {
+    const qcm = new Qcm('Titre', 'markdown')
+    await qcm.init()
+    $qcms.list.push([qcm.id, qcm.name, 0, 0, qcm.sectionId, qcm.type])
     selectedQcmId = $qcms.list.length - 1
     displayQcmEditor()
   }
@@ -204,6 +218,10 @@
         <Button on:click={addQcm}>
           <i class="ri-play-list-add-line"></i>
           Créer un qcm
+        </Button>
+        <Button on:click={addMarkdownQcm}>
+          <i class="ri-markdown-line"></i>
+          Créer un qcm (Markdown)
         </Button>
         <Button on:click={() => showModal('qm-import-qcm')}>
           <i class="ri-file-upload-line"></i>
