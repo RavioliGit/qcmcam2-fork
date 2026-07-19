@@ -126,7 +126,18 @@ export default class Qcm {
     const newQcm = new Qcm('Copie de ' + this.name, this.type)
     // copie des questions
     for (const qid of this.questionsList) {
-      await Question.load(qid).then(question => { const newQuestion = question.copy(); newQuestion.save(); return newQuestion }).then(questionCopy => { newQcm.questionsList.push(questionCopy.id) }).catch(error => { console.error(error) })
+      try {
+        const question = await Question.load(qid)
+        const newQuestion = question.copy()
+        // il faut attendre la fin de save() avant de lire newQuestion.id : save()
+        // affecte l'id auto-incrémenté de façon asynchrone (transaction Dexie),
+        // le lire trop tôt (ex. detacher la promesse) laisse l'id à 0 - c'était
+        // le bug qui produisait des QCM dupliqués sans aucune question valide
+        await newQuestion.save()
+        newQcm.questionsList.push(newQuestion.id)
+      } catch (error) {
+        console.error(error)
+      }
     }
     newQcm.coloredAnswers = this.coloredAnswers
     newQcm.colors = this.colors

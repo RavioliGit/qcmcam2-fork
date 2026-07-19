@@ -1,5 +1,4 @@
 <script lang="ts">
-  import { onMount } from 'svelte'
   import utils from '../../../lib/ts/services/utils'
   import Qcm from '../../../lib/ts/models/qcm'
   import storage from '../../../lib/ts/services/storage'
@@ -17,11 +16,19 @@
   let title: string
   let sectionId: number = 0
 
-  onMount(() => {
+  // dérivation réactive, pas onMount (qui ne se relance pas) : le tri
+  // (sortQcms() dans QCMSelection.svelte) réordonne $qcms.list en place, et
+  // le {#each group.indices as index (index)} de QCMSelection.svelte réutilise
+  // la même instance de composant tant que la même valeur d'index réapparaît
+  // dans le groupe - même si elle pointe maintenant vers un qcm différent.
+  // Un onMount ne relirait donc plus jamais qcms.list[index] après le tri
+  // initial, affichant un nom/id de qcm périmé (cf QCMSelectionCard.svelte,
+  // qui utilise déjà ce pattern réactif correctement).
+  $: if (qcms) {
     id = qcms.list[index][0]
     title = qcms.list[index][1]
     sectionId = qcms.list[index][4] ?? 0
-  })
+  }
 
   const editQcm = () => {
     try {
