@@ -64,6 +64,7 @@ src/
 public/
   css/                        Bulma, Tailwind output, w3.css, qcmcam.css, katex CSS, fonts
   images/                     logos, illustrations, icons
+  docs/                       printable marker-sheet PDFs (linked from marker/download) + guide/ (user-facing HTML documentation, see below)
 ```
 
 ### No router — URL query params drive view state
@@ -75,6 +76,8 @@ There's no SvelteKit/svelte-routing/etc. `App.svelte` reads `?view=` and `?actio
 All cross-component state lives as `writable` stores in `src/lib/ts/services/store.ts` (`groups`, `qcms`, `currentQcm`, `currentQuestions`, `config`, `currentView`/`currentAction`, etc.). There's no state-management library; components import the specific stores they need directly from this module.
 
 Mutating a store's array in place (`$groups.push(x)`) does **not** notify subscribers on its own — it must be followed by `$groups = $groups` (or an equivalent reassignment) for Svelte to re-run dependent reactive statements/`{#each}` blocks. `App.svelte`'s initial group load does this per-group after `Group.remake()` resolves; any other code that mutates a store's array contents directly needs the same reassignment.
+
+This asynchronous-boot timing has bitten several components the same way (`Stats.svelte`'s group filter, `QCMSelection.svelte`'s qcm/group lists, and — fixed alongside this documentation pass — `Group.svelte`'s own group list): a component that reads `$groups`/`$qcms` **once**, imperatively, in `onMount()`, can render as empty on a fresh direct load of its view, because `App.svelte`'s `updateDataFromStorage()` hasn't finished pushing data into the store yet. `Group.svelte` used to do exactly `onMount(() => { GroupList($groups) })`; on a fresh `?view=group` load this showed "Pas de groupe" permanently even with groups present in Dexie, since nothing ever re-ran `GroupList` once the store actually populated. Fixed the same way `QCMSelection.svelte` already handles this: keep the `onMount` call (needed so the DOM exists for the *first*, likely-empty render) and add `$: if ($groups.length > 0) { GroupList($groups) }` alongside it — the length guard means the reactive statement's very first synchronous evaluation (while `$groups` is still `[]`, before any DOM has mounted) is a no-op, and it only actually touches the DOM once `$groups` is genuinely populated, by which point `onMount` has long since run. Prefer template-level `{#each $store}` over one-shot `$store` reads wherever the component is simple enough to restructure that way; for the imperative-DOM components in this codebase, the "guarded reactive statement alongside onMount" pattern above is the established fallback.
 
 ### Persistence: Dexie (IndexedDB), logic lives inside model classes
 
@@ -236,6 +239,10 @@ The group filter (`<select bind:value={groupFilter}>`) is driven directly by `{#
 ### Styling
 
 Bulma (`public/css/bulma.css` + `bulma-checkradio`/`bulma-switch`) is the primary component CSS, layered with Tailwind (`tailwind.config.js`) and a legacy `w3.css`, plus `qcmcam.css` for app-specific overrides. No CSS framework is npm-imported into components — everything is linked as static CSS in `public/css/`.
+
+### User documentation (`public/docs/guide/`)
+
+A self-contained, static HTML documentation site for teachers (not developers — that's this file), served as-is from `public/` (so it ships in `dist/` and is reachable at `/docs/guide/` on a deployed instance, no build step of its own). Six pages sharing one `style.css` (light/dark aware via `prefers-color-scheme`): `index.html` (overview + table of contents), `qcm.html`, `groupes-marqueurs.html`, `diaporama.html`, `statistiques.html`, `reglages.html` — one per top-level app view, cross-linked via a consistent header nav and prev/next footer links. Screenshots live in `images/`, captured against a real running dev server with realistic demo data (a couple of QCMs — one classic, one Markdown, both with colored answers — a group with sub-groups, a played session) rather than an empty app, so the UI states shown (the Markdown icon in the qcm list, the "(sous-groupes)" label, a populated diaporama slide, a filled-in score table) are all genuine, not mocked up. `README.md`'s new "Fonctionnalités" section links here. If UI text/labels change, the corresponding screenshot(s) should be recaptured rather than left stale — a mismatch between the doc's prose and an outdated screenshot is worse than no screenshot.
 
 ### Todo list
 

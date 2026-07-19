@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Statistiques — Guide QCMCam 2</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="guide-header">
+  <div class="brand">QCM<span class="cam">Cam</span> — Guide</div>
+  <nav>
+    <a href="index.html">Vue d'ensemble</a>
+    <a href="qcm.html">QCM</a>
+    <a href="groupes-marqueurs.html">Groupes &amp; cartes</a>
+    <a href="diaporama.html">Diaporama</a>
+    <a href="statistiques.html" class="current">Statistiques</a>
+    <a href="reglages.html">Réglages</a>
+    <a href="../../?view=home">↩ Retour à l'application</a>
+  </nav>
+</header>
+<main>
+  <h1>Statistiques</h1>
+  <p class="lead">Le menu <strong>Stats</strong> conserve l'historique de toutes les sessions jouées, avec le détail des réponses de chaque participant.</p>
+
+  <figure>
+    <img src="images/14-statistiques.png" alt="Liste des sessions et tableau de scores d'une session sélectionnée">
+    <figcaption>Chaque ligne est une session (date, groupe, section, QCM) ; cliquer dessus affiche son tableau de scores en dessous — question par question, avec la bonne réponse en première ligne.</figcaption>
+  </figure>
+
+  <h2>Retrouver une session</h2>
+  <p>Un filtre par groupe, au-dessus de la liste, réduit l'affichage aux sessions d'une classe donnée. Le libellé « (sous-groupes) » à côté du nom du groupe indique que la session n'a fait jouer qu'une partie du groupe (par exemple un seul des deux sous-groupes en mode duel), pas la classe entière.</p>
+  <p>Depuis la <a href="diaporama.html">diapo de fin d'un QCM</a>, le bouton « Voir les scores » amène directement ici, avec la session tout juste jouée déjà sélectionnée.</p>
+
+  <h2>Actions sur une ou plusieurs sessions</h2>
+  <p>Chaque ligne a ses propres boutons d'export (au format tableur) et de suppression. En cochant plusieurs sessions, trois actions groupées apparaissent en haut de la liste :</p>
+  <ul>
+    <li><strong>Exporter</strong> — combine plusieurs sessions dans un seul fichier tableur, une colonne de séparation entre chaque questionnaire.</li>
+    <li><strong>Créer une note</strong> — calcule une note adaptée (sur un barème choisi) à partir d'une ou plusieurs sessions <em>d'un même groupe</em> ; le nombre de bonnes réponses est comptabilisé proportionnellement au nombre de sessions auxquelles chaque élève a effectivement participé (un élève absent à une séance n'est pas pénalisé pour les questions qu'il n'a pas eu l'occasion de voir — s'il a été absent à toutes les sessions sélectionnées, la note affichée est « ABS »). Le tableau obtenu s'exporte aussi en tableur.</li>
+    <li><strong>Supprimer</strong> — supprime toutes les sessions cochées après confirmation.</li>
+  </ul>
+
+  <div class="page-nav">
+    <a href="diaporama.html">← Faire passer un QCM</a>
+    <a href="reglages.html">Réglages →</a>
+  </div>
+</main>
+</body>
+</html>

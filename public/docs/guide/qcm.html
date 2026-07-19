@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Créer et organiser ses QCM — Guide QCMCam 2</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="guide-header">
+  <div class="brand">QCM<span class="cam">Cam</span> — Guide</div>
+  <nav>
+    <a href="index.html">Vue d'ensemble</a>
+    <a href="qcm.html" class="current">QCM</a>
+    <a href="groupes-marqueurs.html">Groupes &amp; cartes</a>
+    <a href="diaporama.html">Diaporama</a>
+    <a href="statistiques.html">Statistiques</a>
+    <a href="reglages.html">Réglages</a>
+    <a href="../../?view=home">↩ Retour à l'application</a>
+  </nav>
+</header>
+<main>
+  <h1>Créer et organiser ses QCM</h1>
+  <p class="lead">Deux façons de rédiger un questionnaire : l'éditeur classique (mise en forme riche, à la souris) ou l'éditeur au format Markdown (au clavier, avec un aperçu fidèle en direct). Les deux produisent des QCM strictement équivalents pour la suite (diaporama, statistiques, export).</p>
+
+  <h2>La liste des QCM</h2>
+  <p>Depuis le menu <strong>QCMs</strong>, tous vos questionnaires sont affichés soit en <strong>vignettes</strong> (aperçu de la première question), soit en <strong>liste</strong> — le bouton <em>Affichage des QCM</em> bascule de l'un à l'autre. Le bouton de tri alterne entre ordre alphabétique et ordre de création.</p>
+  <figure>
+    <img src="images/02-qcm-liste-cartes.png" alt="Liste des QCM en vignettes, groupés par section">
+    <figcaption>Vue en vignettes. Les QCM sont groupés par section (« Français », « Mathématiques »…) ; l'icône <strong>Markdown</strong> distingue les QCM rédigés dans ce format.</figcaption>
+  </figure>
+  <figure>
+    <img src="images/03-qcm-liste-lignes.png" alt="Liste des QCM en lignes, groupés par section">
+    <figcaption>La même liste en affichage compact.</figcaption>
+  </figure>
+
+  <h3>Sections (dossiers)</h3>
+  <p>Pour ranger ses QCM par matière, niveau ou chapitre, on peut les classer dans des <strong>sections</strong> : le bouton « + » à côté du titre « Mes questionnaires » en crée une nouvelle, et chaque QCM a un menu déroulant pour choisir sa section (« Sans section » par défaut). Une section se renomme ou se supprime via les icônes à côté de son nom — la supprimer ne supprime pas les QCM qu'elle contenait, ils repassent simplement en « Sans section ». Les sections sont toujours affichées par ordre alphabétique.</p>
+
+  <h3>Créer, dupliquer, importer, exporter</h3>
+  <p>La barre de commandes en haut de la liste propose :</p>
+  <ul>
+    <li><strong>Créer un qcm</strong> — ouvre un nouveau QCM vide dans l'éditeur classique.</li>
+    <li><strong>Créer un qcm (Markdown)</strong> — ouvre un nouveau QCM vide dans l'éditeur Markdown (voir plus bas).</li>
+    <li><strong>Importer des qcm</strong> — depuis un fichier, une URL, ou en collant directement le contenu. Les anciens QCM au format qcmcam v1 sont automatiquement convertis.</li>
+    <li><strong>Télécharger</strong> — exporte tous les QCM (ou seulement ceux cochés) dans un seul fichier, réimportable tel quel.</li>
+    <li><strong>Supprimer</strong> — supprime les QCM cochés (ou tous, si aucun n'est coché), après confirmation.</li>
+  </ul>
+  <p>Chaque QCM a aussi, individuellement, des actions <strong>Modifier</strong>, <strong>Dupliquer</strong>, <strong>Exporter</strong> et <strong>Supprimer</strong>.</p>
+
+  <h2>L'éditeur classique</h2>
+  <p>Ouvert avec <strong>Modifier</strong> sur un QCM créé normalement. Chaque question est une carte indépendante avec sa propre mise en forme.</p>
+  <figure>
+    <img src="images/04-qcm-editeur-classique.png" alt="Éditeur classique de QCM">
+    <figcaption>L'éditeur classique : texte enrichi (CKEditor), réponses colorées, disposition, minutage, mélange des réponses, zoom, et un bouton « Retour à la liste ».</figcaption>
+  </figure>
+
+  <h3>Par question</h3>
+  <ul>
+    <li><strong>Texte de la question</strong> — éditeur enrichi : gras, italique, liens, tableaux, images, formules mathématiques (LaTeX), citations…</li>
+    <li><strong>Disposition</strong> — « liste de texte » (par défaut), « Image au dessus », « Image à gauche », « Images dans les réponses », « Réponses vides » (les réponses sont de simples pastilles colorées, utile pour des réponses très courtes ou des couleurs/formes).</li>
+    <li><strong>Mélanger</strong> — autorise ou non le mélange de l'ordre des réponses à l'affichage.</li>
+    <li><strong>Réponse multiple</strong> — plusieurs réponses peuvent être correctes à la fois.</li>
+    <li><strong>Minutage</strong> — une durée d'affichage en secondes, propre à cette question (sinon la durée par défaut des réglages s'applique).</li>
+    <li><strong>Zoom</strong> — agrandit/réduit le texte de la question, utile pour équilibrer visuellement des questions de longueurs différentes.</li>
+    <li><strong>Copier / Couper / Coller avant / Coller après</strong> (icônes en haut de la carte) — pour dupliquer ou déplacer une question, y compris vers un autre QCM.</li>
+    <li><strong>Déplacer</strong> — en premier / monter / descendre / en dernier, pour réordonner les questions.</li>
+  </ul>
+
+  <h3>Réponses colorées</h3>
+  <p>Deux interrupteurs en haut de l'éditeur : <strong>Colorer les réponses correctes</strong> (aperçu visuel pendant l'édition uniquement) et <strong>Colorer les réponses</strong> (active la coloration A/B/C/D pour de vrai, avec des couleurs personnalisables par QCM ou la couleur par défaut des réglages).</p>
+  <figure>
+    <img src="images/05-qcm-editeur-classique-couleurs.png" alt="Éditeur classique avec les bonnes réponses mises en évidence">
+    <figcaption>« Colorer les réponses correctes » activé : la bonne réponse (B) est surlignée pendant l'édition.</figcaption>
+  </figure>
+
+  <h2>L'éditeur Markdown</h2>
+  <p>Une alternative au clavier : le document est écrit à gauche, et l'aperçu — construit avec exactement les mêmes styles que le diaporama réel — s'affiche à droite en direct. Pratique pour rédiger vite, coller du texte déjà écrit ailleurs, ou pour qui préfère le clavier à la souris.</p>
+  <figure>
+    <img src="images/06-qcm-editeur-markdown.png" alt="Éditeur Markdown, texte à gauche et aperçu à droite">
+    <figcaption>À gauche, le document (avec l'aide-mémoire de syntaxe visible en filigrane) ; à droite, l'aperçu — identique à ce qui sera projeté, réponse correcte et couleurs comprises.</figcaption>
+  </figure>
+
+  <h3>Syntaxe</h3>
+  <p>Un document = un QCM. Voici la syntaxe complète (le même aide-mémoire est toujours visible en filigrane dans l'éditeur) :</p>
+  <pre><code># Titre du QCM {colored}
+
+## Énoncé de la question {timer=30 zoom=1.2 shuffle=false disposition=imageAbove}
+
+- [ ] Réponse fausse
+- [x] Réponse correcte
+- [ ] Réponse fausse
+
+Texte avec des maths : $x^2 + 1$ ou en isolé : $$\int_0^1 x\,dx$$</code></pre>
+
+  <table>
+    <tr><th>Élément</th><th>Effet</th></tr>
+    <tr><td><code># Titre</code></td><td>Nom du QCM (facultatif — sinon le nom donné à la création est conservé).</td></tr>
+    <tr><td><code>{colored}</code> sur la ligne <code># Titre</code></td><td>Active la coloration des réponses pour tout le QCM.</td></tr>
+    <tr><td><code>## Énoncé</code></td><td>Démarre une nouvelle question ; tout ce qui suit jusqu'à la première réponse fait partie de l'énoncé (gras, liens, maths… en Markdown standard).</td></tr>
+    <tr><td><code>- [ ] texte</code> / <code>- [x] texte</code></td><td>Une réponse (4 maximum) ; <code>[x]</code> la marque correcte. Une seule case cochée → réponse unique ; deux ou plus → réponse multiple, automatiquement.</td></tr>
+    <tr><td><code>{timer=30}</code></td><td>Minutage de la question, en secondes.</td></tr>
+    <tr><td><code>{zoom=1.2}</code></td><td>Taille du texte de la question (1 = normal).</td></tr>
+    <tr><td><code>{shuffle=false}</code></td><td>Désactive le mélange des réponses pour cette question (activé par défaut).</td></tr>
+    <tr><td><code>{disposition=...}</code></td><td>Mise en page : <code>classic</code> (défaut), <code>imageAbove</code>, <code>imageAside</code>, <code>imagesInAnswers</code>, <code>answerWithoutContent</code>.</td></tr>
+    <tr><td><code>$...$</code> / <code>$$...$$</code></td><td>Formule mathématique en ligne / isolée.</td></tr>
+  </table>
+
+  <p>Ces réglages se combinent librement sur une même ligne <code>##</code>, séparés par des espaces. Une question sans réponse correcte cochée, ou une <code>disposition</code> mal orthographiée, ne bloque pas la saisie : un message d'erreur s'affiche simplement dans l'aperçu, à l'endroit concerné.</p>
+
+  <div class="callout">
+    <strong>Enregistrer</strong>
+    Le bouton « Enregistrer » en haut à droite valide le document et recrée les questions/réponses correspondantes. Un indicateur « Modifications non enregistrées » apparaît tant que le document diffère de la dernière sauvegarde. Rouvrir le QCM plus tard réaffiche le document Markdown original, pas une version reconstruite.
+  </div>
+
+  <p>Les images et les mises en page avancées ne sont pour l'instant disponibles que dans l'éditeur classique — l'éditeur Markdown se limite au texte, aux réponses et aux formules mathématiques.</p>
+
+  <div class="page-nav">
+    <a href="index.html">← Vue d'ensemble</a>
+    <a href="groupes-marqueurs.html">Groupes &amp; cartes de vote →</a>
+  </div>
+</main>
+</body>
+</html>

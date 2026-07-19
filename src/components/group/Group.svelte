@@ -12,6 +12,18 @@
     GroupList($groups)
   })
 
+  // $groups est chargé de façon asynchrone par App.svelte au démarrage (boucle
+  // de Group.remake() par groupe) : sur un chargement direct de ?view=group,
+  // onMount ci-dessus peut s'exécuter avant que le store soit peuplé, affichant
+  // "Pas de groupe" de façon permanente puisque rien ne relance GroupList()
+  // ensuite. Le garde $groups.length > 0 évite un appel redondant/prématuré
+  // au tout premier rendu (store encore vide, DOM #groups-list pas nécessairement
+  // prêt) tout en redéclenchant GroupList() dès que les groupes arrivent
+  // réellement - même pattern déjà utilisé par QCMSelection.svelte pour $qcms/$groups.
+  $: if ($groups.length > 0) {
+    GroupList($groups)
+  }
+
   function GroupList (groups: Group[]): void {
     const dom = utils.DOM.getById('groups-list') as HTMLUListElement
     if (groups.length > 0) {
