@@ -15,6 +15,7 @@
   let id: number
   let title: string
   let sectionId: number = 0
+  let isMarkdown = false
 
   // dérivation réactive, pas onMount (qui ne se relance pas) : le tri
   // (sortQcms() dans QCMSelection.svelte) réordonne $qcms.list en place, et
@@ -28,6 +29,7 @@
     id = qcms.list[index][0]
     title = qcms.list[index][1]
     sectionId = qcms.list[index][4] ?? 0
+    isMarkdown = qcms.list[index][5] === 'markdown'
   }
 
   const editQcm = () => {
@@ -78,7 +80,10 @@
     <div class="floatting">
       <input type="checkbox" value={id} id="qcm-selection-{index}" class="check-selection">
     </div>
-    <label for="qcm-selection-{index}" class="qcm-title">{title}</label>
+    <label for="qcm-selection-{index}" class="qcm-title">
+      {#if isMarkdown}<i class="ri-markdown-line" title="QCM Markdown"></i>{/if}
+      {title}
+    </label>
     <select
       class="qcm-section-select"
       title="Déplacer vers une section"
@@ -135,6 +140,10 @@
     .qcm-title {
         display: inline-block;
         vertical-align: middle;
+    }
+    .qcm-title i.ri-markdown-line {
+        margin-right: 0.3em;
+        color: rgb(120, 120, 120);
     }
     .qcm-line .floatting {
       position: absolute;

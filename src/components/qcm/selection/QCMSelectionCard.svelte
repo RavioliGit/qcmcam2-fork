@@ -17,6 +17,7 @@
   let id: number
   let title: string
   let sectionId: number = 0
+  let isMarkdown = false
   let miniature: Question
   let questionContent: string
   let answersList: Answer[] = []
@@ -25,6 +26,7 @@
     id = qcms.list[index][0]
     title = qcms.list[index][1]
     sectionId = qcms.list[index][4] ?? 0
+    isMarkdown = qcms.list[index][5] === 'markdown'
     if (qcms.miniatures[index] !== undefined) {
       miniature = qcms.miniatures[index]
       questionContent = miniature.content
@@ -83,7 +85,11 @@
       <input type="checkbox" value={id} id="qcm-selection-{index}" class="check-selection">
     </div>
     <div class="is-media-left">
-      <i class="ri-file-line title is-3"></i>
+      {#if isMarkdown}
+        <i class="ri-markdown-line title is-3" title="QCM Markdown"></i>
+      {:else}
+        <i class="ri-file-line title is-3"></i>
+      {/if}
     </div>
     <div class="is-media-content">
       <label class="is-title" for="qcm-selection-{index}">{title}</label>
