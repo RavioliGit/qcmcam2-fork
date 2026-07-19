@@ -261,6 +261,9 @@ function setPlayButtonState (second: string, running: boolean, disabled = false)
     detection.stopSession()
     clearAutoStopTimer('')
     clearAutoStopTimer('0')
+    // éteint la webcam plutôt que de la laisser tourner en arrière-plan ;
+    // no-op si elle n'a jamais été démarrée (camera.stop vérifie srcObject)
+    camera.stop(utils.DOM.getById('videotest') as HTMLVideoElement)
     if (session !== undefined && session.id !== 0 && session.results.length === 0) {
       await Session.delete(session.id)
     }
@@ -1345,9 +1348,13 @@ function setPlayButtonState (second: string, running: boolean, disabled = false)
         else startCountDown(second)
       } else {
         // TODO : gestion du 2e QCM. Ne pas arrêter si pas tout fini
-        // arrêt de la camera si tout fini
+        // arrêt de la camera si tout fini (webcam éteinte dès qu'elle ne sert
+        // plus, pas seulement le suivi de marqueurs)
         if (session.mode !== 'double') {
-          if (dectectionWithCamera) stopDetection()
+          if (dectectionWithCamera) {
+            stopDetection()
+            camera.stop(utils.DOM.getById('videotest') as HTMLVideoElement)
+          }
         } else {
           const otherSlide = document.querySelector('#qcm-container' + (second === '0' ? '' : '0') + ' .question.fin')
           if (otherSlide !== null) {

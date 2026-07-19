@@ -1,7 +1,7 @@
 <script lang="ts">
   import ModalCallRoll from './ModalCallRoll.svelte'
   import ModalGroupMaker from './ModalGroupMaker.svelte'
-  import { onMount } from 'svelte'
+  import { onMount, onDestroy } from 'svelte'
   import { currentGroup, groups, qcms, config } from '../../../lib/ts/services/store'
   import Group from '../../../lib/ts/models/group'
   import type QcmList from '../../../lib/ts/models/qcmsList'
@@ -21,6 +21,14 @@
 
   onMount(() => {
     QCMCamOptions($groups, $qcms)
+  })
+
+  // quitte la vue show (navigation vers un autre onglet) sans repasser par
+  // cancelShow : sans ça la webcam (aperçu ou détection) continuait de
+  // tourner en arrière-plan, invisible, tant que l'appli restait ouverte
+  onDestroy(() => {
+    const videoElement = document.getElementById('videotest')
+    if (videoElement !== null) camera.stop(videoElement as HTMLVideoElement)
   })
 
   // $groups/$qcms sont chargés de façon asynchrone par App.svelte au démarrage :
