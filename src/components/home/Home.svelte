@@ -17,7 +17,7 @@
   <div class="columns" style="margin: 6em;">
     <div class="column">
       <h2 class="title">Créez vos questionnaires</h2>
-      <p>Un éditeur simple de questions et réponses vous permet de créer dimplement vos questionnaires. Vous
+      <p>Un éditeur simple de questions et réponses vous permet de créer simplement vos questionnaires. Vous
         pouvez également aller piocher dans la bibliothèque existante pour aller encore plus vite.</p>
     </div>
     <div class="column  is-one-third">
@@ -32,14 +32,14 @@
     <div class="column">
       <h2 class="title">Gérez vos groupes</h2>
       <p>Créez vos groupes de travail facilement en les important depuis vos outils de travail comme pronote.
-        Affectez leur des cartes et le tour est joué.</p>
+        Distribuez leur des cartes et c’est prêt.</p>
     </div>
   </div>
 
   <div class="columns" style="margin: 6em;">
     <div class="column">
       <h2 class="title">Analysez les résultats</h2>
-      <p>Récupérez les résultats des sondages pour évaluer vos élèves.</p>
+      <p>Récupérez les résultats des sondages pour évaluer vos élèves. QCMCam peut vous proposer une note en regroupant plusieurs QCM.</p>
     </div>
     <div class="column is-one-third">
       <img src="images/undraw_performance_overview_re_mqrq.svg" alt="logo QCMCam" class="w3-image"
