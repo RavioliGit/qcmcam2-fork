@@ -114,8 +114,12 @@ const camera = {
   buildConstraints (videoSource: string, strict: boolean): MediaStreamConstraints {
     const video: MediaTrackConstraints = strict
       ? {
-          width: { min: 1280, ideal: resolution },
-          height: { ideal: Math.round(resolution * 9 / 16) },
+          // ideal volontairement au-delà de toute résolution de webcam courante
+          // (8K) : le navigateur négocie alors la résolution native maximale de
+          // la caméra plutôt qu'une valeur arbitraire plafonnée. Affiné ensuite
+          // par maximizeResolution() une fois les capacités réelles connues.
+          width: { min: 1280, ideal: 7680 },
+          height: { min: 720, ideal: 4320 },
           // Framerate bas demandé volontairement : beaucoup de webcams sacrifient
           // la résolution pour tenir 30 fps. 15 fps suffit pour la détection
           // ArUco avec agrégation multi-frames, et allonge le temps d'exposition
@@ -160,6 +164,28 @@ const camera = {
     }
   },
 
+  /**
+   * Pousse la résolution du flux déjà ouvert à la valeur maximale réellement
+   * supportée par la caméra (getCapabilities().width/height.max), plutôt que
+   * de se contenter du "ideal" négocié à l'ouverture : certains navigateurs
+   * restent en-deçà du maximum réel tant qu'on ne le redemande pas
+   * explicitement une fois les capacités du flux connues.
+   * Chrome/Edge uniquement (getCapabilities peu/pas fiable ailleurs) — non
+   * bloquant sinon, le flux ouvert par buildConstraints reste utilisable.
+   */
+  async maximizeResolution (track: MediaStreamTrack): Promise<void> {
+    try {
+      const caps = track.getCapabilities()
+      if (caps.width?.max === undefined || caps.height?.max === undefined) return
+      await track.applyConstraints({
+        width: { ideal: caps.width.max },
+        height: { ideal: caps.height.max }
+      })
+    } catch (e) {
+      console.log('Résolution maximale non applicable :', e)
+    }
+  },
+
   /** Mémorise les réglages réellement obtenus, pour affichage/diagnostic dans l'UI */
   recordStreamInfo (track: MediaStreamTrack): void {
     const settings = track.getSettings()
@@ -195,6 +221,7 @@ const camera = {
 
     navigator.mediaDevices.getUserMedia(constraints).then(async (stream) => {
       const track = stream.getVideoTracks()[0]
+      if (strict) await this.maximizeResolution(track)
       this.recordStreamInfo(track)
       await this.lockFocus(track)
       videoElement.srcObject = stream
