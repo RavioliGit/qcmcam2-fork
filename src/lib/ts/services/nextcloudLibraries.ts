@@ -12,6 +12,12 @@ const USER_LIBRARIES_KEY = 'QCMCamNextcloudLibraries'
 // avec l'appli, donc pas question de le réécrire par utilisateur) qu'une
 // bibliothèque ajoutée par l'utilisateur.
 const NAME_OVERRIDES_KEY = 'QCMCamNextcloudLibraryNames'
+// Tokens des bibliothèques préconfigurées que l'utilisateur a choisi de
+// retirer de sa liste — une préconfigurée ne peut pas être supprimée du
+// JSON livré avec l'appli (qui revient au prochain déploiement), donc on
+// se contente de la masquer durablement à l'affichage, voir
+// loadLibraries()/removeLibrary().
+const HIDDEN_BUILTINS_KEY = 'QCMCamNextcloudHiddenLibraries'
 
 export interface Library {
   id: string // = token du partage, unique par bibliothèque
@@ -27,9 +33,11 @@ interface PreconfiguredLibrary {
   token: string
 }
 
-// Livrée avec l'application : à compléter avec de vrais partages Apps
-// Éducation avant déploiement (vide par défaut, aucun token public connu
-// à ce jour) — voir src/lib/ts/data/nextcloud-libraries.json.
+// Livrée avec l'application — voir src/lib/ts/data/nextcloud-libraries.json.
+// Contrairement à une bibliothèque ajoutée par l'utilisateur, une entrée
+// préconfigurée n'est jamais retirée du fichier lui-même (il revient au
+// prochain déploiement) : la supprimer via l'interface ne fait que la
+// masquer durablement (voir HIDDEN_BUILTINS_KEY plus haut).
 const preconfiguredLibraries: Library[] = (preconfiguredLibrariesData as PreconfiguredLibrary[]).map((lib) => ({
   ...lib,
   id: lib.token,
@@ -68,6 +76,21 @@ async function saveNameOverrides (overrides: Record<string, string>): Promise<vo
   await storage.db.store_data.put({ uid: NAME_OVERRIDES_KEY, data: JSON.stringify(overrides) })
 }
 
+async function loadHiddenBuiltins (): Promise<Set<string>> {
+  if (!storage.isAvailable()) return new Set()
+  const row = await storage.db.store_data.get(HIDDEN_BUILTINS_KEY)
+  if (row === undefined) return new Set()
+  try {
+    return new Set(JSON.parse(row.data) as string[])
+  } catch (e) {
+    return new Set()
+  }
+}
+
+async function saveHiddenBuiltins (hidden: Set<string>): Promise<void> {
+  await storage.db.store_data.put({ uid: HIDDEN_BUILTINS_KEY, data: JSON.stringify([...hidden]) })
+}
+
 export async function loadLibraries (): Promise<Library[]> {
   const userLibraries = await loadUserLibraries()
   // addLibraryByLink() ne dédoublonne que parmi les bibliothèques déjà
@@ -78,8 +101,10 @@ export async function loadLibraries (): Promise<Library[]> {
   // bibliothèques préconfigurées ont toujours priorité d'affichage.
   const preconfiguredTokens = new Set(preconfiguredLibraries.map((lib) => lib.token))
   const dedupedUserLibraries = userLibraries.filter((lib) => !preconfiguredTokens.has(lib.token))
+  const hiddenBuiltins = await loadHiddenBuiltins()
+  const visibleBuiltins = preconfiguredLibraries.filter((lib) => !hiddenBuiltins.has(lib.token))
   const overrides = await loadNameOverrides()
-  return [...preconfiguredLibraries, ...dedupedUserLibraries].map((lib) => (
+  return [...visibleBuiltins, ...dedupedUserLibraries].map((lib) => (
     overrides[lib.token] !== undefined ? { ...lib, name: overrides[lib.token] } : lib
   ))
 }
@@ -114,8 +139,15 @@ export async function addLibraryByLink (shareUrl: string, displayName: string): 
 }
 
 export async function removeLibrary (id: string): Promise<void> {
-  const userLibraries = await loadUserLibraries()
-  await saveUserLibraries(userLibraries.filter((lib) => lib.id !== id))
+  const isBuiltin = preconfiguredLibraries.some((lib) => lib.token === id)
+  if (isBuiltin) {
+    const hidden = await loadHiddenBuiltins()
+    hidden.add(id)
+    await saveHiddenBuiltins(hidden)
+  } else {
+    const userLibraries = await loadUserLibraries()
+    await saveUserLibraries(userLibraries.filter((lib) => lib.id !== id))
+  }
   // Nettoie une éventuelle surcharge de nom orpheline pour ce token.
   const overrides = await loadNameOverrides()
   if (overrides[id] !== undefined) {

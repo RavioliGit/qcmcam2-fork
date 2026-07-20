@@ -82,15 +82,13 @@
                 >
                   <i class="ri-edit-line"></i>&nbsp;Renommer
                 </button>
-                {#if !library.builtin}
-                  <button
-                    class="button is-small is-danger is-outlined"
-                    title="Retirer cette bibliothèque"
-                    on:click={() => { void onRemoveLibrary(library) }}
-                  >
-                    <i class="ri-delete-bin-line"></i>
-                  </button>
-                {/if}
+                <button
+                  class="button is-small is-danger is-outlined"
+                  title="Retirer cette bibliothèque"
+                  on:click={() => { void onRemoveLibrary(library) }}
+                >
+                  <i class="ri-delete-bin-line"></i>
+                </button>
               </div>
             </li>
           {/each}

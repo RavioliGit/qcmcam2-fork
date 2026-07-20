@@ -22,7 +22,7 @@
 </header>
 <main>
   <h1>Bibliothèques</h1>
-  <p class="lead">Le menu <strong>Bibliothèques</strong> permet de parcourir des QCM partagés par d'autres enseignants sur un dossier Nextcloud public (par exemple sur le « nuage » Apps Éducation) et de les importer dans votre bibliothèque personnelle, en lecture seule.</p>
+  <p class="lead">Le menu <strong>Bibliothèques</strong> permet de parcourir des QCM partagés par d'autres enseignants sur un dossier public du « nuage » Apps Éducation — seule plateforme actuellement autorisée — et de les importer dans votre bibliothèque personnelle, en lecture seule.</p>
 
   <div class="callout">
     <strong>Aucune donnée personnelle ne transite</strong>
@@ -31,16 +31,24 @@
 
   <h2>Choisir une bibliothèque</h2>
   <p>La page liste les bibliothèques déjà connues : celles livrées avec l'application, et celles que vous avez ajoutées vous-même. Pour ajouter la vôtre (ou celle d'un collègue), cliquez sur « Ajouter une bibliothèque » et collez le lien de partage Nextcloud (de la forme <code>https://&lt;instance&gt;/s/&lt;jeton&gt;</code>) — ce lien s'obtient depuis l'interface Nextcloud, en partageant un dossier « par lien ».</p>
+  <p>Chaque bibliothèque de la liste a trois boutons :</p>
+  <ul>
+    <li><strong>Parcourir</strong> — ouvre son contenu (voir ci-dessous).</li>
+    <li><strong>Renommer</strong> — change uniquement le nom affiché dans QCMCam ; le lien de partage et le dossier réel sur Nextcloud ne sont pas modifiés. Fonctionne aussi bien pour une bibliothèque livrée avec l'application que pour une bibliothèque que vous avez ajoutée.</li>
+    <li><strong>Supprimer</strong> (icône corbeille) — retire la bibliothèque de votre liste, y compris celle livrée par défaut avec l'application si vous ne l'utilisez pas.</li>
+  </ul>
 
   <h2>Parcourir et prévisualiser</h2>
-  <p>Cliquez sur « Parcourir » pour ouvrir le contenu d'une bibliothèque : les dossiers apparaissent en premier, puis les fichiers, triés par ordre alphabétique. Seuls les fichiers qui ressemblent à des QCM (extension <code>.txt</code> ou <code>.json</code>) sont cliquables ; les autres apparaissent grisés. Un fil d'Ariane en haut de la page permet de revenir en arrière dans l'arborescence, et un bouton « Rafraîchir » force une nouvelle consultation du dossier (le contenu est normalement gardé en mémoire quelques minutes pour éviter de re-charger inutilement à chaque clic).</p>
-  <p>Cliquer sur un fichier QCM en affiche un aperçu en lecture seule — titre, questions et réponses, avec la bonne réponse déjà mise en évidence, exactement comme elle apparaîtra en diaporama.</p>
+  <p>Cliquer sur « Parcourir » ouvre la bibliothèque en deux volets côte à côte : la liste des dossiers/fichiers à gauche, l'aperçu du fichier sélectionné à droite. Cliquer sur un autre fichier remplace simplement le contenu du volet de droite — la liste de gauche reste affichée, pas besoin de revenir en arrière pour comparer plusieurs fichiers avant de choisir.</p>
+  <p>Dans la liste de gauche : les dossiers apparaissent en premier, puis les fichiers, triés par ordre alphabétique. Seuls les fichiers qui ressemblent à des QCM (extension <code>.txt</code> ou <code>.json</code>) sont cliquables ; les autres apparaissent grisés. Un fil d'Ariane en haut permet de revenir en arrière dans l'arborescence, et un bouton « Rafraîchir » force une nouvelle consultation du dossier (le contenu est normalement gardé en mémoire quelques minutes pour éviter de re-charger inutilement à chaque clic).</p>
+  <p>Cliquer sur un fichier QCM en affiche l'aperçu à droite, en lecture seule — titre, questions et réponses, avec la bonne réponse déjà mise en évidence et les formules mathématiques rendues, exactement comme le QCM apparaîtra en diaporama. Les anciens fichiers QCMCam (avant cette version de l'application) sont également reconnus et peuvent être prévisualisés et importés de la même façon.</p>
 
   <h2>Importer</h2>
-  <p>Le bouton « Ajouter à ma bibliothèque » copie le QCM prévisualisé dans votre bibliothèque personnelle (page « QCM »). Il devient alors un QCM comme un autre : modifiable, utilisable immédiatement en session de vote, sans lien conservé avec le fichier d'origine.</p>
+  <p>Le bouton « Ajouter à ma bibliothèque » (au-dessus de l'aperçu) copie le QCM prévisualisé dans votre bibliothèque personnelle (page « QCM ») et l'affiche une fois l'import terminé. Il devient alors un QCM comme un autre : modifiable, utilisable immédiatement en session de vote, sans lien conservé avec le fichier d'origine.</p>
 
   <h2>En cas de problème</h2>
   <ul>
+    <li><strong>« Cette instance Nextcloud n'est pas autorisée »</strong> — le lien collé ne pointe pas vers Apps Éducation, seule plateforme actuellement acceptée ; la bibliothèque n'est pas ajoutée.</li>
     <li><strong>« Cette bibliothèque n'est plus accessible »</strong> — le partage a été supprimé ou son lien a changé côté Nextcloud ; retirez la bibliothèque de la liste et redemandez un lien à jour.</li>
     <li><strong>« Ce fichier n'est pas un QCM compatible »</strong> — le fichier cliqué n'est pas un export QCMCam valide (JSON invalide ou mauvais format) ; la navigation dans le reste de la bibliothèque n'est pas interrompue.</li>
     <li><strong>Message réseau</strong> — le service technique côté qcmcam.net est momentanément injoignable ; réessayez un peu plus tard.</li>
