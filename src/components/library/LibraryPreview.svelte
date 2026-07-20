@@ -10,7 +10,7 @@
   export let library: Library
   export let file: NextcloudEntry
 
-  const dispatch = createEventDispatcher<{ back: void, imported: void }>()
+  const dispatch = createEventDispatcher<{ imported: void }>()
   const PREVIEW_ID = 'library-preview-questions'
 
   let loading = true
@@ -80,10 +80,6 @@
 </script>
 
 <div>
-  <button class="button is-small mb-3" on:click={() => dispatch('back')}>
-    <i class="ri-arrow-left-line"></i>&nbsp;Retour au dossier
-  </button>
-
   {#if loading}
     <p>Chargement…</p>
   {:else if errorMessage !== ''}

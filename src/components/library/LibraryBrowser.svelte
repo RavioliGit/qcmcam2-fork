@@ -84,18 +84,12 @@
   }
 </script>
 
-<div>
-  <button class="button is-small mb-3" on:click={() => dispatch('back')}>
-    <i class="ri-arrow-left-line"></i>&nbsp;Bibliothèques
-  </button>
+<div class="library-browser-layout">
+  <div class="library-browser-files">
+    <button class="button is-small mb-3" on:click={() => dispatch('back')}>
+      <i class="ri-arrow-left-line"></i>&nbsp;Bibliothèques
+    </button>
 
-  {#if selectedFile !== null}
-    <LibraryPreview
-      {library}
-      file={selectedFile}
-      on:back={() => { selectedFile = null }}
-    />
-  {:else}
     <nav class="breadcrumb mb-3" aria-label="fil d'ariane">
       <ul>
         {#each crumbs as crumb, index (crumb.path)}
@@ -125,7 +119,7 @@
         {#each entries as entry (entry.path)}
           <li>
             <button
-              class="button is-fullwidth is-justify-content-flex-start"
+              class="button is-fullwidth is-justify-content-flex-start {selectedFile?.path === entry.path ? 'is-active' : ''}"
               disabled={!entry.isFolder && !looksLikeQcmFile(entry.name)}
               on:click={() => onEntryClick(entry)}
             >
@@ -135,5 +129,46 @@
         {/each}
       </ul>
     {/if}
-  {/if}
+  </div>
+
+  <div class="library-browser-preview">
+    {#if selectedFile !== null}
+      {#key selectedFile.path}
+        <LibraryPreview {library} file={selectedFile} />
+      {/key}
+    {:else}
+      <p class="has-text-grey py-6 has-text-centered">
+        <i class="ri-arrow-left-line"></i> Sélectionnez un fichier QCM à gauche pour le prévisualiser.
+      </p>
+    {/if}
+  </div>
 </div>
+
+<style>
+  /* Aperçu à droite du navigateur plutôt qu'en remplacement de la liste :
+     cliquer un autre fichier change juste le contenu du volet de droite,
+     sans avoir à revenir en arrière au préalable. Même technique que
+     .qcm-edition-markdown-panes (QCMEditionMarkdown.svelte) pour des
+     ascenseurs indépendants : une hauteur explicite sur la ligne (pas
+     min-height, qui ne plafonne rien sans cascade height:100% depuis
+     html/body dans cette appli) + overflow-y:auto sur chaque volet.
+  */
+  .library-browser-layout {
+    display: flex;
+    gap: 1.5em;
+    height: calc(100vh - 140px);
+  }
+  .library-browser-files {
+    flex: 0 0 34%;
+    min-width: 18em;
+    overflow-y: auto;
+    overflow-x: hidden;
+  }
+  .library-browser-preview {
+    flex: 1;
+    overflow-y: auto;
+    overflow-x: hidden;
+    border-left: 1px solid #ddd;
+    padding-left: 1.5em;
+  }
+</style>
