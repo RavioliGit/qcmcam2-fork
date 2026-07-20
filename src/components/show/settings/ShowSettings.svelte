@@ -18,6 +18,12 @@
   let duelRelay = false
   let filter1 = 'hidden', filter2 = 'hidden'
   let initialSelect: string[] = ['', '']
+  // Choix du mode caméra (radio qcm-mode-choice, lu par Show.svelte/startQCM via
+  // utils.forms.getRadioValue('camera-mode-choice')). Le mode "duel" exige la
+  // même réactivité des deux côtés (webcam uniquement, cf CLAUDE.md) : on force
+  // "webcam" et on désactive les deux autres choix tant que duel est sélectionné.
+  let cameraMode: 'webcam' | 'smartphone' | 'both' = 'webcam'
+  $: if (mode === 'duel' && cameraMode !== 'webcam') cameraMode = 'webcam'
 
   onMount(() => {
     QCMCamOptions($groups, $qcms)
@@ -629,15 +635,21 @@
       <div class="column">
         <b>Caméra</b>
         <div class="field">
-          &nbsp;<input type="radio" class="is-checkradio" value="local" name="camera-mode-choice"
-            id="camera-mode-choice0" checked={true}>
-          <label for="camera-mode-choice0">Branchée à l'ordinateur</label><br>
-          <input type="radio" class="is-checkradio" value="deported" name="camera-mode-choice"
-            id="camera-mode-choice1">
-          <label for="camera-mode-choice1">Déportée (smartphone...)</label>
+          &nbsp;<input type="radio" class="is-checkradio" value="webcam" name="camera-mode-choice"
+            id="camera-mode-choice0" checked={cameraMode === 'webcam'} on:click={() => { cameraMode = 'webcam' }}>
+          <label for="camera-mode-choice0">Webcam</label>
+          <p class="help">Détection par la caméra branchée à l'ordinateur, pas de smartphone</p>
+          <input type="radio" class="is-checkradio" value="smartphone" name="camera-mode-choice"
+            id="camera-mode-choice1" checked={cameraMode === 'smartphone'} disabled={mode === 'duel'} on:click={() => { cameraMode = 'smartphone' }}>
+          <label for="camera-mode-choice1">Smartphone</label>
+          <p class="help">QR code d'appairage, la webcam de l'ordinateur ne s'allume pas</p>
+          <input type="radio" class="is-checkradio" value="both" name="camera-mode-choice"
+            id="camera-mode-choice2" checked={cameraMode === 'both'} disabled={mode === 'duel'} on:click={() => { cameraMode = 'both' }}>
+          <label for="camera-mode-choice2">Webcam + Smartphone</label>
+          <p class="help">Les deux flux de votes sont cumulés{mode === 'duel' ? ' (indisponible en mode duel)' : ''}</p>
         </div>
       </div>
-      <div class="column">
+      <div class="column {cameraMode === 'smartphone' ? 'is-hidden' : ''}">
         <div>
           Camera : <select id="selectCameraChoice"></select> <button on:click={() => refreshCamerasList()} title="Rafraichir la liste des caméras"><i class="ri-refresh-line"></i></button>
         </div>

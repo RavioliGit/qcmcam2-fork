@@ -9,6 +9,12 @@
   export let qrDataUrl: string
   export let code: string
   export let label = ''
+  // Bouton "Nouveau QR code" proposé une fois déconnecté (Show.svelte,
+  // regenerateScanSession) : la reconnexion automatique du téléphone (cf
+  // Scan.svelte) réutilise l'ancien code indéfiniment, ce qui échoue si le
+  // téléphone ne revient jamais (éteint, remplacé...) — ce bouton relance un
+  // appairage propre avec un code et un QR neufs.
+  export let onRegenerate: (() => void) | undefined = undefined
 </script>
 
 <div class="scan-pairing-status">
@@ -20,9 +26,16 @@
       <i class="ri-smartphone-line"></i> Scan connecté
     </span>
   {:else if status === 'disconnected'}
-    <span class="scan-pairing-badge scan-pairing-lost" title="Connexion perdue, reconnexion en attente">
-      <i class="ri-wifi-off-line"></i> Téléphone déconnecté
-    </span>
+    <div class="scan-pairing-disconnected">
+      <span class="scan-pairing-badge scan-pairing-lost" title="Connexion perdue, reconnexion en attente">
+        <i class="ri-wifi-off-line"></i> Téléphone déconnecté
+      </span>
+      {#if onRegenerate !== undefined}
+        <button class="button is-small is-light" on:click={onRegenerate}>
+          <i class="ri-qr-code-line"></i>&nbsp;Nouveau QR code
+        </button>
+      {/if}
+    </div>
   {:else}
     <div class="scan-pairing-pending">
       {#if qrDataUrl !== ''}
@@ -55,6 +68,12 @@
     display: flex;
     align-items: center;
     gap: 0.6em;
+  }
+  .scan-pairing-disconnected {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.4em;
   }
   .scan-pairing-badge {
     display: inline-flex;

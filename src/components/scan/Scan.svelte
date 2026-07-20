@@ -30,9 +30,28 @@
 
   let votesAccumulator: Votes | undefined
   let currentQuestionNumber = 0
-  let sentMarkers = new Set<number>()
+  let changeOpinion = false
+  // Dernière lettre effectivement envoyée par marqueur (pas juste "déjà envoyé une
+  // fois") — un élève peut changer d'avis en cours de question si $config.changeOpinion
+  // l'autorise (cf CLAUDE.md, section scan par smartphone) : il faut alors renvoyer la
+  // nouvelle valeur, pas seulement la première validée. Réinitialisé à chaque nouveau
+  // message `session` (nouvelle question).
+  let sentValues = new Map<number, AnswerLetter>()
 
   const DETECT_INTERVAL_MS = 150
+  // Reconnexion : tentatives répétées avec recul exponentiel plafonné, pas une
+  // seule tentative — une session de classe dure facilement 30-45 min et un
+  // aléa réseau isolé (bascule Wi-Fi/4G, mise en arrière-plan momentanée du
+  // navigateur qui ralentit les timers JS, renégociation ICE) ne doit pas mettre
+  // fin définitivement au scan. Se déclenche depuis N'IMPORTE QUELLE phase de
+  // rupture (disconnected/rejected/error) : un rejet (hostSession, poste voit
+  // encore l'ancien lien comme actif) n'est souvent qu'une histoire de timing —
+  // le watchdog du poste (13 s, cf scanConnection.ts) finit par libérer le lien
+  // rejeté, et une nouvelle tentative un peu plus tard aboutit normalement.
+  let reconnectTimer: ReturnType<typeof setTimeout> | undefined
+  let reconnectAttempt = 0
+  const RECONNECT_BASE_DELAY_MS = 3000
+  const RECONNECT_MAX_DELAY_MS = 15000
 
   onMount(() => {
     sessionCode = window.location.hash.replace('#', '').trim().toUpperCase()
@@ -67,18 +86,27 @@
     await connectToHost()
   }
 
+  function scheduleReconnect (): void {
+    if (reconnectTimer !== undefined) return
+    const delay = Math.min(RECONNECT_BASE_DELAY_MS * (2 ** reconnectAttempt), RECONNECT_MAX_DELAY_MS)
+    reconnectAttempt += 1
+    reconnectTimer = setTimeout(() => {
+      reconnectTimer = undefined
+      void connectToHost()
+    }, delay)
+  }
+
   async function connectToHost (): Promise<void> {
     phase = 'connecting'
     try {
       const result = await connectAsScanner(sessionCode)
       link = result.link
       phase = 'connected'
+      reconnectAttempt = 0
       link.onStatus((status) => {
         if (status === 'disconnected') {
           phase = 'disconnected'
-          // une seule tentative de reconnexion automatique, avec le même code —
-          // le poste réaffiche le QR si besoin (cf spec, section Appairage)
-          setTimeout(() => { if (phase === 'disconnected') void connectToHost() }, 3000)
+          scheduleReconnect()
         }
       })
       link.onMessage((msg) => {
@@ -88,7 +116,8 @@
           votesAccumulator = new Votes(msg.expectedIds.map((id) => id + 1))
           votesAccumulator.setQuestion(msg.question, question)
           currentQuestionNumber = msg.question
-          sentMarkers = new Set()
+          changeOpinion = msg.changeOpinion
+          sentValues = new Map()
           detection.startSession(msg.expectedIds)
         } else if (msg.type === 'sessionEnd') {
           detection.stopSession()
@@ -101,8 +130,9 @@
     } catch (e) {
       phase = e instanceof Error && e.message === 'closed-before-open' ? 'rejected' : 'error'
       errorMessage = phase === 'rejected'
-        ? 'Un scanner est déjà connecté à ce poste, ou le code est incorrect/expiré.'
-        : 'Impossible de joindre le poste — vérifiez votre connexion.'
+        ? 'Un scanner est déjà connecté à ce poste — nouvelle tentative automatique...'
+        : 'Impossible de joindre le poste — nouvelle tentative automatique...'
+      scheduleReconnect()
     }
   }
 
@@ -116,19 +146,25 @@
       if (value !== '') cleanMks[Number(key)] = value
     }
     if (Object.keys(cleanMks).length === 0) return
-    votesAccumulator.analyseAnswers(cleanMks, true)
-    const answers = votesAccumulator.markersAnswers[currentQuestionNumber]
-    if (answers === undefined) return
+    votesAccumulator.analyseAnswers(cleanMks, changeOpinion)
+    // Votes.markersAnswers est Record<markerId, Record<questionNumber, record>>
+    // (id de marqueur en clé externe, cf votes.ts et l'usage qu'en fait
+    // slideMarkerSetAnswerState() dans Show.svelte) — PAS l'inverse.
     const toSend: Record<number, AnswerLetter> = {}
     let hasNew = false
-    for (const markerIdKey in answers) {
-      const markerId = Number(markerIdKey)
-      const record = answers[markerId]
-      if (record.value.length === 0 || sentMarkers.has(markerId)) continue
+    for (const markerId of votesAccumulator.markers) {
+      const record = votesAccumulator.markersAnswers[markerId]?.[currentQuestionNumber]
+      if (record === undefined || record.value.length === 0) continue
       const letter = record.value[0]
       if (letter !== 'A' && letter !== 'B' && letter !== 'C' && letter !== 'D') continue
+      // Renvoyer non seulement la première validation, mais aussi tout
+      // changement d'avis ultérieur (autorisé ou non par changeOpinion — le
+      // poste réapplique de toute façon la même règle à la réception via
+      // Votes.setAnswer, cf Show.svelte) : sentValues suit la dernière lettre
+      // effectivement transmise, pas juste "déjà transmis une fois".
+      if (sentValues.get(markerId) === letter) continue
       toSend[markerId - 1] = letter
-      sentMarkers.add(markerId)
+      sentValues.set(markerId, letter)
       hasNew = true
     }
     if (hasNew) {
@@ -138,6 +174,7 @@
 
   function cleanup (): void {
     if (detectInterval !== undefined) clearInterval(detectInterval)
+    if (reconnectTimer !== undefined) clearTimeout(reconnectTimer)
     detection.stop()
     detection.stopSession()
     stream?.getTracks().forEach((track) => { track.stop() })

@@ -81,6 +81,8 @@ Phusion Passenger), à respecter dans le code du serveur :
 - **Mémoire/CPU d'un mutualisé :** le PeerServer ne fait que du
   signalement (échange de petits messages SDP/ICE, aucun flux média
   relayé) — charge attendue minime, cohérente avec un mutualisé.
+- **Version Node.js :** choisir une version récente disponible sur o2switch
+  (au moment de l'écriture, Node.js 22.x LTS).
 
 ### Appairage
 

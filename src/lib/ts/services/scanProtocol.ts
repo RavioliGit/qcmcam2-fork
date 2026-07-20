@@ -12,7 +12,13 @@ export interface HelloMessage { v: 1, type: 'hello', role: 'scanner' }
 // du téléphone applique les mêmes règles de validation (réponse unique vs multiple)
 // que celui du poste — indispensable pour que setAnswer() (votes.ts) se comporte
 // correctement côté téléphone, la spec ne le précisait pas explicitement.
-export interface SessionMessage { v: 1, type: 'session', expectedIds: number[], question: number, multipleAnswerMode: boolean }
+// changeOpinion : reflète $config.changeOpinion (store.ts) — indispensable pour que
+// l'accumulateur Votes du téléphone applique la même règle de changement d'avis que
+// celui du poste (cf. Votes.setAnswer, votes.ts) ; sans ce champ, le téléphone
+// acceptait toujours un changement de vote localement (valeur codée en dur) même
+// quand l'enseignant l'a désactivé, ce que le poste finissait certes par rejeter à
+// la réception mais de façon incohérente avec ce que le téléphone affichait/traitait.
+export interface SessionMessage { v: 1, type: 'session', expectedIds: number[], question: number, multipleAnswerMode: boolean, changeOpinion: boolean }
 export interface VotesMessage { v: 1, type: 'votes', question: number, votes: Record<number, AnswerLetter> }
 export interface SessionEndMessage { v: 1, type: 'sessionEnd', question: number }
 export interface PingMessage { v: 1, type: 'ping' }
@@ -50,7 +56,8 @@ export function isScanMessage (obj: unknown): obj is ScanMessage {
       return msg.role === 'scanner'
     case 'session':
       return Array.isArray(msg.expectedIds) && msg.expectedIds.every((id) => typeof id === 'number') &&
-        typeof msg.question === 'number' && typeof msg.multipleAnswerMode === 'boolean'
+        typeof msg.question === 'number' && typeof msg.multipleAnswerMode === 'boolean' &&
+        typeof msg.changeOpinion === 'boolean'
     case 'votes':
       return typeof msg.question === 'number' && isVotesRecord(msg.votes)
     case 'sessionEnd':

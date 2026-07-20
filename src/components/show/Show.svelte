@@ -85,7 +85,11 @@ async function startScanSession (second = ''): Promise<void> {
       // consécutifs avec la même valeur pour valider (aucune temporisation
       // réelle requise, cf votes.ts) — on les rejoue en rafale plutôt que
       // d'attendre un nouveau tick de detectionInterval(), qui ne tourne de
-      // toute façon que côté webcam locale.
+      // toute façon que côté webcam locale. Un changement d'avis (téléphone qui
+      // renvoie une nouvelle lettre pour un marqueur déjà validé, cf Scan.svelte)
+      // passe par ce même chemin : analyseAnswers()/setAnswer() n'accepte le
+      // remplacement que si $config.changeOpinion est vrai (même règle que la
+      // webcam locale), donc rien de spécifique à faire ici pour ça.
       for (let i = 0; i < 5; i++) {
         thisvotes.analyseAnswers(msg.votes, $config.changeOpinion)
       }
@@ -118,7 +122,8 @@ function sendSessionToScanner (second = ''): void {
     type: 'session',
     expectedIds: thisvotes.markers.map((markerId) => markerId - 1),
     question: questionIndex,
-    multipleAnswerMode: thisQuestion.multipleAnswerMode
+    multipleAnswerMode: thisQuestion.multipleAnswerMode,
+    changeOpinion: $config.changeOpinion
   })
 }
 
@@ -130,6 +135,18 @@ function stopScanSession (second = ''): void {
   scannerLinks[second] = undefined
   scannerStatuses[second] = 'idle'
   scanQrDataUrls[second] = ''
+}
+
+// Bouton "Nouveau QR code" de ScanPairingStatus (proposé après une déconnexion
+// prolongée) — détruit entièrement l'ancien poste PeerJS (ancien code) et en
+// réenregistre un nouveau. La reconnexion automatique du téléphone (cf
+// Scan.svelte, scheduleReconnect) réessaie indéfiniment mais avec l'ancien
+// code : si elle n'aboutit pas (téléphone éteint, remplacé, wifi coupé trop
+// longtemps...), c'est le seul moyen de relancer un appairage — le professeur
+// affiche le nouveau QR et le fait rescanner (même téléphone ou un autre).
+function regenerateScanSession (second = ''): void {
+  stopScanSession(second)
+  void startScanSession(second)
 }
 
 // Extrait de startDetection() : assigne la question courante à l'accumulateur
@@ -862,15 +879,25 @@ function setPlayButtonState (second: string, running: boolean, disabled = false)
     // démarrage de la détection
     dectectionWithCamera = false
     const videoElement = utils.DOM.getById('videotest') as HTMLVideoElement
-    if (!camera.isReady && videoElement !== null) {
-      // la session précédente a coupé la webcam en se terminant
-      // (camera.stop(), cf nextQuestion/cancelShow) : on la rallume avant de
-      // vérifier isReady, sinon une nouvelle session enchaînée juste après
-      // démarrait toujours sans caméra
-      await camera.start(videoElement)
-    }
-    if (camera.isReady) {
-      dectectionWithCamera = detection.start(videoElement)
+    // Choix "Caméra" de ShowSettings.svelte (camera-mode-choice) : webcam seule,
+    // smartphone seul (la webcam ne doit pas s'allumer), ou les deux cumulés.
+    const cameraMode = utils.forms.getRadioValue('camera-mode-choice') ?? 'webcam'
+    if (cameraMode === 'smartphone') {
+      // une session précédente peut avoir laissé la webcam allumée (rare, mais
+      // possible si le professeur change de choix entre deux QCM enchaînés) —
+      // on s'assure explicitement qu'elle reste éteinte ici.
+      if (camera.isReady) camera.stop(videoElement)
+    } else {
+      if (!camera.isReady && videoElement !== null) {
+        // la session précédente a coupé la webcam en se terminant
+        // (camera.stop(), cf nextQuestion/cancelShow) : on la rallume avant de
+        // vérifier isReady, sinon une nouvelle session enchaînée juste après
+        // démarrait toujours sans caméra
+        await camera.start(videoElement)
+      }
+      if (camera.isReady) {
+        dectectionWithCamera = detection.start(videoElement)
+      }
     }
     const howTostart = utils.forms.getRadioValue('qcm-start')
     utils.DOM.removeClass('QCMCamShow', 'double')
@@ -966,10 +993,11 @@ function setPlayButtonState (second: string, running: boolean, disabled = false)
         }
         // scan par smartphone indépendant de la webcam (dectectionWithCamera) —
         // pas en duel (compétition en temps réel, pas de sens sans la même
-        // réactivité que la webcam, cf commentaire plus haut) ; un côté en
-        // normal/double, les deux en double.
-        if (mode !== 'duel') void startScanSession()
-        if (mode === 'double') void startScanSession('0')
+        // réactivité que la webcam, cf commentaire plus haut), et seulement si
+        // le choix "Caméra" de ShowSettings.svelte l'inclut (smartphone/both) ;
+        // un côté en normal/double, les deux en double.
+        if (mode !== 'duel' && cameraMode !== 'webcam') void startScanSession()
+        if (mode === 'double' && cameraMode !== 'webcam') void startScanSession('0')
       }
     }
   }
@@ -1738,6 +1766,7 @@ function detectionInterval (thisQuestion: Question, second: string, timeZero: nu
       qrDataUrl={scanQrDataUrls['']}
       code={scanSessionCodes['']}
       label={session?.mode === 'double' ? 'QCM 1' : ''}
+      onRegenerate={() => { regenerateScanSession('') }}
     />
   {/if}
   {#if scanSessions['0'] !== undefined}
@@ -1746,6 +1775,7 @@ function detectionInterval (thisQuestion: Question, second: string, timeZero: nu
       qrDataUrl={scanQrDataUrls['0']}
       code={scanSessionCodes['0']}
       label="QCM 2"
+      onRegenerate={() => { regenerateScanSession('0') }}
     />
   {/if}
 </div>
