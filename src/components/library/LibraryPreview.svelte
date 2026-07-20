@@ -2,7 +2,7 @@
   import { createEventDispatcher, onMount, tick } from 'svelte'
   import type { Library } from '../../lib/ts/services/nextcloudLibraries'
   import { getFile, validateQcmContent, NextcloudError, type NextcloudEntry } from '../../lib/ts/services/nextcloudClient'
-  import { renderQuestionsPreview, type PreviewQuestion } from '../../lib/ts/services/qcm'
+  import { renderQuestionsPreview, parseQcmV1ToPreview, type PreviewQuestion } from '../../lib/ts/services/qcm'
   import { renderLatex } from '../../lib/ts/services/katex'
   import { qcms } from '../../lib/ts/services/store'
   import { goToView } from '../../lib/ts/services/navigation'
@@ -29,21 +29,29 @@
     errorMessage = ''
     try {
       rawText = await getFile({ instance: library.instance, token: library.token }, file.path)
-      const { name, raw: parsed } = validateQcmContent(rawText)
-      qcmName = name
-      previewQuestions = parsed.questions.map((question) => ({
-        content: question._content,
-        displayMode: question._displayMode,
-        answers: question._answers.map((answer) => ({ content: answer._content, isCorrect: answer._isCorrect }))
-      }))
+      const parsedContent = validateQcmContent(rawText, file.name)
+      qcmName = parsedContent.name
+      previewQuestions = parsedContent.format === 'qcmcam2'
+        ? parsedContent.raw.questions.map((question) => ({
+            content: question._content,
+            displayMode: question._displayMode,
+            answers: question._answers.map((answer) => ({ content: answer._content, isCorrect: answer._isCorrect }))
+          }))
+        : parseQcmV1ToPreview(parsedContent.raw)
       previewHtml = renderQuestionsPreview(previewQuestions)
+      // `loading` doit repasser à false AVANT tick()/renderLatex() : le
+      // conteneur #PREVIEW_ID n'existe dans le DOM que dans la branche
+      // {:else} du {#if loading} du template — renderLatex() cherchait
+      // .math-tex dans un conteneur pas encore monté (bug constaté : les
+      // spans math-tex restaient tels quels, jamais rendus par KaTeX).
+      loading = false
       await tick()
       renderLatex(PREVIEW_ID)
     } catch (e) {
       previewQuestions = []
       errorMessage = e instanceof NextcloudError ? e.message : 'Le proxy est injoignable, réessayez plus tard.'
+      loading = false
     }
-    loading = false
   }
 
   async function onImport (event: MouseEvent): Promise<void> {

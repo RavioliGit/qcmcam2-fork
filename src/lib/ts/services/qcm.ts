@@ -3,6 +3,7 @@ import DOMPurify from 'dompurify'
 import { hideModal, showModal } from './modal'
 import { config, currentAction, currentQcm, currentQcm2, currentView } from './store'
 import utils from './utils'
+import type { RawQcmV1Question } from './nextcloudClient'
 
 export const textToQuestionWidthFactor = 27.302
 
@@ -15,6 +16,39 @@ export interface PreviewQuestion {
   content: string
   displayMode: string
   answers: PreviewAnswer[]
+}
+
+const V1_ANSWER_LETTER_INDEX: Record<string, number> = { A: 0, B: 1, C: 2, D: 3 }
+
+/**
+ * Convertit le format v1 de QCMCam (voir RawQcmV1Question dans
+ * nextcloudClient.ts) vers la forme générique de prévisualisation, sans
+ * rien persister — mêmes règles d'extraction que Question.importQcmV1()
+ * (question.ts) : les réponses sont les `<li>` du HTML de `question`
+ * (retiré du contenu affiché une fois extraites), les bonnes réponses
+ * indiquées séparément par les lettres A-D de `reponse`. Utilisé pour la
+ * prévisualisation d'un fichier v1 dans la bibliothèque Nextcloud
+ * (LibraryPreview.svelte) — l'import réel passe toujours par
+ * Qcm.import()/Question.importQcmV1(), cette fonction ne fait que
+ * reproduire le même résultat visuellement avant que l'enseignant décide
+ * d'importer.
+ */
+export function parseQcmV1ToPreview (questions: RawQcmV1Question[]): PreviewQuestion[] {
+  return questions.map((raw) => {
+    const container = document.createElement('div')
+    container.innerHTML = raw.question
+    const answers: PreviewAnswer[] = []
+    container.querySelectorAll('li').forEach((li) => {
+      answers.push({ content: li.innerHTML, isCorrect: false })
+    })
+    container.querySelectorAll('ol').forEach((ol) => { ol.remove() })
+    const correctLetters = typeof raw.reponse === 'string' ? raw.reponse.split(',') : []
+    for (const letter of correctLetters) {
+      const index = V1_ANSWER_LETTER_INDEX[letter.trim()]
+      if (index !== undefined && answers[index] !== undefined) answers[index].isCorrect = true
+    }
+    return { content: container.innerHTML, displayMode: 'classic', answers }
+  })
 }
 
 // Contenu autorisé pour la prévisualisation d'un QCM distant (voir
