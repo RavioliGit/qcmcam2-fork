@@ -22,6 +22,7 @@ De plus, nous travaillons à améliorer la documentation des fichiers pour aider
 - **Cartes de vote** : génération à l'unité ou en lot, anonymes ou nominatives, et feuilles prêtes à imprimer (A4/A5) téléchargeables directement.
 - **Passation (diaporama)** : détection par webcam en direct, mode normal, **mode double** (deux QCM/deux groupes en parallèle) et **mode duel** (deux groupes sur le même QCM, en équipe ou en relais avec podium final), appel, sélection aléatoire d'un participant, affichage des bonnes réponses/statistiques en direct, réglage de la résolution/fréquence d'image de la caméra.
 - **Statistiques** : historique des sessions jouées, filtre par groupe, export des scores, actions groupées (export/suppression combinés), création de notes adaptées sur plusieurs sessions, accès direct aux scores depuis la diapo de fin de QCM.
+- **Bibliothèques** : parcours en lecture seule de QCM partagés sur des dossiers Nextcloud publics (par exemple le « nuage » Apps Éducation), prévisualisation fidèle avant import, ajout direct à la bibliothèque personnelle.
 
 Une documentation détaillée, avec captures d'écran, est disponible dans [`public/docs/guide/`](public/docs/guide/index.html) (accessible aussi depuis l'application déployée à `/docs/guide/`).
 
@@ -41,3 +42,4 @@ Pour développer :
 Pour le déploiement :
 - `npm run build` va créer les fichiers dans le dossier dist/
 - uploader les fichiers du dossier `dist/` sur le serveur de production
+- uploader également le dossier `proxy/` (relais PHP requis par la fonctionnalité Bibliothèques, non généré par `npm run build` — voir `CLAUDE.md`)

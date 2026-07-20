@@ -5,6 +5,51 @@ import utils from './utils'
 
 export const textToQuestionWidthFactor = 27.302
 
+export interface PreviewAnswer {
+  content: string
+  isCorrect: boolean
+}
+
+export interface PreviewQuestion {
+  content: string
+  displayMode: string
+  answers: PreviewAnswer[]
+}
+
+/**
+ * Rendu HTML read-only d'une liste de questions, pour la prévisualisation
+ * d'un QCM avant import (bibliothèque Nextcloud, voir LibraryPreview.svelte)
+ * — le QCM n'existe encore que sous forme de JSON brut récupéré à distance,
+ * pas encore persisté/instancié en vraies classes Question/Answer, d'où une
+ * entrée générique plutôt que Question[]. Réutilise volontairement la même
+ * structure/les mêmes classes que renderMarkdownPreview() (markdownQcm.ts) et
+ * slidePopulate() (Show.svelte) : `.question.<displayMode> > header.question-
+ * content > div` + `ol.answers > li.answer.is-correct`, des classes globales
+ * définies dans public/css/qcmcam.css, pour un rendu identique à ce que la
+ * classe verra en diaporama une fois le QCM importé.
+ */
+export function renderQuestionsPreview (questions: PreviewQuestion[]): string {
+  const parts: string[] = []
+  questions.forEach((question, index) => {
+    const displayMode = question.displayMode !== '' ? question.displayMode : 'classic'
+    parts.push('<div class="library-preview-question">')
+    parts.push('<div class="library-preview-label">Question ' + String(index + 1) + '</div>')
+    parts.push('<div class="question ' + displayMode + ' showCorrectAnswers">')
+    parts.push('<header class="question-content text"><div>' + question.content + '</div></header>')
+    parts.push('<ol class="answers text">')
+    question.answers.forEach(answer => {
+      parts.push('<li class="answer text' + (answer.isCorrect ? ' is-correct' : '') + '">' + answer.content + '</li>')
+    })
+    parts.push('</ol>')
+    parts.push('</div>') // .question
+    parts.push('</div>') // .library-preview-question
+  })
+  if (questions.length === 0) {
+    parts.push('<p class="library-preview-empty">Aucune question dans ce QCM.</p>')
+  }
+  return parts.join('\n')
+}
+
 export async function displayQcmEditor (): Promise<void> {
   showModal('waitAction')
   currentView.set('qcm')

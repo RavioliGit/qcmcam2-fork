@@ -11,6 +11,7 @@
   import About from './about/About.svelte'
   import Stats from './stats/Stats.svelte'
   import Show from './show/Show.svelte'
+  import Library from './library/Library.svelte'
   import storage, { type StoreData, type StoreQcms, type SerializableGroup } from '../lib/ts/services/storage'
   import Group from '../lib/ts/models/group'
   import QcmsList, { type entry } from '../lib/ts/models/qcmsList.js'
@@ -145,6 +146,8 @@
   <Marker />
 {:else if $currentView === 'about'}
   <About />
+{:else if $currentView === 'library'}
+  <Library />
 {:else}
   <Home />
 {/if}

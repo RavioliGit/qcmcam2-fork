@@ -1,0 +1,151 @@
+// Client de la bibliothèque commune de QCM Nextcloud (lecture seule).
+// Voir docs/specs/nextcloud-library.md et proxy/nextcloud.php : le
+// navigateur ne parle jamais directement à une instance Nextcloud (CORS
+// bloquant sur le WebDAV des partages publics), tout passe par ce proxy
+// PHP hébergé sur le même domaine que l'application.
+
+// Chemin du proxy relatif à la racine de l'application déployée — le
+// proxy est déployé à la main aux côtés de `dist/`, pas produit par
+// `npm run build` (voir proxy/nextcloud.php).
+const PROXY_ENDPOINT = 'proxy/nextcloud.php'
+
+export interface NextcloudShare {
+  instance: string
+  token: string
+}
+
+export interface NextcloudEntry {
+  name: string
+  path: string
+  isFolder: boolean
+  size: number
+  lastModified: string
+}
+
+export type NextcloudErrorKind = 'not-found' | 'invalid-format' | 'network'
+
+export class NextcloudError extends Error {
+  kind: NextcloudErrorKind
+
+  constructor (kind: NextcloudErrorKind, message: string) {
+    super(message)
+    this.name = 'NextcloudError'
+    this.kind = kind
+  }
+}
+
+export interface QcmPreviewData {
+  name: string
+  raw: unknown
+}
+
+export function parseShareLink (url: string): NextcloudShare | null {
+  let parsed: URL
+  try {
+    parsed = new URL(url)
+  } catch (e) {
+    return null
+  }
+  const match = parsed.pathname.match(/\/s\/([A-Za-z0-9]+)/)
+  if (match === null) return null
+  return { instance: parsed.hostname, token: match[1] }
+}
+
+export function looksLikeQcmFile (name: string): boolean {
+  return /\.(txt|json)$/i.test(name)
+}
+
+function normalizePath (path: string): string {
+  return path.replace(/^\/+/, '').replace(/\/+$/, '')
+}
+
+function extractPathAfterWebdavRoot (href: string): string {
+  const marker = '/webdav/'
+  const index = href.indexOf(marker)
+  const relative = index === -1 ? href : href.slice(index + marker.length)
+  return normalizePath(decodeURIComponent(relative))
+}
+
+async function fetchFromProxy (method: 'PROPFIND' | 'GET', share: NextcloudShare, path: string): Promise<{ status: number, text: string }> {
+  const params = new URLSearchParams({ method, instance: share.instance, token: share.token, path })
+  let response: Response
+  try {
+    response = await fetch(PROXY_ENDPOINT + '?' + params.toString())
+  } catch (e) {
+    throw new NextcloudError('network', 'Le proxy est injoignable, réessayez plus tard.')
+  }
+  const text = await response.text()
+  return { status: response.status, text }
+}
+
+function parsePropfindXml (xml: string, requestedPath: string): NextcloudEntry[] {
+  const doc = new DOMParser().parseFromString(xml, 'text/xml')
+  if (doc.getElementsByTagName('parsererror').length > 0) {
+    throw new NextcloudError('network', 'Réponse du partage illisible.')
+  }
+  const normalizedRequested = normalizePath(requestedPath)
+  const entries: NextcloudEntry[] = []
+  for (const responseEl of Array.from(doc.getElementsByTagNameNS('DAV:', 'response'))) {
+    const hrefEl = responseEl.getElementsByTagNameNS('DAV:', 'href')[0]
+    if (hrefEl?.textContent === null || hrefEl?.textContent === undefined) continue
+    const entryPath = extractPathAfterWebdavRoot(hrefEl.textContent)
+    if (normalizePath(entryPath) === normalizedRequested) continue // le dossier interrogé s'inclut lui-même (Depth: 1)
+    const propEl = responseEl.getElementsByTagNameNS('DAV:', 'prop')[0]
+    const resourceTypeEl = propEl?.getElementsByTagNameNS('DAV:', 'resourcetype')[0]
+    const isFolder = resourceTypeEl !== undefined && resourceTypeEl.getElementsByTagNameNS('DAV:', 'collection').length > 0
+    const displayNameEl = propEl?.getElementsByTagNameNS('DAV:', 'displayname')[0]
+    const contentLengthEl = propEl?.getElementsByTagNameNS('DAV:', 'getcontentlength')[0]
+    const lastModifiedEl = propEl?.getElementsByTagNameNS('DAV:', 'getlastmodified')[0]
+    const fallbackName = entryPath.split('/').filter((segment) => segment !== '').pop() ?? entryPath
+    const name = (displayNameEl?.textContent !== null && displayNameEl?.textContent !== undefined && displayNameEl.textContent !== '')
+      ? displayNameEl.textContent
+      : fallbackName
+    entries.push({
+      name,
+      path: entryPath,
+      isFolder,
+      size: (contentLengthEl?.textContent !== null && contentLengthEl?.textContent !== undefined) ? parseInt(contentLengthEl.textContent, 10) : 0,
+      lastModified: lastModifiedEl?.textContent ?? ''
+    })
+  }
+  return entries
+}
+
+export async function listFolder (share: NextcloudShare, path: string = ''): Promise<NextcloudEntry[]> {
+  const { status, text } = await fetchFromProxy('PROPFIND', share, path)
+  if (status === 401 || status === 404) {
+    throw new NextcloudError('not-found', "Cette bibliothèque n'est plus accessible.")
+  }
+  if (status < 200 || status >= 300) {
+    throw new NextcloudError('network', 'Le proxy est injoignable, réessayez plus tard.')
+  }
+  return parsePropfindXml(text, path)
+}
+
+export async function getFile (share: NextcloudShare, path: string): Promise<string> {
+  const { status, text } = await fetchFromProxy('GET', share, path)
+  if (status === 401 || status === 404) {
+    throw new NextcloudError('not-found', "Ce fichier n'est plus accessible.")
+  }
+  if (status < 200 || status >= 300) {
+    throw new NextcloudError('network', 'Le proxy est injoignable, réessayez plus tard.')
+  }
+  return text
+}
+
+// Valide qu'un contenu récupéré est bien un QCM au format qcmcam2, sans
+// rien persister — utilisé pour la prévisualisation avant import (voir
+// LibraryPreview.svelte). Reprend le même discriminant que Qcm.import().
+export function validateQcmContent (text: string): QcmPreviewData {
+  let parsed: any
+  try {
+    parsed = JSON.parse(text)
+  } catch (e) {
+    throw new NextcloudError('invalid-format', "Ce fichier n'est pas un QCM compatible.")
+  }
+  if (parsed === null || typeof parsed !== 'object' || parsed.type !== 'qcmcam2') {
+    throw new NextcloudError('invalid-format', "Ce fichier n'est pas un QCM compatible.")
+  }
+  const name = typeof parsed.qcm?._name === 'string' && parsed.qcm._name !== '' ? parsed.qcm._name : 'QCM importé'
+  return { name, raw: parsed }
+}

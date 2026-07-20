@@ -35,6 +35,10 @@
     <HeaderItem view="marker">
       Cartes
     </HeaderItem>
+    <HeaderItem view="library">
+      <i class="ri-cloud-line"></i>
+      Bibliothèques
+    </HeaderItem>
     <HeaderItem view="home" title="Réglages" callback={() => showModal('qm-settings')}>
       <i class="ri-settings-3-line"></i>
     </HeaderItem>
