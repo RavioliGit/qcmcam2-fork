@@ -46,9 +46,16 @@ export class NextcloudError extends Error {
   }
 }
 
+// Forme réelle d'un export qcmcam2 (voir Qcm.export()) : sérialisation
+// brute des champs privés de Question/Answer, pas encore de vraies
+// instances de classe — cf CLAUDE.md, note sur remake().
+export interface RawAnswer { _content: string, _isCorrect: boolean }
+export interface RawQuestion { _content: string, _displayMode: string, _answers: RawAnswer[] }
+export interface RawQcmExport { qcm: { _name: string }, questions: RawQuestion[] }
+
 export interface QcmPreviewData {
   name: string
-  raw: unknown
+  raw: RawQcmExport
 }
 
 export function parseShareLink (url: string): NextcloudShare | null {
@@ -151,19 +158,48 @@ export async function getFile (share: NextcloudShare, path: string): Promise<str
   return text
 }
 
+const INCOMPATIBLE_FILE_ERROR = "Ce fichier n'est pas un QCM compatible."
+
+function isRawAnswer (value: unknown): value is RawAnswer {
+  return value !== null && typeof value === 'object' &&
+    typeof (value as RawAnswer)._content === 'string' &&
+    typeof (value as RawAnswer)._isCorrect === 'boolean'
+}
+
+function isRawQuestion (value: unknown): value is RawQuestion {
+  return value !== null && typeof value === 'object' &&
+    typeof (value as RawQuestion)._content === 'string' &&
+    typeof (value as RawQuestion)._displayMode === 'string' &&
+    Array.isArray((value as RawQuestion)._answers) &&
+    (value as RawQuestion)._answers.every(isRawAnswer)
+}
+
 // Valide qu'un contenu récupéré est bien un QCM au format qcmcam2, sans
 // rien persister — utilisé pour la prévisualisation avant import (voir
-// LibraryPreview.svelte). Reprend le même discriminant que Qcm.import().
+// LibraryPreview.svelte). Reprend le même discriminant que Qcm.import(),
+// mais va plus loin sur la forme : un fichier tiers peut annoncer
+// `type: "qcmcam2"` tout en ayant un `questions`/`_answers` absent ou
+// malformé (fichier tronqué, généré à la main, etc.) — sans cette
+// vérification structurelle, LibraryPreview.svelte plantait dans son
+// .map() sur un champ manquant, capturé par un catch générique qui
+// affichait alors le mauvais message ("proxy injoignable" plutôt que
+// "fichier non compatible", pourtant explicitement prévu par la spec).
 export function validateQcmContent (text: string): QcmPreviewData {
   let parsed: any
   try {
     parsed = JSON.parse(text)
   } catch (e) {
-    throw new NextcloudError('invalid-format', "Ce fichier n'est pas un QCM compatible.")
+    throw new NextcloudError('invalid-format', INCOMPATIBLE_FILE_ERROR)
   }
   if (parsed === null || typeof parsed !== 'object' || parsed.type !== 'qcmcam2') {
-    throw new NextcloudError('invalid-format', "Ce fichier n'est pas un QCM compatible.")
+    throw new NextcloudError('invalid-format', INCOMPATIBLE_FILE_ERROR)
   }
-  const name = typeof parsed.qcm?._name === 'string' && parsed.qcm._name !== '' ? parsed.qcm._name : 'QCM importé'
-  return { name, raw: parsed }
+  if (typeof parsed.qcm !== 'object' || parsed.qcm === null) {
+    throw new NextcloudError('invalid-format', INCOMPATIBLE_FILE_ERROR)
+  }
+  if (!Array.isArray(parsed.questions) || !parsed.questions.every(isRawQuestion)) {
+    throw new NextcloudError('invalid-format', INCOMPATIBLE_FILE_ERROR)
+  }
+  const name = typeof parsed.qcm._name === 'string' && parsed.qcm._name !== '' ? parsed.qcm._name : 'QCM importé'
+  return { name, raw: parsed as RawQcmExport }
 }

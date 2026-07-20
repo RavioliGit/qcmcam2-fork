@@ -13,15 +13,6 @@
   const dispatch = createEventDispatcher<{ back: void, imported: void }>()
   const PREVIEW_ID = 'library-preview-questions'
 
-  // Forme réelle d'un export qcmcam2 (voir Qcm.export()) : sérialisation
-  // brute des champs privés de Question/Answer, pas encore de vraies
-  // instances de classe — la prévisualisation lit ces champs directement
-  // sans persister, exactement comme Stats.svelte lit les champs privés
-  // bruts d'une session (cf CLAUDE.md, note sur remake()).
-  interface RawAnswer { _content: string, _isCorrect: boolean }
-  interface RawQuestion { _content: string, _displayMode: string, _answers: RawAnswer[] }
-  interface RawQcmExport { qcm: { _name: string }, questions: RawQuestion[] }
-
   let loading = true
   let errorMessage = ''
   let importing = false
@@ -38,8 +29,7 @@
     errorMessage = ''
     try {
       rawText = await getFile({ instance: library.instance, token: library.token }, file.path)
-      const { name, raw } = validateQcmContent(rawText)
-      const parsed = raw as RawQcmExport
+      const { name, raw: parsed } = validateQcmContent(rawText)
       qcmName = name
       previewQuestions = parsed.questions.map((question) => ({
         content: question._content,
