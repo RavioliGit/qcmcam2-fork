@@ -60,6 +60,18 @@ function fail(int $status, string $message): void
 
 sendCorsHeaders();
 
+// L'en-tête Access-Control-Allow-Origin (ci-dessus) n'empêche que le
+// navigateur appelant de LIRE la réponse depuis un site tiers : sans ce
+// contrôle explicite côté serveur, n'importe quel site web pouvait quand
+// même déclencher des requêtes vers les instances de la liste blanche en
+// passant par l'hébergement qcmcam.net (bande passante/timeout consommés,
+// relais anonymisant vers *.apps.education.fr), même si son propre
+// navigateur ne pouvait ensuite pas lire la réponse.
+$origin = $_SERVER['HTTP_ORIGIN'] ?? '';
+if (!in_array($origin, ALLOWED_ORIGINS, true)) {
+    fail(403, 'Origine non autorisée.');
+}
+
 if (($_SERVER['REQUEST_METHOD'] ?? '') === 'OPTIONS') {
     http_response_code(204);
     exit;
