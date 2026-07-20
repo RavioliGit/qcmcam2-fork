@@ -1,4 +1,5 @@
 import { get } from 'svelte/store'
+import DOMPurify from 'dompurify'
 import { hideModal, showModal } from './modal'
 import { config, currentAction, currentQcm, currentQcm2, currentView } from './store'
 import utils from './utils'
@@ -16,6 +17,37 @@ export interface PreviewQuestion {
   answers: PreviewAnswer[]
 }
 
+// Contenu autorisé pour la prévisualisation d'un QCM distant (voir
+// sanitizePreviewHtml ci-dessous) : le strict nécessaire pour du texte
+// enrichi (mise en forme CKEditor/Markdown + le <span class="math-tex">
+// que renderLatex() (katex.ts) consomme ensuite) — ni script, ni iframe,
+// ni gestionnaire d'événement, ni attribut style.
+const PREVIEW_ALLOWED_TAGS = [
+  'p', 'br', 'strong', 'b', 'em', 'i', 'u', 's', 'sub', 'sup', 'span',
+  'a', 'img', 'ul', 'ol', 'li', 'h1', 'h2', 'h3', 'h4', 'h5', 'h6',
+  'table', 'thead', 'tbody', 'tr', 'th', 'td', 'blockquote', 'code', 'pre'
+]
+const PREVIEW_ALLOWED_ATTR = ['href', 'src', 'alt', 'title', 'class']
+
+/**
+ * Assainit un fragment HTML avant injection via {@html} dans la
+ * prévisualisation d'un QCM Nextcloud — contrairement au contenu d'un QCM
+ * créé localement (toujours issu de CKEditor/l'éditeur Markdown de cette
+ * même appli, donc de confiance), le contenu ici provient d'un fichier
+ * tiers récupéré sur un partage public que n'importe qui peut créer sur
+ * une instance de la liste blanche du proxy : sans cette étape, un
+ * `_content`/`_answer._content` du type `<img src=x onerror=...>` s'exécute
+ * dans l'origine de l'application dès l'ouverture de l'aperçu, avant même
+ * que l'enseignant ait décidé d'importer quoi que ce soit.
+ */
+function sanitizePreviewHtml (html: string): string {
+  return DOMPurify.sanitize(html, {
+    ALLOWED_TAGS: PREVIEW_ALLOWED_TAGS,
+    ALLOWED_ATTR: PREVIEW_ALLOWED_ATTR,
+    ALLOW_DATA_ATTR: false
+  })
+}
+
 /**
  * Rendu HTML read-only d'une liste de questions, pour la prévisualisation
  * d'un QCM avant import (bibliothèque Nextcloud, voir LibraryPreview.svelte)
@@ -26,7 +58,10 @@ export interface PreviewQuestion {
  * slidePopulate() (Show.svelte) : `.question.<displayMode> > header.question-
  * content > div` + `ol.answers > li.answer.is-correct`, des classes globales
  * définies dans public/css/qcmcam.css, pour un rendu identique à ce que la
- * classe verra en diaporama une fois le QCM importé.
+ * classe verra en diaporama une fois le QCM importé. Le contenu texte
+ * (`question.content`/`answer.content`) est d'origine distante et non
+ * fiable : passé par sanitizePreviewHtml() avant concaténation, voir
+ * sa documentation ci-dessus.
  */
 export function renderQuestionsPreview (questions: PreviewQuestion[]): string {
   const parts: string[] = []
@@ -35,10 +70,10 @@ export function renderQuestionsPreview (questions: PreviewQuestion[]): string {
     parts.push('<div class="library-preview-question">')
     parts.push('<div class="library-preview-label">Question ' + String(index + 1) + '</div>')
     parts.push('<div class="question ' + displayMode + ' showCorrectAnswers">')
-    parts.push('<header class="question-content text"><div>' + question.content + '</div></header>')
+    parts.push('<header class="question-content text"><div>' + sanitizePreviewHtml(question.content) + '</div></header>')
     parts.push('<ol class="answers text">')
     question.answers.forEach(answer => {
-      parts.push('<li class="answer text' + (answer.isCorrect ? ' is-correct' : '') + '">' + answer.content + '</li>')
+      parts.push('<li class="answer text' + (answer.isCorrect ? ' is-correct' : '') + '">' + sanitizePreviewHtml(answer.content) + '</li>')
     })
     parts.push('</ol>')
     parts.push('</div>') // .question

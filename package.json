@@ -36,6 +36,7 @@
   "dependencies": {
     "ckeditor5": "43.1.1",
     "dexie": "^4.0.8",
+    "dompurify": "^3.4.12",
     "markdown-it": "^14.3.0"
   }
 }
