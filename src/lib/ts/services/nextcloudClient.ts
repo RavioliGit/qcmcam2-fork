@@ -30,7 +30,7 @@ export type NextcloudErrorKind = 'not-found' | 'invalid-format' | 'network' | 'f
 // validation côté PHP reste la seule qui compte réellement pour la sécurité,
 // celle-ci ne fait qu'éviter un aller-retour réseau pour une erreur de
 // saisie évidente (lien mal collé, instance hors liste blanche).
-export const ALLOWED_INSTANCE_PATTERN = /^(([a-z0-9-]+\.)*apps\.education\.fr|s12\.swdrive\.fr)$/i
+export const ALLOWED_INSTANCE_PATTERN = /^([a-z0-9-]+\.)*apps\.education\.fr$/i
 
 export function isAllowedInstance (instance: string): boolean {
   return ALLOWED_INSTANCE_PATTERN.test(instance)
@@ -86,10 +86,21 @@ function extractPathAfterWebdavRoot (href: string): string {
 }
 
 async function fetchFromProxy (method: 'PROPFIND' | 'GET', share: NextcloudShare, path: string): Promise<{ status: number, text: string }> {
-  const params = new URLSearchParams({ method, instance: share.instance, token: share.token, path })
   let response: Response
   try {
-    response = await fetch(PROXY_ENDPOINT + '?' + params.toString())
+    response = await fetch(PROXY_ENDPOINT, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'X-Requested-With': 'XMLHttpRequest' // <--- L'en-tête attendu par votre proxy PHP
+      },
+      body: JSON.stringify({
+        method,
+        instance: share.instance,
+        token: share.token,
+        path
+      })
+    })
   } catch (e) {
     throw new NextcloudError('network', 'Le proxy est injoignable, réessayez plus tard.')
   }

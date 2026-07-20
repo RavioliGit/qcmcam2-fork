@@ -5,11 +5,23 @@
  * Relaie des requêtes PROPFIND (profondeur 1) et GET vers
  * https://<instance>/public.php/webdav/<chemin> d'un partage public
  * Nextcloud, avec l'authentification Basic (jeton de partage en nom
- * d'utilisateur, mot de passe vide) reconstruite ici pour ne jamais
- * exposer le jeton dans le navigateur au-delà de ce qui est nécessaire.
+ * d'utilisateur, mot de passe vide) reconstruite ici.
  *
  * Aucune écriture, aucun log du contenu ou des jetons, aucune donnée
  * stockée : passage strict. Voir docs/specs/nextcloud-library.md.
+ *
+ * API : POST avec corps JSON { "method": "PROPFIND"|"GET",
+ * "instance": "...", "token": "...", "path": "..." }.
+ * Le POST (plutôt que des paramètres en query string) garde le jeton
+ * hors des logs d'accès du serveur — indispensable avant la
+ * fonctionnalité « stockage personnel » où un mot de passe transitera.
+ *
+ * Anti-abus : toute requête doit porter l'en-tête X-Requested-With
+ * (valeur libre). Un site tiers ne peut pas ajouter cet en-tête sans
+ * déclencher un prévol CORS, que le contrôle d'origine ci-dessous
+ * refuse ; les déclenchements « aveugles » sans en-tête (balises img,
+ * formulaires, no-cors) sont donc bloqués, tandis que le front
+ * same-origin l'ajoute librement dans son fetch.
  *
  * Requiert `allow_url_fopen` (activé par défaut sur la plupart des
  * hébergements mutualisés) — n'utilise volontairement pas l'extension
@@ -18,21 +30,20 @@
  */
 
 // Liste blanche des instances Nextcloud autorisées, pour ne pas devenir
-// un proxy ouvert : les instances Apps Éducation, plus s12.swdrive.fr
-// (instance de test le temps que la connexion Apps Éducation soit
-// résolue — voir CLAUDE.md). Doit rester synchronisée avec
-// ALLOWED_INSTANCE_PATTERN dans nextcloudClient.ts (validation côté
-// client, confort d'UX uniquement — celle-ci reste la seule qui compte).
-const ALLOWED_INSTANCE_PATTERN = '/^(([a-z0-9-]+\.)*apps\.education\.fr|s12\.swdrive\.fr)$/i';
+// un proxy ouvert : uniquement les instances Apps Éducation. Doit rester
+// synchronisée avec ALLOWED_INSTANCE_PATTERN dans nextcloudClient.ts
+// (validation côté client, confort d'UX uniquement — celle-ci reste la
+// seule qui compte).
+const ALLOWED_INSTANCE_PATTERN = '/^([a-z0-9-]+\.)*apps\.education\.fr$/i';
 
-// Origines autorisées à appeler ce proxy (CORS + contrôle serveur, voir
-// plus bas). Ce fichier est déployé tel quel en production (aucun build
-// dev/prod séparé pour ce script) : n'y ajouter que des origines de
-// production, jamais une origine de développement locale (un serveur de
-// dev tiers pourrait sinon relayer des requêtes via ce proxy en CORS). Le
-// développement local teste ce module en simulant entièrement les
-// réponses du proxy (voir la suite Playwright), sans jamais appeler une
-// instance réellement déployée.
+// Origines autorisées en contexte cross-origin. Ce fichier est déployé
+// tel quel en production : n'y ajouter que des origines de production.
+// NB : le front de production (q2.qcmcam.net) appelle ce proxy en
+// same-origin, donc SANS en-tête Origin sur les GET/POST simples —
+// l'absence d'Origin est un cas légitime et ne doit jamais être refusée
+// (c'était le bug du 403 initial). Le contrôle d'origine ne s'applique
+// qu'aux requêtes qui présentent un Origin, c'est-à-dire aux contextes
+// réellement cross-origin.
 const ALLOWED_ORIGINS = [
     'https://q2.qcmcam.net',
 ];
@@ -48,64 +59,77 @@ function sendCorsHeaders(): void
         header('Access-Control-Allow-Origin: ' . $origin);
         header('Vary: Origin');
     }
-    header('Access-Control-Allow-Methods: GET, OPTIONS');
-    header('Access-Control-Allow-Headers: Content-Type');
+    header('Access-Control-Allow-Methods: POST, OPTIONS');
+    header('Access-Control-Allow-Headers: Content-Type, X-Requested-With');
     header('Access-Control-Max-Age: 600');
     // Le corps relayé peut être n'importe quel contenu choisi par le
     // propriétaire du partage Nextcloud (potentiellement hostile) : ce
     // proxy ne sert jamais le Content-Type amont tel quel (voir plus bas),
-    // et ajoute nosniff par défense en profondeur contre toute tentative
-    // de faire interpréter la réponse comme du HTML/JS par un navigateur
-    // qui ouvrirait l'URL du proxy directement.
+    // et ajoute nosniff par défense en profondeur.
     header('X-Content-Type-Options: nosniff');
 }
 
-function fail(int $status, string $message): void
+function fail(int $status, string $code, string $message): void
 {
     http_response_code($status);
     header('Content-Type: application/json; charset=utf-8');
-    echo json_encode(['error' => $message]);
+    // "source":"proxy" distingue sans ambiguïté un refus du proxy d'une
+    // erreur relayée de l'instance Nextcloud (diagnostic, cf. le 403
+    // indéchiffrable qui a motivé cette refonte).
+    echo json_encode(['source' => 'proxy', 'code' => $code, 'error' => $message]);
     exit;
 }
 
 sendCorsHeaders();
 
-// L'en-tête Access-Control-Allow-Origin (ci-dessus) n'empêche que le
-// navigateur appelant de LIRE la réponse depuis un site tiers : sans ce
-// contrôle explicite côté serveur, n'importe quel site web pouvait quand
-// même déclencher des requêtes vers les instances de la liste blanche en
-// passant par l'hébergement qcmcam.net (bande passante/timeout consommés,
-// relais anonymisant vers *.apps.education.fr), même si son propre
-// navigateur ne pouvait ensuite pas lire la réponse.
-$origin = $_SERVER['HTTP_ORIGIN'] ?? '';
-if (!in_array($origin, ALLOWED_ORIGINS, true)) {
-    fail(403, 'Origine non autorisée.');
-}
+$requestMethod = $_SERVER['REQUEST_METHOD'] ?? '';
 
-if (($_SERVER['REQUEST_METHOD'] ?? '') === 'OPTIONS') {
+// Prévol CORS : répondre avant tout autre contrôle (le prévol ne porte
+// ni en-tête applicatif ni corps).
+if ($requestMethod === 'OPTIONS') {
     http_response_code(204);
     exit;
 }
 
-if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'GET') {
-    fail(405, 'Méthode non autorisée.');
+// Contrôle d'origine : uniquement lorsque l'en-tête est présent
+// (contexte cross-origin). Son absence = same-origin ou client hors
+// navigateur ; dans les deux cas c'est l'exigence X-Requested-With
+// ci-dessous qui bloque les déclenchements involontaires — un Origin
+// forgé hors navigateur ne prouvant de toute façon rien.
+$origin = $_SERVER['HTTP_ORIGIN'] ?? '';
+if ($origin !== '' && !in_array($origin, ALLOWED_ORIGINS, true)) {
+    fail(403, 'origin_not_allowed', 'Origine non autorisée.');
 }
 
-$davMethod = strtoupper((string) ($_GET['method'] ?? ''));
-$instance = (string) ($_GET['instance'] ?? '');
-$token = (string) ($_GET['token'] ?? '');
-$path = (string) ($_GET['path'] ?? '');
+if (($_SERVER['HTTP_X_REQUESTED_WITH'] ?? '') === '') {
+    fail(403, 'missing_marker_header', 'En-tête X-Requested-With requis.');
+}
+
+if ($requestMethod !== 'POST') {
+    fail(405, 'http_method_not_allowed', 'Méthode non autorisée (POST attendu).');
+}
+
+$rawBody = file_get_contents('php://input');
+$params = json_decode((string) $rawBody, true);
+if (!is_array($params)) {
+    fail(400, 'invalid_json', 'Corps JSON invalide.');
+}
+
+$davMethod = strtoupper((string) ($params['method'] ?? ''));
+$instance = (string) ($params['instance'] ?? '');
+$token = (string) ($params['token'] ?? '');
+$path = (string) ($params['path'] ?? '');
 
 if (!in_array($davMethod, ALLOWED_METHODS, true)) {
-    fail(400, 'Méthode WebDAV non autorisée.');
+    fail(400, 'dav_method_not_allowed', 'Méthode WebDAV non autorisée.');
 }
 
 if ($instance === '' || preg_match(ALLOWED_INSTANCE_PATTERN, $instance) !== 1) {
-    fail(403, 'Instance non autorisée.');
+    fail(403, 'instance_not_allowed', 'Instance non autorisée.');
 }
 
 if ($token === '' || preg_match('/^[A-Za-z0-9]+$/', $token) !== 1) {
-    fail(400, 'Jeton de partage invalide.');
+    fail(400, 'invalid_token', 'Jeton de partage invalide.');
 }
 
 // Empêche toute traversée de chemin ; chaque segment est réencodé
@@ -118,6 +142,9 @@ $targetUrl = 'https://' . $instance . '/public.php/webdav/' . $encodedPath;
 $headers = [
     'Authorization: Basic ' . base64_encode($token . ':'),
     'User-Agent: QCMCam2-NextcloudProxy/1.0',
+    // Sans Connection: close, les flux HTTP/1.1 de PHP peuvent rester
+    // suspendus jusqu'au timeout en attendant la fermeture keep-alive.
+    'Connection: close',
 ];
 
 $requestBody = null;
@@ -144,6 +171,11 @@ $contextOptions = [
         'timeout' => UPSTREAM_TIMEOUT_SECONDS,
         'ignore_errors' => true, // conserve le corps même sur 4xx/5xx pour relayer le vrai statut
         'protocol_version' => 1.1,
+        // Ne jamais suivre les redirections : une instance de la liste
+        // blanche (dont n'importe qui peut créer un partage) pourrait
+        // sinon rediriger ce proxy vers une URL arbitraire (SSRF). Les
+        // 3xx éventuels sont relayés tels quels au client.
+        'follow_location' => 0,
     ],
     'ssl' => [
         'verify_peer' => true,
@@ -160,7 +192,14 @@ $context = stream_context_create($contextOptions);
 $body = @file_get_contents($targetUrl, false, $context, 0, MAX_RESPONSE_BYTES);
 
 if ($body === false) {
-    fail(502, 'Le partage Nextcloud est injoignable.');
+    fail(502, 'upstream_unreachable', 'Le partage Nextcloud est injoignable.');
+}
+
+// Une réponse exactement à la limite a très probablement été tronquée :
+// mieux vaut une erreur franche qu'un XML/JSON coupé, indéchiffrable
+// côté client.
+if (strlen($body) >= MAX_RESPONSE_BYTES) {
+    fail(502, 'upstream_too_large', 'Réponse du partage trop volumineuse.');
 }
 
 $upstreamStatus = 502;
@@ -171,6 +210,10 @@ foreach ($http_response_header ?? [] as $headerLine) {
 }
 
 http_response_code($upstreamStatus);
+// Marqueur de provenance : permet au client (et au diagnostic manuel)
+// de distinguer un statut relayé de Nextcloud d'un statut émis par le
+// proxy lui-même (les refus du proxy portent "source":"proxy" en JSON).
+header('X-Upstream-Status: ' . $upstreamStatus);
 // Le Content-Type annoncé par l'instance Nextcloud n'est JAMAIS reflété
 // tel quel : un partage public peut être créé par n'importe qui sur une
 // instance de la liste blanche, qui contrôle donc entièrement ce
