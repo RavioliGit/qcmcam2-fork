@@ -21,10 +21,16 @@
 // Apps Éducation, pour ne pas devenir un proxy ouvert.
 const ALLOWED_INSTANCE_PATTERN = '/^([a-z0-9-]+\.)*apps\.education\.fr$/i';
 
-// Origines autorisées à appeler ce proxy en CORS.
+// Origines autorisées à appeler ce proxy (CORS + contrôle serveur, voir
+// plus bas). Ce fichier est déployé tel quel en production (aucun build
+// dev/prod séparé pour ce script) : n'y ajouter que des origines de
+// production, jamais une origine de développement locale (un serveur de
+// dev tiers pourrait sinon relayer des requêtes via ce proxy en CORS). Le
+// développement local teste ce module en simulant entièrement les
+// réponses du proxy (voir la suite Playwright), sans jamais appeler une
+// instance réellement déployée.
 const ALLOWED_ORIGINS = [
     'https://q2.qcmcam.net',
-    'http://localhost:5173',
 ];
 
 const ALLOWED_METHODS = ['PROPFIND', 'GET'];
