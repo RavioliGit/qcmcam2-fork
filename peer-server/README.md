@@ -92,6 +92,19 @@ Ce test valide le broker et la négociation WebRTC de bout en bout (signalisatio
 DataChannel réel) sans qu'une seule ligne du code client final (dans le dépôt
 principal) n'ait été écrite.
 
+## Dépannage
+
+**Chromium se déconnecte juste après la connexion au broker, avec une erreur console
+du type « WebSocket connection to 'wss://…/peerjs?…' failed: One or more reserved bits
+are on » (et Firefox reste connecté mais l'appairage n'aboutit jamais)** — corruption
+constatée en conditions réelles sur l'hébergement o2switch : le reverse proxy
+Apache/Passenger devant ce process ne relaie pas les frames WebSocket compressées de
+façon transparente. `server.js` désactive maintenant la compression WebSocket
+(`permessage-deflate`, via `createWebSocketServer`) pour éliminer cette source de
+corruption — si l'erreur réapparaît après un déploiement, vérifier que la version
+déployée de `server.js`/`package.json` (avec la dépendance `ws`) est bien à jour, puis
+*Restart* explicite depuis l'outil Setup Node.js App.
+
 ## Ce que ce dossier ne couvre pas (volontairement)
 
 Pas de serveur TURN (v1 de la spec n'en a pas — fallback prévu en polling HTTP côté

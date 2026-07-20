@@ -9,6 +9,7 @@
 const express = require('express')
 const http = require('http')
 const { ExpressPeerServer } = require('peer')
+const { WebSocketServer } = require('ws')
 
 // Reverse port binding obligatoire sous Phusion Passenger : Passenger intercepte
 // l'appel à listen() et le remplace par une Unix Socket. Ne jamais coder de port en
@@ -34,7 +35,16 @@ const peerServer = ExpressPeerServer(server, {
   // Passenger fait office de reverse proxy HTTPS devant ce process : sans ça, le
   // serveur PeerJS se croit en HTTP brut et négocie mal ses propres URLs internes.
   proxied: true,
-  corsOptions: { origin: allowedOrigin }
+  corsOptions: { origin: allowedOrigin },
+  // Compression WebSocket (permessage-deflate) désactivée : constaté en test réel
+  // sur l'hébergement o2switch, le reverse proxy Apache/Passenger devant ce process
+  // ne relaie pas les frames WebSocket compressées de façon transparente — Chromium
+  // rejette la connexion juste après l'ouverture ("reserved bits are on", une frame
+  // WS corrompue), Firefox reste connecté mais les messages ne passent pas
+  // correctement (l'appairage échoue silencieusement). Retirer la compression élimine
+  // cette source de corruption ; le volume de données échangées ici (petits messages
+  // SDP/ICE) ne justifie de toute façon pas une compression.
+  createWebSocketServer: (options) => new WebSocketServer({ ...options, perMessageDeflate: false })
 })
 app.use('/', peerServer)
 
