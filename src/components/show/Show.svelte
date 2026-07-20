@@ -2,6 +2,7 @@
   import { onDestroy } from 'svelte'
   import ShowSettings from './settings/ShowSettings.svelte'
   import ShowPlay from './ShowPlay.svelte'
+  import ScanPairingStatus from './ScanPairingStatus.svelte'
   import utils from '../../lib/ts/services/utils.js'
   // import language from '../../lib/ts/services/language.js'
   import Student from '../../lib/ts/models/student.js'
@@ -19,6 +20,9 @@
   import camera from '../../lib/ts/services/camera'
   import { hideQCMCamShow } from '../../lib/ts/services/modal'
   import { get } from 'svelte/store';
+  import QRCode from 'qrcode'
+  import { hostSession, type HostSession, type ScanLink, type LinkStatus } from '../../lib/ts/services/scanConnection'
+  import { generateSessionCode } from '../../lib/ts/services/scanProtocol'
 
   onDestroy(() => {
     $tictoc.forEach((t) => {
@@ -40,6 +44,110 @@ let votes2: Votes
 let dectectionWithCamera = false
 let currentGroup: Group | undefined
 let session: Session
+
+// Scan par smartphone (docs/specs/webrtc-remote-scan.md) — indépendant de la webcam
+// locale : certains collègues n'ont pas de webcam sur eux, le scan doit fonctionner
+// seul (cf updateVotesQuestion ci-dessous, qui n'a plus besoin de dectectionWithCamera).
+// Les deux usages restent possibles ensemble : webcam à l'avant + téléphone au fond de
+// la salle, cumulés dans le même accumulateur Votes (voir onScannerConnected).
+// Une session de scan par côté ('' / '0') : le mode "duel" n'en propose qu'un seul
+// (côté '' uniquement, jamais en double) — une compétition en temps réel entre deux
+// équipes n'a pas de sens si l'un des deux flux de votes n'a pas la même réactivité
+// que la webcam. Le mode "double" (deux QCM différents projetés côte à côte,
+// différenciation plutôt que compétition) en propose un par côté : pas d'obligation
+// de réactivité, chaque scan avance indépendamment à son rythme.
+const scanSessions: Record<string, HostSession | undefined> = { '': undefined, 0: undefined }
+const scannerLinks: Record<string, ScanLink | undefined> = { '': undefined, 0: undefined }
+const scannerStatuses: Record<string, LinkStatus | 'idle'> = { '': 'idle', 0: 'idle' }
+const scanQrDataUrls: Record<string, string> = { '': '', 0: '' }
+const scanSessionCodes: Record<string, string> = { '': '', 0: '' }
+
+async function startScanSession (second = ''): Promise<void> {
+  if (scanSessions[second] !== undefined) return
+  const code = generateSessionCode()
+  scanSessionCodes[second] = code
+  const hosted = hostSession(code)
+  scanSessions[second] = hosted
+  try {
+    scanQrDataUrls[second] = await QRCode.toDataURL(window.location.origin + window.location.pathname + '?view=scan#' + code)
+  } catch (e) {
+    scanQrDataUrls[second] = ''
+  }
+  hosted.onScannerConnected((link) => {
+    scannerLinks[second] = link
+    scannerStatuses[second] = 'connected'
+    link.onStatus((status) => { scannerStatuses[second] = status })
+    link.onMessage((msg) => {
+      if (msg.type !== 'votes') return
+      const thisvotes = second === '0' ? votes2 : votes
+      // Le téléphone n'envoie que des votes déjà validés par son propre
+      // accumulateur (voir scanProtocol.ts) : Votes.setAnswer exige 5 appels
+      // consécutifs avec la même valeur pour valider (aucune temporisation
+      // réelle requise, cf votes.ts) — on les rejoue en rafale plutôt que
+      // d'attendre un nouveau tick de detectionInterval(), qui ne tourne de
+      // toute façon que côté webcam locale.
+      for (let i = 0; i < 5; i++) {
+        thisvotes.analyseAnswers(msg.votes, $config.changeOpinion)
+      }
+      slideMarkerSetAnswerState()
+    })
+    sendSessionToScanner(second)
+  })
+  hosted.onScannerRejected(() => {
+    // Un 2e téléphone a tenté de se connecter à ce côté pendant qu'un scanner y
+    // est déjà actif (cf scanConnection.ts, hostSession) — rien côté poste, la
+    // connexion est refusée silencieusement côté serveur de signalisation ;
+    // le téléphone rejeté affiche lui-même un message (voir Scan.svelte).
+  })
+}
+
+// Envoie au téléphone les ids attendus + le n° de question en cours — jamais le
+// contenu du QCM (cf spec, section Sécurité). Appelé à chaque nouvelle question et
+// dès qu'un scanner se connecte en cours de session.
+function sendSessionToScanner (second = ''): void {
+  const link = scannerLinks[second]
+  if (link === undefined) return
+  const thisvotes = second === '0' ? votes2 : votes
+  const questionIndex = second === '0' ? currentQuestionIndex2 : currentQuestionIndex
+  const questions = second === '0' ? $currentQuestions2 : $currentQuestions
+  if (thisvotes === undefined) return
+  const thisQuestion = questions[questionIndex - 1]
+  if (thisQuestion === undefined) return
+  link.send({
+    v: 1,
+    type: 'session',
+    expectedIds: thisvotes.markers.map((markerId) => markerId - 1),
+    question: questionIndex,
+    multipleAnswerMode: thisQuestion.multipleAnswerMode
+  })
+}
+
+function stopScanSession (second = ''): void {
+  const questionIndex = second === '0' ? currentQuestionIndex2 : currentQuestionIndex
+  scannerLinks[second]?.send({ v: 1, type: 'sessionEnd', question: questionIndex })
+  scanSessions[second]?.destroy()
+  scanSessions[second] = undefined
+  scannerLinks[second] = undefined
+  scannerStatuses[second] = 'idle'
+  scanQrDataUrls[second] = ''
+}
+
+// Extrait de startDetection() : assigne la question courante à l'accumulateur
+// Votes du côté concerné. Appelé aussi indépendamment de la webcam (voir
+// startQCM/nextQuestion) — un scan par smartphone doit fonctionner sans webcam
+// locale active, et Votes.setAnswer() ignore tout tant que _question est undefined.
+function updateVotesQuestion (second = ''): void {
+  if (second === '') {
+    const thisQuestion = $currentQuestions[currentQuestionIndex - 1]
+    if (thisQuestion === undefined) return
+    votes.setQuestion(currentQuestionIndex - 1, thisQuestion)
+    if (session.mode === 'duel') votes2.setQuestion(currentQuestionIndex - 1, thisQuestion)
+  } else {
+    const thisQuestion = $currentQuestions2[currentQuestionIndex2 - 1]
+    if (thisQuestion === undefined) return
+    votes2.setQuestion(currentQuestionIndex2 - 1, thisQuestion)
+  }
+}
 // délai (armé/désarmé selon detection.allExpectedDetected()) avant l'arrêt
 // automatique du scan, une fois que tous les marqueurs attendus sont détectés :
 // laisse la possibilité de changer d'avis avant de clôturer, par côté ('' / '0')
@@ -271,6 +379,8 @@ function setPlayButtonState (second: string, running: boolean, disabled = false)
     // éteint la webcam plutôt que de la laisser tourner en arrière-plan ;
     // no-op si elle n'a jamais été démarrée (camera.stop vérifie srcObject)
     camera.stop(utils.DOM.getById('videotest') as HTMLVideoElement)
+    stopScanSession()
+    stopScanSession('0')
     if (session !== undefined && session.id !== 0 && session.results.length === 0) {
       await Session.delete(session.id)
     }
@@ -292,17 +402,13 @@ function setPlayButtonState (second: string, running: boolean, disabled = false)
     let thisvotes: Votes
     let timeZero = Infinity
     let thisQuestion: Question
+    updateVotesQuestion(second)
     if (second === '') {
       thisvotes = votes
       thisQuestion = $currentQuestions[currentQuestionIndex - 1]
-      votes.setQuestion(currentQuestionIndex - 1, thisQuestion)
     } else {
       thisvotes = votes2
       thisQuestion = $currentQuestions2[currentQuestionIndex2 - 1]
-      votes2.setQuestion(currentQuestionIndex2 - 1, thisQuestion)
-    }
-    if (session.mode === 'duel') {
-      votes2.setQuestion(currentQuestionIndex - 1, thisQuestion)
     }
     // nouvelle question : on repart d'un vote vierge côté détection.
     // thisvotes.markers est en convention "markerId imprimé" (1-based), la
@@ -848,16 +954,22 @@ function setPlayButtonState (second: string, running: boolean, disabled = false)
       }
       utils.DOM.removeClass('qm-diaporama-selection', 'is-active')
       // démarrer la détection ne peut commencer avant
-      if (dectectionWithCamera && !addCache) {
-        startDetection()
-        if (mode === 'double') {
-          startDetection('0')
+      if (!addCache) {
+        updateVotesQuestion()
+        if (mode === 'double') updateVotesQuestion('0')
+        if (dectectionWithCamera) {
+          startDetection()
+          if (mode === 'double') startDetection('0')
+        } else {
+          startCountDown()
+          if (mode === 'double') startCountDown('0')
         }
-      } else if (!addCache) {
-        startCountDown()
-        if (mode === 'double') {
-          startCountDown('0')
-        }
+        // scan par smartphone indépendant de la webcam (dectectionWithCamera) —
+        // pas en duel (compétition en temps réel, pas de sens sans la même
+        // réactivité que la webcam, cf commentaire plus haut) ; un côté en
+        // normal/double, les deux en double.
+        if (mode !== 'duel') void startScanSession()
+        if (mode === 'double') void startScanSession('0')
       }
     }
   }
@@ -1429,6 +1541,8 @@ function setPlayButtonState (second: string, running: boolean, disabled = false)
         slideMarkersReset(second)
         if (dectectionWithCamera) startDetection(second)
         else startCountDown(second)
+        updateVotesQuestion(second)
+        sendSessionToScanner(second)
         // icône démarrer/stop : "en cours" pour cette nouvelle question,
         // et réactivé si la diapo précédente était FIN (slideMarkersReset
         // ne s'occupe que des autres boutons, cf setButtonDisabled ci-dessus)
@@ -1438,21 +1552,25 @@ function setPlayButtonState (second: string, running: boolean, disabled = false)
         // arrêt de la camera si tout fini (webcam éteinte dès qu'elle ne sert
         // plus, pas seulement le suivi de marqueurs)
         if (session.mode !== 'double') {
-          if (dectectionWithCamera) {
-            // force=true : sans ça, si cette diapo FIN est atteinte une 2e
-            // fois (ex. bouton "suivant" cliqué à nouveau, cf plus bas pour
-            // l'empêcher), stopDetection() considère que rien n'est démarré
-            // et RELANCE le scan au lieu de le laisser arrêté
-            stopDetection(second, true)
-            camera.stop(utils.DOM.getById('videotest') as HTMLVideoElement)
-          }
+          // force=true : sans ça, si cette diapo FIN est atteinte une 2e fois
+          // (ex. bouton "suivant" cliqué à nouveau, cf plus bas pour l'empêcher),
+          // stopDetection() considère que rien n'est démarré et RELANCE le scan
+          // au lieu de le laisser arrêté
+          if (dectectionWithCamera) stopDetection(second, true)
+          camera.stop(utils.DOM.getById('videotest') as HTMLVideoElement)
+          // indépendant de dectectionWithCamera : un scan par smartphone peut
+          // être la seule source de votes (pas de webcam), la question est bien
+          // terminée dans les deux cas
+          stopScanSession()
         } else {
           const otherSlide = document.querySelector('#qcm-container' + (second === '0' ? '' : '0') + ' .question.fin')
           if (otherSlide !== null) {
             if (otherSlide.classList.contains('slidein')) { // l'autre est fini
               if (dectectionWithCamera) stopDetection(second, true)
               const videoElement = utils.DOM.getById('videotest') as HTMLVideoElement
-              camera.stop(videoElement)       
+              camera.stop(videoElement)
+              stopScanSession()
+              stopScanSession('0')
             } else {
               if (dectectionWithCamera) stopDetection(second)
             }
@@ -1613,3 +1731,37 @@ function detectionInterval (thisQuestion: Question, second: string, timeZero: nu
   {startQCM}
   {cancelShow}
 />
+<div class="scan-pairing-stack noprint">
+  {#if scanSessions[''] !== undefined}
+    <ScanPairingStatus
+      status={scannerStatuses['']}
+      qrDataUrl={scanQrDataUrls['']}
+      code={scanSessionCodes['']}
+      label={session?.mode === 'double' ? 'QCM 1' : ''}
+    />
+  {/if}
+  {#if scanSessions['0'] !== undefined}
+    <ScanPairingStatus
+      status={scannerStatuses['0']}
+      qrDataUrl={scanQrDataUrls['0']}
+      code={scanSessionCodes['0']}
+      label="QCM 2"
+    />
+  {/if}
+</div>
+
+<style>
+  /* Empile jusqu'à deux ScanPairingStatus (mode double, un scan par côté) sans
+     qu'ils se superposent — le positionnement fixed vit ici plutôt que dans
+     chaque instance du composant, justement pour pouvoir en empiler plusieurs. */
+  .scan-pairing-stack {
+    position: fixed;
+    bottom: 1em;
+    right: 1em;
+    z-index: 40;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5em;
+    align-items: flex-end;
+  }
+</style>

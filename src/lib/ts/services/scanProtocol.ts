@@ -1,0 +1,78 @@
+// Protocole de messages JSON versionné entre le poste et le téléphone-scanner — voir
+// docs/specs/webrtc-remote-scan.md, section "Protocole de messages". Le poste est la
+// source de vérité : il envoie `session` au début de chaque question, le téléphone
+// répond par des `votes` incrémentaux (uniquement les votes nouvellement validés par
+// son propre accumulateur local), heartbeat `ping`/`pong` des deux côtés.
+
+export type AnswerLetter = 'A' | 'B' | 'C' | 'D'
+
+export interface HelloMessage { v: 1, type: 'hello', role: 'scanner' }
+// multipleAnswerMode : pas un contenu de QCM (aucune question/réponse transmise, cf.
+// spec section Sécurité), juste le réglage nécessaire pour que l'accumulateur Votes
+// du téléphone applique les mêmes règles de validation (réponse unique vs multiple)
+// que celui du poste — indispensable pour que setAnswer() (votes.ts) se comporte
+// correctement côté téléphone, la spec ne le précisait pas explicitement.
+export interface SessionMessage { v: 1, type: 'session', expectedIds: number[], question: number, multipleAnswerMode: boolean }
+export interface VotesMessage { v: 1, type: 'votes', question: number, votes: Record<number, AnswerLetter> }
+export interface SessionEndMessage { v: 1, type: 'sessionEnd', question: number }
+export interface PingMessage { v: 1, type: 'ping' }
+export interface PongMessage { v: 1, type: 'pong' }
+
+export type ScanMessage =
+  | HelloMessage
+  | SessionMessage
+  | VotesMessage
+  | SessionEndMessage
+  | PingMessage
+  | PongMessage
+
+const ANSWER_LETTERS: AnswerLetter[] = ['A', 'B', 'C', 'D']
+
+function isAnswerLetter (value: unknown): value is AnswerLetter {
+  return typeof value === 'string' && (ANSWER_LETTERS as string[]).includes(value)
+}
+
+function isVotesRecord (value: unknown): value is Record<number, AnswerLetter> {
+  if (value === null || typeof value !== 'object') return false
+  return Object.values(value as Record<string, unknown>).every(isAnswerLetter)
+}
+
+// Un seul point de vérité pour reconnaître un message du protocole avant de lui faire
+// confiance — un message reçu d'un pair distant ne doit jamais être traité sans être
+// passé par cette garde, exactement comme isView()/isAction() pour le routage
+// (navigation.ts) : jamais de `as ScanMessage` en aval.
+export function isScanMessage (obj: unknown): obj is ScanMessage {
+  if (obj === null || typeof obj !== 'object') return false
+  const msg = obj as Record<string, unknown>
+  if (msg.v !== 1 || typeof msg.type !== 'string') return false
+  switch (msg.type) {
+    case 'hello':
+      return msg.role === 'scanner'
+    case 'session':
+      return Array.isArray(msg.expectedIds) && msg.expectedIds.every((id) => typeof id === 'number') &&
+        typeof msg.question === 'number' && typeof msg.multipleAnswerMode === 'boolean'
+    case 'votes':
+      return typeof msg.question === 'number' && isVotesRecord(msg.votes)
+    case 'sessionEnd':
+      return typeof msg.question === 'number'
+    case 'ping':
+    case 'pong':
+      return true
+    default:
+      return false
+  }
+}
+
+const SESSION_CODE_ALPHABET = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789' // sans caractères ambigus (0/O, 1/I/L)
+const SESSION_CODE_LENGTH = 6
+
+// Code court affiché en clair sous le QR (saisie manuelle possible) — voir spec,
+// section "Appairage", point 1. Même alphabet que peer-server/test/index.html pour
+// rester cohérent avec ce qui a déjà été vérifié manuellement.
+export function generateSessionCode (): string {
+  let code = ''
+  for (let i = 0; i < SESSION_CODE_LENGTH; i++) {
+    code += SESSION_CODE_ALPHABET[Math.floor(Math.random() * SESSION_CODE_ALPHABET.length)]
+  }
+  return code
+}

@@ -20,7 +20,7 @@ De plus, nous travaillons à améliorer la documentation des fichiers pour aider
 - **QCM** : éditeur classique (mise en forme riche, images, mise en page par question, minutage, mélange des réponses, réponses colorées) et éditeur alternatif au format **Markdown** (texte à gauche, aperçu fidèle au diaporama à droite, avec aide-mémoire de syntaxe intégré), import/export (format propre à l'appli et anciens QCM v1), rangement des QCM dans des **sections** (dossiers), copier/couper/coller des questions.
 - **Groupes** : création/import de listes d'élèves (fichier ou copier-coller, avec assistant de correspondance de colonnes), attribution des numéros de carte, sous-groupes (aléatoires ou manuels) pour les modes duel/double.
 - **Cartes de vote** : génération à l'unité ou en lot, anonymes ou nominatives, et feuilles prêtes à imprimer (A4/A5) téléchargeables directement.
-- **Passation (diaporama)** : détection par webcam en direct, mode normal, **mode double** (deux QCM/deux groupes en parallèle) et **mode duel** (deux groupes sur le même QCM, en équipe ou en relais avec podium final), appel, sélection aléatoire d'un participant, affichage des bonnes réponses/statistiques en direct, réglage de la résolution/fréquence d'image de la caméra.
+- **Passation (diaporama)** : détection par webcam en direct, mode normal, **mode double** (deux QCM/deux groupes en parallèle) et **mode duel** (deux groupes sur le même QCM, en équipe ou en relais avec podium final), appel, sélection aléatoire d'un participant, affichage des bonnes réponses/statistiques en direct, réglage de la résolution/fréquence d'image de la caméra, **scan par smartphone en complément de la webcam** (appairage par QR code, WebRTC — en cours de test, voir `CLAUDE.md`).
 - **Statistiques** : historique des sessions jouées, filtre par groupe, export des scores, actions groupées (export/suppression combinés), création de notes adaptées sur plusieurs sessions, accès direct aux scores depuis la diapo de fin de QCM.
 - **Bibliothèques** : parcours en lecture seule de QCM partagés sur des dossiers Nextcloud publics (par exemple le « nuage » Apps Éducation), prévisualisation fidèle avant import, ajout direct à la bibliothèque personnelle.
 
@@ -43,3 +43,4 @@ Pour le déploiement :
 - `npm run build` va créer les fichiers dans le dossier dist/
 - uploader les fichiers du dossier `dist/` sur le serveur de production
 - uploader également le dossier `proxy/` (relais PHP requis par la fonctionnalité Bibliothèques, non généré par `npm run build` — voir `CLAUDE.md`)
+- pour le scan par smartphone : déployer séparément le broker `peer-server/` (application Node.js autonome, voir `peer-server/README.md`)

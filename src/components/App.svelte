@@ -12,6 +12,7 @@
   import Stats from './stats/Stats.svelte'
   import Show from './show/Show.svelte'
   import Library from './library/Library.svelte'
+  import Scan from './scan/Scan.svelte'
   import storage, { type StoreData, type StoreQcms, type SerializableGroup } from '../lib/ts/services/storage'
   import Group from '../lib/ts/models/group'
   import QcmsList, { type entry } from '../lib/ts/models/qcmsList.js'
@@ -133,21 +134,28 @@
 
 </script>
 
-<Header />
-{#if $currentView === 'qcm'}
-  <QCM />
-{:else if $currentView === 'group'}
-  <GroupComponent />
-{:else if $currentView === 'stats'}
-  <Stats />
-{:else if $currentView === 'show'}
-  <Show />
-{:else if $currentView === 'marker'}
-  <Marker />
-{:else if $currentView === 'about'}
-  <About />
-{:else if $currentView === 'library'}
-  <Library />
+{#if $currentView === 'scan'}
+  <!-- Page téléphone du scan par smartphone (docs/specs/webrtc-remote-scan.md) :
+       plein écran, pensée mobile, sans le nav bar de l'appli — le professeur n'y
+       accède jamais lui-même, seul un élève/le prof en scannant le QR y arrive. -->
+  <Scan />
 {:else}
-  <Home />
+  <Header />
+  {#if $currentView === 'qcm'}
+    <QCM />
+  {:else if $currentView === 'group'}
+    <GroupComponent />
+  {:else if $currentView === 'stats'}
+    <Stats />
+  {:else if $currentView === 'show'}
+    <Show />
+  {:else if $currentView === 'marker'}
+    <Marker />
+  {:else if $currentView === 'about'}
+    <About />
+  {:else if $currentView === 'library'}
+    <Library />
+  {:else}
+    <Home />
+  {/if}
 {/if}

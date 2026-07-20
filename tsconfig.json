@@ -16,7 +16,22 @@
     "isolatedModules": true,
     "moduleDetection": "force",
     "outDir": "./dist",
-    "rootDir": "./src"
+    "rootDir": "./src",
+    // Empêche l'inclusion automatique de TOUS les paquets sous node_modules/@types/*
+    // comme déclarations globales ambiantes. Nécessaire depuis l'ajout de peerjs/
+    // qrcode (scan par smartphone, voir CLAUDE.md) : le graphe de dépendances
+    // installé hoisse désormais @types/node à la racine de node_modules/@types/
+    // (tiré par vite lui-même en transitif — présent avant aussi, mais pas hoissé
+    // à cet endroit), qui redéfinit globalement setInterval/setTimeout avec un type
+    // de retour Node (NodeJS.Timeout) au lieu du type navigateur (number) attendu
+    // par le code existant (ex. le store `tictoc`, typé Array<number | null>) —
+    // sans cette restriction, ~8 erreurs de type apparaissent dans du code qui n'a
+    // pourtant pas changé, y compris après avoir retiré @types/qrcode (vérifié : le
+    // hoisting ne se défait pas tout seul). Les imports explicites
+    // (`import QRCode from 'qrcode'`) continuent de résoudre leurs propres types
+    // normalement (voir src/lib/ts/qrcode.d.ts) ; seule l'inclusion *implicite*
+    // globale est coupée.
+    "types": []
   },
   "include": ["src/**/*.ts", "src/**/*.svelte"],
   "references": [{ "path": "./tsconfig.node.json" }]

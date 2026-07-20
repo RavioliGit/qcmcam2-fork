@@ -1,0 +1,71 @@
+<script lang="ts">
+  // Petit indicateur d'appairage du scan par smartphone (docs/specs/webrtc-remote-scan.md) —
+  // affiche le QR code + code en clair tant qu'aucun téléphone n'est connecté, puis un
+  // simple indicateur d'état. Composant à part (plutôt qu'imbriqué dans le HTML
+  // imprératif de ShowPlay.svelte) pour rester isolé et ne pas toucher au reste du
+  // diaporama. Le positionnement (fixed, empilement) vit dans le parent
+  // (.scan-pairing-stack, Show.svelte) puisqu'il peut y en avoir deux en mode double.
+  export let status: 'idle' | 'connecting' | 'connected' | 'disconnected'
+  export let qrDataUrl: string
+  export let code: string
+  export let label = ''
+</script>
+
+<div class="scan-pairing-status">
+  {#if label !== ''}
+    <div class="scan-pairing-label">{label}</div>
+  {/if}
+  {#if status === 'connected'}
+    <span class="scan-pairing-badge scan-pairing-connected" title="Téléphone connecté">
+      <i class="ri-smartphone-line"></i> Scan connecté
+    </span>
+  {:else if status === 'disconnected'}
+    <span class="scan-pairing-badge scan-pairing-lost" title="Connexion perdue, reconnexion en attente">
+      <i class="ri-wifi-off-line"></i> Téléphone déconnecté
+    </span>
+  {:else}
+    <div class="scan-pairing-pending">
+      {#if qrDataUrl !== ''}
+        <img src={qrDataUrl} alt="QR code d'appairage du scan smartphone" width="96" height="96">
+      {/if}
+      <span>
+        Code : <strong>{code}</strong><br>
+        <span class="has-text-grey is-size-7">Scanner avec le smartphone</span>
+      </span>
+    </div>
+  {/if}
+</div>
+
+<style>
+  .scan-pairing-status {
+    background: white;
+    border: 1px solid #ddd;
+    border-radius: 6px;
+    padding: 0.5em 0.75em;
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.15);
+    font-size: 0.85em;
+  }
+  .scan-pairing-label {
+    font-weight: bold;
+    font-size: 0.8em;
+    color: #666;
+    margin-bottom: 0.2em;
+  }
+  .scan-pairing-pending {
+    display: flex;
+    align-items: center;
+    gap: 0.6em;
+  }
+  .scan-pairing-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3em;
+    font-weight: bold;
+  }
+  .scan-pairing-connected {
+    color: #1a8f3c;
+  }
+  .scan-pairing-lost {
+    color: #c00;
+  }
+</style>
