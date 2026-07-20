@@ -48,7 +48,15 @@ async function saveUserLibraries (libraries: Library[]): Promise<void> {
 
 export async function loadLibraries (): Promise<Library[]> {
   const userLibraries = await loadUserLibraries()
-  return [...preconfiguredLibraries, ...userLibraries]
+  // addLibraryByLink() ne dédoublonne que parmi les bibliothèques déjà
+  // ajoutées par l'utilisateur (même token) ; rien n'empêchait un jeton
+  // ajouté ici de coïncider avec une bibliothèque préconfigurée, ce qui
+  // donnait deux entrées de même `id` dans le {#each} de Library.svelte
+  // (comportement Svelte non garanti sur des clés dupliquées). Les
+  // bibliothèques préconfigurées ont toujours priorité d'affichage.
+  const preconfiguredTokens = new Set(preconfiguredLibraries.map((lib) => lib.token))
+  const dedupedUserLibraries = userLibraries.filter((lib) => !preconfiguredTokens.has(lib.token))
+  return [...preconfiguredLibraries, ...dedupedUserLibraries]
 }
 
 export async function addLibraryByLink (shareUrl: string, displayName: string): Promise<Library> {
