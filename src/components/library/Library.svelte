@@ -71,7 +71,7 @@
                 {library.name}
                 <span class="has-text-grey is-size-7">({library.instance})</span>
               </span>
-              <div class="buttons has-addons mb-0">
+              <div class="buttons mb-0 library-actions">
                 <button class="button is-small" on:click={() => { selectedLibrary = library }}>
                   <i class="ri-folder-open-line"></i>&nbsp;Parcourir
                 </button>
@@ -142,10 +142,15 @@
      <button> descendant d'un .menu-list, y compris les boutons d'action
      Parcourir/Renommer/Supprimer ici — spécificité (0,1,1) qui l'emporte
      sur celle du .button de Bulma lui-même (0,1,0), les empilant donc en
-     pleine largeur au lieu de les garder côte à côte et resserrés
-     (.buttons.has-addons). Un sélecteur plus spécifique (0,3,1) rétablit
-     l'affichage normal des boutons, sans toucher au reste de .menu-list.
+     pleine largeur au lieu de les garder côte à côte. Un sélecteur plus
+     spécifique (0,3,1) rétablit l'affichage normal des boutons, sans
+     toucher au reste de .menu-list. Le gap explicite (plutôt que
+     .has-addons, qui les colle bord à bord) donne un espacement visible
+     entre chaque bouton.
   */
+  :global(ul.library-list .buttons.library-actions) {
+    gap: 0.5em;
+  }
   :global(ul.library-list .buttons .button) {
     display: inline-flex;
     width: auto;
