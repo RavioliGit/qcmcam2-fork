@@ -57,6 +57,12 @@
       await $qcms.getMiniatures()
       $qcms = $qcms
       dispatch('imported')
+      // La spec attend une confirmation explicite à l'ajout ("le QCM
+      // apparaît…") ; auparavant la navigation vers ?view=qcm était le seul
+      // signal, ce qui la rendait indiscernable d'un import silencieux —
+      // même convention alert() que le reste de l'appli (Group.svelte,
+      // QCMEdition.svelte) plutôt qu'un nouveau système de notification.
+      alert('QCM « ' + qcmName + ' » importé dans votre bibliothèque.')
       goToView(event, 'qcm')
     } catch (e) {
       importError = "Impossible d'importer ce QCM."
