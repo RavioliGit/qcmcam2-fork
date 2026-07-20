@@ -17,9 +17,13 @@
  * garantie.
  */
 
-// Liste blanche des instances Nextcloud autorisées : uniquement
-// Apps Éducation, pour ne pas devenir un proxy ouvert.
-const ALLOWED_INSTANCE_PATTERN = '/^([a-z0-9-]+\.)*apps\.education\.fr$/i';
+// Liste blanche des instances Nextcloud autorisées, pour ne pas devenir
+// un proxy ouvert : les instances Apps Éducation, plus s12.swdrive.fr
+// (instance de test le temps que la connexion Apps Éducation soit
+// résolue — voir CLAUDE.md). Doit rester synchronisée avec
+// ALLOWED_INSTANCE_PATTERN dans nextcloudClient.ts (validation côté
+// client, confort d'UX uniquement — celle-ci reste la seule qui compte).
+const ALLOWED_INSTANCE_PATTERN = '/^(([a-z0-9-]+\.)*apps\.education\.fr|s12\.swdrive\.fr)$/i';
 
 // Origines autorisées à appeler ce proxy (CORS + contrôle serveur, voir
 // plus bas). Ce fichier est déployé tel quel en production (aucun build

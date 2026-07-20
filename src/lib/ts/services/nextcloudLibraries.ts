@@ -70,7 +70,7 @@ export async function addLibraryByLink (shareUrl: string, displayName: string): 
   // même enregistrée, et l'échec (403 du proxy) n'apparaissait qu'au moment
   // de "Parcourir", avec un message générique de proxy injoignable.
   if (!isAllowedInstance(share.instance)) {
-    throw new Error("Cette instance Nextcloud n'est pas autorisée (seules les instances Apps Éducation sont acceptées).")
+    throw new Error("Cette instance Nextcloud n'est pas autorisée par ce proxy.")
   }
   const userLibraries = await loadUserLibraries()
   const name = displayName.trim() !== '' ? displayName.trim() : share.instance

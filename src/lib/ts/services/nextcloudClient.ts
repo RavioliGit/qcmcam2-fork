@@ -29,8 +29,8 @@ export type NextcloudErrorKind = 'not-found' | 'invalid-format' | 'network' | 'f
 // d'erreur immédiat et clair au moment d'ajouter une bibliothèque) — la
 // validation côté PHP reste la seule qui compte réellement pour la sécurité,
 // celle-ci ne fait qu'éviter un aller-retour réseau pour une erreur de
-// saisie évidente (lien mal collé, instance hors Apps Éducation).
-export const ALLOWED_INSTANCE_PATTERN = /^([a-z0-9-]+\.)*apps\.education\.fr$/i
+// saisie évidente (lien mal collé, instance hors liste blanche).
+export const ALLOWED_INSTANCE_PATTERN = /^(([a-z0-9-]+\.)*apps\.education\.fr|s12\.swdrive\.fr)$/i
 
 export function isAllowedInstance (instance: string): boolean {
   return ALLOWED_INSTANCE_PATTERN.test(instance)
