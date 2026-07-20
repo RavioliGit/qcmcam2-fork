@@ -5,6 +5,13 @@ import { parseShareLink, isAllowedInstance } from './nextcloudClient'
 import preconfiguredLibrariesData from '../data/nextcloud-libraries.json'
 
 const USER_LIBRARIES_KEY = 'QCMCamNextcloudLibraries'
+// Surcharges de nom, indexées par token, appliquées après fusion des
+// bibliothèques préconfigurées et utilisateur (voir loadLibraries()) —
+// un mécanisme unique pour renommer aussi bien une bibliothèque
+// préconfigurée (dont le nom vit dans nextcloud-libraries.json, livré
+// avec l'appli, donc pas question de le réécrire par utilisateur) qu'une
+// bibliothèque ajoutée par l'utilisateur.
+const NAME_OVERRIDES_KEY = 'QCMCamNextcloudLibraryNames'
 
 export interface Library {
   id: string // = token du partage, unique par bibliothèque
@@ -46,6 +53,21 @@ async function saveUserLibraries (libraries: Library[]): Promise<void> {
   await storage.db.store_data.put({ uid: USER_LIBRARIES_KEY, data: JSON.stringify(serializable) })
 }
 
+async function loadNameOverrides (): Promise<Record<string, string>> {
+  if (!storage.isAvailable()) return {}
+  const row = await storage.db.store_data.get(NAME_OVERRIDES_KEY)
+  if (row === undefined) return {}
+  try {
+    return JSON.parse(row.data) as Record<string, string>
+  } catch (e) {
+    return {}
+  }
+}
+
+async function saveNameOverrides (overrides: Record<string, string>): Promise<void> {
+  await storage.db.store_data.put({ uid: NAME_OVERRIDES_KEY, data: JSON.stringify(overrides) })
+}
+
 export async function loadLibraries (): Promise<Library[]> {
   const userLibraries = await loadUserLibraries()
   // addLibraryByLink() ne dédoublonne que parmi les bibliothèques déjà
@@ -56,7 +78,18 @@ export async function loadLibraries (): Promise<Library[]> {
   // bibliothèques préconfigurées ont toujours priorité d'affichage.
   const preconfiguredTokens = new Set(preconfiguredLibraries.map((lib) => lib.token))
   const dedupedUserLibraries = userLibraries.filter((lib) => !preconfiguredTokens.has(lib.token))
-  return [...preconfiguredLibraries, ...dedupedUserLibraries]
+  const overrides = await loadNameOverrides()
+  return [...preconfiguredLibraries, ...dedupedUserLibraries].map((lib) => (
+    overrides[lib.token] !== undefined ? { ...lib, name: overrides[lib.token] } : lib
+  ))
+}
+
+export async function renameLibrary (id: string, newName: string): Promise<void> {
+  const trimmed = newName.trim()
+  if (trimmed === '') return
+  const overrides = await loadNameOverrides()
+  overrides[id] = trimmed
+  await saveNameOverrides(overrides)
 }
 
 export async function addLibraryByLink (shareUrl: string, displayName: string): Promise<Library> {
@@ -83,4 +116,10 @@ export async function addLibraryByLink (shareUrl: string, displayName: string): 
 export async function removeLibrary (id: string): Promise<void> {
   const userLibraries = await loadUserLibraries()
   await saveUserLibraries(userLibraries.filter((lib) => lib.id !== id))
+  // Nettoie une éventuelle surcharge de nom orpheline pour ce token.
+  const overrides = await loadNameOverrides()
+  if (overrides[id] !== undefined) {
+    delete overrides[id]
+    await saveNameOverrides(overrides)
+  }
 }

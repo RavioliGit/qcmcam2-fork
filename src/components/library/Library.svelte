@@ -1,6 +1,6 @@
 <script lang="ts">
   import { onMount } from 'svelte'
-  import { loadLibraries, addLibraryByLink, removeLibrary, type Library } from '../../lib/ts/services/nextcloudLibraries'
+  import { loadLibraries, addLibraryByLink, removeLibrary, renameLibrary, type Library } from '../../lib/ts/services/nextcloudLibraries'
   import LibraryBrowser from './LibraryBrowser.svelte'
 
   let libraries: Library[] = []
@@ -34,6 +34,13 @@
     await removeLibrary(library.id)
     await refreshLibraries()
   }
+
+  async function onRenameLibrary (library: Library): Promise<void> {
+    const newName = prompt('Nouveau nom pour "' + library.name + '" :', library.name)
+    if (newName === null) return
+    await renameLibrary(library.id, newName)
+    await refreshLibraries()
+  }
 </script>
 
 <div class="tab">
@@ -48,15 +55,15 @@
     <div class="p-3">
       <h2 class="title">Bibliothèques de QCM</h2>
       <p class="mb-4">
-        Parcourez des QCM partagés par d'autres enseignants sur des partages Nextcloud publics
-        (par exemple sur le « nuage » Apps Éducation) et importez-les dans votre bibliothèque
-        personnelle.
+        Parcourez des QCM partagés par d'autres enseignants sur des partages publics du
+        « nuage » Apps Éducation (seule plateforme autorisée) et importez-les dans votre
+        bibliothèque personnelle.
       </p>
 
       {#if libraries.length === 0}
         <p class="has-text-grey mb-4">Aucune bibliothèque configurée pour l'instant.</p>
       {:else}
-        <ul class="menu-list mb-4">
+        <ul class="menu-list mb-4 library-list">
           {#each libraries as library (library.id)}
             <li class="is-flex is-align-items-center is-justify-content-space-between mb-2">
               <span>
@@ -64,9 +71,16 @@
                 {library.name}
                 <span class="has-text-grey is-size-7">({library.instance})</span>
               </span>
-              <span>
+              <div class="buttons has-addons mb-0">
                 <button class="button is-small" on:click={() => { selectedLibrary = library }}>
                   <i class="ri-folder-open-line"></i>&nbsp;Parcourir
+                </button>
+                <button
+                  class="button is-small"
+                  title="Renommer cette bibliothèque"
+                  on:click={() => { void onRenameLibrary(library) }}
+                >
+                  <i class="ri-edit-line"></i>&nbsp;Renommer
                 </button>
                 {#if !library.builtin}
                   <button
@@ -77,7 +91,7 @@
                     <i class="ri-delete-bin-line"></i>
                   </button>
                 {/if}
-              </span>
+              </div>
             </li>
           {/each}
         </ul>
@@ -121,3 +135,19 @@
     </div>
   {/if}
 </div>
+
+<style>
+  /* Bulma applique `.menu-list button { display: block; width: 100% }`
+     (pensé pour des entrées de menu cliquables sur toute la ligne) à TOUT
+     <button> descendant d'un .menu-list, y compris les boutons d'action
+     Parcourir/Renommer/Supprimer ici — spécificité (0,1,1) qui l'emporte
+     sur celle du .button de Bulma lui-même (0,1,0), les empilant donc en
+     pleine largeur au lieu de les garder côte à côte et resserrés
+     (.buttons.has-addons). Un sélecteur plus spécifique (0,3,1) rétablit
+     l'affichage normal des boutons, sans toucher au reste de .menu-list.
+  */
+  :global(ul.library-list .buttons .button) {
+    display: inline-flex;
+    width: auto;
+  }
+</style>
