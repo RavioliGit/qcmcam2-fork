@@ -41,6 +41,13 @@ function sendCorsHeaders(): void
     header('Access-Control-Allow-Methods: GET, OPTIONS');
     header('Access-Control-Allow-Headers: Content-Type');
     header('Access-Control-Max-Age: 600');
+    // Le corps relayé peut être n'importe quel contenu choisi par le
+    // propriétaire du partage Nextcloud (potentiellement hostile) : ce
+    // proxy ne sert jamais le Content-Type amont tel quel (voir plus bas),
+    // et ajoute nosniff par défense en profondeur contre toute tentative
+    // de faire interpréter la réponse comme du HTML/JS par un navigateur
+    // qui ouvrirait l'URL du proxy directement.
+    header('X-Content-Type-Options: nosniff');
 }
 
 function fail(int $status, string $message): void
@@ -135,15 +142,19 @@ if ($body === false) {
 }
 
 $upstreamStatus = 502;
-$upstreamContentType = null;
 foreach ($http_response_header ?? [] as $headerLine) {
     if (preg_match('#^HTTP/\S+\s+(\d{3})#', $headerLine, $m) === 1) {
         $upstreamStatus = (int) $m[1];
-    } elseif (stripos($headerLine, 'Content-Type:') === 0) {
-        $upstreamContentType = trim(substr($headerLine, strlen('Content-Type:')));
     }
 }
 
 http_response_code($upstreamStatus);
-header('Content-Type: ' . ($upstreamContentType ?? 'application/octet-stream'));
+// Le Content-Type annoncé par l'instance Nextcloud n'est JAMAIS reflété
+// tel quel : un partage public peut être créé par n'importe qui sur une
+// instance de la liste blanche, qui contrôle donc entièrement ce
+// Content-Type. Le réémettre laisserait un attaquant faire servir un
+// fichier comme text/html depuis l'origine du proxy (qcmcam.net) — le
+// front-end ne fait de toute façon jamais que .text() sur cette réponse
+// (voir nextcloudClient.ts), un Content-Type précis n'est donc pas requis.
+header('Content-Type: text/plain; charset=utf-8');
 echo $body;
