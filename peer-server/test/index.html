@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Test du broker PeerJS — QCMCam</title>
+<style>
+  body { font-family: system-ui, sans-serif; max-width: 40em; margin: 2em auto; padding: 0 1em; }
+  fieldset { margin-bottom: 1.5em; }
+  label { display: block; margin: 0.5em 0 0.2em; }
+  input[type="text"], input[type="number"] { width: 100%; padding: 0.4em; box-sizing: border-box; }
+  button { padding: 0.5em 1em; margin-top: 0.5em; cursor: pointer; }
+  #log { background: #111; color: #0f0; font-family: monospace; font-size: 0.85em; padding: 1em; height: 16em; overflow-y: auto; white-space: pre-wrap; }
+  #myId { font-weight: bold; font-size: 1.2em; }
+  .status-ok { color: #0a0; }
+  .status-bad { color: #a00; }
+</style>
+</head>
+<body>
+<h1>Test du broker PeerJS QCMCam</h1>
+<p>
+  Page de diagnostic autonome, indépendante de l'application QCMCam2 — sert uniquement
+  à vérifier que le broker de signalisation déployé (voir <code>peer-server/README.md</code>)
+  fonctionne réellement, avant d'écrire le moindre code client final. Ouvrir cette même
+  page dans deux onglets (ou deux appareils), s'y connecter chacun avec le même broker,
+  puis se connecter d'un onglet vers l'autre avec son identifiant.
+</p>
+
+<fieldset>
+  <legend>1. Broker à tester</legend>
+  <label for="host">Host (sous-domaine du broker, sans <code>https://</code>)</label>
+  <input type="text" id="host" placeholder="peer.q2.qcmcam.net">
+  <label for="port">Port</label>
+  <input type="number" id="port" value="443">
+  <label for="path">Path</label>
+  <input type="text" id="path" value="/">
+  <label><input type="checkbox" id="secure" checked> Secure (HTTPS/WSS)</label>
+  <button id="btn-connect">Se connecter au broker</button>
+  <p>Mon identifiant : <span id="myId">—</span> <span id="myStatus"></span></p>
+</fieldset>
+
+<fieldset>
+  <legend>2. Appairage avec l'autre onglet/appareil</legend>
+  <label for="remoteId">Identifiant du pair distant (copié depuis l'autre onglet)</label>
+  <input type="text" id="remoteId" placeholder="ex. AB12CD">
+  <button id="btn-pair">Se connecter à ce pair</button>
+  <p id="pairStatus"></p>
+  <button id="btn-ping" disabled>Envoyer un ping</button>
+</fieldset>
+
+<fieldset>
+  <legend>3. Journal</legend>
+  <div id="log"></div>
+</fieldset>
+
+<script src="https://unpkg.com/peerjs@1.5.5/dist/peerjs.min.js"></script>
+<script>
+  const logEl = document.getElementById('log')
+  function log (message) {
+    const time = new Date().toLocaleTimeString()
+    logEl.textContent += '[' + time + '] ' + message + '\n'
+    logEl.scrollTop = logEl.scrollHeight
+  }
+
+  function randomId () {
+    const alphabet = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789' // sans caractères ambigus
+    let id = ''
+    for (let i = 0; i < 6; i++) id += alphabet[Math.floor(Math.random() * alphabet.length)]
+    return id
+  }
+
+  let peer = null
+  let conn = null
+  const myId = randomId()
+  document.getElementById('myId').textContent = myId
+
+  document.getElementById('btn-connect').addEventListener('click', () => {
+    const host = document.getElementById('host').value.trim()
+    const port = Number(document.getElementById('port').value)
+    const path = document.getElementById('path').value.trim() || '/'
+    const secure = document.getElementById('secure').checked
+    if (host === '') {
+      log('Erreur : renseigner le host du broker avant de se connecter.')
+      return
+    }
+    log('Connexion au broker ' + host + ':' + port + path + ' (secure=' + secure + ') avec l\'id ' + myId + '…')
+    peer = new Peer(myId, { host, port, path, secure, debug: 1 })
+
+    peer.on('open', (id) => {
+      document.getElementById('myStatus').textContent = '(connecté au broker)'
+      document.getElementById('myStatus').className = 'status-ok'
+      log('Connecté au broker en tant que ' + id + '.')
+    })
+    peer.on('error', (err) => {
+      document.getElementById('myStatus').textContent = '(erreur : ' + err.type + ')'
+      document.getElementById('myStatus').className = 'status-bad'
+      log('Erreur PeerJS : ' + err.type + ' — ' + err.message)
+    })
+    peer.on('disconnected', () => {
+      document.getElementById('myStatus').textContent = '(déconnecté du broker)'
+      document.getElementById('myStatus').className = 'status-bad'
+      log('Déconnecté du broker.')
+    })
+    peer.on('connection', (incomingConn) => {
+      log('Connexion entrante de ' + incomingConn.peer + '.')
+      wireConnection(incomingConn)
+    })
+  })
+
+  function wireConnection (theConn) {
+    conn = theConn
+    conn.on('open', () => {
+      document.getElementById('pairStatus').textContent = 'Connecté à ' + conn.peer + '.'
+      document.getElementById('pairStatus').className = 'status-ok'
+      document.getElementById('btn-ping').disabled = false
+      log('DataChannel ouvert avec ' + conn.peer + '.')
+    })
+    conn.on('data', (data) => {
+      log('Reçu de ' + conn.peer + ' : ' + JSON.stringify(data))
+      if (data && data.type === 'ping') {
+        conn.send({ type: 'pong', t: Date.now() })
+        log('Pong envoyé en réponse.')
+      }
+    })
+    conn.on('close', () => {
+      document.getElementById('pairStatus').textContent = 'Connexion fermée.'
+      document.getElementById('pairStatus').className = 'status-bad'
+      document.getElementById('btn-ping').disabled = true
+      log('DataChannel fermé.')
+    })
+  }
+
+  document.getElementById('btn-pair').addEventListener('click', () => {
+    if (peer === null) {
+      log('Erreur : se connecter au broker (étape 1) avant de s\'appairer.')
+      return
+    }
+    const remoteId = document.getElementById('remoteId').value.trim().toUpperCase()
+    if (remoteId === '') {
+      log('Erreur : renseigner l\'identifiant du pair distant.')
+      return
+    }
+    log('Appairage vers ' + remoteId + '…')
+    wireConnection(peer.connect(remoteId))
+  })
+
+  document.getElementById('btn-ping').addEventListener('click', () => {
+    if (conn === null) return
+    conn.send({ type: 'ping', t: Date.now() })
+    log('Ping envoyé à ' + conn.peer + '.')
+  })
+</script>
+</body>
+</html>
