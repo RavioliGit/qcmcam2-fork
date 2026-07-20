@@ -11,7 +11,7 @@
   import Votes from '../../lib/ts/models/votes'
   import Question from '../../lib/ts/models/question'
   import { connectAsScanner, type ScanLink } from '../../lib/ts/services/scanConnection'
-  import type { AnswerLetter } from '../../lib/ts/services/scanProtocol'
+  import type { AnswerLetter, ScanCommand } from '../../lib/ts/services/scanProtocol'
 
   type Phase = 'connecting' | 'connected' | 'rejected' | 'error' | 'disconnected'
 
@@ -172,6 +172,14 @@
     }
   }
 
+  // Télécommande : reprend côté téléphone les 3 actions les plus utilisées du poste
+  // (diapo suivante, statistiques, bonne réponse) sans jamais connaître le contenu du
+  // QCM — le poste exécute la même fonction que ses propres boutons (cf Show.svelte,
+  // link.onMessage), le téléphone ne fait que transmettre la commande.
+  function sendCommand (command: ScanCommand): void {
+    link?.send({ v: 1, type: 'command', command })
+  }
+
   function cleanup (): void {
     if (detectInterval !== undefined) clearInterval(detectInterval)
     if (reconnectTimer !== undefined) clearTimeout(reconnectTimer)
@@ -208,6 +216,23 @@
       <p class="scan-status-bad">{errorMessage}</p>
     {/if}
   </div>
+
+  {#if phase === 'connected'}
+    <div class="scan-controls">
+      <button class="scan-control-btn" on:click={() => { sendCommand('goodAnswer') }}>
+        <i class="ri-check-line"></i>
+        <span>Bonne réponse</span>
+      </button>
+      <button class="scan-control-btn" on:click={() => { sendCommand('stats') }}>
+        <i class="ri-bar-chart-2-line"></i>
+        <span>Statistiques</span>
+      </button>
+      <button class="scan-control-btn" on:click={() => { sendCommand('next') }}>
+        <i class="ri-skip-right-line"></i>
+        <span>Suivant</span>
+      </button>
+    </div>
+  {/if}
 </div>
 
 <style>
@@ -242,5 +267,35 @@
   }
   .scan-status-bad {
     color: #ff6b6b;
+  }
+  .scan-controls {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    display: flex;
+    gap: 0.5em;
+    padding: 0.75em;
+    padding-bottom: calc(0.75em + env(safe-area-inset-bottom));
+    background: rgba(0, 0, 0, 0.55);
+  }
+  .scan-control-btn {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.25em;
+    padding: 0.75em 0.25em;
+    border: none;
+    border-radius: 6px;
+    background: rgba(255, 255, 255, 0.15);
+    color: white;
+    font-size: 0.85em;
+  }
+  .scan-control-btn i {
+    font-size: 1.5em;
+  }
+  .scan-control-btn:active {
+    background: rgba(255, 255, 255, 0.3);
   }
 </style>

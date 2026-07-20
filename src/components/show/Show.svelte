@@ -78,6 +78,15 @@ async function startScanSession (second = ''): Promise<void> {
     scannerStatuses[second] = 'connected'
     link.onStatus((status) => { scannerStatuses[second] = status })
     link.onMessage((msg) => {
+      if (msg.type === 'command') {
+        // Télécommande depuis le téléphone (cf scanProtocol.ts) — toujours
+        // relative au côté sur lequel ce scanner est appairé, on rappelle
+        // simplement les mêmes fonctions que les boutons du poste.
+        if (msg.command === 'next') nextQuestion(second)
+        else if (msg.command === 'stats') displayStatsOfAnswers(second)
+        else if (msg.command === 'goodAnswer') showGoodAnswer(second)
+        return
+      }
       if (msg.type !== 'votes') return
       const thisvotes = second === '0' ? votes2 : votes
       // Le téléphone n'envoie que des votes déjà validés par son propre

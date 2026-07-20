@@ -24,6 +24,14 @@ export interface SessionEndMessage { v: 1, type: 'sessionEnd', question: number 
 export interface PingMessage { v: 1, type: 'ping' }
 export interface PongMessage { v: 1, type: 'pong' }
 
+// Télécommande depuis le téléphone (spec : le poste reste la seule source de vérité,
+// mais rien n'empêche le scanner de déclencher les mêmes actions que les boutons du
+// poste, cf CLAUDE.md) — toujours relative au côté ('' / '0') sur lequel ce téléphone
+// est appairé, jamais transmis explicitement puisque hostSession()/startScanSession()
+// connaît déjà ce côté par construction (une session de scan par côté).
+export type ScanCommand = 'next' | 'stats' | 'goodAnswer'
+export interface CommandMessage { v: 1, type: 'command', command: ScanCommand }
+
 export type ScanMessage =
   | HelloMessage
   | SessionMessage
@@ -31,6 +39,7 @@ export type ScanMessage =
   | SessionEndMessage
   | PingMessage
   | PongMessage
+  | CommandMessage
 
 const ANSWER_LETTERS: AnswerLetter[] = ['A', 'B', 'C', 'D']
 
@@ -62,6 +71,8 @@ export function isScanMessage (obj: unknown): obj is ScanMessage {
       return typeof msg.question === 'number' && isVotesRecord(msg.votes)
     case 'sessionEnd':
       return typeof msg.question === 'number'
+    case 'command':
+      return msg.command === 'next' || msg.command === 'stats' || msg.command === 'goodAnswer'
     case 'ping':
     case 'pong':
       return true
