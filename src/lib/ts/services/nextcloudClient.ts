@@ -54,11 +54,20 @@ export interface RawQuestion { _content: string, _displayMode: string, _answers:
 export interface RawQcmExport { qcm: { _name: string }, questions: RawQuestion[] }
 
 // Format v1 (ancienne version de QCMCam, voir Qcm.import()/
-// Question.importQcmV1 dans qcm.ts/question.ts) : un simple tableau
-// d'objets, sans discriminant `type` — chaque question porte sa liste de
-// réponses embarquée dans le HTML de `question` (un <ol><li>...</li></ol>)
-// et les bonnes réponses sont indiquées séparément par une liste de
-// lettres A-D dans `reponse`.
+// Question.importQcmV1 dans qcm.ts/question.ts) : PAS un tableau JSON
+// classique — un objet indexé par des clés numériques successives à
+// partir de "0" (`{"0": {...}, "1": {...}, ...}`), confirmé sur de vrais
+// exports v1. `json[0]`/`json[count]` fonctionnent identiquement sur un
+// vrai tableau ou sur cet objet (l'accès par indice numérique d'un objet
+// JS résout implicitement en clé chaîne), ce qui explique que
+// Qcm.import() ne fasse jamais `Array.isArray` et se contente d'une
+// boucle `while (json[count] !== undefined)`. Chaque question porte sa
+// liste de réponses embarquée dans le HTML de `question` (un
+// <ol><li>...</li></ol>, potentiellement absent si `reponse` ne l'est
+// pas non plus) et les bonnes réponses sont indiquées séparément par une
+// liste de lettres A-D dans `reponse` (champ souvent absent en pratique
+// - aucune réponse marquée correcte dans ce cas, Question.importQcmV1 ne
+// l'exige pas).
 export interface RawQcmV1Question { question: string, reponse?: string }
 
 export type QcmPreviewData =
@@ -196,6 +205,28 @@ function isRawQcmV1Question (value: unknown): value is RawQcmV1Question {
   return value !== null && typeof value === 'object' && typeof (value as RawQcmV1Question).question === 'string'
 }
 
+// Reconstruit la liste ordonnée de questions v1 en parcourant les clés
+// numériques successives à partir de 0 — cf le commentaire de
+// RawQcmV1Question ci-dessus, `parsed` est un objet `{"0": ..., "1": ...}`,
+// pas un tableau. N'exige que le premier élément (l'entrée "0") pour
+// reconnaître le format ; les entrées suivantes qui ne ressembleraient
+// pas à une question valide sont simplement ignorées (`count` avance
+// quand même), exactement comme le fait déjà Qcm.import() en pratique :
+// Question.importQcmV1() retourne `undefined` pour une entrée sans
+// `question`, et l'appelant se contente de ne pas l'ajouter au qcm.
+function extractV1Questions (parsed: unknown): RawQcmV1Question[] | null {
+  if (parsed === null || typeof parsed !== 'object') return null
+  const indexed = parsed as Record<number, unknown>
+  if (!isRawQcmV1Question(indexed[0])) return null
+  const questions: RawQcmV1Question[] = []
+  let count = 0
+  while (indexed[count] !== undefined) {
+    if (isRawQcmV1Question(indexed[count])) questions.push(indexed[count] as RawQcmV1Question)
+    count++
+  }
+  return questions
+}
+
 function nameFromFilename (filename: string | undefined): string {
   if (filename === undefined || filename === '') return 'QCM importé'
   return filename.includes('.') ? filename.split('.').slice(0, -1).join('.') : filename
@@ -205,16 +236,16 @@ function nameFromFilename (filename: string | undefined): string {
 // persister — utilisé pour la prévisualisation avant import (voir
 // LibraryPreview.svelte). Reconnaît les deux formats que Qcm.import()
 // accepte déjà : l'export qcmcam2 courant (discriminant `type`) et
-// l'ancien format v1 de QCMCam (un simple tableau `[{question, reponse}]`,
-// sans discriminant — filename sert alors de titre, comme Qcm.import() le
-// fait déjà pour ce format). Va plus loin que Qcm.import() sur la forme du
-// format qcmcam2 : un fichier tiers peut annoncer `type: "qcmcam2"` tout
-// en ayant un `questions`/`_answers` absent ou malformé (fichier tronqué,
-// généré à la main, etc.) — sans cette vérification structurelle,
-// LibraryPreview.svelte plantait dans son .map() sur un champ manquant,
-// capturé par un catch générique qui affichait alors le mauvais message
-// ("proxy injoignable" plutôt que "fichier non compatible", pourtant
-// explicitement prévu par la spec).
+// l'ancien format v1 de QCMCam (objet à clés numériques successives, voir
+// extractV1Questions ci-dessus — filename sert alors de titre, comme
+// Qcm.import() le fait déjà pour ce format). Va plus loin que
+// Qcm.import() sur la forme du format qcmcam2 : un fichier tiers peut
+// annoncer `type: "qcmcam2"` tout en ayant un `questions`/`_answers`
+// absent ou malformé (fichier tronqué, généré à la main, etc.) — sans
+// cette vérification structurelle, LibraryPreview.svelte plantait dans
+// son .map() sur un champ manquant, capturé par un catch générique qui
+// affichait alors le mauvais message ("proxy injoignable" plutôt que
+// "fichier non compatible", pourtant explicitement prévu par la spec).
 export function validateQcmContent (text: string, filename?: string): QcmPreviewData {
   let parsed: any
   try {
@@ -232,8 +263,9 @@ export function validateQcmContent (text: string, filename?: string): QcmPreview
     const name = typeof parsed.qcm._name === 'string' && parsed.qcm._name !== '' ? parsed.qcm._name : 'QCM importé'
     return { format: 'qcmcam2', name, raw: parsed as RawQcmExport }
   }
-  if (Array.isArray(parsed) && parsed.length > 0 && parsed.every(isRawQcmV1Question)) {
-    return { format: 'qcmcam1', name: nameFromFilename(filename), raw: parsed as RawQcmV1Question[] }
+  const v1Questions = extractV1Questions(parsed)
+  if (v1Questions !== null) {
+    return { format: 'qcmcam1', name: nameFromFilename(filename), raw: v1Questions }
   }
   throw new NextcloudError('invalid-format', INCOMPATIBLE_FILE_ERROR)
 }
