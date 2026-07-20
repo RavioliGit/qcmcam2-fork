@@ -1,7 +1,7 @@
 // Liste des bibliothèques de QCM Nextcloud (préconfigurées + ajoutées par
 // l'utilisateur) — voir docs/specs/nextcloud-library.md.
 import storage from './storage'
-import { parseShareLink } from './nextcloudClient'
+import { parseShareLink, isAllowedInstance } from './nextcloudClient'
 import preconfiguredLibrariesData from '../data/nextcloud-libraries.json'
 
 const USER_LIBRARIES_KEY = 'QCMCamNextcloudLibraries'
@@ -55,6 +55,14 @@ export async function addLibraryByLink (shareUrl: string, displayName: string): 
   const share = parseShareLink(shareUrl)
   if (share === null) {
     throw new Error("Lien de partage Nextcloud invalide (format attendu : https://<instance>/s/<jeton>).")
+  }
+  // Vérification immédiate côté client (confort d'UX uniquement — voir le
+  // commentaire d'ALLOWED_INSTANCE_PATTERN dans nextcloudClient.ts) : sans
+  // elle, une bibliothèque avec une instance hors liste blanche était quand
+  // même enregistrée, et l'échec (403 du proxy) n'apparaissait qu'au moment
+  // de "Parcourir", avec un message générique de proxy injoignable.
+  if (!isAllowedInstance(share.instance)) {
+    throw new Error("Cette instance Nextcloud n'est pas autorisée (seules les instances Apps Éducation sont acceptées).")
   }
   const userLibraries = await loadUserLibraries()
   const name = displayName.trim() !== '' ? displayName.trim() : share.instance

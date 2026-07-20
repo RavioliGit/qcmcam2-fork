@@ -22,7 +22,19 @@ export interface NextcloudEntry {
   lastModified: string
 }
 
-export type NextcloudErrorKind = 'not-found' | 'invalid-format' | 'network'
+export type NextcloudErrorKind = 'not-found' | 'invalid-format' | 'network' | 'forbidden'
+
+// Doit rester synchronisée avec ALLOWED_INSTANCE_PATTERN dans
+// proxy/nextcloud.php : la validation ici n'est qu'un confort d'UX (message
+// d'erreur immédiat et clair au moment d'ajouter une bibliothèque) — la
+// validation côté PHP reste la seule qui compte réellement pour la sécurité,
+// celle-ci ne fait qu'éviter un aller-retour réseau pour une erreur de
+// saisie évidente (lien mal collé, instance hors Apps Éducation).
+export const ALLOWED_INSTANCE_PATTERN = /^([a-z0-9-]+\.)*apps\.education\.fr$/i
+
+export function isAllowedInstance (instance: string): boolean {
+  return ALLOWED_INSTANCE_PATTERN.test(instance)
+}
 
 export class NextcloudError extends Error {
   kind: NextcloudErrorKind
@@ -116,6 +128,9 @@ export async function listFolder (share: NextcloudShare, path: string = ''): Pro
   if (status === 401 || status === 404) {
     throw new NextcloudError('not-found', "Cette bibliothèque n'est plus accessible.")
   }
+  if (status === 403) {
+    throw new NextcloudError('forbidden', "Cette instance Nextcloud n'est pas autorisée.")
+  }
   if (status < 200 || status >= 300) {
     throw new NextcloudError('network', 'Le proxy est injoignable, réessayez plus tard.')
   }
@@ -126,6 +141,9 @@ export async function getFile (share: NextcloudShare, path: string): Promise<str
   const { status, text } = await fetchFromProxy('GET', share, path)
   if (status === 401 || status === 404) {
     throw new NextcloudError('not-found', "Ce fichier n'est plus accessible.")
+  }
+  if (status === 403) {
+    throw new NextcloudError('forbidden', "Cette instance Nextcloud n'est pas autorisée.")
   }
   if (status < 200 || status >= 300) {
     throw new NextcloudError('network', 'Le proxy est injoignable, réessayez plus tard.')
