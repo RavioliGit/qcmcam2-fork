@@ -88,7 +88,7 @@
             par page.</div>
         </div>
         <footer class="card-footer is-justify-content-center p-2">
-          <a href="docs/QCMCam cartes 1_30 light - A4.pdf">
+          <a href="docs/QCMCam cartes 1_30 - A4.pdf">
             <i class="ri-file-download-line qm-rel-top1"></i> Télécharger
           </a>
         </footer>
