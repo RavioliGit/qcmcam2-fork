@@ -432,6 +432,19 @@ function setPlayButtonState (second: string, running: boolean, disabled = false)
         $tictoc[i] = null
       }
     })
+    // Calcule et enregistre tout ce qui a déjà été voté avant la fermeture, même avant
+    // la diapo FIN — demandé pour que le scan smartphone se comporte comme la webcam :
+    // celle-ci accumule déjà question par question via stopDetection pendant le scan
+    // (arrêt automatique ou manuel, cf detectionInterval/btn-slide-stop), mais en scan
+    // smartphone-only detection.isStarted() (webcam LOCALE du poste) ne passe JAMAIS à
+    // true — sans force:true ici (même raison que les branches FIN de nextQuestion()),
+    // stopDetection() se contentait de relancer startDetection() sans jamais rien
+    // calculer/enregistrer, et toute session fermée avant FIN perdait tous les votes
+    // déjà reçus du téléphone.
+    if (session !== undefined) {
+      if (votes !== undefined) stopDetection('', true)
+      if (session.mode === 'double' && votes2 !== undefined) stopDetection('0', true)
+    }
     detection.stop()
     detection.stopSession()
     clearAutoStopTimer('')
@@ -441,7 +454,14 @@ function setPlayButtonState (second: string, running: boolean, disabled = false)
     camera.stop(utils.DOM.getById('videotest') as HTMLVideoElement)
     stopScanSession()
     stopScanSession('0')
-    if (session !== undefined && session.id !== 0 && session.results.length === 0) {
+    // Ne conserve pas une session sans la moindre réponse VALIDÉE dès la 1re question —
+    // session.results peut contenir une entrée avec une valeur vide '' pour un marqueur
+    // simplement détecté mais jamais validé (cf Votes.setAnswer/getResults), ce qui ne
+    // compte pas comme "une réponse donnée" : un simple results.length === 0 ne suffit
+    // plus à le détecter maintenant que stopDetection() ci-dessus tourne systématiquement.
+    const hasAnyAnswer = session !== undefined &&
+      session.results.some((sideResults) => (sideResults ?? []).some(([, , value]) => value !== ''))
+    if (session !== undefined && session.id !== 0 && !hasAnyAnswer) {
       await Session.delete(session.id)
     }
     utils.DOM.removeClass('qm-callroll', 'is-active')
