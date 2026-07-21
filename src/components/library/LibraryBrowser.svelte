@@ -171,4 +171,14 @@
     border-left: 1px solid #ddd;
     padding-left: 1.5em;
   }
+  /* Fichier actuellement prévisualisé, repéré en bleu — is-active est déjà
+     réattribué de façon réactive à chaque clic (selectedFile?.path ===
+     entry.path), donc un seul fichier à la fois porte cette classe : changer
+     de fichier retire automatiquement la couleur de l'ancien sans code
+     supplémentaire, il ne manquait que le style visuel lui-même (Bulma seul
+     ne colore pas .is-active sur un bouton nu). */
+  .library-browser-files .button.is-active {
+    color: #1a5cff;
+    font-weight: bold;
+  }
 </style>
