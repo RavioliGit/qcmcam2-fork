@@ -4,10 +4,13 @@
 // bloquant sur le WebDAV des partages publics), tout passe par ce proxy
 // PHP hébergé sur le même domaine que l'application.
 
-// Chemin du proxy relatif à la racine de l'application déployée — le
-// proxy est déployé à la main aux côtés de `dist/`, pas produit par
-// `npm run build` (voir proxy/nextcloud.php).
-const PROXY_ENDPOINT = 'proxy/nextcloud.php'
+// Adresse complète (pas un chemin relatif) : le proxy est déployé à la main aux
+// côtés de `dist/` sur qcmcam.net, pas produit par `npm run build` (voir
+// proxy/nextcloud.php) — un chemin relatif ne fonctionne que quand le front est
+// lui-même servi depuis ce même domaine. Ce n'est pas le cas de GitLab Pages
+// (aucun PHP disponible sur ce domaine), qui doit donc toujours viser le proxy
+// réel sur qcmcam.net, quelle que soit l'origine depuis laquelle l'app tourne.
+const PROXY_ENDPOINT = 'https://q2.qcmcam.net/proxy/nextcloud.php'
 
 export interface NextcloudShare {
   instance: string

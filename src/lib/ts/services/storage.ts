@@ -98,6 +98,49 @@ class MyDatabase extends Dexie {
 
 const db = new MyDatabase()
 
+// Rattrapage d'un vieux schéma local incompatible : le commit d521503 (oct. 2024) a
+// changé la clé primaire de store_questions/store_qcms ('uid' simple → '++uid' auto-
+// incrémenté) SANS jamais incrémenter le numéro de version Dexie (resté 4) — or
+// IndexedDB/Dexie ne sait pas migrer un changement de clé primaire au sein d'une même
+// version ("UpgradeError: Not yet support for changing primary key"). Tout navigateur
+// ayant déjà ouvert l'appli avec l'ancien schéma (avant ce commit) reste bloqué à
+// l'ouverture pour toujours, la base étant inaccessible aussi bien à l'ancien qu'au
+// nouveau code. Symptôme observé en pratique sur GitLab Pages : cette page a longtemps
+// servi un très vieux build (pipeline de déploiement cassée, corrigée séparément), donc
+// des navigateurs de test y avaient déjà créé une base avec l'ancien schéma. Comme ces
+// données sont de toute façon déjà 100% inaccessibles via l'appli dans cet état, le seul
+// rattrapage possible est de repartir d'une base vide plutôt que de planter en boucle —
+// une seule tentative par onglet (drapeau sessionStorage) pour éviter une boucle de
+// rechargement si la suppression elle-même échouait pour une autre raison. Selon le
+// point où l'erreur est observée, Dexie la présente sous deux formes différentes
+// (confirmé par test) : l'échec de db.open() lui-même est la UpgradeError brute ; toute
+// requête ultérieure sur la base (désormais fermée) reçoit une DatabaseClosedError dont
+// `.inner` est cette même UpgradeError d'origine — d'où la vérification sur les deux
+// niveaux plutôt que sur un seul.
+function isUnsupportedPrimaryKeyChangeError (error: unknown): boolean {
+  const err = error as { name?: string, message?: string, inner?: { name?: string, message?: string } } | undefined
+  for (const candidate of [err, err?.inner]) {
+    if (candidate?.name === 'UpgradeError' && typeof candidate.message === 'string' && candidate.message.includes('primary key')) {
+      return true
+    }
+  }
+  return false
+}
+
+const DB_RECOVERY_FLAG = 'QCMCamDbRecoveryAttempted'
+db.open().catch((error: unknown) => {
+  if (!isUnsupportedPrimaryKeyChangeError(error)) {
+    console.error('Erreur d’ouverture de la base de données locale', error)
+    return
+  }
+  if (sessionStorage.getItem(DB_RECOVERY_FLAG) === '1') {
+    console.error('Base de données locale incompatible : la réinitialisation automatique a déjà été tentée sans succès', error)
+    return
+  }
+  sessionStorage.setItem(DB_RECOVERY_FLAG, '1')
+  void Dexie.delete('db_qcmcam2').then(() => { window.location.reload() })
+})
+
 export const storage = {
   isAvailable (): boolean {
     if (this.db === null) return false
