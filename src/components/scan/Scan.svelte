@@ -19,8 +19,14 @@
   let errorMessage = ''
   let sessionCode = ''
   let validatedCount = 0
-  let missingCount = 0
+  let missingIds: number[] = []
   let wakeLockActive = false
+  // true dès qu'un premier message `session` est reçu — c'est le seul signal fiable
+  // que le diaporama a réellement démarré (côté poste, sendSessionToScanner() ne
+  // commence à envoyer qu'une fois startQCM() passé, cf Show.svelte). Avant ça, le
+  // téléphone n'affiche que le bouton "Démarrer" plutôt que des compteurs de vote
+  // qui n'auraient encore aucun sens (aucune session de détection active).
+  let started = false
 
   let videoElement: HTMLVideoElement
   let stream: MediaStream | undefined
@@ -111,6 +117,7 @@
       })
       link.onMessage((msg) => {
         if (msg.type === 'session') {
+          started = true
           const question = new Question('')
           question.multipleAnswerMode = msg.multipleAnswerMode
           votesAccumulator = new Votes(msg.expectedIds.map((id) => id + 1))
@@ -138,7 +145,11 @@
 
   function tick (): void {
     const mks = detection.detect()
-    missingCount = detection.getMissing().length
+    // getMissing() renvoie des ids ArUco bruts (0-based) : +1 pour le numéro imprimé
+    // sur la carte (convention 1-based utilisée partout ailleurs, cf CLAUDE.md) — un
+    // enseignant qui lit cette liste doit y retrouver le même numéro que sur la carte
+    // physique de l'élève, pas l'id interne. Triée pour rester lisible d'un coup d'œil.
+    missingIds = detection.getMissing().map((id) => id + 1).sort((a, b) => a - b)
     validatedCount = Object.keys(detection.getResults()).length
     if (mks === undefined || votesAccumulator === undefined || link === undefined) return
     const cleanMks: Record<number, string> = {}
@@ -207,7 +218,14 @@
         <i class="ri-checkbox-circle-line"></i> Connecté
         {#if wakeLockActive}<i class="ri-eye-line" title="Écran maintenu allumé"></i>{/if}
       </p>
-      <p>{validatedCount} validé{validatedCount > 1 ? 's' : ''} — {missingCount} manquant{missingCount > 1 ? 's' : ''}</p>
+      {#if started}
+        <p>{validatedCount} validé{validatedCount > 1 ? 's' : ''} — {missingIds.length} manquant{missingIds.length > 1 ? 's' : ''}</p>
+        {#if missingIds.length > 0}
+          <p class="scan-missing-list">Manque{missingIds.length > 1 ? 'nt' : ''} : {missingIds.join(', ')}</p>
+        {/if}
+      {:else}
+        <p>En attente du lancement du diaporama…</p>
+      {/if}
     {:else if phase === 'disconnected'}
       <p class="scan-status-bad"><i class="ri-wifi-off-line"></i> Connexion perdue, reconnexion…</p>
     {:else if phase === 'rejected'}
@@ -217,7 +235,16 @@
     {/if}
   </div>
 
-  {#if phase === 'connected'}
+  {#if phase === 'connected' && !started}
+    <div class="scan-start-overlay">
+      <button class="scan-start-btn" on:click={() => { sendCommand('start') }}>
+        <i class="ri-play-circle-line"></i>
+        <span>Démarrer</span>
+      </button>
+    </div>
+  {/if}
+
+  {#if phase === 'connected' && started}
     <div class="scan-controls">
       <button class="scan-control-btn" on:click={() => { sendCommand('goodAnswer') }}>
         <i class="ri-check-line"></i>
@@ -267,6 +294,40 @@
   }
   .scan-status-bad {
     color: #ff6b6b;
+  }
+  .scan-missing-list {
+    font-size: 0.9em;
+    color: #ffd166;
+  }
+  .scan-start-overlay {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    /* laisse la vidéo/le statut visibles derrière, juste assez sombre pour
+       faire ressortir le bouton */
+    background: rgba(0, 0, 0, 0.25);
+  }
+  .scan-start-btn {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.4em;
+    padding: 1.5em 2.5em;
+    border: none;
+    border-radius: 999px;
+    background: #2e7d32;
+    color: white;
+    font-size: 1.2em;
+    font-weight: bold;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.4);
+  }
+  .scan-start-btn i {
+    font-size: 3em;
+  }
+  .scan-start-btn:active {
+    background: #256428;
   }
   .scan-controls {
     position: absolute;

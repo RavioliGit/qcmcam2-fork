@@ -13,6 +13,11 @@
 
   export let startQCM: (groups: Group[], rollCallIsOver?: boolean) => Promise<void>
   export let cancelShow: () => Promise<void>
+  // Appairage anticipé du scan par smartphone (Show.svelte, syncPreShowScanSessions) :
+  // prévenu à chaque changement de cameraMode/mode pour que le QR code soit déjà
+  // affiché avant que "Démarrer" ne soit cliqué, pas seulement une fois le diaporama
+  // lancé. Valeur par défaut no-op pour les tests/usages qui ne branchent pas ce prop.
+  export let onCameraModeChange: (cameraMode: 'webcam' | 'smartphone' | 'both', mode: 'normal' | 'double' | 'duel') => void = () => {}
 
   let mode: 'normal' | 'double' | 'duel' = 'normal'
   let duelRelay = false
@@ -24,6 +29,7 @@
   // "webcam" et on désactive les deux autres choix tant que duel est sélectionné.
   let cameraMode: 'webcam' | 'smartphone' | 'both' = 'webcam'
   $: if (mode === 'duel' && cameraMode !== 'webcam') cameraMode = 'webcam'
+  $: onCameraModeChange(cameraMode, mode)
 
   onMount(() => {
     QCMCamOptions($groups, $qcms)

@@ -13,7 +13,7 @@
   import detection from '../../lib/ts/services/markerdetection.js'
   import Votes from '../../lib/ts/models/votes.js'
   import Session from '../../lib/ts/models/session.js'
-  import { config, currentQcm, currentQcm2, currentQuestions, currentQuestions2, tictoc, pendingStatsSessionId } from '../../lib/ts/services/store'
+  import { config, currentQcm, currentQcm2, currentQuestions, currentQuestions2, tictoc, pendingStatsSessionId, groups } from '../../lib/ts/services/store'
   import { setQCMQuestionFontSize, setStyleSheetColor } from '../../lib/ts/services/qcm'
   import { goToView } from '../../lib/ts/services/navigation'
   import { renderLatex } from '../../lib/ts/services/katex'
@@ -28,6 +28,13 @@
     $tictoc.forEach((t) => {
       if (t != null) clearInterval(t)
     })
+    // Une session de scan peut désormais exister avant même que le diaporama
+    // ne démarre (cf syncPreShowScanSessions ci-dessous, appairage anticipé
+    // depuis les réglages) : sans ce nettoyage, quitter la vue Show par la nav
+    // (pas par "Annuler"/le bouton de fermeture, seuls appelants de
+    // stopScanSession jusqu'ici) laissait le poste PeerJS enregistré pour rien.
+    stopScanSession('')
+    stopScanSession('0')
   })
 interface voteRecord {
   value: string[]
@@ -85,6 +92,17 @@ async function startScanSession (second = ''): Promise<void> {
         if (msg.command === 'next') nextQuestion(second)
         else if (msg.command === 'stats') displayStatsOfAnswers(second)
         else if (msg.command === 'goodAnswer') showGoodAnswer(second)
+        else if (msg.command === 'start') {
+          // Lancé avant qu'aucune question n'existe (l'appairage précède
+          // désormais le diaporama, cf syncPreShowScanSessions) : appelle
+          // startQCM() comme le bouton play des réglages plutôt qu'une des
+          // fonctions ci-dessus, qui supposent une session déjà démarrée.
+          // Garde-fou sur `session` : un double clic quasi simultané
+          // (ordinateur + téléphone) ne doit pas relancer startQCM() une 2e
+          // fois — une fois démarrée, la 1re session message reçue par
+          // Scan.svelte fait de toute façon disparaître son bouton "Démarrer".
+          if (session === undefined) void startQCM($groups)
+        }
         return
       }
       if (msg.type !== 'votes') return
@@ -156,6 +174,22 @@ function stopScanSession (second = ''): void {
 function regenerateScanSession (second = ''): void {
   stopScanSession(second)
   void startScanSession(second)
+}
+
+// Appelé par ShowSettings.svelte à chaque changement de "Caméra"/"Mode" pendant les
+// réglages (avant que "Démarrer" ne soit cliqué) : le QR code doit déjà être affiché
+// à ce stade pour que le téléphone puisse s'appairer (et démarrer lui-même le
+// diaporama, cf msg.command === 'start' plus haut) sans attendre. Reprend exactement
+// la même règle de gating que startQCM (jamais en duel, un seul côté sauf en double) —
+// idempotent dans les deux sens : startScanSession()/stopScanSession() ne font rien si
+// l'état demandé est déjà celui en cours.
+function syncPreShowScanSessions (cameraMode: 'webcam' | 'smartphone' | 'both', mode: 'normal' | 'double' | 'duel'): void {
+  const wantSide0 = mode !== 'duel' && cameraMode !== 'webcam'
+  const wantSide1 = mode === 'double' && cameraMode !== 'webcam'
+  if (wantSide0 && scanSessions[''] === undefined) void startScanSession('')
+  else if (!wantSide0 && scanSessions[''] !== undefined) stopScanSession('')
+  if (wantSide1 && scanSessions['0'] === undefined) void startScanSession('0')
+  else if (!wantSide1 && scanSessions['0'] !== undefined) stopScanSession('0')
 }
 
 // Extrait de startDetection() : assigne la question courante à l'accumulateur
@@ -1004,9 +1038,25 @@ function setPlayButtonState (second: string, running: boolean, disabled = false)
         // pas en duel (compétition en temps réel, pas de sens sans la même
         // réactivité que la webcam, cf commentaire plus haut), et seulement si
         // le choix "Caméra" de ShowSettings.svelte l'inclut (smartphone/both) ;
-        // un côté en normal/double, les deux en double.
-        if (mode !== 'duel' && cameraMode !== 'webcam') void startScanSession()
-        if (mode === 'double' && cameraMode !== 'webcam') void startScanSession('0')
+        // un côté en normal/double, les deux en double. startScanSession() est
+        // idempotent (no-op si déjà démarré, cf syncPreShowScanSessions) : un
+        // téléphone a pu s'appairer dès les réglages, avant que la moindre
+        // question n'existe. sendSessionToScanner() doit donc être rappelé ici
+        // explicitement : le seul autre appelant du tout premier message
+        // `session` est onScannerConnected (Show.svelte), qui s'est alors déjà
+        // déclenché trop tôt (votes encore undefined à ce moment-là, cf
+        // sendSessionToScanner) et n'enverra plus rien de lui-même par la suite —
+        // sans ce rappel, un téléphone appairé avant le démarrage ne recevait
+        // jamais aucun message `session`, restait bloqué sur son bouton
+        // "Démarrer" et n'affichait jamais les cartes manquantes.
+        if (mode !== 'duel' && cameraMode !== 'webcam') {
+          void startScanSession()
+          sendSessionToScanner()
+        }
+        if (mode === 'double' && cameraMode !== 'webcam') {
+          void startScanSession('0')
+          sendSessionToScanner('0')
+        }
       }
     }
   }
@@ -1774,6 +1824,7 @@ function detectionInterval (thisQuestion: Question, second: string, timeZero: nu
 <ShowSettings
   {startQCM}
   {cancelShow}
+  onCameraModeChange={syncPreShowScanSessions}
 />
 <div class="scan-pairing-stack noprint">
   {#if scanSessions[''] !== undefined}

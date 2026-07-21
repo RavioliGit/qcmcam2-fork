@@ -29,7 +29,10 @@ export interface PongMessage { v: 1, type: 'pong' }
 // poste, cf CLAUDE.md) — toujours relative au côté ('' / '0') sur lequel ce téléphone
 // est appairé, jamais transmis explicitement puisque hostSession()/startScanSession()
 // connaît déjà ce côté par construction (une session de scan par côté).
-export type ScanCommand = 'next' | 'stats' | 'goodAnswer'
+// 'start' : lance le diaporama depuis le téléphone (cf CLAUDE.md) — envoyé avant que
+// la moindre question existe, donc traité différemment des trois autres côté poste
+// (appelle startQCM() plutôt qu'une des fonctions déjà en cours de session).
+export type ScanCommand = 'next' | 'stats' | 'goodAnswer' | 'start'
 export interface CommandMessage { v: 1, type: 'command', command: ScanCommand }
 
 export type ScanMessage =
@@ -72,7 +75,7 @@ export function isScanMessage (obj: unknown): obj is ScanMessage {
     case 'sessionEnd':
       return typeof msg.question === 'number'
     case 'command':
-      return msg.command === 'next' || msg.command === 'stats' || msg.command === 'goodAnswer'
+      return msg.command === 'next' || msg.command === 'stats' || msg.command === 'goodAnswer' || msg.command === 'start'
     case 'ping':
     case 'pong':
       return true
