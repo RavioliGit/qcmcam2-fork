@@ -9,10 +9,10 @@
   export let selectedQcmId: number
   let modal: HTMLElement
 
-  function replaceMathJax(str: string): string {
+  function replaceMathJax (str: string): string {
     return str
-      .replace (/(?<!\\)\\\(/g, "<span class='math-tex'>")
-      .replace (/(?<!\\)\\\)/g, "</span>")
+      .replace(/(?<!\\)\\\(/g, "<span class='math-tex'>")
+      .replace(/(?<!\\)\\\)/g, '</span>')
   }
 
   function openQCMFile (qcms: QcmsList, event: Event): void {
@@ -27,7 +27,7 @@
         const reader = new FileReader()
         reader.onload = async function () {
           if (typeof reader.result === 'string') {
-            let data = replaceMathJax(reader.result)
+            const data = replaceMathJax(reader.result)
             // Un contenu Markdown/Aiken (cf CLAUDE.md, formats d'import) n'est
             // volontairement pas du JSON : JSON.parse échoue alors ici, et `result`
             // doit rester `undefined` plutôt que de planter le `result.uid` juste en
@@ -36,10 +36,10 @@
             let result
             try { result = JSON.parse(data) } catch (e) { result = undefined }
             if (result !== undefined && result !== null && result.uid !== undefined) {
-              let resultOfImport = await qcms.importQcmList(data, file.name)
+              const resultOfImport = await qcms.importQcmList(data, file.name)
               if (resultOfImport) {
                 if (i === len - 1) {
-                  utils.DOM.removeClass('qm-import-qcm', 'is-active')                  
+                  utils.DOM.removeClass('qm-import-qcm', 'is-active')
                 }
                 listQcms()
               } else {
