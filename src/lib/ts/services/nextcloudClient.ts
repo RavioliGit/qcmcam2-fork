@@ -4,6 +4,9 @@
 // bloquant sur le WebDAV des partages publics), tout passe par ce proxy
 // PHP hébergé sur le même domaine que l'application.
 
+import { compileMarkdownQcm, looksLikeMarkdownQcm, type ParsedQcm } from './markdownQcm.js'
+import { parseAikenQcm, looksLikeAiken } from './aikenQcm.js'
+
 // Adresse complète (pas un chemin relatif) : le proxy est déployé à la main aux
 // côtés de `dist/` sur qcmcam.net, pas produit par `npm run build` (voir
 // proxy/nextcloud.php) — un chemin relatif ne fonctionne que quand le front est
@@ -73,9 +76,16 @@ export interface RawQcmExport { qcm: { _name: string }, questions: RawQuestion[]
 // l'exige pas).
 export interface RawQcmV1Question { question: string, reponse?: string }
 
+// markdown/aiken : compileMarkdownQcm()/parseAikenQcm() (markdownQcm.ts/aikenQcm.ts)
+// partagent la même forme ParsedQcm — son `questions: ParsedQuestion[]` a déjà
+// exactement la forme PreviewQuestion[] attendue par renderQuestionsPreview()
+// (content/displayMode/answers), donc LibraryPreview.svelte peut le passer tel quel,
+// sans conversion dédiée comme parseQcmV1ToPreview() pour le format v1.
 export type QcmPreviewData =
   | { format: 'qcmcam2', name: string, raw: RawQcmExport }
   | { format: 'qcmcam1', name: string, raw: RawQcmV1Question[] }
+  | { format: 'markdown', name: string, raw: ParsedQcm }
+  | { format: 'aiken', name: string, raw: ParsedQcm }
 
 export function parseShareLink (url: string): NextcloudShare | null {
   let parsed: URL
@@ -90,7 +100,7 @@ export function parseShareLink (url: string): NextcloudShare | null {
 }
 
 export function looksLikeQcmFile (name: string): boolean {
-  return /\.(txt|json)$/i.test(name)
+  return /\.(txt|json|md)$/i.test(name)
 }
 
 function normalizePath (path: string): string {
@@ -237,38 +247,54 @@ function nameFromFilename (filename: string | undefined): string {
 
 // Valide qu'un contenu récupéré est bien un QCM importable, sans rien
 // persister — utilisé pour la prévisualisation avant import (voir
-// LibraryPreview.svelte). Reconnaît les deux formats que Qcm.import()
-// accepte déjà : l'export qcmcam2 courant (discriminant `type`) et
-// l'ancien format v1 de QCMCam (objet à clés numériques successives, voir
+// LibraryPreview.svelte). Reconnaît les quatre formats que Qcm.import()
+// accepte : l'export qcmcam2 courant (discriminant `type`), l'ancien
+// format v1 de QCMCam (objet à clés numériques successives, voir
 // extractV1Questions ci-dessus — filename sert alors de titre, comme
-// Qcm.import() le fait déjà pour ce format). Va plus loin que
-// Qcm.import() sur la forme du format qcmcam2 : un fichier tiers peut
-// annoncer `type: "qcmcam2"` tout en ayant un `questions`/`_answers`
-// absent ou malformé (fichier tronqué, généré à la main, etc.) — sans
-// cette vérification structurelle, LibraryPreview.svelte plantait dans
-// son .map() sur un champ manquant, capturé par un catch générique qui
-// affichait alors le mauvais message ("proxy injoignable" plutôt que
-// "fichier non compatible", pourtant explicitement prévu par la spec).
+// Qcm.import() le fait déjà pour ce format), le Markdown QCMCam et
+// l'Aiken (tous deux détectés/compilés par les mêmes fonctions que
+// Qcm.import(), cf markdownQcm.ts/aikenQcm.ts — un seul point de vérité
+// pour la détection de format entre l'import classique et cette
+// prévisualisation). Va plus loin que Qcm.import() sur la forme du
+// format qcmcam2 : un fichier tiers peut annoncer `type: "qcmcam2"` tout
+// en ayant un `questions`/`_answers` absent ou malformé (fichier tronqué,
+// généré à la main, etc.) — sans cette vérification structurelle,
+// LibraryPreview.svelte plantait dans son .map() sur un champ manquant,
+// capturé par un catch générique qui affichait alors le mauvais message
+// ("proxy injoignable" plutôt que "fichier non compatible", pourtant
+// explicitement prévu par la spec).
 export function validateQcmContent (text: string, filename?: string): QcmPreviewData {
+  // Un échec de JSON.parse ne doit pas empêcher de tenter les formats texte
+  // (Markdown, Aiken) juste en dessous — même logique que Qcm.import().
   let parsed: any
   try {
     parsed = JSON.parse(text)
   } catch (e) {
-    throw new NextcloudError('invalid-format', INCOMPATIBLE_FILE_ERROR)
+    parsed = undefined
   }
-  if (parsed !== null && typeof parsed === 'object' && !Array.isArray(parsed) && parsed.type === 'qcmcam2') {
-    if (typeof parsed.qcm !== 'object' || parsed.qcm === null) {
-      throw new NextcloudError('invalid-format', INCOMPATIBLE_FILE_ERROR)
+  if (parsed !== undefined) {
+    if (parsed !== null && typeof parsed === 'object' && !Array.isArray(parsed) && parsed.type === 'qcmcam2') {
+      if (typeof parsed.qcm !== 'object' || parsed.qcm === null) {
+        throw new NextcloudError('invalid-format', INCOMPATIBLE_FILE_ERROR)
+      }
+      if (!Array.isArray(parsed.questions) || !parsed.questions.every(isRawQuestion)) {
+        throw new NextcloudError('invalid-format', INCOMPATIBLE_FILE_ERROR)
+      }
+      const name = typeof parsed.qcm._name === 'string' && parsed.qcm._name !== '' ? parsed.qcm._name : 'QCM importé'
+      return { format: 'qcmcam2', name, raw: parsed as RawQcmExport }
     }
-    if (!Array.isArray(parsed.questions) || !parsed.questions.every(isRawQuestion)) {
-      throw new NextcloudError('invalid-format', INCOMPATIBLE_FILE_ERROR)
+    const v1Questions = extractV1Questions(parsed)
+    if (v1Questions !== null) {
+      return { format: 'qcmcam1', name: nameFromFilename(filename), raw: v1Questions }
     }
-    const name = typeof parsed.qcm._name === 'string' && parsed.qcm._name !== '' ? parsed.qcm._name : 'QCM importé'
-    return { format: 'qcmcam2', name, raw: parsed as RawQcmExport }
   }
-  const v1Questions = extractV1Questions(parsed)
-  if (v1Questions !== null) {
-    return { format: 'qcmcam1', name: nameFromFilename(filename), raw: v1Questions }
+  if (looksLikeMarkdownQcm(text)) {
+    const raw = compileMarkdownQcm(text)
+    const name = raw.name !== undefined && raw.name !== '' ? raw.name : nameFromFilename(filename)
+    return { format: 'markdown', name, raw }
+  }
+  if (looksLikeAiken(text)) {
+    return { format: 'aiken', name: nameFromFilename(filename), raw: parseAikenQcm(text) }
   }
   throw new NextcloudError('invalid-format', INCOMPATIBLE_FILE_ERROR)
 }

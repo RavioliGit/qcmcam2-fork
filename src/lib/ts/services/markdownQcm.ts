@@ -170,6 +170,15 @@ const ANSWER_LINE = /^-\s*\[([ xX])]\s*(.*)$/
 const QUESTION_HEADING = /^##\s+(.*)$/
 const QCM_TITLE = /^#\s+(.*)$/
 
+// Détecte un document QCMCam-Markdown avant de tenter de le compiler — utilisé par
+// Qcm.import()/nextcloudClient.ts pour distinguer ce format texte des autres (JSON
+// qcmcam1/qcmcam2, Aiken) une fois qu'un essai de JSON.parse a échoué. La présence
+// d'une ligne de réponse "- [ ]"/"- [x]" suffit : c'est une syntaxe propre à ce
+// dialecte, qu'aucun des autres formats pris en charge ne produit.
+export function looksLikeMarkdownQcm (source: string): boolean {
+  return /^\s*-\s*\[[ xX]]/m.test(source)
+}
+
 /** Compile un document QCMCam-Markdown en structure prête à persister (Question/Answer) */
 export function compileMarkdownQcm (source: string): ParsedQcm {
   const lines = source.replace(/\r\n/g, '\n').split('\n')

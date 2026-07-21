@@ -28,9 +28,14 @@
         reader.onload = async function () {
           if (typeof reader.result === 'string') {
             let data = replaceMathJax(reader.result)
+            // Un contenu Markdown/Aiken (cf CLAUDE.md, formats d'import) n'est
+            // volontairement pas du JSON : JSON.parse échoue alors ici, et `result`
+            // doit rester `undefined` plutôt que de planter le `result.uid` juste en
+            // dessous (c'était le cas avant que ces deux formats existent - aucun
+            // fichier réellement importable ne pouvait déclencher cette erreur).
             let result
-            try { result = JSON.parse(data) } catch (e) { console.log(e) }
-            if (result.uid !== undefined) {
+            try { result = JSON.parse(data) } catch (e) { result = undefined }
+            if (result !== undefined && result !== null && result.uid !== undefined) {
               let resultOfImport = await qcms.importQcmList(data, file.name)
               if (resultOfImport) {
                 if (i === len - 1) {
@@ -62,7 +67,7 @@
       }
     }
   }
-function importOnlineFile (qcms: QcmsList, event: Event): void {
+async function importOnlineFile (qcms: QcmsList, event: Event): Promise<void> {
   if (event.target !== null) {
     const url = (event.target as HTMLInputElement).value
     let testurl
@@ -81,11 +86,16 @@ function importOnlineFile (qcms: QcmsList, event: Event): void {
     }
     const reader = new XMLHttpRequest()
     reader.open('GET', 'phploader.php?url=' + encodeURIComponent(url), false)
-    reader.onreadystatechange = () => {
+    // importQcm() est asynchrone (persistance Dexie) : sans ce await, la promesse
+    // qu'elle renvoie n'est jamais `undefined` (c'est un objet Promise), donc la
+    // branche "succès" s'exécutait toujours immédiatement, avant même que l'import
+    // soit terminé — displayQcmEditor() lisait alors un QCM pas encore dans $qcms.list
+    // et plantait (TypeError dans QCMEdition.svelte).
+    reader.onreadystatechange = async () => {
       if (reader.readyState === 4) {
         if (reader.status === 200 || reader.status === 0) {
           try {
-            const qcm = qcms.importQcm(reader.responseText, nomDuFichier)
+            const qcm = await qcms.importQcm(reader.responseText, nomDuFichier)
             if (qcm !== undefined) {
               listQcms()
               selectedQcmId = qcms.list.length - 1
@@ -103,16 +113,18 @@ function importOnlineFile (qcms: QcmsList, event: Event): void {
     reader.send(null)
   }
 }
-function importQCMFromText (qcms: QcmsList, event: Event): void {
+async function importQCMFromText (qcms: QcmsList, event: Event): Promise<void> {
   if (event.target !== null) {
     const importModalFoot = document.querySelector('#qcm-import-qcm .has-text-danger')
-    const input = event.target as HTMLInputElement
+    const input = event.target as HTMLTextAreaElement
     if (input.value !== '') {
       let Titre = window.prompt('Donnez un nom au QCM :')
       if (Titre === null) {
         Titre = 'QCM importé'
       }
-      const qcm = qcms.importQcm(input.value, Titre)
+      // cf commentaire de importOnlineFile ci-dessus : await indispensable, importQcm()
+      // est asynchrone.
+      const qcm = await qcms.importQcm(input.value, Titre)
       if (qcm !== undefined) {
         listQcms()
         selectedQcmId = qcms.list.length - 1
@@ -144,7 +156,7 @@ function importQCMFromText (qcms: QcmsList, event: Event): void {
             type="file"
             id="import-qcm-file"
             name="resume"
-            accept=".txt"
+            accept=".txt,.json,.md"
             on:change={(event) => { openQCMFile($qcms, event) }}
             multiple
           >
@@ -156,7 +168,7 @@ function importQCMFromText (qcms: QcmsList, event: Event): void {
               Fichier…
             </span>
           </span>
-          <span class="file-name">Fichier txt</span>
+          <span class="file-name">QCMCam v1/v2, Markdown ou Aiken</span>
         </label>
       </div>
       <div class="label">Fichier en ligne</div>
@@ -168,13 +180,17 @@ function importQCMFromText (qcms: QcmsList, event: Event): void {
         on:input={(event) => { importOnlineFile($qcms, event) }}
       >
       <div class="label">Contenu de fichier copié/collé</div>
-      <input
-        type="text"
+      <!-- textarea (pas un <input> mono-ligne) : indispensable pour les formats
+           sensibles aux retours à la ligne (Markdown, Aiken) — un <input> les aurait
+           silencieusement aplatis en une seule ligne, rendant leur import impossible
+           par ce champ alors qu'il fonctionne très bien depuis un fichier. -->
+      <textarea
         id="import-qcm-text"
-        class="input"
+        class="textarea"
+        rows="4"
         placeholder="Coller ici les données"
         on:input={(event) => { importQCMFromText($qcms, event) }}
-      >
+      ></textarea>
     </section>
     <footer class="modal-card-foot">
       <a href="blabla.html">Importer des qcm ?</a>

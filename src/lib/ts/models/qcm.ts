@@ -1,5 +1,8 @@
 import Question from './question.js'
+import Answer from './answer.js'
 import storage from '../services/storage.js'
+import { compileMarkdownQcm, looksLikeMarkdownQcm, type ParsedQcm } from '../services/markdownQcm.js'
+import { parseAikenQcm, looksLikeAiken } from '../services/aikenQcm.js'
 
 // un qcm est un ensemble de questions
 // qcmType indique la façon dont est édité/enregistré le qcm (code)
@@ -184,58 +187,107 @@ export default class Qcm {
 
   static async import (thingToImport: string | importedObject, filename: string | undefined): Promise<Qcm> {
     if (thingToImport === '') return new Qcm('Qcm Vide', 'qcmcam2')
+    if (typeof thingToImport === 'object') {
+      if (thingToImport.type === 'qcmcam2') {
+        thingToImport.qcm._id = 0 // on fait en sorte qu'il n'y ait pas de conflit d'id
+        thingToImport.qcm._questionsList = []
+        const qcm = Qcm.remake(thingToImport.qcm)
+        await qcm.init()
+        for (const question of thingToImport.questions) {
+          question._id = 0
+          const questionId = await Question.remake(question).init()
+          qcm.questionsList.push(questionId)
+        }
+        await qcm.save()
+        return qcm
+      }
+      return new Qcm('Qcm Vide', 'qcmcam2')
+    }
+    // Formats JSON (qcmcam2 / qcmcam1) tentés en premier — mais un échec de
+    // JSON.parse ne doit PAS faire abandonner l'import : les formats texte
+    // (Markdown, Aiken, cf plus bas) ne sont volontairement pas du JSON.
     try {
-      if (typeof thingToImport === 'object') {
-        if (thingToImport.type === 'qcmcam2') {
-          thingToImport.qcm._id = 0 // on fait en sorte qu'il n'y ait pas de conflit d'id
-          thingToImport.qcm._questionsList = []
-          const qcm = Qcm.remake(thingToImport.qcm)
+      const json = JSON.parse(thingToImport)
+      if (json !== null) {
+        if (json.type === 'qcmcam2') {
+          json.qcm._id = 0
+          json.qcm._questionsList = []
+          const qcm = Qcm.remake(json.qcm)
           await qcm.init()
-          for (const question of thingToImport.questions) {
+          for (const question of json.questions) {
             question._id = 0
-            const questionId = await Question.remake(question).init()
-            qcm.questionsList.push(questionId)
+            const newQuestionId = await Question.remake(question).init()
+            qcm.questionsList.push(newQuestionId)
+          }
+          await qcm.save()
+          return qcm
+        } else if (json[0] !== undefined && filename !== undefined) { // qcm v1 found
+          let count = 0
+          const qcm = new Qcm(Qcm.nameFromFilename(filename), 'qcmcam2')
+          await qcm.init()
+          while (json[count] !== undefined) {
+            const question = await Question.importQcmV1(json[count])
+            if (question !== undefined) qcm.addQuestion(question)
+            count++
           }
           await qcm.save()
           return qcm
         }
-      } else {
-        const json = JSON.parse(thingToImport)
-        if (json !== null) {
-          if (json.type === 'qcmcam2') {
-            json.qcm._id = 0
-            json.qcm._questionsList = []
-            const qcm = Qcm.remake(json.qcm)
-            await qcm.init()
-            for (const question of json.questions) {
-              question._id = 0
-              const newQuestionId = await Question.remake(question).init()
-              qcm.questionsList.push(newQuestionId)
-            }
-            await qcm.save()
-            return qcm
-          } else if (json[0] !== undefined && filename !== undefined) { // qcm v1 found
-            let count = 0
-            let name = filename
-            if (filename.includes('.')) name = filename.split('.').slice(0, -1).join('.')
-            const qcm = new Qcm(name, 'qcmcam2')
-            await qcm.init()
-            while (json[count] !== undefined) {
-              const question = await Question.importQcmV1(json[count])
-              if (question !== undefined) qcm.addQuestion(question)
-              count++
-            }
-            await qcm.save()
-            return qcm
-          }
-        }
       }
     } catch (e) {
-      console.warn('Fichier non pris en charge')
-      console.log('Parsing error', e)
-      return new Qcm('Qcm Vide', 'qcmcam2')
+      // pas du JSON valide : les formats texte ci-dessous sont tentés à leur tour
     }
+    // Markdown ("QCMCam-Markdown", cf CLAUDE.md/QCMEditionMarkdown.svelte) : importé
+    // en conservant le type 'markdown' + la source brute, pour se rouvrir directement
+    // dans l'éditeur Markdown comme s'il y avait été écrit là, pas dans le classique.
+    if (looksLikeMarkdownQcm(thingToImport)) {
+      return await Qcm.fromParsed(Qcm.nameFromFilename(filename), 'markdown', compileMarkdownQcm(thingToImport), thingToImport)
+    }
+    // Aiken : aucun éditeur dédié dans l'appli (contrairement au Markdown) — importé
+    // comme un QCM 'qcmcam2' classique, éditable ensuite via l'éditeur CKEditor habituel.
+    if (looksLikeAiken(thingToImport)) {
+      return await Qcm.fromParsed(Qcm.nameFromFilename(filename), 'qcmcam2', parseAikenQcm(thingToImport))
+    }
+    console.warn('Fichier non pris en charge')
     return new Qcm('Qcm Vide', 'qcmcam2')
+  }
+
+  private static nameFromFilename (filename: string | undefined): string {
+    if (filename === undefined || filename === '') return 'QCM importé'
+    return filename.includes('.') ? filename.split('.').slice(0, -1).join('.') : filename
+  }
+
+  // Construit un Qcm réel (Question/Answer persistées) à partir d'un ParsedQcm
+  // générique — compileMarkdownQcm() et parseAikenQcm() partagent la même forme de
+  // sortie (voir markdownQcm.ts), donc cette seule fonction sert aux deux formats.
+  // markdownSource n'est renseigné que pour l'import Markdown (garde le QCM
+  // ré-éditable dans l'éditeur Markdown) ; Aiken n'a pas de source à conserver
+  // puisqu'il n'a pas d'éditeur dédié.
+  private static async fromParsed (fallbackName: string, type: qcmType, parsed: ParsedQcm, markdownSource?: string): Promise<Qcm> {
+    const name = parsed.name !== undefined && parsed.name !== '' ? parsed.name : fallbackName
+    const qcm = new Qcm(name, type)
+    qcm.coloredAnswers = parsed.coloredAnswers
+    if (markdownSource !== undefined) qcm.markdownSource = markdownSource
+    await qcm.init()
+    for (const parsedQuestion of parsed.questions) {
+      const question = new Question('')
+      question.content = parsedQuestion.content
+      question.shuffleMode = parsedQuestion.shuffleMode
+      question.multipleAnswerMode = parsedQuestion.multipleAnswerMode
+      question.timedMode = parsedQuestion.timedMode
+      question.duration = parsedQuestion.duration
+      question.displayMode = parsedQuestion.displayMode
+      question.textSize = parsedQuestion.textSize
+      question.answers = parsedQuestion.answers.map(parsedAnswer => {
+        const answer = new Answer(parsedAnswer.content)
+        answer.isCorrect = parsedAnswer.isCorrect
+        return answer
+      })
+      await question.init()
+      qcm.questionsList.push(question.id)
+    }
+    await qcm.save()
+    return qcm
   }
 
   static remake (qcm: Qcm, uid?: number): Qcm {

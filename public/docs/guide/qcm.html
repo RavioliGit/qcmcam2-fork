@@ -43,7 +43,7 @@
   <ul>
     <li><strong>Créer un qcm</strong> — ouvre un nouveau QCM vide dans l'éditeur classique.</li>
     <li><strong>Créer un qcm (Markdown)</strong> — ouvre un nouveau QCM vide dans l'éditeur Markdown (voir plus bas).</li>
-    <li><strong>Importer des qcm</strong> — depuis un fichier, une URL, ou en collant directement le contenu. Les anciens QCM au format qcmcam v1 sont automatiquement convertis.</li>
+    <li><strong>Importer des qcm</strong> — depuis un fichier, une URL, ou en collant directement le contenu (le champ de collage accepte plusieurs lignes). Quatre formats sont reconnus automatiquement, sans rien à choisir : QCMCam v2 (export natif de l'appli), QCMCam v1 (anciens QCM, convertis automatiquement), Markdown (voir plus bas) et Aiken (voir plus bas). Un QCM importé en Markdown se rouvre dans l'éditeur Markdown ; un QCM importé en Aiken ou en v1 se rouvre dans l'éditeur classique.</li>
     <li><strong>Télécharger</strong> — exporte tous les QCM (ou seulement ceux cochés) dans un seul fichier, réimportable tel quel.</li>
     <li><strong>Supprimer</strong> — supprime les QCM cochés (ou tous, si aucun n'est coché), après confirmation.</li>
   </ul>
@@ -115,6 +115,32 @@ Texte avec des maths : $x^2 + 1$ ou en isolé : $$\int_0^1 x\,dx$$</code></pre>
   </div>
 
   <p>Les images et les mises en page avancées ne sont pour l'instant disponibles que dans l'éditeur classique — l'éditeur Markdown se limite au texte, aux réponses et aux formules mathématiques.</p>
+
+  <p>Un document Markdown écrit ailleurs (fichier <code>.md</code>) s'importe tel quel via <strong>Importer des qcm</strong> — voir plus haut : il se rouvre directement dans cet éditeur, comme s'il y avait été rédigé depuis le début.</p>
+
+  <h2>Import au format Aiken</h2>
+  <p>Un format texte simple, très répandu (utilisé notamment par Moodle), pour des questions à réponse unique. Il s'importe comme les autres formats — fichier, URL ou texte collé — et arrive dans l'éditeur classique, prêt à être complété (mise en forme, minutage, mélange…) si besoin.</p>
+  <pre><code>What is the capital of France?
+A. Berlin
+B. London
+C. Paris
+D. Madrid
+ANSWER: C
+
+Which planet is known as the Red Planet?
+A. Earth
+B. Mars
+C. Jupiter
+D. Saturn
+ANSWER: B</code></pre>
+  <table>
+    <tr><th>Élément</th><th>Effet</th></tr>
+    <tr><td>Ligne(s) avant la première option</td><td>L'énoncé de la question (peut tenir sur plusieurs lignes).</td></tr>
+    <tr><td><code>A.</code> / <code>B.</code> / <code>C.</code> / <code>D.</code></td><td>Une réponse (4 maximum ; <code>A)</code> style parenthèse également accepté).</td></tr>
+    <tr><td><code>ANSWER: X</code></td><td>Désigne la lettre de l'unique bonne réponse.</td></tr>
+    <tr><td>Ligne vide</td><td>Sépare deux questions.</td></tr>
+  </table>
+  <p>Le format Aiken ne permet pas les réponses multiples — une seule lettre par <code>ANSWER:</code>. Une question sans <code>ANSWER:</code> valide, ou avec plus de 4 réponses, est importée quand même (les réponses au-delà de la 4<sup>e</sup> sont ignorées) ; pensez à relire le QCM importé dans l'éditeur pour vérifier que tout s'est bien reporté.</p>
 
   <div class="page-nav">
     <a href="index.html">← Vue d'ensemble</a>

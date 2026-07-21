@@ -31,13 +31,20 @@
       rawText = await getFile({ instance: library.instance, token: library.token }, file.path)
       const parsedContent = validateQcmContent(rawText, file.name)
       qcmName = parsedContent.name
-      previewQuestions = parsedContent.format === 'qcmcam2'
-        ? parsedContent.raw.questions.map((question) => ({
-            content: question._content,
-            displayMode: question._displayMode,
-            answers: question._answers.map((answer) => ({ content: answer._content, isCorrect: answer._isCorrect }))
-          }))
-        : parseQcmV1ToPreview(parsedContent.raw)
+      if (parsedContent.format === 'qcmcam2') {
+        previewQuestions = parsedContent.raw.questions.map((question) => ({
+          content: question._content,
+          displayMode: question._displayMode,
+          answers: question._answers.map((answer) => ({ content: answer._content, isCorrect: answer._isCorrect }))
+        }))
+      } else if (parsedContent.format === 'qcmcam1') {
+        previewQuestions = parseQcmV1ToPreview(parsedContent.raw)
+      } else {
+        // markdown / aiken : ParsedQuestion[] (markdownQcm.ts/aikenQcm.ts) a déjà
+        // exactement la forme PreviewQuestion[] (content/displayMode/answers),
+        // aucune conversion dédiée nécessaire ici contrairement au format v1.
+        previewQuestions = parsedContent.raw.questions
+      }
       previewHtml = renderQuestionsPreview(previewQuestions)
       // `loading` doit repasser à false AVANT tick()/renderLatex() : le
       // conteneur #PREVIEW_ID n'existe dans le DOM que dans la branche
