@@ -7,13 +7,17 @@
   // CLAUDE.md) : acquisition minimale directe via getUserMedia({facingMode:
   // 'environment'}) à la place.
   import { onDestroy, onMount } from 'svelte'
+  import jsQR from 'jsqr'
   import detection from '../../lib/ts/services/markerdetection'
   import Votes from '../../lib/ts/models/votes'
   import Question from '../../lib/ts/models/question'
   import { connectAsScanner, type ScanLink } from '../../lib/ts/services/scanConnection'
   import type { AnswerLetter, ScanCommand } from '../../lib/ts/services/scanProtocol'
 
-  type Phase = 'connecting' | 'connected' | 'rejected' | 'error' | 'disconnected'
+  // 'scanning-qr' : page ouverte sans code de session dans le hash (raccourci
+  // d'écran d'accueil pointant vers ?view=scan tout court, ou lien générique) — on
+  // scanne nous-mêmes le QR affiché sur le poste plutôt que d'exiger un lien pré-rempli.
+  type Phase = 'scanning-qr' | 'connecting' | 'connected' | 'rejected' | 'error' | 'disconnected'
 
   let phase: Phase = 'connecting'
   let errorMessage = ''
@@ -21,6 +25,16 @@
   let validatedCount = 0
   let missingIds: number[] = []
   let wakeLockActive = false
+  // Bandeau "Astuce : ajoutez cette page à votre écran d'accueil" — pas de manifeste
+  // PWA (retiré, jugé peu utile pour une appli entièrement dépendante du réseau) :
+  // juste une invitation au mécanisme natif iOS/Android (Partager > Sur l'écran
+  // d'accueil / menu ⋮ > Ajouter à l'écran d'accueil), qui ne nécessite ni manifeste
+  // ni service worker. Masqué d'emblée si déjà lancé depuis un tel raccourci
+  // (display-mode standalone / navigator.standalone sur iOS) ou déjà fermé une fois
+  // par cet appareil (sessionStorage aurait redemandé à chaque nouvelle connexion
+  // téléphone/appairage - localStorage pour ne vraiment plus jamais le remontrer).
+  let showShortcutHint = false
+  const SHORTCUT_HINT_DISMISSED_KEY = 'QCMCamScanShortcutHintDismissed'
   // true dès qu'un premier message `session` est reçu — c'est le seul signal fiable
   // que le diaporama a réellement démarré (côté poste, sendSessionToScanner() ne
   // commence à envoyer qu'une fois startQCM() passé, cf Show.svelte). Avant ça, le
@@ -59,15 +73,51 @@
   const RECONNECT_BASE_DELAY_MS = 3000
   const RECONNECT_MAX_DELAY_MS = 15000
 
+  // Scan du QR code affiché sur le poste, directement dans la page (pas besoin de
+  // l'appareil photo natif du téléphone) : tourne sur son propre minuteur pendant la
+  // phase 'scanning-qr', indépendant de detectInterval (marqueurs ArUco), qui ne
+  // démarre qu'une fois réellement connecté (cf connectToHost).
+  let qrScanInterval: ReturnType<typeof setInterval> | undefined
+  const QR_SCAN_INTERVAL_MS = 250
+
   onMount(() => {
     sessionCode = window.location.hash.replace('#', '').trim().toUpperCase()
-    if (sessionCode === '') {
-      phase = 'error'
-      errorMessage = "Aucun code de session dans le lien — rescannez le QR affiché sur le poste."
-      return
-    }
+    const alreadyStandalone = window.matchMedia('(display-mode: standalone)').matches ||
+      (navigator as unknown as { standalone?: boolean }).standalone === true
+    const dismissed = localStorage.getItem(SHORTCUT_HINT_DISMISSED_KEY) === '1'
+    showShortcutHint = !alreadyStandalone && !dismissed
     void start()
   })
+
+  function dismissShortcutHint (): void {
+    showShortcutHint = false
+    localStorage.setItem(SHORTCUT_HINT_DISMISSED_KEY, '1')
+  }
+
+  // Instructions différentes selon la plateforme (pas de bouton "installer"
+  // programmable sans manifeste/beforeinstallprompt, cf plus haut) — juste le bon
+  // chemin de menu à suivre pour chacune des deux plateformes réellement visées.
+  function shortcutInstructions (): string {
+    const ua = navigator.userAgent
+    if (/iPhone|iPad|iPod/.test(ua)) {
+      return 'Appuyez sur Partager, puis "Sur l\'écran d\'accueil".'
+    }
+    if (/Android/.test(ua)) {
+      return 'Menu ⋮ du navigateur, puis "Ajouter à l\'écran d\'accueil".'
+    }
+    return 'Utilisez le menu de votre navigateur pour ajouter cette page à l\'écran d\'accueil.'
+  }
+
+  // Relance la lecture si le navigateur l'a mise en pause de son propre chef (écran
+  // verrouillé, appli passée en arrière-plan puis reprise...) - écouté sur
+  // visibilitychange, et rappelé aussi à chaque tick des boucles de scan (voir
+  // scanQrCodeLoop/tick) en garde-fou supplémentaire, au cas où le navigateur ne
+  // déclenche pas cet évènement dans tous les cas de figure.
+  function resumeVideoIfPaused (): void {
+    if (videoElement?.paused === true) {
+      videoElement.play().catch(() => {})
+    }
+  }
 
   async function start (): Promise<void> {
     try {
@@ -78,6 +128,16 @@
       return
     }
     videoElement.srcObject = stream
+    // Explicite plutôt que de compter sur le seul attribut autoplay : confirmé sur
+    // un vrai Firefox Android (retour utilisateur, video.paused === true en console)
+    // que la vidéo ne démarre pas toujours toute seule une fois srcObject assigné par
+    // JS après le montage - Chrome, lui, s'en sort avec le seul attribut. Dégradation
+    // silencieuse si le navigateur refuse malgré tout (l'attribut autoplay peut encore
+    // réussir de son côté).
+    try {
+      await videoElement.play()
+    } catch (e) { /* best-effort, cf commentaire ci-dessus */ }
+    document.addEventListener('visibilitychange', resumeVideoIfPaused)
     detection.start(videoElement)
 
     // Best-effort : dégradation silencieuse si l'API n'est pas supportée (spec).
@@ -89,7 +149,67 @@
       wakeLockActive = false
     }
 
+    if (sessionCode === '') {
+      phase = 'scanning-qr'
+      scanQrCodeLoop()
+      return
+    }
     await connectToHost()
+  }
+
+  // Extrait le code de pairage d'un texte de QR décodé : le QR affiché sur le poste
+  // encode l'URL complète (origin + pathname + '?view=scan#CODE', cf Show.svelte
+  // startScanSession), donc tout ce qui suit le dernier '#'. Validé contre la forme
+  // produite par generateSessionCode() (scanProtocol.ts, 6 caractères) plutôt que
+  // d'accepter n'importe quel texte scanné par erreur (un QR sans rapport ne doit pas
+  // planter une tentative d'appairage, juste être ignoré et continuer de scanner).
+  function extractSessionCode (text: string): string | undefined {
+    const trimmed = text.trim()
+    const afterHash = trimmed.includes('#') ? trimmed.slice(trimmed.lastIndexOf('#') + 1) : trimmed
+    const code = afterHash.toUpperCase()
+    if (!/^[A-Z0-9]{6}$/.test(code)) return undefined
+    return code
+  }
+
+  // Plafond de résolution utilisé pour CE SEUL canvas de décodage QR (ni la vidéo
+  // affichée à l'écran, ni le canvas d'ArUco de markerdetection.ts, inchangés) : un QR
+  // se décode très bien à basse résolution, alors que getUserMedia({video:
+  // {facingMode:'environment'}}) ne pose ici aucune contrainte de taille et Firefox a
+  // la réputation de négocier une résolution native nettement plus élevée que Chrome
+  // dans ce cas (les deux sont sujets aux mêmes caprices du pilote caméra du
+  // téléphone, mais Firefox y est plus exposé, cf bug rapporté : "image figée" sur
+  // Firefox uniquement). Relire une image pleine résolution via getImageData() +
+  // jsQR() toutes les 250ms peut suffire à saturer le thread principal sur un
+  // téléphone modeste, ce qui se voit côté utilisateur comme une caméra figée/bloquée
+  // plutôt que comme une simple lenteur.
+  const QR_SCAN_MAX_DIMENSION = 480
+
+  function scanQrCodeLoop (): void {
+    const canvas = document.createElement('canvas')
+    const context = canvas.getContext('2d', { willReadFrequently: true })
+    if (context === null) return
+    qrScanInterval = setInterval(() => {
+      resumeVideoIfPaused()
+      if (videoElement.readyState !== videoElement.HAVE_ENOUGH_DATA) return
+      const videoWidth = videoElement.videoWidth
+      const videoHeight = videoElement.videoHeight
+      if (videoWidth === 0 || videoHeight === 0) return
+      const scale = Math.min(1, QR_SCAN_MAX_DIMENSION / Math.max(videoWidth, videoHeight))
+      canvas.width = Math.round(videoWidth * scale)
+      canvas.height = Math.round(videoHeight * scale)
+      context.drawImage(videoElement, 0, 0, canvas.width, canvas.height)
+      const imageData = context.getImageData(0, 0, canvas.width, canvas.height)
+      const result = jsQR(imageData.data, imageData.width, imageData.height)
+      if (result === null) return
+      const code = extractSessionCode(result.data)
+      if (code === undefined) return // QR sans rapport : on continue de scanner
+      if (qrScanInterval !== undefined) {
+        clearInterval(qrScanInterval)
+        qrScanInterval = undefined
+      }
+      sessionCode = code
+      void connectToHost()
+    }, QR_SCAN_INTERVAL_MS)
   }
 
   function scheduleReconnect (): void {
@@ -144,6 +264,7 @@
   }
 
   function tick (): void {
+    resumeVideoIfPaused()
     const mks = detection.detect()
     // getMissing() renvoie des ids ArUco bruts (0-based) : +1 pour le numéro imprimé
     // sur la carte (convention 1-based utilisée partout ailleurs, cf CLAUDE.md) — un
@@ -193,7 +314,9 @@
 
   function cleanup (): void {
     if (detectInterval !== undefined) clearInterval(detectInterval)
+    if (qrScanInterval !== undefined) clearInterval(qrScanInterval)
     if (reconnectTimer !== undefined) clearTimeout(reconnectTimer)
+    document.removeEventListener('visibilitychange', resumeVideoIfPaused)
     detection.stop()
     detection.stopSession()
     stream?.getTracks().forEach((track) => { track.stop() })
@@ -207,11 +330,17 @@
 <svelte:window on:beforeunload={cleanup} />
 
 <div class="scan-page">
-  <video bind:this={videoElement} id="videotest" autoplay muted playsinline class="is-hidden"></video>
+  <video bind:this={videoElement} id="videotest" autoplay muted playsinline class={phase === 'scanning-qr' ? 'scan-qr-video' : 'is-hidden'}></video>
   <canvas id="cameraCopy" class="scan-canvas"></canvas>
 
+  {#if phase === 'scanning-qr'}
+    <div class="scan-qr-viewfinder"></div>
+  {/if}
+
   <div class="scan-overlay">
-    {#if phase === 'connecting'}
+    {#if phase === 'scanning-qr'}
+      <p>Visez le QR code affiché sur le poste</p>
+    {:else if phase === 'connecting'}
       <p>Connexion au poste…</p>
     {:else if phase === 'connected'}
       <p class="scan-status-ok">
@@ -232,6 +361,14 @@
       <p class="scan-status-bad">{errorMessage}</p>
     {:else if phase === 'error'}
       <p class="scan-status-bad">{errorMessage}</p>
+    {/if}
+    {#if showShortcutHint}
+      <div class="scan-shortcut-hint">
+        <span><i class="ri-add-box-line"></i> Astuce : {shortcutInstructions()}</span>
+        <button class="scan-shortcut-hint-close" on:click={dismissShortcutHint} aria-label="Fermer cette astuce">
+          <i class="ri-close-line"></i>
+        </button>
+      </div>
     {/if}
   </div>
 
@@ -278,6 +415,26 @@
     height: 100%;
     object-fit: contain;
   }
+  /* Vidéo affichée brute (pas via #cameraCopy, pas encore dessinée par
+     markerdetection.ts tant que la détection ArUco n'a pas démarré) pendant la
+     phase de scan du QR, pour que l'utilisateur puisse viser. */
+  .scan-qr-video {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .scan-qr-viewfinder {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: min(70vw, 70vh);
+    height: min(70vw, 70vh);
+    border: 3px solid rgba(255, 255, 255, 0.85);
+    border-radius: 12px;
+    box-shadow: 0 0 0 999px rgba(0, 0, 0, 0.35);
+    pointer-events: none;
+  }
   .scan-overlay {
     position: absolute;
     top: 0;
@@ -299,35 +456,58 @@
     font-size: 0.9em;
     color: #ffd166;
   }
+  .scan-shortcut-hint {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5em;
+    margin-top: 0.5em;
+    padding-top: 0.5em;
+    border-top: 1px solid rgba(255, 255, 255, 0.2);
+    font-size: 0.8em;
+    color: #cfcfcf;
+    text-align: left;
+  }
+  .scan-shortcut-hint-close {
+    flex-shrink: 0;
+    border: none;
+    background: transparent;
+    color: #cfcfcf;
+    font-size: 1.2em;
+    line-height: 1;
+    padding: 0.2em;
+  }
   .scan-start-overlay {
     position: absolute;
     inset: 0;
     display: flex;
     align-items: center;
     justify-content: center;
-    /* laisse la vidéo/le statut visibles derrière, juste assez sombre pour
-       faire ressortir le bouton */
-    background: rgba(0, 0, 0, 0.25);
   }
+  /* Même famille visuelle que .scan-control-btn (fond translucide, coins
+     arrondis, pas de couleur saturée qui tranche) plutôt qu'un gros bouton
+     plein vert : juste plus grand puisque c'est l'action principale de cet
+     écran, et bordé de l'accent teal déjà utilisé ailleurs dans l'appli pour
+     signaler un état/une action active (cf .button.is-toggled-on, qcmcam.css). */
   .scan-start-btn {
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 0.4em;
+    gap: 0.5em;
     padding: 1.5em 2.5em;
-    border: none;
-    border-radius: 999px;
-    background: #2e7d32;
+    border: 2px solid #8BD7D2;
+    border-radius: 16px;
+    background: rgba(255, 255, 255, 0.12);
     color: white;
-    font-size: 1.2em;
+    font-size: 1.1em;
     font-weight: bold;
-    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.4);
   }
   .scan-start-btn i {
-    font-size: 3em;
+    font-size: 2.5em;
+    color: #8BD7D2;
   }
   .scan-start-btn:active {
-    background: #256428;
+    background: rgba(255, 255, 255, 0.22);
   }
   .scan-controls {
     position: absolute;

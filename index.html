@@ -13,6 +13,16 @@
     <!-- <script src="js/libs/peerjs.min.js" defer></script>-->
     <link rel="stylesheet" href="css/fonts/remixicon.css">
     <link rel="icon" href="/images/favicon.ico" type="image/x-icon">
+    <!-- Pas de manifeste PWA (retiré : peu d'intérêt pour cette appli qui dépend
+         entièrement du réseau) — juste de quoi donner une belle icône/un mode
+         plein écran au raccourci que Scan.svelte invite à créer manuellement
+         (cf son bandeau "Astuce"), via le mécanisme natif iOS/Android
+         indépendant de tout manifeste. -->
+    <link rel="apple-touch-icon" href="images/pwa/scan-icon-192.png">
+    <meta name="theme-color" content="#000000">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="QCMCam Scan">
     <title>QCMCam bienvenue</title>
   </head>
   <body>

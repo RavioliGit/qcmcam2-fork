@@ -116,6 +116,16 @@
     }
   }
 
+  // Détection conservatrice d'un téléphone (pointeur tactile primaire + écran
+  // étroit) : ne doit jamais se déclencher sur un usage desktop/tablette légitime
+  // de ?view=show (réglages denses avec plusieurs colonnes/listes multi-sélection,
+  // pensés grand écran, cf ShowSettings.svelte) — une tablette (iPad compris, aussi
+  // à pointeur "coarse") reste ≥768px de large même en portrait, donc au-dessus du
+  // seuil choisi ici.
+  function looksLikePhone (): boolean {
+    return window.matchMedia('(pointer: coarse)').matches && window.innerWidth <= 600
+  }
+
   function updateParams () {
     const url = new URL(window.location.href)
     const selectedView = url.searchParams.get('view')
@@ -127,6 +137,20 @@
     }
     if (isAction(selectedAction)) {
       newAction = selectedAction
+    }
+    // ?view=show (réglages/pilotage du poste) et l'index nu sans ?view= du tout
+    // (page d'accueil par défaut, ex. lien partagé tel quel ou icône PWA mal
+    // installée) ne sont jamais des liens destinés à un élève/professeur sur son
+    // téléphone (le seul lien phone-compatible est ?view=scan, via le QR ou
+    // l'appli installée, cf CLAUDE.md) — un téléphone qui y arrive quand même n'a
+    // rien à y faire : redirigé vers l'écran de scan plutôt que de lui montrer une
+    // interface pensée grand écran. selectedView === null (pas juste "résolu en
+    // 'home' faute de mieux") pour ne jamais intercepter un ?view=home explicite
+    // (ex. bouton "Accueil" de la nav, cliqué volontairement depuis un téléphone).
+    if (looksLikePhone() && (newView === 'show' || selectedView === null)) {
+      newView = 'scan'
+      newAction = ''
+      window.history.replaceState({}, '', '?view=scan')
     }
     if (newView !== $currentView) currentView.set(newView)
     if (newAction !== $currentAction) currentAction.set(newAction)
