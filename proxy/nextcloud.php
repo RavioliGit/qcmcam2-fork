@@ -44,8 +44,12 @@ const ALLOWED_INSTANCE_PATTERN = '/^([a-z0-9-]+\.)*apps\.education\.fr$/i';
 // (c'était le bug du 403 initial). Le contrôle d'origine ne s'applique
 // qu'aux requêtes qui présentent un Origin, c'est-à-dire aux contextes
 // réellement cross-origin.
+// qcmcam.forge.apps.education.fr : GitLab Pages de ce dépôt — appelle le
+// proxy en cross-origin puisque aucun PHP n'y est disponible (cf.
+// nextcloudClient.ts, PROXY_ENDPOINT en adresse absolue vers qcmcam.net).
 const ALLOWED_ORIGINS = [
     'https://q2.qcmcam.net',
+    'https://qcmcam.forge.apps.education.fr',
 ];
 
 const ALLOWED_METHODS = ['PROPFIND', 'GET'];
