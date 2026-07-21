@@ -25,7 +25,17 @@
   }
 
   function GroupList (groups: Group[]): void {
-    const dom = utils.DOM.getById('groups-list') as HTMLUListElement
+    const dom = utils.DOM.getById('groups-list') as HTMLUListElement | null
+    // $groups peut déjà être peuplé au moment où CE composant est (ré)instancié
+    // (ex. revenir sur l'onglet Groupes après l'avoir déjà quitté une fois dans la
+    // même session) : la clause réactive ci-dessus s'évalue alors dès la
+    // construction du composant, avant que son fragment DOM soit monté —
+    // contrairement au tout premier chargement de l'appli (seul cas déjà couvert
+    // par le commentaire ci-dessus), où $groups est encore vide à cet instant et
+    // cette même clause ne fait donc rien. onMount() rappelle de toute façon
+    // GroupList() une fois le DOM réellement monté, donc un appel prématuré ici
+    // est un no-op sûr.
+    if (dom === null) return
     if (groups.length > 0) {
       dom.innerHTML = ''
       for (const group of groups) {

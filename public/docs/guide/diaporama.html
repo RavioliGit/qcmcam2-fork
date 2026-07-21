@@ -63,6 +63,37 @@
   </figure>
   <p>QCMCam négocie automatiquement la résolution native maximale de la caméra choisie. Si plusieurs résolutions sont disponibles, un sélecteur permet d'en choisir une autre — les résolutions trop basses (720p ou moins) sont signalées en rouge, la lecture des cartes étant moins fiable avec peu de pixels.</p>
 
+  <p>Trois choix sont proposés pour la détection des cartes :</p>
+  <figure>
+    <img src="images/17-show-camera-smartphone.png" alt="Choix Smartphone dans les réglages de la caméra, sans sélecteur de webcam">
+    <figcaption>Le choix « Smartphone » masque le sélecteur de webcam : la caméra de l'ordinateur ne s'allume pas dans ce mode.</figcaption>
+  </figure>
+  <ul>
+    <li><strong>Webcam</strong> — le fonctionnement habituel, caméra branchée à l'ordinateur.</li>
+    <li><strong>Smartphone</strong> — un ou plusieurs élèves scannent avec le téléphone d'un collègue (voir ci-dessous) ; la webcam de l'ordinateur ne s'allume pas du tout.</li>
+    <li><strong>Webcam + Smartphone</strong> — les deux à la fois, utile en fond de classe pour compléter la webcam de l'estrade.</li>
+  </ul>
+  <p>En mode <strong>Duel</strong>, seul « Webcam » est proposé : une compétition en temps réel entre deux équipes suppose la même réactivité des deux côtés, ce que le scan par smartphone ne garantit pas.</p>
+
+  <h3>Scan par smartphone</h3>
+  <p>Dès que le mode « Smartphone » ou « Webcam + Smartphone » est choisi, un QR code et un code à 6 caractères apparaissent en bas à droite du diaporama, en attendant qu'un téléphone se connecte.</p>
+  <figure>
+    <img src="images/18-show-scan-pairing.png" alt="QR code et code d'appairage affichés pendant l'attente d'un téléphone">
+    <figcaption>Tant qu'aucun téléphone n'est appairé, le QR code (ou le code affiché en clair, saisissable à la main) reste visible en superposition.</figcaption>
+  </figure>
+  <p>Sur le téléphone, scanner le QR code (ou se rendre sur l'adresse de l'application et saisir le code) ouvre une page dédiée, plein écran, sans le menu de l'application : la caméra arrière est utilisée pour scanner les cartes, avec le même algorithme de détection que la webcam. Aucun contenu du QCM n'est jamais envoyé au téléphone — seulement les numéros de carte attendus et le numéro de question en cours.</p>
+  <figure>
+    <img src="images/19-scan-phone.png" alt="Page du téléphone une fois connecté, avec les boutons de télécommande">
+    <figcaption>Une fois connecté, le téléphone affiche le nombre de cartes validées/manquantes et trois boutons de télécommande.</figcaption>
+  </figure>
+  <p>Les votes validés par le téléphone sont transmis au poste au fur et à mesure et cumulés avec ceux de la webcam si les deux sont actives — un élève peut changer d'avis en recomposant sa carte, si le <a href="reglages.html">réglage</a> l'autorise. Trois boutons permettent aussi de piloter le diaporama directement depuis le téléphone, pratique pour un enseignant qui scanne en circulant dans la salle plutôt que de rester devant l'ordinateur :</p>
+  <ul>
+    <li><strong>Bonne réponse</strong> — révèle la bonne réponse de la question en cours ;</li>
+    <li><strong>Statistiques</strong> — affiche les statistiques de réponses en direct ;</li>
+    <li><strong>Suivant</strong> — passe à la question suivante.</li>
+  </ul>
+  <p>Un seul téléphone est accepté à la fois par côté (deux en mode Double QCM, un par groupe). En cas de coupure, une reconnexion automatique est tentée pendant quelques dizaines de secondes ; si elle échoue (téléphone éteint, remplacé par un autre…), un bouton « Nouveau QR code » apparaît sur le poste à la place du QR code initial pour relancer un appairage propre.</p>
+
   <h2>Le diaporama en direct</h2>
   <figure>
     <img src="images/12-show-diaporama-direct.png" alt="Une question en cours de passation, avec la liste des participants">

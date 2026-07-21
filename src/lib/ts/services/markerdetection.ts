@@ -34,7 +34,32 @@ interface MarkerVotes {
   lastAnswer: Answer
   /** Timestamp de dernière détection (ms) */
   lastSeen: number
+  /** Réponse vue lors des lectures consécutives les plus récentes (peut différer
+   *  de la réponse actuellement en tête des poids cumulés, cf. _accumulate) */
+  consecutiveAnswer: Answer
+  /** Nombre de lectures consécutives de consecutiveAnswer */
+  consecutiveCount: number
 }
+
+/** Réponse dont le poids cumulé est le plus élevé, '' si aucune */
+function leadingAnswer (weights: Record<string, number>): Answer {
+  let best: Answer = ''
+  let bestWeight = 0
+  for (const [answer, weight] of Object.entries(weights)) {
+    if (weight > bestWeight) {
+      bestWeight = weight
+      best = answer as Answer
+    }
+  }
+  return best
+}
+
+/**
+ * Nombre de lectures consécutives d'une orientation différente de celle
+ * actuellement en tête avant de considérer qu'il s'agit d'un changement d'avis
+ * volontaire et durable plutôt que du bruit ponctuel (marqueur mal lu une frame).
+ */
+const CHANGE_STREAK_THRESHOLD = 3
 
 /**
  * Poids d'un vote selon la qualité de lecture :
@@ -124,15 +149,8 @@ const detection = {
   getResults (): Record<number, Answer> {
     const results: Record<number, Answer> = {}
     this._votes.forEach((votes, id) => {
-      let best: Answer = ''
-      let bestWeight = 0
-      for (const [answer, weight] of Object.entries(votes.weights)) {
-        if (weight > bestWeight) {
-          bestWeight = weight
-          best = answer as Answer
-        }
-      }
-      if (bestWeight >= this.minVotes && best !== '') {
+      const best = leadingAnswer(votes.weights)
+      if (best !== '' && (votes.weights[best] ?? 0) >= this.minVotes) {
         results[id] = best
       }
     })
@@ -177,11 +195,26 @@ const detection = {
       const answer = answerFromCorners(marker.corners)
       let entry = this._votes.get(marker.id)
       if (entry === undefined) {
-        entry = { weights: {}, lastAnswer: '', lastSeen: 0 }
+        entry = { weights: {}, lastAnswer: '', lastSeen: 0, consecutiveAnswer: '', consecutiveCount: 0 }
         this._votes.set(marker.id, entry)
       }
       entry.lastSeen = now
       if (answer !== '') {
+        entry.consecutiveCount = entry.consecutiveAnswer === answer ? entry.consecutiveCount + 1 : 1
+        entry.consecutiveAnswer = answer
+        // Les poids cumulés (voteWeight) ne s'effacent jamais tout seuls au sein
+        // d'une session : sans ce garde-fou, une réponse déjà bien établie agit
+        // comme un capital acquis que l'orientation suivante ne peut plus jamais
+        // rattraper, même si l'élève tient sa nouvelle carte durablement — un
+        // changement d'avis ("changeOpinion") ne se voyait donc jamais remonté
+        // jusqu'à Votes.setAnswer, qui ne recevait toujours que l'ancienne
+        // lettre. Une fois l'orientation différente confirmée sur plusieurs
+        // lectures consécutives (pas un artefact d'une seule frame), on repart
+        // de zéro pour ce marqueur plutôt que de laisser l'ancien poids peser.
+        const currentBest = leadingAnswer(entry.weights)
+        if (currentBest !== '' && currentBest !== answer && entry.consecutiveCount >= CHANGE_STREAK_THRESHOLD) {
+          entry.weights = {}
+        }
         entry.lastAnswer = answer
         entry.weights[answer] = (entry.weights[answer] ?? 0) + voteWeight(marker.hammingDistance)
       }

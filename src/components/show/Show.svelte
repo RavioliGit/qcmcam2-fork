@@ -1134,7 +1134,7 @@ function setPlayButtonState (second: string, running: boolean, disabled = false)
   // par défaut de la diapo FIN) et showDuelFinale() (qui réécrit entièrement
   // #slideEnd avec le podium, donc doit rajouter le bouton après coup).
   function createSeeScoresButton (): HTMLButtonElement {
-    const btnSeeScores = utils.DOM.createButton({ class: 'button is-info mt-4', text: 'Voir les scores' })
+    const btnSeeScores = utils.DOM.createButton({ class: 'button is-info', text: 'Voir les scores' })
     btnSeeScores.onclick = (event) => {
       pendingStatsSessionId.set(session.id)
       goToView(event, 'stats')
@@ -1592,24 +1592,31 @@ function setPlayButtonState (second: string, running: boolean, disabled = false)
           // force=true : sans ça, si cette diapo FIN est atteinte une 2e fois
           // (ex. bouton "suivant" cliqué à nouveau, cf plus bas pour l'empêcher),
           // stopDetection() considère que rien n'est démarré et RELANCE le scan
-          // au lieu de le laisser arrêté
-          if (dectectionWithCamera) stopDetection(second, true)
+          // au lieu de le laisser arrêté. Appelé indépendamment de
+          // dectectionWithCamera : c'est stopDetection() qui calcule
+          // session.results et appelle session.save() (cf sa définition
+          // plus haut) — un scan par smartphone peut être la seule source de
+          // votes (pas de webcam), la session doit être enregistrée dans les
+          // deux cas. L'ancien code, gardé derrière dectectionWithCamera,
+          // ne sauvegardait donc jamais la session en scan smartphone seul.
+          stopDetection(second, true)
           camera.stop(utils.DOM.getById('videotest') as HTMLVideoElement)
-          // indépendant de dectectionWithCamera : un scan par smartphone peut
-          // être la seule source de votes (pas de webcam), la question est bien
-          // terminée dans les deux cas
           stopScanSession()
         } else {
           const otherSlide = document.querySelector('#qcm-container' + (second === '0' ? '' : '0') + ' .question.fin')
           if (otherSlide !== null) {
             if (otherSlide.classList.contains('slidein')) { // l'autre est fini
-              if (dectectionWithCamera) stopDetection(second, true)
+              stopDetection(second, true)
               const videoElement = utils.DOM.getById('videotest') as HTMLVideoElement
               camera.stop(videoElement)
               stopScanSession()
               stopScanSession('0')
             } else {
-              if (dectectionWithCamera) stopDetection(second)
+              // force=true également ici (voir plus haut) : sans dectectionWithCamera,
+              // detection.isStarted() est toujours faux et stopDetection(second) sans
+              // force relancerait startDetection(second) au lieu d'enregistrer les
+              // résultats de ce côté.
+              stopDetection(second, true)
             }
           }
         }
