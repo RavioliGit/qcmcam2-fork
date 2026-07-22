@@ -35,7 +35,7 @@
             cartes par page imprimée.</div>
         </div>
         <footer class="card-footer is-justify-content-center p-2">
-          <a href="docs/QCMCam marqueurs 1_30 - A5 sur A4.pdf">
+          <a href="docs/Cartes aruco 4 bits 1_30 A5.pdf">
               <i class="ri-file-download-line qm-rel-top1"></i> Télécharger
           </a>
         </footer>
@@ -52,7 +52,7 @@
             cartes par page.</div>
         </div>
         <footer class="card-footer is-justify-content-center p-2">
-          <a href="docs/QCMCam marqueurs 31_60 - A5 sur A4.pdf">
+          <a href="docs/Cartes aruco 4 bits 31_60 A5.pdf">
             <i class="ri-file-download-line qm-rel-top1"></i> Télécharger
           </a>
         </footer>
@@ -69,7 +69,7 @@
             cartes par page imprimée.</div>
         </div>
         <footer class="card-footer is-justify-content-center p-2">
-          <a href="docs/QCMCam marqueurs 61_90 - A4.pdf">
+          <a href="docs/Cartes aruco 4 bits 61_90 A4.pdf">
             <i class="ri-file-download-line qm-rel-top1"></i> Télécharger
           </a>
         </footer>
@@ -88,7 +88,7 @@
             par page.</div>
         </div>
         <footer class="card-footer is-justify-content-center p-2">
-          <a href="docs/QCMCam cartes 1_30 - A4.pdf">
+          <a href="docs/Cartes aruco 4 bits 1_30 A4.pdf">
             <i class="ri-file-download-line qm-rel-top1"></i> Télécharger
           </a>
         </footer>
@@ -105,7 +105,7 @@
             cartes par page imprimée.</div>
         </div>
         <footer class="card-footer is-justify-content-center p-2">
-          <a href="docs/QCMCam marqueurs 31_60 - A4.pdf">
+          <a href="docs/Cartes aruco 4 bits 31_60 A4.pdf">
             <i class="ri-file-download-line qm-rel-top1"></i> Télécharger
           </a>
         </footer>
