@@ -709,6 +709,13 @@ strong {
     padding-left: 5%;
 }
 
+/* Diapo d'info (aucune réponse, cf CLAUDE.md/markdownQcm.ts) : masque la liste de
+   réponses vide plutôt que de laisser un bloc flex vide sous le texte (.question.classic
+   ol a flex-grow, donc un <ol> sans <li> laisserait un vide visible sinon). */
+.question.info-slide .answers {
+    display: none;
+}
+
 .question .answer>div:first-child {
     width: calc(100% - 1em);
 }

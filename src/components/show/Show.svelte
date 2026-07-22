@@ -577,6 +577,49 @@ function setPlayButtonState (second: string, running: boolean, disabled = false)
       }, 97)
     }, 1000)
   }
+  // Choisit entre scan (webcam/smartphone) et simple minutage pour la diapo
+  // actuellement affichée côté `second` — centralise le point de décision utilisé à
+  // la fois par startQCM (1re diapo) et nextQuestion (diapos suivantes). Une diapo
+  // d'info (aucune réponse, cf CLAUDE.md/markdownQcm.ts) n'a rien à voter : ni la
+  // webcam ni le scan smartphone ne sont sollicités pour elle, seul un minutage
+  // éventuel reste actif (startCountDown est déjà un no-op silencieux sans minutage).
+  function startSlideActivity (second = ''): void {
+    const thisQuestion = second === '0' ? $currentQuestions2[currentQuestionIndex2 - 1] : $currentQuestions[currentQuestionIndex - 1]
+    if (thisQuestion !== undefined && thisQuestion.answers.length === 0) {
+      // Arrête toute détection héritée de la diapo précédente (webcam locale
+      // uniquement — cf commentaire ci-dessus sur le scan smartphone) sans
+      // calculer/enregistrer de résultats via stopDetection() : il n'y a rien à
+      // voter ici. Indispensable — sans ça, l'intervalle de detectionInterval()
+      // de la question précédente continuait de tourner (jamais arrêté puisque
+      // startDetection() n'est plus appelé pour cette diapo), et continuait
+      // d'enregistrer des votes sous le nouveau numéro de question.
+      detection.stop()
+      detection.stopSession()
+      clearAutoStopTimer(second)
+      const tictocId = second === '0' ? 0 : 1
+      const tictocTictocId = $tictoc[tictocId]
+      if (tictocTictocId !== null) {
+        clearInterval(tictocTictocId)
+        $tictoc[tictocId] = null
+      }
+      utils.DOM.addClass('cameraCopy', 'inactiv')
+      startCountDown(second)
+      return
+    }
+    if (dectectionWithCamera) startDetection(second)
+    else startCountDown(second)
+  }
+  // "N / Total" affiché pendant le diaporama : n'inclut pas les diapos d'info dans
+  // le compte, et n'affiche rien tant que la diapo actuellement montrée en est une
+  // elle-même — cf CLAUDE.md/markdownQcm.ts, une diapo d'info sert à informer la
+  // classe sans "diapo N sur M" qui n'aurait pas de sens pour elle.
+  function computeQuestionNumero (questions: Question[], position: number): string {
+    const current = questions[position - 1]
+    if (current === undefined || current.answers.length === 0) return ''
+    const total = questions.filter(q => q.answers.length > 0).length
+    const realPosition = questions.slice(0, position).filter(q => q.answers.length > 0).length
+    return String(realPosition) + ' / ' + String(total)
+  }
   function startCallRoll (group1: Group, group2?: Group) {
     const tictoc0 = $tictoc[0]
     if (tictoc0 !== null) {
@@ -991,7 +1034,7 @@ function setPlayButtonState (second: string, running: boolean, disabled = false)
         currentQuestions.set(questions)
         slidePopulate(questions, '', addCache, isColored)
         const numero = document.getElementById('qcm-numero'+(session.mode === 'double' ? '1' : '')) as HTMLElement
-        numero.innerHTML = String(1) + ' / ' + String(questions.length)
+        numero.innerHTML = computeQuestionNumero(questions, 1)
       }
       if (session.mode === 'duel') {
         utils.DOM.addClass('QCMCamShow', 'duel')
@@ -1023,7 +1066,7 @@ function setPlayButtonState (second: string, running: boolean, disabled = false)
           currentQuestions2.set(questions)
           slidePopulate(questions, '0', addCache, isColored)
           const numero = document.getElementById('qcm-numero0') as HTMLElement
-          numero.innerHTML = String(1) + ' / ' + String(questions.length)
+          numero.innerHTML = computeQuestionNumero(questions, 1)
         }
       }
       if (group1 !== undefined) {
@@ -1047,13 +1090,8 @@ function setPlayButtonState (second: string, running: boolean, disabled = false)
       if (!addCache) {
         updateVotesQuestion()
         if (mode === 'double') updateVotesQuestion('0')
-        if (dectectionWithCamera) {
-          startDetection()
-          if (mode === 'double') startDetection('0')
-        } else {
-          startCountDown()
-          if (mode === 'double') startCountDown('0')
-        }
+        startSlideActivity()
+        if (mode === 'double') startSlideActivity('0')
         // scan par smartphone indépendant de la webcam (dectectionWithCamera) —
         // pas en duel (compétition en temps réel, pas de sens sans la même
         // réactivité que la webcam, cf commentaire plus haut), et seulement si
@@ -1162,6 +1200,13 @@ function setPlayButtonState (second: string, running: boolean, disabled = false)
       const questionContainer = utils.DOM.create('div', { id: 'questionContainer' + String(index), class: defaultClass })
       if (!isNaN(question.textSize)) questionContainer.style.fontSize = String(question.textSize) + 'em'
       questionContainer.classList.add(question.displayMode)
+      // Diapo d'info (aucune réponse, cf CLAUDE.md/markdownQcm.ts) : masque la
+      // liste de réponses vide (sinon un bloc flex vide reste visible sous le
+      // texte, cf qcmcam.css) plutôt que de la retirer du DOM — les boutons
+      // "bonne réponse"/"stats" du diaporama restent inoffensifs (ils ciblent un
+      // .answers vide, sans effet visible) sans code supplémentaire pour les
+      // désactiver spécifiquement sur cette diapo.
+      if (question.answers.length === 0) questionContainer.classList.add('info-slide')
       const questionHeader = utils.DOM.create('header', { class: 'question-content ' + question.type })
       const $divHeader = utils.DOM.create('div')
       $divHeader.innerHTML = question.content
@@ -1606,15 +1651,17 @@ function setPlayButtonState (second: string, running: boolean, disabled = false)
     })
   }
   function nextQuestion (second = '') {
-    let qcm, current, numero
+    let qcm, current, numero, questions
     if (second === '0') {
       qcm = $currentQcm2
       current = currentQuestionIndex2
       numero = document.querySelectorAll('#qcm-numero0')
+      questions = $currentQuestions2
     } else {
       qcm = $currentQcm
       current = currentQuestionIndex
       numero = document.querySelectorAll('#qcm-numero, #qcm-numero1')
+      questions = $currentQuestions
     }
     // on retire le chrono s'il y en a un
     const $divChrono = document.querySelector('#qcm-container' + second + ' .chrono') as HTMLDivElement
@@ -1638,7 +1685,7 @@ function setPlayButtonState (second: string, running: boolean, disabled = false)
           nextSlide.classList.add('slidein')
         }
         numero.forEach(el => {
-          el.innerHTML = String(Number(current) + 1) + ' / ' + String(total)
+          el.innerHTML = computeQuestionNumero(questions, Number(current) + 1)
         })
         if (second === '') {
           currentQuestionIndex++
@@ -1646,8 +1693,7 @@ function setPlayButtonState (second: string, running: boolean, disabled = false)
           currentQuestionIndex2++
         }
         slideMarkersReset(second)
-        if (dectectionWithCamera) startDetection(second)
-        else startCountDown(second)
+        startSlideActivity(second)
         updateVotesQuestion(second)
         sendSessionToScanner(second)
         // icône démarrer/stop : "en cours" pour cette nouvelle question,

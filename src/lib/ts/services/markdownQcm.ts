@@ -222,7 +222,12 @@ export function compileMarkdownQcm (source: string): ParsedQcm {
     }
     const keptAnswers = rawAnswers.slice(0, 4)
     const correctCount = keptAnswers.filter(a => a.isCorrect).length
-    if (correctCount === 0) {
+    // Aucune ligne "- [ ]"/"- [x]" du tout (pas seulement aucune cochée) : diapo
+    // d'information plutôt que question invalide — un titre "##" suivi de texte
+    // normal, sans la moindre réponse, sert à informer la classe sans rien
+    // demander (cf CLAUDE.md). Ne pas confondre avec "des réponses existent mais
+    // aucune n'est cochée", qui reste une vraie erreur de question.
+    if (rawAnswers.length > 0 && correctCount === 0) {
       errors.push('Aucune réponse correcte cochée ([x]) pour cette question')
     }
     questions.push({
@@ -291,19 +296,27 @@ export function compileMarkdownQcm (source: string): ParsedQcm {
 export function renderMarkdownPreview (source: string): string {
   const parsed = compileMarkdownQcm(source)
   const parts: string[] = []
-  parsed.questions.forEach((question, index) => {
+  // Une diapo d'info (aucune ligne "- [ ]"/"- [x]", cf flushQuestion ci-dessus) ne
+  // compte pas dans la numérotation "Question N" — même convention que le diaporama
+  // réel (Show.svelte, computeQuestionNumero), pour que l'aperçu de l'éditeur montre
+  // la numérotation que la classe verra effectivement.
+  let questionNumber = 0
+  parsed.questions.forEach((question) => {
+    const isInfoSlide = question.answers.length === 0
+    if (!isInfoSlide) questionNumber++
     const meta = [
       question.timedMode ? '⏱ ' + String(question.duration) + ' s' : null,
       !question.shuffleMode ? 'non mélangé' : null,
       question.displayMode !== 'classic' ? question.displayMode : null
     ].filter(m => m !== null)
     parts.push('<div class="md-qcm-preview-question">')
-    parts.push('<div class="md-qcm-preview-label">Question ' + String(index + 1) +
+    parts.push('<div class="md-qcm-preview-label">' + (isInfoSlide ? 'Diapo d\'info' : 'Question ' + String(questionNumber)) +
       (meta.length > 0 ? ' · ' + meta.join(' · ') : '') + '</div>')
     if (question.errors.length > 0) {
       parts.push('<div class="md-qcm-preview-errors">' + question.errors.map(e => escapeHtml(e)).join('<br>') + '</div>')
     }
-    const questionClasses = 'question ' + question.displayMode + ' showCorrectAnswers' + (parsed.coloredAnswers ? ' colored' : '')
+    const questionClasses = 'question ' + question.displayMode + ' showCorrectAnswers' +
+      (parsed.coloredAnswers ? ' colored' : '') + (isInfoSlide ? ' info-slide' : '')
     parts.push('<div class="' + questionClasses + '" style="font-size: ' + String(question.textSize) + 'em">')
     parts.push('<header class="question-content text"><div>' + question.content + '</div></header>')
     parts.push('<ol class="answers text">')

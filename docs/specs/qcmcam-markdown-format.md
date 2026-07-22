@@ -15,7 +15,9 @@ spec peut être collé tel quel dans QCMCam 2.
 
 **Un document = un QCM.** Le document est composé d'un titre optionnel suivi
 d'une ou plusieurs questions. Chaque question comprend un énoncé et jusqu'à 4
-réponses, dont une ou plusieurs sont marquées correctes.
+réponses, dont une ou plusieurs sont marquées correctes. Un bloc `##` peut
+aussi être une simple diapositive d'information, sans aucune réponse ni
+notation (voir ci-dessous).
 
 ## Structure d'ensemble
 
@@ -69,6 +71,28 @@ réponses, dont une ou plusieurs sont marquées correctes.
   Ces clés se combinent librement sur une seule ligne, ex. :
   `## Une question chronométrée {timer=20 zoom=1.1}`.
 
+### Diapositive d'information (sans réponse)
+
+- **Aucun flag particulier** : un bloc `## énoncé` qui n'est suivi
+  d'**aucune** ligne de réponse (`- [ ]`/`- [x]`) avant le `##` suivant (ou
+  la fin du document) est de fait une diapositive d'information pure,
+  affichée mais **non notée** — l'absence de réponses suffit à le
+  signaler. Contrairement à une question normale, ce bloc n'est pas soumis
+  aux règles « entre 2 et 4 réponses » / « au moins une réponse `[x]` » de
+  la section Réponses, et ne compte pas dans le nombre de questions notées
+  du QCM.
+- Le texte qui suit la ligne `##` (jusqu'au `##` suivant) est l'énoncé
+  affiché sur cette diapositive, avec le même formatage Markdown qu'un
+  énoncé de question normale (gras, italique, liens, images, LaTeX), sur
+  une ou plusieurs lignes (y compris des lignes vides).
+- Exemple :
+
+  ```
+  ## Ce QCM provient de https://exemple.fr/qcm/42.
+
+  Utilisé avec l'aimable autorisation de l'auteur du site.
+  ```
+
 ### Réponses
 
 - Une ligne `- [ ] texte de la réponse` (fausse) ou `- [x] texte de la
@@ -97,6 +121,29 @@ réponses, dont une ou plusieurs sont marquées correctes.
   réponse.
 - Exemple : `Calculer $\int_0^1 x^2\,dx$` ou une réponse
   `- [x] $\frac{1}{3}$`.
+- **Ne jamais utiliser les balises HTML `<sup>`/`<sub>`** : l'éditeur
+  Markdown cible ne les interprète pas. Tout exposant ou indice (unité,
+  puissance, formule chimique...) doit passer par la notation LaTeX
+  ci-dessus à la place. Exemples : `$g.L^{-1}$`, `$10^3$`.
+- **Ne pas ignorer/supprimer une balise `<sup>`/`<sub>` du contenu
+  source** : sa seule présence est le signal qu'une formule LaTeX est
+  nécessaire à cet endroit précis. La retirer sans la convertir produit un
+  texte trompeur qui a l'air correct mais ne l'est pas — ex. un texte
+  source `60 km.h<sup>-1</sup>` dont on se contente de retirer les balises
+  donne `60 km.h-1` (le `-1` semble être soustrait au lieu d'être un
+  exposant). Convertir systématiquement `<sup>X</sup>` en `^{X}` et
+  `<sub>X</sub>` en `_{X}` à l'intérieur d'un `$...$`, jamais l'inverse.
+  Exemples : `km.h<sup>-1</sup>` → `$km.h^{-1}$` ;
+  `10<sup>3</sup>` → `$10^{3}$` ; `H<sub>2</sub>O` → `$H_2O$`.
+
+### Formules chimiques
+
+- Si une formule chimique est reconnaissable dans le contenu source —
+  molécule (H2O, CO2...), ion (Ca2+, Cl-...), équation de réaction... —
+  la retranscrire en notation LaTeX plutôt qu'en texte brut, avec la même
+  syntaxe `$...$`/`$$...$$` que pour toute formule mathématique.
+- Exemples : `$H_2O$`, `$CO_2$`, `$Ca^{2+}$`, `$Cl^-$`,
+  `$C_3H_8 + 5\,O_2 \rightarrow 3\,CO_2 + 4\,H_2O$`.
 
 ### Images
 
@@ -156,11 +203,14 @@ réponse unique chronométrée à 30 secondes.
 
 1. Toujours commencer chaque question par une ligne `## ...` — jamais de
    texte de question sans ce préfixe.
-2. Entre 2 et 4 réponses par question (jamais 1 seule, jamais plus de 4).
-3. Toujours au moins une réponse `[x]`.
+2. Entre 2 et 4 réponses par question (jamais 1 seule, jamais plus de 4) —
+   sauf diapositive d'information, qui n'a **aucune** réponse.
+3. Toujours au moins une réponse `[x]` — sauf diapositive d'information.
 4. Si une image est utilisée, syntaxe `![alt](source)` uniquement (URL ou
    base64), sans `disposition` autre que `classic` (voir section Images).
 5. Une réponse = une seule ligne (pas de saut de ligne interne).
 6. Le suffixe `{...}` de métadonnées est optionnel partout ; ne l'ajouter que
    si une valeur différente du défaut est réellement voulue (minutage,
    réponses non mélangées, zoom, coloration).
+7. Jamais de balises `<sup>`/`<sub>` : tout exposant/indice (y compris une
+   formule chimique reconnaissable) se retranscrit en LaTeX (`$...$`).
