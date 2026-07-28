@@ -4,6 +4,7 @@
   import { hideModal } from '../../lib/ts/services/modal'
   import { saveSettings } from '../../lib/ts/services/settings'
   import { config } from '../../lib/ts/services/store'
+  import storage from '../../lib/ts/services/storage'
 
   let modal: HTMLElement
 
@@ -42,6 +43,13 @@
     $config.scanAutoStop = autoStopOption === 'yes'
     saveSettings()
   }
+
+  async function clearDatabase (): Promise<void> {
+    if (!confirm('Voulez-vous vraiment supprimer TOUTES les données de QCMCam (QCM, groupes, sessions, réglages) ? Cette action est irréversible.')) return
+    if (!confirm('Dernière confirmation : toutes les données seront définitivement et irrémédiablement perdues. Continuer ?')) return
+    await storage.db.delete()
+    window.location.reload()
+  }
 </script>
 
 <!-- svelte-ignore a11y-no-static-element-interactions -->
@@ -58,7 +66,7 @@
       <div class="is-title">Changement d'avis</div>
       <div>
         <input type="radio" name="changevote" id="changeopinionyes" class="is-checkradio" value="yes" checked on:click={() => { changeOpinion('yes') }}>
-        <label for="changeopinionyes">Un participant <b>peut</b> changer son vote</label>  
+        <label for="changeopinionyes">Un participant <b>peut</b> changer son vote</label>
       </div>
       <div>
         <input type="radio" name="changevote" id="changeopinionno" class="is-checkradio" value="no" on:click={() => { changeOpinion('no') }}>
@@ -67,11 +75,11 @@
       <div class="is-title">Arrêt du scan</div>
       <div>
         <input type="radio" name="stopscan" id="stopscanyes" value="yes" class="is-checkradio is-info" checked on:click={() => { changeAutoStopOption('yes') }}>
-        <label for="stopscanyes">Le scan par webcam <b>cesse</b> automatiquement 5 s. après le dernier vote.</label>  
+        <label for="stopscanyes">Le scan par webcam <b>cesse</b> automatiquement 5 s. après le dernier vote.</label>
       </div>
       <div>
         <input type="radio" name="stopscan" id="stopscanno" class="is-checkradio is-info" value="no" on:click={() => { changeAutoStopOption('no') }}>
-        <label for="stopscanno">Le scan par webcam doit être <b>arrêté manuellement</b>.</label>  
+        <label for="stopscanno">Le scan par webcam doit être <b>arrêté manuellement</b>.</label>
       </div>
       <br>
       <div class="field is-horizontal">
@@ -101,6 +109,11 @@
         <label for="defaultColor4" class="field-label">D</label>
         <input type="color" id="defaultColor4" class="input is-link" value="#f8f596" on:change={(event) => handleColorChange(4, event)}>
       </div>
+      <div class="is-title has-text-danger">Réinitialisation</div>
+      <div class="mb-2">Supprime définitivement toutes les données de l'application (QCM, groupes, sessions, réglages). Nécessite une double validation.</div>
+      <button class="button is-danger" on:click={clearDatabase}>
+        <i class="ri-delete-bin-line"></i>&nbsp;Vider la base de données
+      </button>
     </div>
   </div>
 </div>
