@@ -1,5 +1,6 @@
 import utils from './services/utils.js'
 import Group from './models/group.js'
+import Student from './models/student.js'
 import storage from './services/storage.js'
 import type { SerializableGroup } from './services/storage.js'
 import { generateMarker, dicLength } from './services/marker.js'
@@ -166,7 +167,11 @@ async function checkURLIfPrintOneUser (): Promise<void> {
   const name = urlParams.get('name')
   if (id !== null && name !== null) {
     const instantGroup = new Group('instant')
-    await instantGroup.addStudent(name, '', Number(id))
+    // pushStudent (en mémoire, sans écriture en base) : instantGroup n'est jamais
+    // persisté ici (pas de .init()), or Group.addStudent() no-op silencieusement
+    // (return 0) tant que this.id === 0 - initialiser le groupe créerait pour de
+    // bon un groupe "instant" parasite dans la bibliothèque à chaque impression.
+    instantGroup.pushStudent(new Student(name, '', ['instant'], Number(id)))
     if (pngContainer !== null) {
       pngContainer.innerHTML = ''
     }
