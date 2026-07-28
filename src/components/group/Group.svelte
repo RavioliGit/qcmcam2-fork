@@ -1,12 +1,16 @@
 <script lang="ts">
   import { onMount } from 'svelte'
   import ModalImportGroups from './ModalImportGroups.svelte'
-  import { groups } from '../../lib/ts/services/store'
+  import ModalGroupMaker from '../show/settings/ModalGroupMaker.svelte'
+  import { groups, currentGroup } from '../../lib/ts/services/store'
   import Group from '../../lib/ts/models/group'
   import { showModal } from '../../lib/ts/services/modal'
   import utils from '../../lib/ts/services/utils'
   import Student from '../../lib/ts/models/student'
   import storage from '../../lib/ts/services/storage'
+
+  let modalImportGroups: ModalImportGroups
+  let sortMode: 'alpha' | 'subgroup' = 'alpha'
 
   onMount(() => {
     GroupList($groups)
@@ -51,22 +55,100 @@
         li.appendChild(anchor)
         dom.appendChild(li)
       }
+      if (groups.length === 1) {
+        const onlyAnchor = dom.querySelector('a') as HTMLAnchorElement | null
+        onlyAnchor?.click()
+      }
     } else {
       dom.innerHTML = '<li>Pas de groupe</li>'
     }
   }
 
+  function orderedStudentIds (group: Group): number[] {
+    if (sortMode === 'alpha') return group.alphabeticalStudentIds
+    const sortAlpha = (ids: number[]): number[] => ids.slice().sort((a, b) => {
+      const studentA = group.students[a]
+      const studentB = group.students[b]
+      return studentA.name.localeCompare(studentB.name) || studentA.firstname.localeCompare(studentB.firstname)
+    })
+    const [subgroupA, subgroupB] = group.subgroups
+    const assigned = new Set([...subgroupA, ...subgroupB])
+    const unassigned = Object.keys(group.students).map(Number).filter((studentId) => !assigned.has(studentId))
+    return [...sortAlpha(subgroupA), ...sortAlpha(subgroupB), ...sortAlpha(unassigned)]
+  }
+
+  function studentSubgroupLabel (group: Group, studentId: number): string {
+    if (group.subgroups[0].includes(studentId)) return 'A'
+    if (group.subgroups[1].includes(studentId)) return 'B'
+    return '—'
+  }
+
+  function createSubgroupStudentCard (student: Student): HTMLElement {
+    const card = utils.DOM.create('article', { class: 'student pointer', id: 'gp-student' + String(student.markerId) })
+    card.dataset.markerId = String(student.markerId)
+    const cardMarker = utils.DOM.create('div', { class: 'markerid', text: String(student.markerId) })
+    const cardName = utils.DOM.create('div', { class: 'studentname', text: (student.name ?? '') + ' ' + (student.firstname ?? '') })
+    card.appendChild(cardMarker)
+    card.appendChild(cardName)
+    return card
+  }
+
+  function displaySubgroupCards (group: Group): void {
+    const containerA = utils.DOM.getById('gpA-container') as HTMLElement | null
+    const containerB = utils.DOM.getById('gpB-container') as HTMLElement | null
+    if (containerA === null || containerB === null) return
+    const containers = [containerA, containerB]
+    for (const [key, subgroup] of group.subgroups.entries()) {
+      containers[key].innerHTML = '';
+      ((containers[key].parentNode as HTMLElement).querySelector('.label') as HTMLLabelElement).innerText = 'Groupe ' + ['A', 'B'][key] + ' (' + String(subgroup.length) + ')'
+      for (const studentId of subgroup) {
+        const student = group.students[studentId]
+        if (student === undefined) {
+          // suppression du sous groupe
+          group.subgroups[key].splice(group.subgroups[key].indexOf(Number(studentId)), 1)
+          group.save()
+          displaySubgroupCards(group)
+          return
+        }
+        const studentCard = createSubgroupStudentCard(student)
+        studentCard.onclick = () => {
+          group.moveToSubgroup(1 - key, student.id)
+          displaySubgroupCards(group)
+        }
+        containers[key].appendChild(studentCard)
+      }
+    }
+    // rafraîchit l'affichage du groupe sélectionné (colonne sous-groupe / tri) à chaque
+    // création ou modification des sous-groupes (aléatoire, appel, bascule manuelle)
+    GroupStudentsList(group.id, $groups)
+  }
+
+  function openSubgroupManager (group: Group): void {
+    currentGroup.set(group)
+    if (group.subgroups[0].length === 0) {
+      for (const key in group.students) {
+        group.moveToSubgroup(0, Number(key))
+      }
+    }
+    showModal('qm-gp-maker')
+    displaySubgroupCards(group)
+  }
+
   function GroupStudentsList (id: number, groups: Group[]): void {
     if (id !== undefined) {
-      const dom = utils.DOM.getById('students-list')
+      let hasBackGroundLight = true
+      const dom0 = utils.DOM.getById('students-list')
       let students: Record<number, Student> = []
       const group = Group.getGroupById(id, groups)
+      const dom = utils.DOM.create('div', { class: 'grid' })
       if (group !== undefined) {
         students = group.students
-        if (dom !== null) {
-          dom.innerHTML = ''
+        if (dom0 !== null) {
+          dom0.innerHTML = ''
+          dom0?.classList.add('fixed-grid', 'has-12-cols')
+          dom0?.appendChild(dom)
           const groupNameH4 = document.createElement('h4')
-          groupNameH4.className = 'title has-background-grey-lighter p-3'
+          groupNameH4.className = 'cell has-background-grey-lighter is-col-span-7 p-3 has-text-weight-bold is-size-3'
           groupNameH4.innerText = 'Groupe "'
           const groupNameContent = utils.DOM.create('span', { id: 'group-name-content', text: group.name })
           groupNameContent.onfocus = () => {
@@ -75,7 +157,7 @@
           let groupNameValue = group.name
           groupNameH4.appendChild(groupNameContent)
           groupNameH4.appendChild(document.createTextNode('"'))
-          const divStudentsGroupCommands = utils.DOM.create('div', { id: 'students-list-commands' })
+          const divStudentsGroupCommands = utils.DOM.create('div', { id: 'students-list-commands', class: 'cell is-col-span-5 has-text-right' })
           const btnAddStudent = utils.DOM.createButton({ class: 'button', id: 'btn-add-student', html: '<img src="./images/plus-circle-1427-svgrepo-com.svg" style="height:1.5em">', title: 'Ajouter un participant' })
           divStudentsGroupCommands.appendChild(btnAddStudent)
           const btnEditGroupName = utils.DOM.createButton({ class: 'button is-info', id: 'btn-edit-group-name', html: '<i class="ri-edit-line"></i>' })
@@ -86,6 +168,11 @@
           divStudentsGroupCommands.appendChild(btnCancelGroupName)
           const btnDeleteGroup = utils.DOM.createButton({ class: 'button is-danger', id: 'btn-group-delete', html: '<i class="ri-delete-bin-line"></i>' })
           divStudentsGroupCommands.appendChild(btnDeleteGroup)
+          const btnManageSubgroups = utils.DOM.createButton({ class: 'button is-link ml-2', id: 'btn-manage-subgroups', html: '<i class="ri-group-line"></i> Sous-groupes', title: 'Gérer les sous-groupes' })
+          divStudentsGroupCommands.appendChild(btnManageSubgroups)
+          btnManageSubgroups.onclick = () => {
+            openSubgroupManager(group)
+          }
           btnAddStudent.onclick = () => {
             editNewStudent(dom, group, groups).catch(err => { console.warn('editNewStudent error', err) })
           }
@@ -161,24 +248,47 @@
               }
             }
           }
-          dom.appendChild(divStudentsGroupCommands)
           dom.appendChild(groupNameH4)
+          dom.appendChild(divStudentsGroupCommands)
+          const headerNom = utils.DOM.create('header', { class: 'cell is-col-span-3 pointer' })
+          headerNom.appendChild(document.createTextNode('NOM '))
+          headerNom.appendChild(utils.DOM.create('i', { class: 'ri-arrow-up-down-line' + (sortMode === 'alpha' ? ' has-text-link' : ' has-text-grey-light') }))
+          headerNom.onclick = () => {
+            sortMode = 'alpha'
+            GroupStudentsList(id, groups)
+          }
+          dom.appendChild(headerNom)
+          dom.appendChild(utils.DOM.create('header', { class: 'cell is-col-span-3', text: 'Prénom' }))
+          dom.appendChild(utils.DOM.create('header', { class: 'cell has-text-centered', text: 'Carte' }))
+          const headerSubgroup = utils.DOM.create('header', { class: 'cell pointer has-text-centered' })
+          headerSubgroup.appendChild(document.createTextNode('Ss-gp '))
+          headerSubgroup.appendChild(utils.DOM.create('i', { class: 'ri-arrow-up-down-line' + (sortMode === 'subgroup' ? ' has-text-link' : ' has-text-grey-light') }))
+          headerSubgroup.onclick = () => {
+            sortMode = 'subgroup'
+            GroupStudentsList(id, groups)
+          }
+          dom.appendChild(utils.DOM.create('header', { class: 'cell is-col-span-2 has-text-centered', text: 'Groupes' }))
+          dom.appendChild(headerSubgroup)
+          dom.appendChild(utils.DOM.create('header', { class: 'cell is-col-span-2' }))
         }
-        const alphabeticalStudents = group.alphabeticalStudentIds
-        for (const studentId of alphabeticalStudents) {
+        const orderedStudents = orderedStudentIds(group)
+        for (const studentId of orderedStudents) {
+          const background = hasBackGroundLight ? ' has-background-light' : ''
+          hasBackGroundLight = !hasBackGroundLight
           const student = students[studentId]
-          const divContainerStudent = utils.DOM.create('div', { class: 'columns student p-1 is-vcentered' })
-          const header = utils.DOM.create('header', { class: 'column is-3', text: student.name })
-          divContainerStudent.appendChild(header)
-          const header2 = utils.DOM.create('header', { class: 'column is-3', text: student.firstname })
-          divContainerStudent.appendChild(header2)
-          const divMarker = utils.DOM.create('div', { class: 'column is-2', text: 'Carte n° ' })
+          const header = utils.DOM.create('header', { class: 'cell is-col-span-3' + background, text: student.name })
+          dom.appendChild(header)
+          const header2 = utils.DOM.create('header', { class: 'cell is-col-span-3' + background, text: student.firstname })
+          dom.appendChild(header2)
+          const divMarker = utils.DOM.create('div', { class: 'cell has-text-centered' + background })
           const spanNumeroMarker = utils.DOM.create('span', { text: String(student.markerId) })
           divMarker.appendChild(spanNumeroMarker)
-          divContainerStudent.appendChild(divMarker)
-          const divGroup = utils.DOM.create('div', { class: 'column is-2 is-relative', text: 'groupes : ' + student.groups.join(', ') })
-          divContainerStudent.appendChild(divGroup)
-          const divContainerActions = utils.DOM.create('div', { class: 'column' })
+          dom.appendChild(divMarker)
+          const divGroup = utils.DOM.create('div', { class: 'cell is-col-span-2 has-text-centered' + background, text: student.groups.join(', ') })
+          dom.appendChild(divGroup)
+          const divSubgroup = utils.DOM.create('div', { class: 'cell has-text-centered' + background, text: studentSubgroupLabel(group, studentId) })
+          dom.appendChild(divSubgroup)
+          const divContainerActions = utils.DOM.create('div', { class: 'cell is-col-span-2' })
           const divDropDownActions = utils.DOM.create('div', { class: 'dropdown' })
           divContainerActions.appendChild(divDropDownActions)
           const divDropDownTrigger = utils.DOM.create('div', { class: 'dropdown-trigger' })
@@ -206,7 +316,7 @@
           buttonPrintMarker.appendChild(document.createTextNode(' Marqueur'))
           buttonPrintMarker.onclick = () => {
             divDropDownActions.classList.remove('is-active')
-            const fenetre = window.open('?view=marker&action=generate&id=' + String(student.markerId) + '&name=' + student.name + (student.firstname !== '' ? ' ' + student.firstname : ''))
+            const fenetre = window.open('?view=marker&action=generate&id=' + String(student.markerId) + '&name=' + student.firstname + (student.name !== '' ? ' ' + student.name : ''))
             if (fenetre !== null) fenetre.onclose = () => { return false }
           }
           divDropDownContent.appendChild(buttonPrintMarker)
@@ -261,7 +371,7 @@
               if (!(groupList.length === StudentGroupList.length && groupList.slice().sort().every((value, index) => value === StudentGroupList[index]))) changes = true
               divGroup.removeChild(editGroupsButton)
               divGroup.removeChild(modal)
-              divGroup.innerText = 'groupes : ' + student.groups.join((', '))
+              divGroup.innerText = student.groups.join(', ')
               divContainerActions.removeChild(confirmButton)
               divContainerActions.removeChild(cancelButton)
               divDropDownActions.classList.remove('is-hidden')
@@ -281,7 +391,7 @@
               header2.innerText = firstname
               divGroup.removeChild(editGroupsButton)
               divGroup.removeChild(modal)
-              divGroup.innerText = 'groupes :' + groupList.join(', ')
+              divGroup.innerText = groupList.join(', ')
               student.groups = groupList
               divContainerActions.removeChild(cancelButton)
               divContainerActions.removeChild(confirmButton)
@@ -301,10 +411,7 @@
             }
           }
           divDropDownContent.appendChild(buttonRemove)
-          divContainerStudent.appendChild(divContainerActions)
-          if (dom !== null) {
-            dom.appendChild(divContainerStudent)
-          }
+          dom?.appendChild(divContainerActions)
         }
       }
     }
@@ -326,7 +433,7 @@
     const spanNumeroMarker = utils.DOM.create('span', { text: String(student.markerId) })
     divMarker.appendChild(spanNumeroMarker)
     divContainerStudent.appendChild(divMarker)
-    const divGroup = utils.DOM.create('div', { class: 'column is-2 is-relative', text: 'groupes : ' + student.groups.join(', ') })
+    const divGroup = utils.DOM.create('div', { class: 'column is-2', text: 'groupes : ' + student.groups.join(', ') })
     divContainerStudent.appendChild(divGroup)
     const divContainerActions = utils.DOM.create('div', { class: 'column' })
     const buttonPrintMarker = utils.DOM.createAnchor({ class: 'button' })
@@ -473,7 +580,7 @@
         </li>
         <li>
           <button
-            on:click={() => showModal('qm-import-groups')}
+            on:click={() => { modalImportGroups?.resetImportUI(); showModal('qm-import-groups') }}
           >
             <i class="ri-file-upload-line"></i>
             Importer des groupes
@@ -500,5 +607,9 @@
   </div>
 </div>
 <ModalImportGroups
+  bind:this={modalImportGroups}
   {GroupList}
+/>
+<ModalGroupMaker
+  displaySubgroups={displaySubgroupCards}
 />

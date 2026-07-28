@@ -1,6 +1,7 @@
 import Student from './student.js'
 import { storage } from '../services/storage.js'
 import type { StoreGroups, SerializableGroup } from '../services/storage.js'
+import { askImportChoice } from '../services/importConfirm.js'
 
 interface StudentJson {
   _name: string;
@@ -182,28 +183,62 @@ export default class Group {
 
   static async import (textContent: string, groups: Group[]): Promise<[Group[], true] | [ string, false]> {
     if (textContent === '') return ['', false]
+    let jsonParsed: GroupJson[]
     try {
-      let groupsImported = JSON.parse(textContent)
-      groupsImported = await this.createGroupsFromJson(groupsImported)
-      if (groups.length > 1) {
-        if (confirm('Ok pour ajouter les groupes\nAnnuler pour remplacer les groupes.')) {
-          // on concatène
-          groups = [...groups, ...groupsImported]
-        } else {
-        // effacement des groupes actuels puis remplacement par les nouveaux groupes
-          for (const group of groups) {
-            await Group.deleteGroup(group)
-          }
-          groups = groupsImported
-        }
-      } else {
-        groups = groupsImported
-      }
-      return [groupsImported, true]
+      jsonParsed = JSON.parse(textContent)
     } catch {
       console.log('Pas groupes json')
       return [textContent, false]
     }
+    const choice = await askImportChoice(groups.length > 0)
+    if (choice === 'cancel') return [groups, true]
+    if (choice === 'update') {
+      await Group.updateGroupsFromJson(jsonParsed, groups)
+      return [groups, true]
+    }
+    if (choice === 'replace') {
+      for (const group of groups) {
+        await Group.deleteGroup(group)
+      }
+    }
+    // choice === 'replace' (groupes effacés ci-dessus) ou 'import' (aucun groupe existant)
+    const groupsImported = await this.createGroupsFromJson(jsonParsed)
+    return [groupsImported, true]
+  }
+
+  static async updateGroupsFromJson (jsonParsed: GroupJson[], existingGroups: Group[]): Promise<void> {
+    for (const importedGroupData of jsonParsed) {
+      let group = existingGroups.find((g) => g.name === importedGroupData._name)
+      if (group === undefined) {
+        group = new Group(importedGroupData._name)
+        await group.init()
+        existingGroups.push(group)
+      }
+      const records = Object.values(importedGroupData._students).map((s) => ({ name: s._name, firstname: s._firstname, markerId: s._markerId, groups: s._groups }))
+      await Group.syncStudents(group, records)
+    }
+  }
+
+  static async syncStudents (group: Group, records: Array<{ name: string, firstname: string, markerId: number, groups: string[] }>): Promise<{ addedNames: string[], removedNames: string[] }> {
+    const addedNames: string[] = []
+    const removedNames: string[] = []
+    for (const key of Object.keys(group.students)) {
+      const student = group.students[Number(key)]
+      const stillPresent = records.some((r) => r.name === student.name && r.firstname === student.firstname)
+      if (!stillPresent) {
+        await group.removeStudent(student)
+        removedNames.push(`${student.firstname} ${student.name}`)
+      }
+    }
+    for (const record of records) {
+      const exists = Object.values(group.students).some((s) => s.name === record.name && s.firstname === record.firstname)
+      if (!exists) {
+        const id = await group.addStudent(record.name, record.firstname, record.markerId, record.groups)
+        if (id > 0) addedNames.push(`${record.firstname} ${record.name}`)
+      }
+    }
+    await group.save()
+    return { addedNames, removedNames }
   }
 
   async save (): Promise<number> {

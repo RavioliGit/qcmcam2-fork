@@ -2,11 +2,38 @@
   import Group from '../../lib/ts/models/group'
   import { hideModal } from '../../lib/ts/services/modal'
   import storage from '../../lib/ts/services/storage'
-  import { groups } from '../../lib/ts/services/store'
+  import { groups as groupsStore } from '../../lib/ts/services/store'
+  import { askImportChoice } from '../../lib/ts/services/importConfirm'
 
   export let GroupList: (groups: Group[]) => void
 
   let modal: HTMLElement
+
+  function selectFirstGroup (): void {
+    const firstAnchor = document.querySelector('#groups-list > li > a') as HTMLAnchorElement | null
+    firstAnchor?.click()
+  }
+
+  export function resetImportUI (): void {
+    const domImport = document.getElementById('import-2nd')
+    if (domImport !== null) {
+      domImport.innerHTML = ''
+      domImport.classList.add('is-hidden')
+    }
+  }
+
+  function escapeHtml (text: string): string {
+    const div = document.createElement('div')
+    div.innerText = text
+    return div.innerHTML
+  }
+
+  const headerSelectIndex: Record<string, number> = { prenom: 1, nom: 2, groupe: 3, marqueur: 4 }
+
+  function normalizeHeader (text: string): string {
+    const accents: Record<string, string> = { à: 'a', â: 'a', ä: 'a', é: 'e', è: 'e', ê: 'e', ë: 'e', î: 'i', ï: 'i', ô: 'o', ö: 'o', ù: 'u', û: 'u', ü: 'u', ç: 'c' }
+    return text.trim().toLowerCase().split('').map((c) => accents[c] ?? c).join('')
+  }
 
   function openGroupsFile (event: Event): void {
     // le fichier est un txt avec lignes au format Numero\tNom[\tclasse] ou Nom seul
@@ -15,12 +42,13 @@
       const reader = new FileReader()
       reader.onload = async function () {
         if (typeof reader.result === 'string') {
-          const result = await Group.import(reader.result, $groups)
+          const result = await Group.import(reader.result, $groupsStore)
           if (result[1]) {
-            groups.set(result[0])
-            GroupList($groups)
+            groupsStore.set(result[0])
+            GroupList($groupsStore)
+            selectFirstGroup()
           } else if (result[0] !== '') {
-            GroupImportString(result[0], $groups)
+            GroupImportString(result[0], $groupsStore)
           } else {
             hideModal(document.getElementById('qm-import-groups') as Element)
           }
@@ -40,19 +68,24 @@
     let groupNumber = 0
     let userNumber = 0
     const groupNames: string[] = []
-    if (groups.length > 0) {
-      if (!confirm('Ok pour ajouter les groupes\nAnnuler pour remplacer les groupes.')) {
-        if (storage.isAvailable()) {
-          // delete all groups and students
-          for (const group of groups) {
-            await Group.deleteGroup(group)
-          }
-          groups = []
-        }
-      } else {
+    let updateMode = false
+    const choice = await askImportChoice(groups.length > 0)
+    if (choice === 'cancel') {
+      hideModal(modal)
+      return
+    }
+    if (choice === 'replace') {
+      if (storage.isAvailable()) {
+        // delete all groups and students
         for (const group of groups) {
-          groupNames.push(group.name)
+          await Group.deleteGroup(group)
         }
+        groups = []
+      }
+    } else if (choice === 'update') {
+      updateMode = true
+      for (const group of groups) {
+        groupNames.push(group.name)
       }
     }
     const defaultGroupName = 'import'
@@ -111,16 +144,25 @@
     TD3.innerText = '<- Ignorer'
     const tbody = document.createElement('tbody')
     table.appendChild(tbody)
+    let headerRowDetected = false
     for (const [index, txt] of line0.entries()) {
       const tr = document.createElement('tr')
       const td0 = document.createElement('td')
-      td0.innerText = txt.replace(/^"|"$/g, '')
+      const cleanTxt = txt.replace(/^"|"$/g, '')
+      td0.innerText = cleanTxt
       const td1 = document.createElement('td')
       td1.innerText = line1[index].replace(/^"|"$/g, '')
       const td2 = document.createElement('td')
       const select = document.createElement('select')
       select.id = 'selectCorresp' + String(index)
       select.innerHTML = selectContent
+      const guessedIndex = headerSelectIndex[normalizeHeader(cleanTxt)]
+      if (guessedIndex !== undefined) {
+        select.selectedIndex = guessedIndex
+        select.classList.add('green')
+        correspondances[index] = guessedIndex
+        headerRowDetected = true
+      }
       select.onchange = () => {
         if (select.selectedIndex > 0) {
           select.classList.add('green')
@@ -136,6 +178,7 @@
       tr.appendChild(td2)
       tbody.appendChild(tr)
     }
+    if (headerRowDetected) chckbxIgnoreL0.checked = true
     domImport?.appendChild(table)
     const newBtn = document.createElement('button')
     newBtn.type = 'submit'
@@ -145,6 +188,8 @@
     domImport?.appendChild(newBtn)
     newBtn.onclick = async (evt) => {
       evt.preventDefault()
+      interface ParsedRow { nom: string, prenom: string, groupe: string | undefined, marqueur: string }
+      const parsedRows: ParsedRow[] = []
       for (const [index, line] of lines.entries()) {
         if (chckbxIgnoreL0.checked && index === 0) continue
         if (chckbxIgnoreL1.checked && index === 1) continue
@@ -156,56 +201,97 @@
             newUser[selectIndexes[correspondances[ind]]] = value.trim().replace(/^"|"$/g, '')
           }
         }
-        if (newUser.marqueur === undefined) {
-          let markerId = 0
-          if (newUser.groupe !== undefined) {
-            if (markersId[newUser.groupe] === undefined) {
-              markersId[newUser.groupe] = 0
-            }
-            markerId = ++markersId[newUser.groupe]
-          } else {
-            markerId = ++markersId[defaultGroupName]
-          }
-          newUser.marqueur = String(markerId)
+        parsedRows.push({ nom: newUser.nom ?? '', prenom: newUser.prenom ?? '', groupe: newUser.groupe, marqueur: newUser.marqueur ?? '' })
+      }
+      // Tri alpha (nom puis prénom) avant l'attribution des numéros de carte auto, pour que les
+      // marqueurs auto-générés suivent l'ordre alphabétique au sein de chaque groupe.
+      parsedRows.sort((a, b) => a.nom.localeCompare(b.nom, 'fr') || a.prenom.localeCompare(b.prenom, 'fr'))
+      for (const row of parsedRows) {
+        if (row.marqueur === '') {
+          const markerGroupKey = row.groupe ?? defaultGroupName
+          if (markersId[markerGroupKey] === undefined) markersId[markerGroupKey] = 0
+          row.marqueur = String(++markersId[markerGroupKey])
         }
-        if (newUser.groupe === undefined) {
+      }
+      // Détection des doublons : quand nom ou prénom est vide (fichier ne comportant qu'une des deux colonnes),
+      // deux lignes identiques dans le même groupe deviendraient indiscernables. On bloque tout l'import dans ce cas.
+      const seenIdentities = new Set<string>()
+      for (const row of parsedRows) {
+        if (row.nom !== '' && row.prenom !== '') continue
+        const identityKey = (row.groupe ?? defaultGroupName) + '|' + row.nom + '|' + row.prenom
+        if (seenIdentities.has(identityKey)) {
+          const label = row.prenom || row.nom || '(vide)'
+          alert(`Doublon détecté pour "${label}" : import annulé.\nComplétez les noms/prénoms pour différencier les élèves.`)
+          return
+        }
+        seenIdentities.add(identityKey)
+      }
+      const groupRecords = new Map<Group, Array<{ name: string, firstname: string, markerId: number, groups: string[] }>>()
+      for (const row of parsedRows) {
+        let targetGroup: Group
+        let recordGroups: string[]
+        if (row.groupe === undefined) {
           if (importGroup === undefined) {
-            importGroup = new Group('Groupe importé')
+            importGroup = new Group('Classe')
             await importGroup.init()
           }
-          await importGroup.addStudent(newUser.nom, newUser.prenom, Number(newUser.marqueur), [defaultGroupName])
+          targetGroup = importGroup
+          recordGroups = [defaultGroupName]
         } else {
-          if (!groupNames.includes(newUser.groupe)) {
-            groupNames.push(newUser.groupe)
+          if (!groupNames.includes(row.groupe)) {
+            groupNames.push(row.groupe)
             groupNumber++
-            const group = new Group(newUser.groupe)
+            const group = new Group(row.groupe)
             groups.push(group)
-            const id = await group.init()
-            if (id > 0) {
-              userNumber++
-              group.addStudent(newUser.nom, newUser.prenom, Number(newUser.marqueur), [newUser.groupe])
-            }
+            await group.init()
+            targetGroup = group
           } else {
-            const id = await groups[groupNames.indexOf(newUser.groupe)].addStudent(newUser.nom, newUser.prenom, Number(newUser.marqueur), [newUser.groupe])
+            targetGroup = groups[groupNames.indexOf(row.groupe)]
+          }
+          recordGroups = [row.groupe]
+        }
+        if (!groupRecords.has(targetGroup)) groupRecords.set(targetGroup, [])
+        groupRecords.get(targetGroup)?.push({ name: row.nom, firstname: row.prenom, markerId: Number(row.marqueur), groups: recordGroups })
+      }
+      const allAddedNames: string[] = []
+      const allRemovedNames: string[] = []
+      for (const [group, records] of groupRecords) {
+        if (updateMode) {
+          const { addedNames, removedNames } = await Group.syncStudents(group, records)
+          userNumber += addedNames.length
+          allAddedNames.push(...addedNames)
+          allRemovedNames.push(...removedNames)
+        } else {
+          for (const record of records) {
+            const id = await group.addStudent(record.name, record.firstname, record.markerId, record.groups)
             if (id > 0) userNumber++
           }
         }
       }
       if (importGroup !== undefined) groups.push(importGroup)
       if (domImport !== null) {
-        domImport.innerHTML = `<div class="has-text-danger has-text-weight-bold is-family-sans-serif">Import d${groupNumber > 1 ? 'e ' : '’'}${groupNumber} groupe${groupNumber > 1 ? 's' : ''} et de ${userNumber} élèves effectué</div>`
+        let bilanHtml = `<div class="has-text-danger has-text-weight-bold is-family-sans-serif">Import d${groupNumber > 1 ? 'e ' : '’'}${groupNumber} groupe${groupNumber > 1 ? 's' : ''} et de ${userNumber} élèves effectué</div>`
+        if (allAddedNames.length > 0) {
+          bilanHtml += `<div class="mt-2"><strong>Élèves ajoutés (${allAddedNames.length}) :</strong> ${allAddedNames.map(escapeHtml).join(', ')}</div>`
+        }
+        if (allRemovedNames.length > 0) {
+          bilanHtml += `<div class="mt-2"><strong>Élèves supprimés (${allRemovedNames.length}) :</strong> ${allRemovedNames.map(escapeHtml).join(', ')}</div>`
+        }
+        domImport.innerHTML = bilanHtml
       }
       // sauvegarde de tous les groupes
       for (const group of groups) {
         await group.save()
       }
+      groupsStore.set(groups)
       GroupList(groups)
+      selectFirstGroup()
     }
   }
 
   function handleImportGroupTextInput (event: Event) {
     if ((event.target as HTMLInputElement).type === 'textarea') {
-      GroupImportString((event.target as HTMLInputElement).value, $groups).catch(err => { console.log(err) })
+      GroupImportString((event.target as HTMLInputElement).value, $groupsStore).catch(err => { console.log(err) })
     }
   }
 

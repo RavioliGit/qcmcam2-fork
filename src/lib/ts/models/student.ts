@@ -70,7 +70,7 @@ export default class Student {
       } else {
         id = Number(await storage.db.store_students.put({ data: this, uid: this._id }))
         if (id > 0) {
-          console.log('Mise à jour de l\'etudiant ' + String(this._id))
+          console.log('Enregistrement de l\'etudiant ' + String(this._id))
         }
       }
     }
@@ -91,7 +91,9 @@ export default class Student {
 
   static deleteStudent (id: number): void {
     if (storage.isAvailable()) {
-      storage.db.store_students.where('uid').equals(id).delete().catch(() => { console.error('Erreur avec deleteStudent ' + String(id)) })
+      storage.db.store_students.where('uid').equals(id).delete()
+        .then(() => { console.log('Suppression de l\'etudiant ' + String(id)) })
+        .catch(() => { console.error('Erreur avec deleteStudent ' + String(id)) })
     }
   }
 

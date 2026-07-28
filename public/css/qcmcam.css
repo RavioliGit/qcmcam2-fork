@@ -76,6 +76,13 @@ header button {
 #students-list .student {
     width: 100%;
 }
+#students-list > .grid {
+    align-items: center;
+}
+
+#students-list > .grid > div,#students-list > .grid > header  {
+    line-height: 2.5em;
+}
 
 #selectCameraChoice {
     width: 150px;
