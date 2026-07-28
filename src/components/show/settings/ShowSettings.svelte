@@ -455,6 +455,17 @@
         containers[key].appendChild(studentCard)
       }
     }
+    refreshGroupOptionLabel(group)
+  }
+  function refreshGroupOptionLabel (group: Group): void {
+    // rafraîchit l'étiquette "(sous-groupes)" du groupe sélectionné dans la liste
+    // déroulante à chaque création ou modification des sous-groupes
+    const $selectGroup = utils.DOM.getById('select-group-choice') as HTMLSelectElement | null
+    if ($selectGroup === null) return
+    const option = Array.from($selectGroup.options).find((o) => o.value === String(group.id))
+    if (option === undefined) return
+    const hasSubgroups = group.subgroups[0].length > 0 && group.subgroups[1].length > 0
+    option.text = hasSubgroups ? group.name + ' (sous-groupes)' : group.name
   }
   function createStudentCard (student: Student): HTMLElement {
     const card = utils.DOM.create('article', { class: 'student pointer', id: 'gp-student' + String(student.markerId) })
