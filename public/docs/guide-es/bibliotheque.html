@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bibliotecas — Guía de QCMCam 2</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="guide-header">
+  <div class="brand">QCM<span class="cam">Cam</span> — Guía</div>
+  <nav>
+    <a href="index.html">Resumen</a>
+    <a href="qcm.html">Cuestionarios</a>
+    <a href="groupes-marqueurs.html">Grupos y tarjetas</a>
+    <a href="diaporama.html">Presentación</a>
+    <a href="statistiques.html">Estadísticas</a>
+    <a href="bibliotheque.html" class="current">Bibliotecas</a>
+    <a href="reglages.html">Ajustes</a>
+    <a href="../../?view=home">↩ Volver a la aplicación</a>
+  </nav>
+</header>
+<main>
+  <h1>Bibliotecas</h1>
+  <p class="lead">El menú <strong>Bibliotecas</strong> reúne dos usos de la «nube» de Apps Éducation — la única plataforma actualmente autorizada: explorar cuestionarios compartidos por otros docentes en una carpeta pública (solo lectura), y guardar sus propios cuestionarios/grupos/estadísticas en una carpeta que usted controla (lectura/escritura).</p>
+
+  <div class="callout">
+    <strong>Ningún dato personal transita por qcmcam.net</strong>
+    Tanto para una biblioteca compartida como para su carpeta de copia de seguridad, los intercambios pasan por un relé técnico del lado del servidor de qcmcam.net, sin conservación alguna — únicamente porque los navegadores bloquean las solicitudes directas a otro sitio Nextcloud (restricción CORS). La contraseña de su carpeta personal (véase más abajo) nunca se registra.
+  </div>
+
+  <h2>Elegir una biblioteca</h2>
+  <p>La página lista las bibliotecas ya conocidas: las incluidas con la aplicación, y las que usted mismo haya añadido. Para añadir la suya (o la de un colega), haga clic en «Añadir una biblioteca» y pegue el enlace de compartición de Nextcloud (con la forma <code>https://&lt;instancia&gt;/s/&lt;token&gt;</code>) — este enlace se obtiene desde la interfaz de Nextcloud, al compartir una carpeta «por enlace».</p>
+  <p>Cada biblioteca de la lista tiene tres botones:</p>
+  <ul>
+    <li><strong>Explorar</strong> — abre su contenido (véase más abajo).</li>
+    <li><strong>Renombrar</strong> — solo cambia el nombre mostrado en QCMCam; el enlace de compartición y la carpeta real en Nextcloud no se modifican. Funciona tanto para una biblioteca incluida con la aplicación como para una que usted haya añadido.</li>
+    <li><strong>Eliminar</strong> (icono de papelera) — quita la biblioteca de su lista, incluida la incluida por defecto con la aplicación si no la utiliza.</li>
+  </ul>
+
+  <h2>Explorar y previsualizar</h2>
+  <p>Al hacer clic en «Explorar» se abre la biblioteca en dos paneles uno junto al otro: la lista de carpetas/archivos a la izquierda, la vista previa del archivo seleccionado a la derecha. Al hacer clic en otro archivo simplemente se reemplaza el contenido del panel derecho — la lista de la izquierda permanece visible, sin necesidad de volver atrás para comparar varios archivos antes de elegir.</p>
+  <p>En la lista de la izquierda: las carpetas aparecen primero, luego los archivos, ordenados alfabéticamente. Solo son clicables los archivos que parecen cuestionarios (extensión <code>.txt</code>, <code>.json</code> o <code>.md</code>); los demás aparecen en gris. Una ruta de navegación arriba permite retroceder en el árbol de carpetas, y un botón «Actualizar» fuerza una nueva consulta de la carpeta (el contenido normalmente se guarda en memoria durante unos minutos para evitar recargas innecesarias en cada clic).</p>
+  <p>Al hacer clic en un archivo de cuestionario se muestra su vista previa a la derecha, en modo lectura — título, preguntas y respuestas, con la respuesta correcta ya resaltada y las fórmulas matemáticas renderizadas, exactamente como aparecerá el cuestionario en la presentación. Se reconocen automáticamente cuatro formatos, igual que para la importación desde la página «Cuestionarios» (véase esta guía): QCMCam v2, QCMCam v1 (archivos antiguos anteriores a esta versión de la aplicación), Markdown y Aiken.</p>
+
+  <h2>Importar</h2>
+  <p>El botón «Añadir a mi biblioteca» (encima de la vista previa) copia el cuestionario previsualizado en su biblioteca personal (página «Cuestionarios») y lo muestra una vez finalizada la importación. Se convierte entonces en un cuestionario como cualquier otro: modificable, utilizable de inmediato en una sesión de votación, sin ningún vínculo conservado con el archivo original.</p>
+
+  <h2>Su carpeta de copia de seguridad</h2>
+  <p>A diferencia de las bibliotecas anteriores (públicas, de solo lectura), <strong>«Su carpeta de copia de seguridad»</strong> es un espacio privado que solo usted controla: una carpeta de Nextcloud propia, compartida por enlace <strong>con contraseña y derecho de subida</strong>. Permite recuperar sus cuestionarios desde cualquier equipo (aula, domicilio) y guardar grupos y estadísticas, sin que se conserve ningún dato en qcmcam.net. Solo una carpeta de copia de seguridad a la vez.</p>
+
+  <h3>Configurar la carpeta</h3>
+  <p>En Nextcloud, cree una carpeta y luego compártala <strong>por enlace</strong> con una <strong>contraseña</strong> y el permiso <strong>«Puede modificar»</strong> (o «Puede crear»). En QCMCam, haga clic en «Configurar mi carpeta de copia de seguridad», pegue ese enlace de compartición, introduzca la contraseña y luego «Conectar»: una verificación inmediata confirma la conexión, o explica claramente el problema (contraseña incorrecta, compartición sin permiso de escritura…).</p>
+  <div class="callout">
+    <strong>Contraseña: ¿dónde se guarda?</strong>
+    Por defecto, la contraseña solo se recuerda mientras la pestaña permanece abierta (hay que volver a introducirla en cada nueva visita). La casilla «Recordar la contraseña en este dispositivo» la conserva de forma duradera en el navegador — práctico en un ordenador personal, no recomendado en un equipo compartido (sala de profesores). El enlace de la carpeta, en cambio, siempre se recuerda, con o sin esta casilla marcada.
+  </div>
+  <p>Una vez conectado, hay tres acciones disponibles junto al nombre de la instancia: <strong>Explorar</strong> (véase más abajo), <strong>Desconectar</strong> (solo olvida la contraseña, que habrá que volver a introducir en la próxima visita) y el icono de papelera <strong>Olvidar esta carpeta</strong> (también elimina el enlace guardado — utilícelo para cambiar de carpeta de copia de seguridad).</p>
+
+  <h3>Explorar, enviar, eliminar</h3>
+  <p>«Explorar» abre el mismo navegador de dos paneles que las bibliotecas compartidas, con además, del lado de la escritura: un menú desplegable «Enviar un cuestionario aquí…» (elija un cuestionario de su biblioteca local y luego «Enviar») y un icono de papelera en cada archivo para eliminarlo de la nube, tras confirmación. Si ya existe un archivo con el mismo nombre en ese lugar, una confirmación propone <strong>reemplazarlo</strong> o guardarlo con un <strong>nombre nuevo</strong> (sufijo numerado).</p>
+
+  <h3>Enviar un cuestionario desde la página «Cuestionarios»</h3>
+  <p>No es necesario pasar por «Bibliotecas» para guardar un cuestionario: desde la lista de cuestionarios, cada cuestionario tiene directamente un botón <strong>«Enviar a mi carpeta de copia de seguridad»</strong> (icono de nube con flecha), junto a Exportar. Si la carpeta personal no está configurada, o si la contraseña ya no se recuerda, un mensaje invita a volver a «Bibliotecas».</p>
+  <p>Un cuestionario ya presente en la carpeta de copia de seguridad (con su nombre actual, en el lugar correcto) se identifica con un pequeño icono de <strong>nube</strong> junto a su título, en la lista de cuestionarios. Este indicador se actualiza de inmediato tras un envío correcto; en cambio, solo se recalcula al abrir la página (no de forma continua), para limitar los intercambios con la nube.</p>
+
+  <h3>Organización por sección</h3>
+  <p>Si el cuestionario enviado pertenece a una sección (véase la página «Cuestionarios»), se organiza automáticamente en una subcarpeta con el mismo nombre en el lado de Nextcloud (creada si es necesario); un cuestionario sin sección permanece en la raíz. Esta organización se calcula en el momento del envío: renombrar una sección después, o mover un cuestionario a otra sección, no desplaza los archivos ya enviados — permanecen en su subcarpeta original mientras no se vuelvan a enviar manualmente.</p>
+
+  <h3>Grupos y estadísticas</h3>
+  <p>En la sección «Su carpeta de copia de seguridad», una vez conectado, un segundo recuadro «Grupos y estadísticas» ofrece cuatro botones:</p>
+  <ul>
+    <li><strong>Guardar mis grupos</strong> — envía el conjunto de sus clases/alumnos (archivo <code>groupes.json</code> en la raíz de la carpeta), sobrescribiendo la copia de seguridad anterior si la hay.</li>
+    <li><strong>Restaurar mis grupos</strong> — recupera ese archivo y reutiliza la misma ventana de elección que la importación habitual de grupos (reemplazar / fusionar / cancelar).</li>
+    <li><strong>Guardar mis estadísticas</strong> — envía todo el historial de sesiones (archivo <code>sessions.json</code>).</li>
+    <li><strong>Restaurar mis estadísticas</strong> — reemplaza por completo el historial local por el del archivo, tras confirmación (no es posible fusionar en el caso de las estadísticas).</li>
+  </ul>
+  <div class="callout">
+    <strong>Limitación conocida</strong>
+    Si se han reimportado grupos entretanto (nuevos identificadores internos), una restauración de estadísticas puede no volver a encontrar correctamente los grupos asociados a sesiones antiguas. Para un resultado fiable, restaure primero los grupos y luego las estadísticas juntos, sobre una base que no haya cambiado desde la copia de seguridad.
+  </div>
+
+  <h2>En caso de problema</h2>
+  <ul>
+    <li><strong>«Esta instancia de Nextcloud no está autorizada»</strong> — el enlace pegado no apunta a Apps Éducation, la única plataforma actualmente aceptada; la biblioteca (o la carpeta de copia de seguridad) no se añade.</li>
+    <li><strong>«Esta biblioteca ya no es accesible»</strong> — la compartición se eliminó o su enlace cambió del lado de Nextcloud; quite la biblioteca de la lista y solicite un enlace actualizado.</li>
+    <li><strong>«Contraseña incorrecta»</strong> (solo carpeta de copia de seguridad) — verifique la contraseña de la compartición del lado de Nextcloud, o solicite una nueva si la ha perdido.</li>
+    <li><strong>«Esta compartición no permite la escritura»</strong> — la compartición de Nextcloud es de solo lectura; cambie su permiso a «Puede modificar» desde la interfaz de Nextcloud.</li>
+    <li><strong>«Este archivo no es un cuestionario compatible»</strong> — el archivo en el que se hizo clic no es una exportación de QCMCam válida (JSON no válido o formato incorrecto); la navegación por el resto de la biblioteca no se interrumpe.</li>
+    <li><strong>Mensaje de red</strong> — el servicio técnico del lado de qcmcam.net no está disponible momentáneamente; inténtelo de nuevo más tarde.</li>
+  </ul>
+
+  <div class="page-nav">
+    <a href="statistiques.html">← Estadísticas</a>
+    <a href="reglages.html">Ajustes →</a>
+  </div>
+</main>
+</body>
+</html>

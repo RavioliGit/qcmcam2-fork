@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Grupos y tarjetas de voto — Guía de QCMCam 2</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="guide-header">
+  <div class="brand">QCM<span class="cam">Cam</span> — Guía</div>
+  <nav>
+    <a href="index.html">Resumen</a>
+    <a href="qcm.html">Cuestionarios</a>
+    <a href="groupes-marqueurs.html" class="current">Grupos y tarjetas</a>
+    <a href="diaporama.html">Presentación</a>
+    <a href="statistiques.html">Estadísticas</a>
+    <a href="bibliotheque.html">Bibliotecas</a>
+    <a href="reglages.html">Ajustes</a>
+    <a href="../../?view=home">↩ Volver a la aplicación</a>
+  </nav>
+</header>
+<main>
+  <h1>Grupos y tarjetas de voto</h1>
+  <p class="lead">Un <strong>grupo</strong> representa una clase (o cualquier otro conjunto de alumnos); cada alumno tiene un número de tarjeta único, que debe corresponder con la tarjeta impresa que sostiene durante una sesión.</p>
+
+  <h2>Gestionar sus grupos</h2>
+  <figure>
+    <img src="images/07-groupes.png" alt="Vista de los grupos con la lista de alumnos de una clase">
+    <figcaption>La columna de la izquierda enumera los grupos; al seleccionar un grupo se muestran sus alumnos, su número de tarjeta y sus acciones.</figcaption>
+  </figure>
+
+  <p>En el menú <strong>Grupos</strong>:</p>
+  <ul>
+    <li><strong>Añadir un grupo</strong> — crea un grupo vacío, para renombrar de inmediato (icono de lápiz).</li>
+    <li><strong>Importar grupos</strong> — véase más abajo.</li>
+    <li><strong>Descargar</strong> — exporta todos los grupos en un único archivo.</li>
+    <li>Para un grupo seleccionado: renombrar, eliminar, o <strong>añadir un participante</strong> (icono «+»).</li>
+  </ul>
+
+  <p>Para cada alumno, el menú <strong>Acciones</strong> ofrece:</p>
+  <ul>
+    <li><strong>Marcador</strong> — abre directamente su tarjeta individual, lista para imprimir, con su nombre.</li>
+    <li><strong>Editar</strong> — modificar su nombre/apellido, cambiar su número de tarjeta, o añadirlo/quitarlo de otros grupos (un alumno puede pertenecer a varios grupos).</li>
+    <li><strong>Eliminar</strong> — lo quita del grupo (y de la aplicación, si no pertenece a ningún otro grupo).</li>
+  </ul>
+
+  <h3>Importar una lista de alumnos</h3>
+  <p>Dos formas de alimentar <strong>Importar grupos</strong>: soltar un archivo (texto o una hoja de cálculo exportada en <code>.csv</code>) o pegar directamente el contenido. Si el archivo ya es una exportación de QCMCam (JSON), se utiliza tal cual (fusión o reemplazo, a elección). En caso contrario, aparece un pequeño asistente: muestra las dos primeras líneas del archivo y permite indicar qué columna corresponde al nombre, al apellido, al grupo y al número de tarjeta (con una casilla para omitir una posible línea de encabezado) — práctico para importar directamente una exportación de un registro de clase o de una hoja de cálculo de listas de alumnos. Si no se proporciona ningún número de tarjeta, se asignan automáticamente.</p>
+
+  <div class="callout">
+    <strong>Guardar sus grupos en la nube</strong>
+    El botón «Descargar» de arriba produce un archivo local. Para una copia de seguridad que le siga de un equipo a otro, véase «Grupos y estadísticas» en la página <a href="bibliotheque.html">Bibliotecas</a> — la restauración reutiliza además esa misma ventana de fusión/reemplazo.
+  </div>
+
+  <h3>Subgrupos</h3>
+  <p>En la pestaña <strong>Iniciar</strong>, el botón <strong>Subgrupos</strong> permite repartir a los alumnos de un grupo seleccionado en dos equipos («Grupo A» / «Grupo B») — al azar o moviéndolos uno por uno (hacer clic en un alumno lo cambia de grupo). Esto es lo que permite luego ofrecer un <a href="diaporama.html#duel">modo duelo o doble</a> en un único grupo. Un grupo para el que ya se han creado subgrupos se identifica con la mención «(subgrupos)» dondequiera que se listen los grupos.</p>
+
+  <h2>Tarjetas de voto (marcadores)</h2>
+  <p>Cada número de tarjeta corresponde a un patrón imprimible único (un marcador ArUco): la webcam reconoce el número y la orientación de la tarjeta (A/B/C/D) durante la sesión.</p>
+
+  <h3>Hojas listas para imprimir</h3>
+  <p>El menú <strong>Tarjetas</strong> ofrece directamente lotes de tarjetas ya maquetadas, en formato PDF, a elegir según el tamaño del aula y de la impresora:</p>
+  <figure>
+    <img src="images/09-marqueurs-telechargement.png" alt="Página de descarga de las hojas de marcadores listas para imprimir">
+    <figcaption>Tarjetas A5 (n.º 1-30), A5+ (n.º 31-60), A4++ (n.º 61-90), A4 (n.º 1-30) y A4+ (n.º 31-90) — un clic para descargar.</figcaption>
+  </figure>
+  <div class="callout">
+    <strong>Consejo</strong>
+    En un aula pequeña, las tarjetas A5 son suficientes; en un aula grande o con mucha profundidad, es preferible el A4. Plastificarlas en mate limita los reflejos que dificultan la lectura por la cámara. Una cámara gran angular (120°), fija frente a la clase o en una esquina, evita tener que moverla para abarcar toda el aula.
+  </div>
+
+  <h3>El generador</h3>
+  <p>Para una necesidad puntual — una sola tarjeta que mostrar en una tableta, una tarjeta perdida que reimprimir, <strong>tarjetas nominativas</strong> — el <strong>generador</strong> (accesible desde «Tarjetas» o desde «Marcador» en la ficha de un alumno) produce una o varias tarjetas a demanda.</p>
+  <figure>
+    <img src="images/08-marqueurs-generateur.png" alt="Generador de tarjetas individuales">
+    <figcaption>Tarjetas anónimas o nominativas, una tarjeta o un rango de números, una o dos tarjetas por página, color de las letras personalizable.</figcaption>
+  </figure>
+
+  <div class="page-nav">
+    <a href="qcm.html">← Crear y organizar sus cuestionarios</a>
+    <a href="diaporama.html">Realizar un cuestionario →</a>
+  </div>
+</main>
+</body>
+</html>

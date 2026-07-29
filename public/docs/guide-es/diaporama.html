@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Realizar un cuestionario — Guía de QCMCam 2</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="guide-header">
+  <div class="brand">QCM<span class="cam">Cam</span> — Guía</div>
+  <nav>
+    <a href="index.html">Resumen</a>
+    <a href="qcm.html">Cuestionarios</a>
+    <a href="groupes-marqueurs.html">Grupos y tarjetas</a>
+    <a href="diaporama.html" class="current">Presentación</a>
+    <a href="statistiques.html">Estadísticas</a>
+    <a href="bibliotheque.html">Bibliotecas</a>
+    <a href="reglages.html">Ajustes</a>
+    <a href="../../?view=home">↩ Volver a la aplicación</a>
+  </nav>
+</header>
+<main>
+  <h1>Realizar un cuestionario</h1>
+  <p class="lead">El menú <strong>Iniciar</strong> abre la pantalla de configuración de una sesión, antes de lanzar la presentación propiamente dicha ante la clase.</p>
+
+  <h2>Ajustes de la sesión</h2>
+  <figure>
+    <img src="images/10-show-parametres-duel.png" alt="Ajustes de la presentación, modo duelo seleccionado">
+    <figcaption>Elección del modo, del grupo (con un recordatorio «(subgrupos)» si procede), del cuestionario o cuestionarios (con el filtro de texto + sección visto en la página Cuestionarios), y de las opciones del cuestionario y del modo duelo.</figcaption>
+  </figure>
+
+  <h3>El grupo y el cuestionario</h3>
+  <p>Seleccione un grupo y uno (o dos) cuestionario(s) en las listas correspondientes. Un filtro de texto y un filtro por sección, en la misma línea, permiten encontrar rápidamente un cuestionario en una lista larga — ambos filtros se combinan.</p>
+  <ul>
+    <li><strong>Preguntas</strong> — todas, o una selección de un número elegido.</li>
+    <li><strong>Orden de las preguntas</strong> / <strong>orden de las respuestas</strong> — tal cual o aleatorio (si la mezcla está permitida pregunta por pregunta).</li>
+    <li><strong>Comenzar</strong> — al iniciar, diapositiva oculta (el docente revela la primera pregunta cuando lo desee), o mediante el pase de lista.</li>
+  </ul>
+
+  <h3>Los tres modos</h3>
+  <table>
+    <tr><th>Modo</th><th>Funcionamiento</th></tr>
+    <tr><td><strong>Normal</strong></td><td>1 grupo responde a 1 cuestionario.</td></tr>
+    <tr><td><strong>Cuestionario doble</strong></td><td>2 cuestionarios diferentes mostrados en paralelo para 2 (sub)grupos distintos — útil para diferenciar o limitar las copias.</td></tr>
+    <tr id="duel"><td><strong>Duelo de cuestionarios</strong></td><td>2 (sub)grupos responden al mismo cuestionario, en competición. Dos variantes (véase más abajo).</td></tr>
+  </table>
+
+  <p>Tanto para el cuestionario doble como para el duelo, la selección se valida antes de poder empezar: segundo cuestionario correctamente elegido, subgrupos realmente creados, sin números de tarjeta duplicados entre los dos grupos.</p>
+
+  <h3>Modo duelo: en equipo o en relevos</h3>
+  <p>El modo duelo ofrece dos formas de jugar:</p>
+  <ul>
+    <li><strong>En equipo</strong> (el modo clásico) — todos los alumnos de ambos equipos responden al mismo tiempo a cada pregunta; la puntuación final compara las medias de los dos equipos.</li>
+    <li><strong>En relevos</strong> — en cada pregunta, un pequeño grupo elegido al azar en cada equipo es el único que responde (las demás tarjetas no cuentan), revelado tras una breve pausa ajustable; nadie repite hasta que todos hayan pasado. La puntuación final suma los puntos de cada pregunta en lugar de promediarlos.</li>
+  </ul>
+  <p>Al final de un duelo, un podio animado designa al equipo ganador.</p>
+
+  <h3>La cámara</h3>
+  <figure>
+    <img src="images/11-show-camera.png" alt="Ajustes de la cámara en la configuración de la presentación">
+    <figcaption>Elección de la cámara, vista previa en directo con la resolución y la frecuencia de imagen obtenidas, y selector de resolución si la cámara ofrece varias.</figcaption>
+  </figure>
+  <p>QCMCam negocia automáticamente la resolución nativa máxima de la cámara elegida. Si hay varias resoluciones disponibles, un selector permite elegir otra — las resoluciones demasiado bajas (720p o menos) se señalan en rojo, ya que la lectura de las tarjetas es menos fiable con pocos píxeles.</p>
+
+  <p>Se ofrecen tres opciones para la detección de tarjetas:</p>
+  <figure>
+    <img src="images/17-show-camera-smartphone.png" alt="Opción Smartphone en los ajustes de la cámara, sin selector de webcam">
+    <figcaption>La opción «Smartphone» oculta el selector de webcam: la cámara del ordenador no se enciende en este modo.</figcaption>
+  </figure>
+  <ul>
+    <li><strong>Webcam</strong> — el funcionamiento habitual, cámara conectada al ordenador.</li>
+    <li><strong>Smartphone</strong> — uno o varios alumnos escanean con el teléfono de un compañero (véase más abajo); la webcam del ordenador no se enciende en absoluto.</li>
+    <li><strong>Webcam + Smartphone</strong> — ambas a la vez, útil en el fondo del aula para complementar la webcam de la tarima.</li>
+  </ul>
+  <p>En modo <strong>Duelo</strong>, solo se ofrece «Webcam»: una competición en tiempo real entre dos equipos requiere la misma capacidad de respuesta en ambos lados, algo que el escaneo por smartphone no garantiza.</p>
+
+  <h3>Escaneo por smartphone</h3>
+  <p>En cuanto se elige el modo «Smartphone» o «Webcam + Smartphone», aparece un código QR y un código de 6 caracteres en la parte inferior derecha de la presentación, a la espera de que se conecte un teléfono.</p>
+  <figure>
+    <img src="images/18-show-scan-pairing.png" alt="Código QR y código de emparejamiento mostrados mientras se espera un teléfono">
+    <figcaption>Mientras no se haya emparejado ningún teléfono, el código QR (o el código mostrado en texto claro, que puede introducirse manualmente) permanece visible en superposición.</figcaption>
+  </figure>
+  <p>En el teléfono, escanear el código QR (o acceder a la dirección de la aplicación e introducir el código) abre una página dedicada, a pantalla completa, sin el menú de la aplicación: se usa la cámara trasera para escanear las tarjetas, con el mismo algoritmo de detección que la webcam. Nunca se envía al teléfono ningún contenido del cuestionario — solo los números de tarjeta esperados y el número de la pregunta en curso.</p>
+  <figure>
+    <img src="images/19-scan-phone.png" alt="Página del teléfono una vez conectado, con los botones de mando a distancia">
+    <figcaption>Una vez conectado, el teléfono muestra el número de tarjetas validadas/pendientes y tres botones de mando a distancia.</figcaption>
+  </figure>
+  <p>Los votos validados por el teléfono se transmiten al equipo a medida que se producen y se acumulan con los de la webcam si ambas están activas — un alumno puede cambiar de opinión volviendo a mostrar su tarjeta, si el <a href="reglages.html">ajuste</a> lo permite. Tres botones permiten además controlar la presentación directamente desde el teléfono, práctico para un docente que escanea mientras circula por el aula en lugar de quedarse frente al ordenador:</p>
+  <ul>
+    <li><strong>Respuesta correcta</strong> — revela la respuesta correcta de la pregunta en curso;</li>
+    <li><strong>Estadísticas</strong> — muestra las estadísticas de respuestas en directo;</li>
+    <li><strong>Siguiente</strong> — pasa a la siguiente pregunta.</li>
+  </ul>
+  <p>Solo se acepta un teléfono a la vez por lado (dos en modo Cuestionario doble, uno por grupo). En caso de desconexión, se intenta una reconexión automática durante algunas decenas de segundos; si falla (teléfono apagado, sustituido por otro…), aparece un botón «Nuevo código QR» en el equipo en lugar del código QR inicial para reiniciar un emparejamiento limpio.</p>
+
+  <h2>La presentación en directo</h2>
+  <figure>
+    <img src="images/12-show-diaporama-direct.png" alt="Una pregunta en curso de realización, con la lista de participantes">
+    <figcaption>La pregunta proyectada (aquí con respuestas coloreadas), la barra de herramientas en la parte superior izquierda, y la lista de participantes con su número de tarjeta a la derecha.</figcaption>
+  </figure>
+
+  <p>La barra de herramientas (arriba a la izquierda) permite, pregunta por pregunta:</p>
+  <ul>
+    <li>ocultar/revelar la pregunta,</li>
+    <li>pasar a la siguiente pregunta,</li>
+    <li>mostrar la respuesta correcta,</li>
+    <li>mostrar las estadísticas de respuestas en directo,</li>
+    <li>iniciar/detener el escaneo de la webcam (detención automática posible tras el último voto, ajustable en los <a href="reglages.html">ajustes</a>).</li>
+  </ul>
+  <p>En el panel de participantes: mostrar/ocultar los nombres (alternar entre nombres y números de tarjeta), ver quién respondió correctamente o qué respondió cada uno, pasar lista, o preguntar al azar a un participante (entre todos, entre los que acertaron, o entre los que fallaron) — práctico para hacer reaccionar a la clase sobre una respuesta en particular.</p>
+
+  <h2>Fin de sesión</h2>
+  <figure>
+    <img src="images/13-show-fin.png" alt="Diapositiva de fin de cuestionario con el botón Ver puntuaciones">
+    <figcaption>La diapositiva «FIN» — el botón <strong>Ver puntuaciones</strong> abre directamente la tabla de resultados de esta sesión en las estadísticas, sin tener que buscarla.</figcaption>
+  </figure>
+  <p>La webcam se apaga automáticamente una vez terminada la sesión (nunca permanece encendida sin motivo entre dos sesiones).</p>
+
+  <div class="page-nav">
+    <a href="groupes-marqueurs.html">← Grupos y tarjetas de voto</a>
+    <a href="statistiques.html">Estadísticas →</a>
+  </div>
+</main>
+</body>
+</html>

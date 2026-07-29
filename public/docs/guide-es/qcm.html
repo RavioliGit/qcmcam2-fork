@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Crear y organizar sus cuestionarios — Guía de QCMCam 2</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="guide-header">
+  <div class="brand">QCM<span class="cam">Cam</span> — Guía</div>
+  <nav>
+    <a href="index.html">Resumen</a>
+    <a href="qcm.html" class="current">Cuestionarios</a>
+    <a href="groupes-marqueurs.html">Grupos y tarjetas</a>
+    <a href="diaporama.html">Presentación</a>
+    <a href="statistiques.html">Estadísticas</a>
+    <a href="bibliotheque.html">Bibliotecas</a>
+    <a href="reglages.html">Ajustes</a>
+    <a href="../../?view=home">↩ Volver a la aplicación</a>
+  </nav>
+</header>
+<main>
+  <h1>Crear y organizar sus cuestionarios</h1>
+  <p class="lead">Dos formas de redactar un cuestionario: el editor clásico (formato enriquecido, con el ratón) o el editor en formato Markdown (con teclado, con una vista previa fiel en directo). Ambos producen cuestionarios estrictamente equivalentes para el resto del proceso (presentación, estadísticas, exportación).</p>
+
+  <h2>La lista de cuestionarios</h2>
+  <p>Desde el menú <strong>Cuestionarios</strong>, todos sus cuestionarios se muestran ya sea en <strong>tarjetas</strong> (vista previa de la primera pregunta), ya sea en <strong>lista</strong> — el botón <em>Visualización de cuestionarios</em> alterna entre una y otra. El botón de orden alterna entre orden alfabético y orden de creación.</p>
+  <figure>
+    <img src="images/02-qcm-liste-cartes.png" alt="Lista de cuestionarios en tarjetas, agrupados por sección">
+    <figcaption>Vista en tarjetas. Los cuestionarios se agrupan por sección («Francés», «Matemáticas»…); el icono <strong>Markdown</strong> distingue los cuestionarios redactados en ese formato.</figcaption>
+  </figure>
+  <figure>
+    <img src="images/03-qcm-liste-lignes.png" alt="Lista de cuestionarios en filas, agrupados por sección">
+    <figcaption>La misma lista en visualización compacta.</figcaption>
+  </figure>
+
+  <h3>Secciones (carpetas)</h3>
+  <p>Para ordenar sus cuestionarios por asignatura, nivel o tema, puede clasificarlos en <strong>secciones</strong>: el botón «+» junto al título «Mis cuestionarios» crea una nueva, y cada cuestionario tiene un menú desplegable para elegir su sección («Sin sección» por defecto). Una sección se renombra o se elimina mediante los iconos junto a su nombre — eliminarla no elimina los cuestionarios que contenía, simplemente vuelven a quedar «Sin sección». Las secciones siempre se muestran en orden alfabético.</p>
+
+  <h3>Crear, duplicar, importar, exportar</h3>
+  <p>La barra de comandos en la parte superior de la lista ofrece:</p>
+  <ul>
+    <li><strong>Crear un cuestionario</strong> — abre un cuestionario nuevo y vacío en el editor clásico.</li>
+    <li><strong>Crear un cuestionario (Markdown)</strong> — abre un cuestionario nuevo y vacío en el editor Markdown (véase más abajo).</li>
+    <li><strong>Importar cuestionarios</strong> — desde un archivo, una URL, o pegando directamente el contenido (el campo de pegado acepta varias líneas). Se reconocen automáticamente cuatro formatos, sin nada que elegir: QCMCam v2 (exportación nativa de la aplicación), QCMCam v1 (cuestionarios antiguos, convertidos automáticamente), Markdown (véase más abajo) y Aiken (véase más abajo). Un cuestionario importado en Markdown se reabre en el editor Markdown; uno importado en Aiken o en v1 se reabre en el editor clásico.</li>
+    <li><strong>Descargar</strong> — exporta todos los cuestionarios (o solo los marcados) en un único archivo, reimportable tal cual.</li>
+    <li><strong>Eliminar</strong> — elimina los cuestionarios marcados (o todos, si ninguno está marcado), tras confirmación.</li>
+  </ul>
+  <p>Cada cuestionario también dispone, individualmente, de las acciones <strong>Modificar</strong>, <strong>Duplicar</strong>, <strong>Exportar</strong>, <strong>Enviar a mi carpeta de copia de seguridad</strong> y <strong>Eliminar</strong>.</p>
+
+  <div class="callout">
+    <strong>Enviar a mi carpeta de copia de seguridad</strong>
+    Este botón (icono de nube) envía directamente el cuestionario a su carpeta personal de copia de seguridad en Nextcloud, sin pasar por el menú «Bibliotecas». Un cuestionario ya presente allí se identifica con un icono de nube junto a su título. Para los detalles de configuración, la organización automática por sección y la copia de seguridad de grupos/estadísticas, véase la página <a href="bibliotheque.html">Bibliotecas</a>.
+  </div>
+
+  <h2>El editor clásico</h2>
+  <p>Se abre con <strong>Modificar</strong> en un cuestionario creado de forma normal. Cada pregunta es una tarjeta independiente con su propio formato.</p>
+  <figure>
+    <img src="images/04-qcm-editeur-classique.png" alt="Editor clásico de cuestionarios">
+    <figcaption>El editor clásico: texto enriquecido (CKEditor), respuestas coloreadas, disposición, temporización, mezcla de respuestas, zoom, y un botón «Volver a la lista».</figcaption>
+  </figure>
+
+  <h3>Por pregunta</h3>
+  <ul>
+    <li><strong>Texto de la pregunta</strong> — editor enriquecido: negrita, cursiva, enlaces, tablas, imágenes, fórmulas matemáticas (LaTeX), citas…</li>
+    <li><strong>Disposición</strong> — «lista de texto» (por defecto), «Imagen arriba», «Imagen a la izquierda», «Imágenes en las respuestas», «Respuestas vacías» (las respuestas son simples pastillas de color, útil para respuestas muy cortas o colores/formas).</li>
+    <li><strong>Mezclar</strong> — permite o no mezclar el orden de las respuestas al mostrarlas.</li>
+    <li><strong>Respuesta múltiple</strong> — varias respuestas pueden ser correctas a la vez.</li>
+    <li><strong>Temporización</strong> — una duración de visualización en segundos, propia de esta pregunta (si no, se aplica la duración por defecto de los ajustes).</li>
+    <li><strong>Zoom</strong> — amplía/reduce el texto de la pregunta, útil para equilibrar visualmente preguntas de longitudes diferentes.</li>
+    <li><strong>Copiar / Cortar / Pegar antes / Pegar después</strong> (iconos en la parte superior de la tarjeta) — para duplicar o mover una pregunta, incluso a otro cuestionario.</li>
+    <li><strong>Mover</strong> — al principio / subir / bajar / al final, para reordenar las preguntas.</li>
+  </ul>
+
+  <h3>Respuestas coloreadas</h3>
+  <p>Dos interruptores en la parte superior del editor: <strong>Resaltar las respuestas correctas</strong> (vista previa visual solo durante la edición) y <strong>Colorear las respuestas</strong> (activa de verdad la coloración A/B/C/D, con colores personalizables por cuestionario o el color por defecto de los ajustes).</p>
+  <figure>
+    <img src="images/05-qcm-editeur-classique-couleurs.png" alt="Editor clásico con las respuestas correctas resaltadas">
+    <figcaption>«Resaltar las respuestas correctas» activado: la respuesta correcta (B) se resalta durante la edición.</figcaption>
+  </figure>
+
+  <h2>El editor Markdown</h2>
+  <p>Una alternativa con teclado: el documento se escribe a la izquierda, y la vista previa — construida con exactamente los mismos estilos que la presentación real — se muestra en directo a la derecha. Práctico para redactar rápido, pegar texto ya escrito en otro sitio, o para quien prefiere el teclado al ratón.</p>
+  <figure>
+    <img src="images/06-qcm-editeur-markdown.png" alt="Editor Markdown, texto a la izquierda y vista previa a la derecha">
+    <figcaption>A la izquierda, el documento (con la chuleta de sintaxis visible en filigrana); a la derecha, la vista previa — idéntica a lo que se proyectará, respuesta correcta y colores incluidos.</figcaption>
+  </figure>
+
+  <h3>Sintaxis</h3>
+  <p>Un documento = un cuestionario. Aquí está la sintaxis completa (la misma chuleta está siempre visible en filigrana en el editor):</p>
+  <pre><code># Título del cuestionario {colored}
+
+## Enunciado de la pregunta {timer=30 zoom=1.2 shuffle=false disposition=imageAbove}
+
+- [ ] Respuesta incorrecta
+- [x] Respuesta correcta
+- [ ] Respuesta incorrecta
+
+Texto con matemáticas: $x^2 + 1$ o en línea aparte: $$\int_0^1 x\,dx$$</code></pre>
+
+  <table>
+    <tr><th>Elemento</th><th>Efecto</th></tr>
+    <tr><td><code># Título</code></td><td>Nombre del cuestionario (opcional — si no, se conserva el nombre dado al crearlo).</td></tr>
+    <tr><td><code>{colored}</code> en la línea <code># Título</code></td><td>Activa la coloración de las respuestas para todo el cuestionario.</td></tr>
+    <tr><td><code>## Enunciado</code></td><td>Inicia una nueva pregunta; todo lo que sigue hasta la primera respuesta forma parte del enunciado (negrita, enlaces, matemáticas… en Markdown estándar).</td></tr>
+    <tr><td><code>- [ ] texto</code> / <code>- [x] texto</code></td><td>Una respuesta (4 como máximo); <code>[x]</code> la marca como correcta. Una sola casilla marcada → respuesta única; dos o más → respuesta múltiple, automáticamente.</td></tr>
+    <tr><td><code>{timer=30}</code></td><td>Temporización de la pregunta, en segundos.</td></tr>
+    <tr><td><code>{zoom=1.2}</code></td><td>Tamaño del texto de la pregunta (1 = normal).</td></tr>
+    <tr><td><code>{shuffle=false}</code></td><td>Desactiva la mezcla de respuestas para esta pregunta (activada por defecto).</td></tr>
+    <tr><td><code>{disposition=...}</code></td><td>Disposición: <code>classic</code> (por defecto), <code>imageAbove</code>, <code>imageAside</code>, <code>imagesInAnswers</code>, <code>answerWithoutContent</code>.</td></tr>
+    <tr><td><code>$...$</code> / <code>$$...$$</code></td><td>Fórmula matemática en línea / aparte.</td></tr>
+  </table>
+
+  <p>Estos ajustes se combinan libremente en una misma línea <code>##</code>, separados por espacios. Una pregunta sin respuesta correcta marcada, o una <code>disposition</code> mal escrita, no bloquea la escritura: simplemente aparece un mensaje de error en la vista previa, en el lugar correspondiente.</p>
+
+  <div class="callout">
+    <strong>Guardar</strong>
+    El botón «Guardar» en la parte superior derecha valida el documento y recrea las preguntas/respuestas correspondientes. Aparece un indicador «Cambios sin guardar» mientras el documento difiera de la última copia guardada. Reabrir el cuestionario más tarde vuelve a mostrar el documento Markdown original, no una versión reconstruida.
+  </div>
+
+  <p>Las disposiciones avanzadas («Imagen arriba», «Imagen a la izquierda», «Imágenes en las respuestas») solo están disponibles, por ahora, en el editor clásico. No obstante, se puede insertar una imagen en el editor Markdown con la sintaxis estándar <code>![texto alternativo](dirección-o-imagen-codificada)</code> — tanto una dirección de internet como una imagen codificada en base64 funcionan, ya sea en el enunciado o en una respuesta; se muestra entonces en línea, en el lugar donde está escrita.</p>
+
+  <p>Un documento Markdown escrito en otro sitio (archivo <code>.md</code>) se importa tal cual mediante <strong>Importar cuestionarios</strong> — véase más arriba: se reabre directamente en este editor, como si se hubiera redactado ahí desde el principio.</p>
+
+  <h3>Diapositiva de información (sin respuesta esperada)</h3>
+  <p>Para insertar una diapositiva que informe a la clase sin plantear una pregunta (una consigna, una pausa, un recordatorio), basta con escribir un título <code>##</code> seguido de texto normal, <strong>sin ninguna línea de respuesta</strong> <code>- [ ]</code>/<code>- [x]</code>:</p>
+  <pre><code>## Antes de continuar
+
+Aquí tiene una información importante para la clase.</code></pre>
+  <p>Esta diapositiva no se cuenta en el indicador «diapositiva N de M» mostrado en directo, y la presentación no espera ningún voto sobre ella — la clase simplemente pasa a la siguiente cuando el docente hace clic en «Siguiente». Esta posibilidad también existe en el editor clásico: basta con crear una pregunta y luego eliminar todas sus respuestas (icono de papelera bajo cada respuesta) para obtener el mismo resultado.</p>
+
+  <h2>Importación en formato Aiken</h2>
+  <p>Un formato de texto sencillo, muy extendido (utilizado en particular por Moodle), para preguntas de respuesta única. Se importa como los demás formatos — archivo, URL o texto pegado — y llega al editor clásico, listo para completarse (formato, temporización, mezcla…) si es necesario.</p>
+  <pre><code>What is the capital of France?
+A. Berlin
+B. London
+C. Paris
+D. Madrid
+ANSWER: C
+
+Which planet is known as the Red Planet?
+A. Earth
+B. Mars
+C. Jupiter
+D. Saturn
+ANSWER: B</code></pre>
+  <table>
+    <tr><th>Elemento</th><th>Efecto</th></tr>
+    <tr><td>Línea(s) antes de la primera opción</td><td>El enunciado de la pregunta (puede ocupar varias líneas).</td></tr>
+    <tr><td><code>A.</code> / <code>B.</code> / <code>C.</code> / <code>D.</code></td><td>Una respuesta (4 como máximo; también se acepta el estilo con paréntesis <code>A)</code>).</td></tr>
+    <tr><td><code>ANSWER: X</code></td><td>Indica la letra de la única respuesta correcta.</td></tr>
+    <tr><td>Línea en blanco</td><td>Separa dos preguntas.</td></tr>
+  </table>
+  <p>El formato Aiken no permite respuestas múltiples — una sola letra por <code>ANSWER:</code>. Una pregunta sin un <code>ANSWER:</code> válido, o con más de 4 respuestas, se importa igualmente (las respuestas más allá de la 4.ª se ignoran); conviene revisar el cuestionario importado en el editor para comprobar que todo se trasladó correctamente.</p>
+
+  <div class="page-nav">
+    <a href="index.html">← Resumen</a>
+    <a href="groupes-marqueurs.html">Grupos y tarjetas de voto →</a>
+  </div>
+</main>
+</body>
+</html>

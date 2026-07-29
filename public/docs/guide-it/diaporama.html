@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Svolgere un quiz — Guida QCMCam 2</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="guide-header">
+  <div class="brand">QCM<span class="cam">Cam</span> — Guida</div>
+  <nav>
+    <a href="index.html">Panoramica</a>
+    <a href="qcm.html">Quiz</a>
+    <a href="groupes-marqueurs.html">Gruppi e carte</a>
+    <a href="diaporama.html" class="current">Presentazione</a>
+    <a href="statistiques.html">Statistiche</a>
+    <a href="bibliotheque.html">Librerie</a>
+    <a href="reglages.html">Impostazioni</a>
+    <a href="../../?view=home">↩ Torna all'applicazione</a>
+  </nav>
+</header>
+<main>
+  <h1>Svolgere un quiz</h1>
+  <p class="lead">Il menu <strong>Avvia</strong> apre la schermata di impostazione di una sessione, prima di lanciare la vera e propria presentazione davanti alla classe.</p>
+
+  <h2>Impostazioni della sessione</h2>
+  <figure>
+    <img src="images/10-show-parametres-duel.png" alt="Impostazioni della presentazione, modalità duello selezionata">
+    <figcaption>Scelta della modalità, del gruppo (con un promemoria "(sottogruppi)" se applicabile), del o dei quiz (con il filtro testo + sezione visti nella pagina Quiz), e delle opzioni del quiz e della modalità duello.</figcaption>
+  </figure>
+
+  <h3>Il gruppo e il quiz</h3>
+  <p>Selezionare un gruppo e uno (o due) quiz dagli elenchi corrispondenti. Un filtro testo e un filtro per sezione, sulla stessa riga, permettono di ritrovare rapidamente un quiz in un elenco lungo — i due filtri si combinano.</p>
+  <ul>
+    <li><strong>Domande</strong> — tutte, o un estratto di un numero scelto.</li>
+    <li><strong>Ordine delle domande</strong> / <strong>ordine delle risposte</strong> — così come sono o casuale (se il mescolamento è consentito domanda per domanda).</li>
+    <li><strong>Inizio</strong> — all'avvio, diapositiva nascosta (l'insegnante rivela la prima domanda quando lo desidera), oppure tramite l'appello.</li>
+  </ul>
+
+  <h3>Le tre modalità</h3>
+  <table>
+    <tr><th>Modalità</th><th>Funzionamento</th></tr>
+    <tr><td><strong>Normale</strong></td><td>1 gruppo risponde a 1 quiz.</td></tr>
+    <tr><td><strong>Quiz doppio</strong></td><td>2 quiz diversi visualizzati in parallelo per 2 (sotto)gruppi distinti — utile per differenziare o limitare la copiatura.</td></tr>
+    <tr id="duel"><td><strong>Duello di quiz</strong></td><td>2 (sotto)gruppi rispondono allo stesso quiz, in competizione. Due varianti (vedere sotto).</td></tr>
+  </table>
+
+  <p>Sia per il quiz doppio sia per il duello, la selezione viene convalidata prima di poter iniziare: secondo quiz correttamente scelto, sottogruppi effettivamente creati, nessun numero di carta duplicato tra i due gruppi.</p>
+
+  <h3>Modalità duello: a squadre o a staffetta</h3>
+  <p>La modalità duello propone due modi di giocare:</p>
+  <ul>
+    <li><strong>A squadre</strong> (la modalità classica) — tutti gli alunni delle due squadre rispondono contemporaneamente a ogni domanda; il punteggio finale confronta le medie delle due squadre.</li>
+    <li><strong>A staffetta</strong> — a ogni domanda, un mini-gruppo estratto a sorte in ciascuna squadra è l'unico a rispondere (le altre carte non contano), rivelato dopo un breve ritardo regolabile; nessuno rigioca finché tutti non sono passati. Il punteggio finale somma i punti di ogni domanda invece di farne la media.</li>
+  </ul>
+  <p>Alla fine di un duello, un podio animato designa la squadra vincitrice.</p>
+
+  <h3>La fotocamera</h3>
+  <figure>
+    <img src="images/11-show-camera.png" alt="Impostazioni della fotocamera nelle impostazioni della presentazione">
+    <figcaption>Scelta della fotocamera, anteprima dal vivo con la risoluzione e la frequenza dei fotogrammi ottenute, e selettore di risoluzione se la fotocamera ne propone più di una.</figcaption>
+  </figure>
+  <p>QCMCam negozia automaticamente la risoluzione nativa massima della fotocamera scelta. Se sono disponibili più risoluzioni, un selettore permette di sceglierne un'altra — le risoluzioni troppo basse (720p o inferiori) vengono segnalate in rosso, poiché la lettura delle carte è meno affidabile con pochi pixel.</p>
+
+  <p>Vengono proposte tre scelte per il rilevamento delle carte:</p>
+  <figure>
+    <img src="images/17-show-camera-smartphone.png" alt="Scelta Smartphone nelle impostazioni della fotocamera, senza selettore di webcam">
+    <figcaption>La scelta "Smartphone" nasconde il selettore di webcam: la fotocamera del computer non si accende in questa modalità.</figcaption>
+  </figure>
+  <ul>
+    <li><strong>Webcam</strong> — il funzionamento abituale, fotocamera collegata al computer.</li>
+    <li><strong>Smartphone</strong> — uno o più alunni scansionano con il telefono di un collega (vedere sotto); la webcam del computer non si accende affatto.</li>
+    <li><strong>Webcam + Smartphone</strong> — entrambi contemporaneamente, utile in fondo all'aula per completare la webcam posizionata in cattedra.</li>
+  </ul>
+  <p>In modalità <strong>Duello</strong>, viene proposta solo "Webcam": una competizione in tempo reale tra due squadre presuppone la stessa reattività su entrambi i lati, cosa che la scansione tramite smartphone non garantisce.</p>
+
+  <h3>Scansione tramite smartphone</h3>
+  <p>Non appena viene scelta la modalità "Smartphone" o "Webcam + Smartphone", un codice QR e un codice di 6 caratteri appaiono in basso a destra della presentazione, in attesa che un telefono si connetta.</p>
+  <figure>
+    <img src="images/18-show-scan-pairing.png" alt="Codice QR e codice di associazione visualizzati durante l'attesa di un telefono">
+    <figcaption>Finché nessun telefono è associato, il codice QR (o il codice mostrato in chiaro, digitabile a mano) rimane visibile in sovrimpressione.</figcaption>
+  </figure>
+  <p>Sul telefono, scansionare il codice QR (o recarsi all'indirizzo dell'applicazione e digitare il codice) apre una pagina dedicata, a schermo intero, senza il menu dell'applicazione: la fotocamera posteriore viene utilizzata per scansionare le carte, con lo stesso algoritmo di rilevamento della webcam. Nessun contenuto del quiz viene mai inviato al telefono — solo i numeri di carta attesi e il numero della domanda in corso.</p>
+  <figure>
+    <img src="images/19-scan-phone.png" alt="Pagina del telefono una volta connesso, con i pulsanti di telecomando">
+    <figcaption>Una volta connesso, il telefono mostra il numero di carte convalidate/mancanti e tre pulsanti di telecomando.</figcaption>
+  </figure>
+  <p>I voti convalidati dal telefono vengono trasmessi al computer man mano e cumulati con quelli della webcam se entrambe sono attive — un alunno può cambiare idea mostrando di nuovo la carta, se l'<a href="reglages.html">impostazione</a> lo consente. Tre pulsanti permettono anche di pilotare la presentazione direttamente dal telefono, comodo per un insegnante che scansiona mentre si sposta nell'aula invece di restare davanti al computer:</p>
+  <ul>
+    <li><strong>Risposta corretta</strong> — rivela la risposta corretta della domanda in corso;</li>
+    <li><strong>Statistiche</strong> — mostra le statistiche delle risposte in diretta;</li>
+    <li><strong>Successiva</strong> — passa alla domanda successiva.</li>
+  </ul>
+  <p>Un solo telefono è accettato alla volta per lato (due in modalità Quiz doppio, uno per gruppo). In caso di interruzione, viene tentata una riconnessione automatica per qualche decina di secondi; se fallisce (telefono spento, sostituito da un altro...), un pulsante "Nuovo codice QR" appare sul computer al posto del codice QR iniziale per avviare una nuova associazione pulita.</p>
+
+  <h2>La presentazione dal vivo</h2>
+  <figure>
+    <img src="images/12-show-diaporama-direct.png" alt="Una domanda in corso di svolgimento, con l'elenco dei partecipanti">
+    <figcaption>La domanda proiettata (qui con risposte colorate), la barra degli strumenti in alto a sinistra, e l'elenco dei partecipanti con il loro numero di carta a destra.</figcaption>
+  </figure>
+
+  <p>La barra degli strumenti (in alto a sinistra) permette, domanda per domanda, di:</p>
+  <ul>
+    <li>nascondere/rivelare la domanda,</li>
+    <li>passare alla domanda successiva,</li>
+    <li>mostrare la risposta corretta,</li>
+    <li>mostrare le statistiche delle risposte in diretta,</li>
+    <li>avviare/interrompere la scansione della webcam (arresto automatico possibile dopo l'ultimo voto, regolabile nelle <a href="reglages.html">impostazioni</a>).</li>
+  </ul>
+  <p>Sul pannello dei partecipanti: mostrare/nascondere i nomi (alternare tra nomi e numeri di carta), vedere chi ha risposto correttamente o cosa ha risposto ciascuno, fare l'appello, oppure interrogare a caso un partecipante (tra tutti, tra quelli che hanno risposto correttamente, o tra quelli che hanno sbagliato) — comodo per far reagire la classe su una risposta in particolare.</p>
+
+  <h2>Fine sessione</h2>
+  <figure>
+    <img src="images/13-show-fin.png" alt="Diapositiva di fine quiz con il pulsante Vedi i punteggi">
+    <figcaption>La diapositiva "FINE" — il pulsante <strong>Vedi i punteggi</strong> apre direttamente la tabella dei risultati di questa sessione nelle statistiche, senza doverla cercare.</figcaption>
+  </figure>
+  <p>La webcam si spegne automaticamente al termine della sessione (non rimane mai accesa senza motivo tra una sessione e l'altra).</p>
+
+  <div class="page-nav">
+    <a href="groupes-marqueurs.html">← Gruppi e carte di voto</a>
+    <a href="statistiques.html">Statistiche →</a>
+  </div>
+</main>
+</body>
+</html>

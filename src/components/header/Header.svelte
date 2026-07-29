@@ -46,7 +46,7 @@
     </HeaderItem>
     <a
       class="flex flex-grow items-center shrink-0 px-4 h-10 transition-colors duration-300 hover:bg-gray-100"
-      href={$currentLocale === 'en' ? 'docs/guide-en/index.html' : 'docs/guide/index.html'}
+      href={$currentLocale === 'fr' ? 'docs/guide/index.html' : `docs/guide-${$currentLocale}/index.html`}
     >
       <i class="ri-book-2-line"></i>
       &nbsp;{t('header.nav.doc')}

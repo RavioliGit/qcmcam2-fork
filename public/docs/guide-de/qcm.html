@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quiz erstellen und organisieren — QCMCam 2 Anleitung</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="guide-header">
+  <div class="brand">QCM<span class="cam">Cam</span> — Guide</div>
+  <nav>
+    <a href="index.html">Übersicht</a>
+    <a href="qcm.html" class="current">Quiz</a>
+    <a href="groupes-marqueurs.html">Gruppen &amp; Karten</a>
+    <a href="diaporama.html">Diashow</a>
+    <a href="statistiques.html">Statistiken</a>
+    <a href="bibliotheque.html">Bibliotheken</a>
+    <a href="reglages.html">Einstellungen</a>
+    <a href="../../?view=home">↩ Zurück zur Anwendung</a>
+  </nav>
+</header>
+<main>
+  <h1>Quiz erstellen und organisieren</h1>
+  <p class="lead">Es gibt zwei Möglichkeiten, ein Quiz zu erstellen: den klassischen Editor (umfangreiche Formatierung, mausgesteuert) oder den Markdown-Editor (tastaturgesteuert, mit originalgetreuer Live-Vorschau). Beide erzeugen für alles Weitere (Diashow, Statistiken, Export) streng gleichwertige Quiz.</p>
+
+  <h2>Die Quizliste</h2>
+  <p>Im Menü <strong>Quiz</strong> werden alle Ihre Fragebögen entweder als <strong>Kacheln</strong> (Vorschau der ersten Frage) oder als <strong>Liste</strong> angezeigt — die Schaltfläche <em>Quizanzeige</em> wechselt zwischen beidem. Die Sortierschaltfläche wechselt zwischen alphabetischer Reihenfolge und Erstellungsreihenfolge.</p>
+  <figure>
+    <img src="images/02-qcm-liste-cartes.png" alt="Quizliste als Kacheln, gruppiert nach Abschnitt">
+    <figcaption>Kachelansicht. Die Quiz sind nach Abschnitt gruppiert („Französisch“, „Mathematik“ …); das <strong>Markdown</strong>-Symbol kennzeichnet Quiz, die in diesem Format verfasst wurden.</figcaption>
+  </figure>
+  <figure>
+    <img src="images/03-qcm-liste-lignes.png" alt="Quizliste als Zeilen, gruppiert nach Abschnitt">
+    <figcaption>Dieselbe Liste in kompakter Darstellung.</figcaption>
+  </figure>
+
+  <h3>Abschnitte (Ordner)</h3>
+  <p>Um Ihre Quiz nach Fach, Niveau oder Kapitel zu ordnen, können Sie sie in <strong>Abschnitten</strong> einordnen: Die Schaltfläche „+“ neben dem Titel „Meine Quiz“ erstellt einen neuen Abschnitt, und jedes Quiz hat ein Dropdown-Menü zur Auswahl seines Abschnitts (standardmäßig „Kein Abschnitt“). Ein Abschnitt lässt sich über die Symbole neben seinem Namen umbenennen oder löschen — beim Löschen werden die darin enthaltenen Quiz nicht gelöscht, sie wechseln einfach zurück zu „Kein Abschnitt“. Die Abschnitte werden immer in alphabetischer Reihenfolge angezeigt.</p>
+
+  <h3>Erstellen, duplizieren, importieren, exportieren</h3>
+  <p>Die Befehlsleiste oben in der Liste bietet:</p>
+  <ul>
+    <li><strong>Ein Quiz erstellen</strong> — öffnet ein neues, leeres Quiz im klassischen Editor.</li>
+    <li><strong>Ein Quiz erstellen (Markdown)</strong> — öffnet ein neues, leeres Quiz im Markdown-Editor (siehe unten).</li>
+    <li><strong>Quiz importieren</strong> — aus einer Datei, einer URL oder durch direktes Einfügen des Inhalts (das Einfügefeld akzeptiert mehrere Zeilen). Vier Formate werden automatisch erkannt, ohne dass etwas ausgewählt werden muss: QCMCam v2 (nativer Export der App), QCMCam v1 (ältere Quiz, automatisch konvertiert), Markdown (siehe unten) und Aiken (siehe unten). Ein als Markdown importiertes Quiz öffnet sich wieder im Markdown-Editor; ein als Aiken oder v1 importiertes Quiz öffnet sich wieder im klassischen Editor.</li>
+    <li><strong>Herunterladen</strong> — exportiert alle Quiz (oder nur die angehakten) in eine einzige Datei, die unverändert wieder importiert werden kann.</li>
+    <li><strong>Löschen</strong> — löscht die angehakten Quiz (oder alle, wenn keines angehakt ist), nach Bestätigung.</li>
+  </ul>
+  <p>Jedes Quiz verfügt außerdem einzeln über die Aktionen <strong>Bearbeiten</strong>, <strong>Duplizieren</strong>, <strong>Exportieren</strong>, <strong>An meinen Sicherungsordner senden</strong> und <strong>Löschen</strong>.</p>
+
+  <div class="callout">
+    <strong>An meinen Sicherungsordner senden</strong>
+    Diese Schaltfläche (Wolkensymbol) sendet das Quiz direkt in Ihren persönlichen Nextcloud-Sicherungsordner, ohne den Umweg über das Menü „Bibliotheken“. Ein dort bereits vorhandenes Quiz ist an einem Wolkensymbol neben seinem Titel erkennbar. Konfigurationsdetails, automatische Ablage nach Abschnitt und Sicherung von Gruppen/Statistiken: siehe die Seite <a href="bibliotheque.html">Bibliotheken</a>.
+  </div>
+
+  <h2>Der klassische Editor</h2>
+  <p>Wird mit <strong>Bearbeiten</strong> bei einem normal erstellten Quiz geöffnet. Jede Frage ist eine eigenständige Karte mit ihrer eigenen Formatierung.</p>
+  <figure>
+    <img src="images/04-qcm-editeur-classique.png" alt="Klassischer Quiz-Editor">
+    <figcaption>Der klassische Editor: Rich-Text (CKEditor), farbige Antworten, Layout, Zeitvorgabe, Mischen der Antworten, Zoom und eine Schaltfläche „Zurück zur Liste“.</figcaption>
+  </figure>
+
+  <h3>Pro Frage</h3>
+  <ul>
+    <li><strong>Fragetext</strong> — Rich-Text-Editor: fett, kursiv, Links, Tabellen, Bilder, mathematische Formeln (LaTeX), Zitate…</li>
+    <li><strong>Layout</strong> — „Textliste“ (Standard), „Bild oben“, „Bild links“, „Bilder in den Antworten“, „Leere Antworten“ (die Antworten sind einfache farbige Kacheln, nützlich für sehr kurze Antworten oder Farben/Formen).</li>
+    <li><strong>Mischen</strong> — erlaubt oder verhindert das Mischen der Antwortreihenfolge bei der Anzeige.</li>
+    <li><strong>Mehrfachantwort</strong> — mehrere Antworten können gleichzeitig richtig sein.</li>
+    <li><strong>Zeitvorgabe</strong> — eine Anzeigedauer in Sekunden, spezifisch für diese Frage (andernfalls gilt die Standarddauer aus den Einstellungen).</li>
+    <li><strong>Zoom</strong> — vergrößert/verkleinert den Fragetext, nützlich, um Fragen unterschiedlicher Länge optisch auszugleichen.</li>
+    <li><strong>Kopieren / Ausschneiden / Davor einfügen / Danach einfügen</strong> (Symbole oben auf der Karte) — zum Duplizieren oder Verschieben einer Frage, auch in ein anderes Quiz.</li>
+    <li><strong>Verschieben</strong> — an den Anfang / nach oben / nach unten / ans Ende, um die Fragen neu zu ordnen.</li>
+  </ul>
+
+  <h3>Farbige Antworten</h3>
+  <p>Zwei Schalter oben im Editor: <strong>Richtige Antworten hervorheben</strong> (nur visuelle Vorschau während der Bearbeitung) und <strong>Antworten einfärben</strong> (aktiviert die A/B/C/D-Farbgebung tatsächlich, mit pro Quiz anpassbaren Farben oder der Standardfarbe aus den Einstellungen).</p>
+  <figure>
+    <img src="images/05-qcm-editeur-classique-couleurs.png" alt="Klassischer Editor mit hervorgehobenen richtigen Antworten">
+    <figcaption>„Richtige Antworten hervorheben“ aktiviert: Die richtige Antwort (B) ist während der Bearbeitung markiert.</figcaption>
+  </figure>
+
+  <h2>Der Markdown-Editor</h2>
+  <p>Eine tastaturgesteuerte Alternative: Das Dokument wird links geschrieben, und die Vorschau — mit genau denselben Stilen wie die tatsächliche Diashow erstellt — wird rechts live angezeigt. Praktisch zum schnellen Schreiben, zum Einfügen von anderswo bereits geschriebenem Text oder für alle, die die Tastatur der Maus vorziehen.</p>
+  <figure>
+    <img src="images/06-qcm-editeur-markdown.png" alt="Markdown-Editor, Text links und Vorschau rechts">
+    <figcaption>Links das Dokument (mit der als Wasserzeichen sichtbaren Syntax-Übersicht); rechts die Vorschau — identisch mit dem, was projiziert wird, einschließlich richtiger Antwort und Farben.</figcaption>
+  </figure>
+
+  <h3>Syntax</h3>
+  <p>Ein Dokument = ein Quiz. Hier die vollständige Syntax (dieselbe Übersicht ist im Editor immer als Wasserzeichen sichtbar):</p>
+  <pre><code># Quiz-Titel {colored}
+
+## Fragetext {timer=30 zoom=1.2 shuffle=false disposition=imageAbove}
+
+- [ ] Falsche Antwort
+- [x] Richtige Antwort
+- [ ] Falsche Antwort
+
+Text mit Mathematik: $x^2 + 1$ oder abgesetzt: $$\int_0^1 x\,dx$$</code></pre>
+
+  <table>
+    <tr><th>Element</th><th>Wirkung</th></tr>
+    <tr><td><code># Titel</code></td><td>Name des Quiz (optional — andernfalls bleibt der bei der Erstellung vergebene Name erhalten).</td></tr>
+    <tr><td><code>{colored}</code> in der Zeile <code># Titel</code></td><td>Aktiviert die Antwortfärbung für das gesamte Quiz.</td></tr>
+    <tr><td><code>## Frage</code></td><td>Beginnt eine neue Frage; alles, was bis zur ersten Antwort folgt, gehört zum Fragetext (fett, Links, Mathematik… in Standard-Markdown).</td></tr>
+    <tr><td><code>- [ ] Text</code> / <code>- [x] Text</code></td><td>Eine Antwort (maximal 4); <code>[x]</code> markiert sie als richtig. Ein angekreuztes Kästchen → Einzelantwort; zwei oder mehr → automatisch Mehrfachantwort.</td></tr>
+    <tr><td><code>{timer=30}</code></td><td>Zeitvorgabe für die Frage, in Sekunden.</td></tr>
+    <tr><td><code>{zoom=1.2}</code></td><td>Größe des Fragetexts (1 = normal).</td></tr>
+    <tr><td><code>{shuffle=false}</code></td><td>Deaktiviert das Mischen der Antworten für diese Frage (standardmäßig aktiviert).</td></tr>
+    <tr><td><code>{disposition=...}</code></td><td>Layout: <code>classic</code> (Standard), <code>imageAbove</code>, <code>imageAside</code>, <code>imagesInAnswers</code>, <code>answerWithoutContent</code>.</td></tr>
+    <tr><td><code>$...$</code> / <code>$$...$$</code></td><td>Mathematische Formel inline / abgesetzt.</td></tr>
+  </table>
+
+  <p>Diese Einstellungen lassen sich frei in derselben <code>##</code>-Zeile kombinieren, durch Leerzeichen getrennt. Eine Frage ohne angekreuzte richtige Antwort oder eine falsch geschriebene <code>disposition</code> blockiert die Eingabe nicht: An der betreffenden Stelle erscheint in der Vorschau lediglich eine Fehlermeldung.</p>
+
+  <div class="callout">
+    <strong>Speichern</strong>
+    Die Schaltfläche „Speichern“ oben rechts validiert das Dokument und erzeugt die entsprechenden Fragen/Antworten neu. Solange sich das Dokument vom letzten Speicherstand unterscheidet, erscheint der Hinweis „Nicht gespeicherte Änderungen“. Wird das Quiz später erneut geöffnet, wird wieder das ursprüngliche Markdown-Dokument angezeigt, nicht eine rekonstruierte Version.
+  </div>
+
+  <p>Die erweiterten Layouts („Bild oben“, „Bild links“, „Bilder in den Antworten“) stehen derzeit nur im klassischen Editor zur Verfügung. Ein Bild kann dennoch im Markdown-Editor mit der Standardsyntax <code>![Alternativtext](Adresse-oder-codiertes-Bild)</code> eingefügt werden — sowohl eine Internetadresse als auch ein Base64-codiertes Bild funktionieren, im Fragetext ebenso wie in einer Antwort; es wird dann inline angezeigt, genau an der Stelle, an der es geschrieben ist.</p>
+
+  <p>Ein anderswo verfasstes Markdown-Dokument (<code>.md</code>-Datei) wird unverändert über <strong>Quiz importieren</strong> importiert — siehe oben: Es öffnet sich direkt in diesem Editor, als wäre es von Anfang an dort verfasst worden.</p>
+
+  <h3>Informationsfolie (ohne erwartete Antwort)</h3>
+  <p>Um eine Folie einzufügen, die die Klasse informiert, ohne eine Frage zu stellen (eine Anweisung, eine Pause, eine Erinnerung), genügt es, eine <code>##</code>-Überschrift gefolgt von normalem Text zu schreiben, <strong>ohne jede Antwortzeile</strong> <code>- [ ]</code>/<code>- [x]</code>:</p>
+  <pre><code>## Bevor es weitergeht
+
+Hier ist eine wichtige Information für die Klasse.</code></pre>
+  <p>Diese Folie wird nicht in der live angezeigten Kennzeichnung „Folie N von M“ mitgezählt, und die Diashow wartet auf keine Abstimmung dazu — die Klasse geht einfach weiter, wenn die Lehrkraft auf „Weiter“ klickt. Diese Möglichkeit gibt es auch im klassischen Editor: Es genügt, eine Frage zu erstellen und dann alle ihre Antworten zu löschen (Papierkorbsymbol unter jeder Antwort), um dasselbe Ergebnis zu erzielen.</p>
+
+  <h2>Import im Aiken-Format</h2>
+  <p>Ein einfaches, weit verbreitetes Textformat (unter anderem von Moodle verwendet) für Fragen mit einer einzigen richtigen Antwort. Es wird wie die anderen Formate importiert — Datei, URL oder eingefügter Text — und landet im klassischen Editor, bereit zur weiteren Bearbeitung (Formatierung, Zeitvorgabe, Mischen…), falls nötig.</p>
+  <pre><code>What is the capital of France?
+A. Berlin
+B. London
+C. Paris
+D. Madrid
+ANSWER: C
+
+Which planet is known as the Red Planet?
+A. Earth
+B. Mars
+C. Jupiter
+D. Saturn
+ANSWER: B</code></pre>
+  <table>
+    <tr><th>Element</th><th>Wirkung</th></tr>
+    <tr><td>Zeile(n) vor der ersten Option</td><td>Der Fragetext (kann sich über mehrere Zeilen erstrecken).</td></tr>
+    <tr><td><code>A.</code> / <code>B.</code> / <code>C.</code> / <code>D.</code></td><td>Eine Antwort (maximal 4; die Klammerform <code>A)</code> wird ebenfalls akzeptiert).</td></tr>
+    <tr><td><code>ANSWER: X</code></td><td>Bezeichnet den Buchstaben der einzigen richtigen Antwort.</td></tr>
+    <tr><td>Leere Zeile</td><td>Trennt zwei Fragen.</td></tr>
+  </table>
+  <p>Das Aiken-Format erlaubt keine Mehrfachantworten — nur ein einziger Buchstabe pro <code>ANSWER:</code>. Eine Frage ohne gültiges <code>ANSWER:</code> oder mit mehr als 4 Antworten wird trotzdem importiert (Antworten ab der 5. werden ignoriert); denken Sie daran, das importierte Quiz im Editor zu überprüfen, um sicherzustellen, dass alles korrekt übernommen wurde.</p>
+
+  <div class="page-nav">
+    <a href="index.html">← Übersicht</a>
+    <a href="groupes-marqueurs.html">Gruppen &amp; Stimmkarten →</a>
+  </div>
+</main>
+</body>
+</html>

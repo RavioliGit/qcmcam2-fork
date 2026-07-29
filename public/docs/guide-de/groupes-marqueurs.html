@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gruppen &amp; Stimmkarten — QCMCam 2 Anleitung</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="guide-header">
+  <div class="brand">QCM<span class="cam">Cam</span> — Guide</div>
+  <nav>
+    <a href="index.html">Übersicht</a>
+    <a href="qcm.html">Quiz</a>
+    <a href="groupes-marqueurs.html" class="current">Gruppen &amp; Karten</a>
+    <a href="diaporama.html">Diashow</a>
+    <a href="statistiques.html">Statistiken</a>
+    <a href="bibliotheque.html">Bibliotheken</a>
+    <a href="reglages.html">Einstellungen</a>
+    <a href="../../?view=home">↩ Zurück zur Anwendung</a>
+  </nav>
+</header>
+<main>
+  <h1>Gruppen &amp; Stimmkarten</h1>
+  <p class="lead">Eine <strong>Gruppe</strong> steht für eine Klasse (oder eine beliebige andere Gruppe von Schülerinnen und Schülern); jeder Schüler hat darin eine eindeutige Kartennummer, die mit der ausgedruckten Karte übereinstimmen muss, die er während einer Sitzung in der Hand hält.</p>
+
+  <h2>Gruppen verwalten</h2>
+  <figure>
+    <img src="images/07-groupes.png" alt="Gruppenansicht mit der Schülerliste einer Klasse">
+    <figcaption>Die linke Spalte listet die Gruppen auf; die Auswahl einer Gruppe zeigt ihre Schülerinnen und Schüler, deren Kartennummer und deren Aktionen an.</figcaption>
+  </figure>
+
+  <p>Im Menü <strong>Gruppen</strong>:</p>
+  <ul>
+    <li><strong>Eine Gruppe hinzufügen</strong> — erstellt eine leere Gruppe, die sofort umbenannt werden sollte (Stiftsymbol).</li>
+    <li><strong>Gruppen importieren</strong> — siehe unten.</li>
+    <li><strong>Herunterladen</strong> — exportiert alle Gruppen in eine einzige Datei.</li>
+    <li>Für eine ausgewählte Gruppe: umbenennen, löschen oder <strong>ein Mitglied hinzufügen</strong> (Symbol „+“).</li>
+  </ul>
+
+  <p>Für jeden Schüler bietet das Menü <strong>Aktionen</strong>:</p>
+  <ul>
+    <li><strong>Marker</strong> — öffnet direkt seine individuelle, druckfertige Karte mit seinem Namen.</li>
+    <li><strong>Bearbeiten</strong> — Vor-/Nachnamen ändern, Kartennummer ändern, oder zu weiteren Gruppen hinzufügen/aus ihnen entfernen (ein Schüler kann mehreren Gruppen angehören).</li>
+    <li><strong>Löschen</strong> — entfernt ihn aus der Gruppe (und aus der Anwendung, falls er keiner anderen Gruppe angehört).</li>
+  </ul>
+
+  <h3>Eine Schülerliste importieren</h3>
+  <p>Zwei Möglichkeiten, <strong>Gruppen importieren</strong> zu befüllen: eine Datei ablegen (Text oder eine als <code>.csv</code> exportierte Tabelle) oder den Inhalt direkt einfügen. Ist die Datei bereits ein QCMCam-Export (JSON), wird sie unverändert übernommen (nach Wahl zusammengeführt oder ersetzt). Andernfalls erscheint ein kleiner Assistent: Er zeigt die ersten beiden Zeilen der Datei an und lässt Sie angeben, welche Spalte dem Vornamen, dem Nachnamen, der Gruppe und der Kartennummer entspricht (mit einem Kästchen, um eine eventuelle Kopfzeile zu überspringen) — praktisch, um direkt einen Export aus einem Klassenbuch oder einer Tabelle mit Schülerlisten zu importieren. Wird keine Kartennummer angegeben, werden diese automatisch zugewiesen.</p>
+
+  <div class="callout">
+    <strong>Gruppen in der Cloud sichern</strong>
+    Die obige Schaltfläche „Herunterladen“ erzeugt eine lokale Datei. Für eine Sicherung, die Sie von einem Computer zum anderen begleitet, siehe „Gruppen und Statistiken“ auf der Seite <a href="bibliotheque.html">Bibliotheken</a> — bei der Wiederherstellung wird übrigens dasselbe Fenster für Zusammenführen/Ersetzen verwendet.
+  </div>
+
+  <h3>Untergruppen</h3>
+  <p>Im Reiter <strong>Start</strong> ermöglicht die Schaltfläche <strong>Untergruppen</strong>, die Schülerinnen und Schüler einer ausgewählten Gruppe in zwei Teams aufzuteilen („Gruppe A“ / „Gruppe B“) — zufällig oder durch einzelnes Verschieben (ein Klick auf einen Schüler wechselt seine Gruppe). Dies ermöglicht anschließend, einen <a href="diaporama.html#duel">Duell- oder Doppelmodus</a> für eine einzelne Gruppe anzubieten. Eine Gruppe, für die bereits Untergruppen gebildet wurden, ist überall dort, wo Gruppen aufgelistet werden, mit dem Hinweis „(Untergruppen)“ gekennzeichnet.</p>
+
+  <h2>Stimmkarten (Marker)</h2>
+  <p>Jede Kartennummer entspricht einem einzigartigen, druckbaren Muster (einem ArUco-Marker): Die Webcam erkennt während der Sitzung die Nummer und die Ausrichtung der Karte (A/B/C/D).</p>
+
+  <h3>Druckfertige Blätter</h3>
+  <p>Das Menü <strong>Karten</strong> bietet direkt bereits fertig layoutete Kartensätze im PDF-Format an, auswählbar je nach Raumgröße und Drucker:</p>
+  <figure>
+    <img src="images/09-marqueurs-telechargement.png" alt="Downloadseite für druckfertige Markerblätter">
+    <figcaption>Karten A5 (Nr. 1–30), A5+ (Nr. 31–60), A4++ (Nr. 61–90), A4 (Nr. 1–30) und A4+ (Nr. 31–90) — ein Klick zum Herunterladen.</figcaption>
+  </figure>
+  <div class="callout">
+    <strong>Tipp</strong>
+    In einem kleinen Raum genügen A5-Karten; in einem großen oder tiefen Raum ist A4 vorzuziehen. Eine matte Laminierung verringert Spiegelungen, die das Lesen durch die Kamera erschweren. Eine Weitwinkelkamera (120°), fest vor der Klasse oder in einer Ecke montiert, erspart es, sie bewegen zu müssen, um den ganzen Raum zu erfassen.
+  </div>
+
+  <h3>Der Generator</h3>
+  <p>Für einen einmaligen Bedarf — eine einzelne Karte zur Anzeige auf einem Tablet, eine fehlende Karte zum Nachdrucken, <strong>namentliche Karten</strong> — erzeugt der <strong>Generator</strong> (erreichbar über „Karten“ oder über „Marker“ auf dem Datenblatt eines Schülers) eine oder mehrere Karten auf Anfrage.</p>
+  <figure>
+    <img src="images/08-marqueurs-generateur.png" alt="Generator für einzelne Karten">
+    <figcaption>Anonyme oder namentliche Karten, eine einzelne Karte oder ein Nummernbereich, eine oder zwei Karten pro Seite, anpassbare Buchstabenfarbe.</figcaption>
+  </figure>
+
+  <div class="page-nav">
+    <a href="qcm.html">← Quiz erstellen und organisieren</a>
+    <a href="diaporama.html">Ein Quiz durchführen →</a>
+  </div>
+</main>
+</body>
+</html>

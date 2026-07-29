@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gruppi e carte di voto — Guida QCMCam 2</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="guide-header">
+  <div class="brand">QCM<span class="cam">Cam</span> — Guida</div>
+  <nav>
+    <a href="index.html">Panoramica</a>
+    <a href="qcm.html">Quiz</a>
+    <a href="groupes-marqueurs.html" class="current">Gruppi e carte</a>
+    <a href="diaporama.html">Presentazione</a>
+    <a href="statistiques.html">Statistiche</a>
+    <a href="bibliotheque.html">Librerie</a>
+    <a href="reglages.html">Impostazioni</a>
+    <a href="../../?view=home">↩ Torna all'applicazione</a>
+  </nav>
+</header>
+<main>
+  <h1>Gruppi e carte di voto</h1>
+  <p class="lead">Un <strong>gruppo</strong> rappresenta una classe (o qualsiasi altro insieme di alunni); ogni alunno ha un numero di carta univoco, che deve corrispondere alla carta stampata che tiene in mano durante una sessione.</p>
+
+  <h2>Gestire i propri gruppi</h2>
+  <figure>
+    <img src="images/07-groupes.png" alt="Vista dei gruppi con l'elenco degli alunni di una classe">
+    <figcaption>La colonna di sinistra elenca i gruppi; selezionando un gruppo vengono visualizzati i suoi alunni, il loro numero di carta e le relative azioni.</figcaption>
+  </figure>
+
+  <p>Nel menu <strong>Gruppi</strong>:</p>
+  <ul>
+    <li><strong>Aggiungi un gruppo</strong> — crea un gruppo vuoto, da rinominare subito (icona matita).</li>
+    <li><strong>Importa gruppi</strong> — vedere sotto.</li>
+    <li><strong>Scarica</strong> — esporta tutti i gruppi in un unico file.</li>
+    <li>Per un gruppo selezionato: rinominare, eliminare, oppure <strong>aggiungere un partecipante</strong> (icona "+").</li>
+  </ul>
+
+  <p>Per ogni alunno, il menu <strong>Azioni</strong> propone:</p>
+  <ul>
+    <li><strong>Marcatore</strong> — apre direttamente la sua carta individuale, pronta per la stampa, con il suo nome.</li>
+    <li><strong>Modifica</strong> — cambiare nome/cognome, cambiare il numero di carta, oppure aggiungerlo/rimuoverlo da altri gruppi (un alunno può appartenere a più gruppi).</li>
+    <li><strong>Elimina</strong> — lo rimuove dal gruppo (e dall'applicazione, se non appartiene a nessun altro gruppo).</li>
+  </ul>
+
+  <h3>Importare un elenco di alunni</h3>
+  <p>Due modi per alimentare <strong>Importa gruppi</strong>: depositare un file (testo o foglio di calcolo esportato in <code>.csv</code>) oppure incollare direttamente il contenuto. Se il file è già un'esportazione QCMCam (JSON), viene ripreso così com'è (unione o sostituzione, a scelta). Altrimenti, viene visualizzata una piccola procedura guidata: mostra le prime due righe del file e permette di indicare quale colonna corrisponde al nome, al cognome, al gruppo e al numero di carta (con una casella per ignorare un'eventuale riga di intestazione) — comodo per importare direttamente un'esportazione da un registro di classe o da un foglio di calcolo con l'elenco degli alunni. Se non viene fornito alcun numero di carta, questi vengono assegnati automaticamente.</p>
+
+  <div class="callout">
+    <strong>Salvare i propri gruppi nel cloud</strong>
+    Il pulsante "Scarica" sopra produce un file locale. Per un backup che segua da un computer all'altro, vedere "Gruppi e statistiche" nella pagina <a href="bibliotheque.html">Librerie</a> — il ripristino, peraltro, riutilizza la stessa finestra di unione/sostituzione.
+  </div>
+
+  <h3>Sottogruppi</h3>
+  <p>Nella scheda <strong>Avvia</strong>, il pulsante <strong>Sottogruppi</strong> permette di suddividere gli alunni di un gruppo selezionato in due squadre ("Gruppo A" / "Gruppo B") — a caso oppure spostandoli uno per uno (cliccando su un alunno lo si cambia di gruppo). Questo è ciò che consente poi di proporre una <a href="diaporama.html#duel">modalità duello o doppia</a> su un solo gruppo. Un gruppo per cui sono già stati creati dei sottogruppi viene contrassegnato con la dicitura "(sottogruppi)" ovunque i gruppi siano elencati.</p>
+
+  <h2>Carte di voto (marcatori)</h2>
+  <p>Ogni numero di carta corrisponde a un motivo stampabile univoco (un marcatore ArUco): la webcam riconosce il numero e l'orientamento della carta (A/B/C/D) durante la sessione.</p>
+
+  <h3>Fogli pronti da stampare</h3>
+  <p>Il menu <strong>Carte</strong> propone direttamente dei lotti di carte già impaginate, in formato PDF, da scegliere in base alle dimensioni dell'aula e della stampante:</p>
+  <figure>
+    <img src="images/09-marqueurs-telechargement.png" alt="Pagina di download dei fogli di marcatori pronti da stampare">
+    <figcaption>Carte A5 (n. 1-30), A5+ (n. 31-60), A4++ (n. 61-90), A4 (n. 1-30) e A4+ (n. 31-90) — un clic per scaricare.</figcaption>
+  </figure>
+  <div class="callout">
+    <strong>Consiglio</strong>
+    In un'aula piccola, le carte A5 sono sufficienti; in un'aula grande o profonda, preferire l'A4. Plastificarle con una finitura opaca limita i riflessi che ostacolano la lettura da parte della fotocamera. Una fotocamera grandangolare (120°), fissata di fronte alla classe o in un angolo, evita di doverla spostare per inquadrare tutta l'aula.
+  </div>
+
+  <h3>Il generatore</h3>
+  <p>Per un'esigenza occasionale — una singola carta da visualizzare su un tablet, una carta mancante da ristampare, <strong>carte personalizzate</strong> — il <strong>generatore</strong> (accessibile da "Carte" o da "Marcatore" nella scheda di un alunno) produce una o più carte su richiesta.</p>
+  <figure>
+    <img src="images/08-marqueurs-generateur.png" alt="Generatore di carte singole">
+    <figcaption>Carte anonime o personalizzate, una carta o un intervallo di numeri, una o due carte per pagina, colore delle lettere personalizzabile.</figcaption>
+  </figure>
+
+  <div class="page-nav">
+    <a href="qcm.html">← Creare e organizzare i propri quiz</a>
+    <a href="diaporama.html">Svolgere un quiz →</a>
+  </div>
+</main>
+</body>
+</html>
