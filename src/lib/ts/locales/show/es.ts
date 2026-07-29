@@ -140,5 +140,6 @@ export default {
   'scan.start': 'Empezar',
   'scan.goodAnswer': 'Respuesta correcta',
   'scan.stats': 'Estadísticas',
-  'scan.next': 'Siguiente'
+  'scan.next': 'Siguiente',
+  'scan.language': 'Idioma'
 }

@@ -13,7 +13,9 @@
   import Question from '../../lib/ts/models/question'
   import { connectAsScanner, type ScanLink } from '../../lib/ts/services/scanConnection'
   import type { AnswerLetter, ScanCommand } from '../../lib/ts/services/scanProtocol'
-  import { t, currentLocale } from '../../lib/ts/services/i18n'
+  import { t, currentLocale, setLocale, LOCALES, type Locale } from '../../lib/ts/services/i18n'
+  import { config } from '../../lib/ts/services/store'
+  import { saveSettings } from '../../lib/ts/services/settings'
 
   // 'scanning-qr' : page ouverte sans code de session dans le hash (raccourci
   // d'écran d'accueil pointant vers ?view=scan tout court, ou lien générique) — on
@@ -93,6 +95,19 @@
   function dismissShortcutHint (): void {
     showShortcutHint = false
     localStorage.setItem(SHORTCUT_HINT_DISMISSED_KEY, '1')
+  }
+
+  // Sélecteur de langue propre à cette page (l'élève/prof arrive directement ici
+  // via QR code, jamais par ModalSettings.svelte — cf CLAUDE.md, la page Scan
+  // n'affiche pas le header/nav de l'appli) : même mécanique de persistance que
+  // ModalSettings (config + saveSettings), sur l'IndexedDB propre à cet appareil.
+  function handleLanguageChange (event: Event): void {
+    const target = event.target
+    if (!(target instanceof HTMLSelectElement)) return
+    const locale = target.value as Locale
+    $config.language = locale
+    setLocale(locale)
+    saveSettings()
   }
 
   // Instructions différentes selon la plateforme (pas de bouton "installer"
@@ -330,7 +345,6 @@
 
 <svelte:window on:beforeunload={cleanup} />
 
-{#key $currentLocale}
 <div class="scan-page">
   <video bind:this={videoElement} id="videotest" autoplay muted playsinline class={phase === 'scanning-qr' ? 'scan-qr-video' : 'is-hidden'}></video>
   <canvas id="cameraCopy" class="scan-canvas"></canvas>
@@ -338,6 +352,15 @@
   {#if phase === 'scanning-qr'}
     <div class="scan-qr-viewfinder"></div>
   {/if}
+
+{#key $currentLocale}
+  <div class="scan-lang-picker">
+    <select value={$currentLocale} on:change={handleLanguageChange} aria-label={t('scan.language')}>
+      {#each LOCALES as locale (locale.code)}
+        <option value={locale.code}>{locale.name}</option>
+      {/each}
+    </select>
+  </div>
 
   <div class="scan-overlay">
     {#if phase === 'scanning-qr'}
@@ -405,8 +428,8 @@
       </button>
     </div>
   {/if}
-</div>
 {/key}
+</div>
 
 <style>
   :global(body) {
@@ -443,6 +466,21 @@
     border-radius: 12px;
     box-shadow: 0 0 0 999px rgba(0, 0, 0, 0.35);
     pointer-events: none;
+  }
+  .scan-lang-picker {
+    position: absolute;
+    bottom: 6em;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 10;
+  }
+  .scan-lang-picker select {
+    border: none;
+    border-radius: 6px;
+    background: rgba(0, 0, 0, 0.55);
+    color: white;
+    font-size: 0.85em;
+    padding: 0.3em 0.4em;
   }
   .scan-overlay {
     position: absolute;
