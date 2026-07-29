@@ -12,7 +12,7 @@ export default {
   'header.nav.about': 'Informazioni',
 
   'home.hero.title': 'Divertitevi!',
-  'home.hero.text': "Rendete più vivaci le vostre lezioni con questa applicazione web che vi permette di sondare rapidamente una classe con una webcam (o <span class=\"has-text-danger\">presto uno smartphone</span>) e delle carte distribuite ai vostri studenti!",
+  'home.hero.text': "Rendete più vivaci le vostre lezioni con questa applicazione web che vi permette di sondare rapidamente una classe con una webcam o uno smartphone e delle carte distribuite ai vostri studenti!",
   'home.hero.cta': 'Scopri di più',
   'home.create.title': 'Create i vostri quiz',
   'home.create.text': 'Un semplice editor di domande e risposte vi permette di creare facilmente i vostri quiz. Potete anche attingere dalla libreria condivisa per andare ancora più veloci.',

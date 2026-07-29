@@ -12,7 +12,7 @@ export default {
   'header.nav.about': 'Über',
 
   'home.hero.title': 'Viel Spaß!',
-  'home.hero.text': "Beleben Sie Ihren Unterricht mit dieser Webanwendung, mit der Sie eine Klasse schnell per Webcam (oder <span class=\"has-text-danger\">bald per Smartphone</span>) und an Ihre Schüler verteilten Karten befragen können!",
+  'home.hero.text': "Beleben Sie Ihren Unterricht mit dieser Webanwendung, mit der Sie eine Klasse schnell per Webcam oder Smartphone und an Ihre Schüler verteilten Karten befragen können!",
   'home.hero.cta': 'Mehr erfahren',
   'home.create.title': 'Erstellen Sie Ihre Quiz',
   'home.create.text': 'Ein einfacher Frage-Antwort-Editor ermöglicht es Ihnen, Ihre Quiz mühelos zu erstellen. Sie können auch in der gemeinsamen Bibliothek stöbern, um noch schneller voranzukommen.',

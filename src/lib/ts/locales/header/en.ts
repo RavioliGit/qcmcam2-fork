@@ -12,7 +12,7 @@ export default {
   'header.nav.about': 'About',
 
   'home.hero.title': 'Have fun!',
-  'home.hero.text': "Liven up your lessons with this web app that lets you quickly poll a class using a webcam (or <span class=\"has-text-danger\">soon a smartphone</span>) and cards handed out to your students!",
+  'home.hero.text': "Liven up your lessons with this web app that lets you quickly poll a class using a webcam or a smartphone and cards handed out to your students!",
   'home.hero.cta': 'Learn more',
   'home.create.title': 'Create your quizzes',
   'home.create.text': 'A simple question-and-answer editor lets you build your quizzes easily. You can also browse the shared library to go even faster.',

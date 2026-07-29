@@ -12,7 +12,7 @@ export default {
   'header.nav.about': 'Acerca de',
 
   'home.hero.title': '¡Diviértete!',
-  'home.hero.text': "¡Anime sus clases con esta aplicación web que le permite sondear rápidamente a una clase con una webcam (o <span class=\"has-text-danger\">próximamente con un smartphone</span>) y tarjetas repartidas a sus alumnos!",
+  'home.hero.text': "¡Anime sus clases con esta aplicación web que le permite sondear rápidamente a una clase con una webcam o un smartphone y tarjetas repartidas a sus alumnos!",
   'home.hero.cta': 'Saber más',
   'home.create.title': 'Cree sus cuestionarios',
   'home.create.text': 'Un editor sencillo de preguntas y respuestas le permite crear sus cuestionarios fácilmente. También puede explorar la biblioteca compartida para ir aún más rápido.',

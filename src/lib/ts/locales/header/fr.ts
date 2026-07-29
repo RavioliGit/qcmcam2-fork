@@ -15,12 +15,12 @@ export default {
 
   // Home.svelte
   'home.hero.title': 'Amusez-vous !',
-  'home.hero.text': "Animez vos cours à l'aide de cette application web qui vous permet de sonder rapidement une classe à l'aide d'une webcam (ou <span class=\"has-text-danger\">bientôt d'un smartphone</span>) et de cartes distribuées à vos élèves !",
+  'home.hero.text': "Animez vos cours à l'aide de cette application web qui vous permet de sonder rapidement une classe à l'aide d'une webcam ou d'un smartphone et de cartes distribuées à vos élèves !",
   'home.hero.cta': 'En savoir plus',
   'home.create.title': 'Créez vos questionnaires',
   'home.create.text': "Un éditeur simple de questions et réponses vous permet de créer simplement vos questionnaires. Vous pouvez également aller piocher dans la bibliothèque existante pour aller encore plus vite.",
   'home.groups.title': 'Gérez vos groupes',
-  'home.groups.text': "Créez vos groupes de travail facilement en les important depuis vos outils de travail comme pronote. Distribuez leur des cartes et c'est prêt.",
+  'home.groups.text': "Créez vos groupes de travail facilement en les important depuis vos outils de travail comme votre logiciel de vie scolaire. Distribuez leur des cartes et c'est prêt.",
   'home.stats.title': 'Analysez les résultats',
   'home.stats.text': 'Récupérez les résultats des sondages pour évaluer vos élèves. QCMCam peut vous proposer une note en regroupant plusieurs QCM.',
 
