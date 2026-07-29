@@ -1,6 +1,11 @@
 <script lang="ts">
   import { onMount } from 'svelte'
   import { loadLibraries, addLibraryByLink, removeLibrary, renameLibrary, type Library } from '../../lib/ts/services/nextcloudLibraries'
+  import {
+    loadPersonalStorage, savePersonalStorage, clearPersonalStorage,
+    loadPassword, savePassword, forgetPassword, isPasswordRemembered, testConnection,
+    type PersonalStorageConfig
+  } from '../../lib/ts/services/nextcloudUserStorage'
   import LibraryBrowser from './LibraryBrowser.svelte'
 
   let libraries: Library[] = []
@@ -10,7 +15,100 @@
   let newLibraryName = ''
   let addError = ''
 
-  onMount(() => { void refreshLibraries() })
+  // Stockage personnel — un seul dossier de sauvegarde configurable (v1),
+  // voir docs/specs/nextcloud-user-storage.md.
+  let personalStorage: PersonalStorageConfig | null = null
+  let cachedPassword = ''
+  let connectionWritable = true
+  let personalBrowsing = false
+  let showPersonalForm = false
+  let personalUrlInput = ''
+  let personalPasswordInput = ''
+  let rememberPassword = false
+  let personalError = ''
+  let testingConnection = false
+
+  $: personalLibrary = personalStorage !== null
+    ? { id: personalStorage.token, name: 'Votre dossier de sauvegarde', instance: personalStorage.instance, token: personalStorage.token, builtin: false }
+    : null
+
+  onMount(() => {
+    void refreshLibraries()
+    void refreshPersonalStorage()
+  })
+
+  async function refreshPersonalStorage (): Promise<void> {
+    personalStorage = await loadPersonalStorage()
+    cachedPassword = loadPassword()
+    rememberPassword = isPasswordRemembered()
+  }
+
+  function reasonToMessage (reason: 'unauthorized' | 'not-found' | 'network'): string {
+    if (reason === 'unauthorized') return 'Mot de passe incorrect.'
+    if (reason === 'not-found') return "Ce partage n'est plus accessible (lien invalide ou supprimé)."
+    return 'Le proxy est injoignable, réessayez plus tard.'
+  }
+
+  async function onConnectPersonalStorage (): Promise<void> {
+    personalError = ''
+    testingConnection = true
+    try {
+      const config = await savePersonalStorage(personalUrlInput.trim())
+      const result = await testConnection({ instance: config.instance, token: config.token, password: personalPasswordInput })
+      if (!result.ok) {
+        personalError = reasonToMessage(result.reason)
+        testingConnection = false
+        return
+      }
+      savePassword(personalPasswordInput, rememberPassword)
+      personalStorage = config
+      cachedPassword = personalPasswordInput
+      connectionWritable = result.writable
+      personalPasswordInput = ''
+      showPersonalForm = false
+    } catch (e) {
+      personalError = e instanceof Error ? e.message : 'Impossible de configurer ce dossier.'
+    }
+    testingConnection = false
+  }
+
+  async function onReconnectPersonalStorage (): Promise<void> {
+    if (personalStorage === null) return
+    personalError = ''
+    testingConnection = true
+    try {
+      const result = await testConnection({ instance: personalStorage.instance, token: personalStorage.token, password: personalPasswordInput })
+      if (!result.ok) {
+        personalError = reasonToMessage(result.reason)
+        testingConnection = false
+        return
+      }
+      savePassword(personalPasswordInput, rememberPassword)
+      cachedPassword = personalPasswordInput
+      connectionWritable = result.writable
+      personalPasswordInput = ''
+    } catch (e) {
+      personalError = 'Impossible de se connecter, réessayez plus tard.'
+    }
+    testingConnection = false
+  }
+
+  function onDisconnectPersonalStorage (): void {
+    forgetPassword()
+    cachedPassword = ''
+    rememberPassword = false
+    personalBrowsing = false
+  }
+
+  async function onForgetPersonalStorage (): Promise<void> {
+    if (!confirm('Oublier ce dossier de sauvegarde ? Le lien et le mot de passe enregistrés seront supprimés de cet appareil.')) return
+    await clearPersonalStorage()
+    personalStorage = null
+    cachedPassword = ''
+    rememberPassword = false
+    personalBrowsing = false
+    showPersonalForm = false
+  }
 
   async function refreshLibraries (): Promise<void> {
     libraries = await loadLibraries()
@@ -44,7 +142,16 @@
 </script>
 
 <div class="tab">
-  {#if selectedLibrary !== null}
+  {#if personalBrowsing && personalLibrary !== null}
+    <div class="p-3">
+      <LibraryBrowser
+        library={personalLibrary}
+        writable={true}
+        password={cachedPassword}
+        on:back={() => { personalBrowsing = false }}
+      />
+    </div>
+  {:else if selectedLibrary !== null}
     <div class="p-3">
       <LibraryBrowser
         library={selectedLibrary}
@@ -52,6 +159,113 @@
       />
     </div>
   {:else}
+    <div class="p-3">
+      <h2 class="title">Votre dossier de sauvegarde</h2>
+      <p class="mb-4">
+        Sauvegardez vos QCM sur un dossier Nextcloud que vous contrôlez (votre « nuage »
+        Apps Éducation), partagé par lien avec mot de passe et droit de dépôt. Un seul
+        dossier de sauvegarde à la fois.
+      </p>
+
+      {#if personalStorage === null}
+        {#if showPersonalForm}
+          <div class="box" style="max-width: 32em;">
+            <div class="field">
+              <label class="label" for="personal-share-url">Lien de partage Nextcloud</label>
+              <input
+                id="personal-share-url"
+                class="input"
+                type="text"
+                placeholder="https://<instance>/s/<jeton>"
+                bind:value={personalUrlInput}
+              >
+            </div>
+            <div class="field">
+              <label class="label" for="personal-share-password">Mot de passe du partage</label>
+              <input
+                id="personal-share-password"
+                class="input"
+                type="password"
+                bind:value={personalPasswordInput}
+              >
+            </div>
+            <div class="field">
+              <label class="checkbox">
+                <input type="checkbox" bind:checked={rememberPassword}>
+                Retenir le mot de passe sur cet appareil (déconseillé sur un poste partagé)
+              </label>
+            </div>
+            {#if personalError !== ''}
+              <p class="has-text-danger mb-2">{personalError}</p>
+            {/if}
+            <div class="field is-grouped">
+              <button class="button is-link" disabled={testingConnection} on:click={() => { void onConnectPersonalStorage() }}>
+                {testingConnection ? 'Connexion…' : 'Se connecter'}
+              </button>
+              <button class="button" on:click={() => { showPersonalForm = false; personalError = '' }}>Annuler</button>
+            </div>
+          </div>
+        {:else}
+          <button class="button" on:click={() => { showPersonalForm = true }}>
+            <i class="ri-add-line"></i>&nbsp;Configurer mon dossier de sauvegarde
+          </button>
+        {/if}
+      {:else if cachedPassword === ''}
+        <div class="box" style="max-width: 32em;">
+          <p class="mb-2">
+            <i class="ri-folder-cloud-line mr-1"></i>{personalStorage.instance}
+          </p>
+          <p class="has-text-grey mb-3">Mot de passe requis pour se reconnecter à ce dossier.</p>
+          <div class="field">
+            <label class="label" for="personal-reconnect-password">Mot de passe du partage</label>
+            <input
+              id="personal-reconnect-password"
+              class="input"
+              type="password"
+              bind:value={personalPasswordInput}
+            >
+          </div>
+          <div class="field">
+            <label class="checkbox">
+              <input type="checkbox" bind:checked={rememberPassword}>
+              Retenir le mot de passe sur cet appareil (déconseillé sur un poste partagé)
+            </label>
+          </div>
+          {#if personalError !== ''}
+            <p class="has-text-danger mb-2">{personalError}</p>
+          {/if}
+          <div class="field is-grouped">
+            <button class="button is-link" disabled={testingConnection} on:click={() => { void onReconnectPersonalStorage() }}>
+              {testingConnection ? 'Connexion…' : 'Se connecter'}
+            </button>
+            <button class="button is-danger is-outlined" on:click={() => { void onForgetPersonalStorage() }}>
+              Oublier ce dossier
+            </button>
+          </div>
+        </div>
+      {:else}
+        <div class="box is-flex is-align-items-center is-justify-content-space-between" style="max-width: 32em;">
+          <span>
+            <i class="ri-folder-cloud-line mr-1"></i>{personalStorage.instance}
+            {#if !connectionWritable}
+              <br><span class="has-text-danger is-size-7">Ce partage ne semble pas autoriser le dépôt de fichiers.</span>
+            {/if}
+          </span>
+          <div class="buttons mb-0 library-actions">
+            <button class="button is-small" on:click={() => { personalBrowsing = true }}>
+              <i class="ri-folder-open-line"></i>&nbsp;Parcourir
+            </button>
+            <button class="button is-small" title="Se déconnecter (oublier le mot de passe)" on:click={onDisconnectPersonalStorage}>
+              <i class="ri-logout-box-line"></i>&nbsp;Déconnecter
+            </button>
+            <button class="button is-small is-danger is-outlined" title="Oublier ce dossier" on:click={() => { void onForgetPersonalStorage() }}>
+              <i class="ri-delete-bin-line"></i>
+            </button>
+          </div>
+        </div>
+      {/if}
+    </div>
+
     <div class="p-3">
       <h2 class="title">Bibliothèques de QCM</h2>
       <p class="mb-4">

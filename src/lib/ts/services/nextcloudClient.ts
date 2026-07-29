@@ -18,6 +18,10 @@ const PROXY_ENDPOINT = 'https://q2.qcmcam.net/proxy/nextcloud.php'
 export interface NextcloudShare {
   instance: string
   token: string
+  // Uniquement pour le stockage personnel (partage protégé par mot de
+  // passe, lecture/écriture) — absent/vide pour la bibliothèque commune
+  // (partages publics sans mot de passe), voir docs/specs/nextcloud-user-storage.md.
+  password?: string
 }
 
 export interface NextcloudEntry {
@@ -28,7 +32,7 @@ export interface NextcloudEntry {
   lastModified: string
 }
 
-export type NextcloudErrorKind = 'not-found' | 'invalid-format' | 'network' | 'forbidden'
+export type NextcloudErrorKind = 'not-found' | 'invalid-format' | 'network' | 'forbidden' | 'unauthorized'
 
 // Doit rester synchronisée avec ALLOWED_INSTANCE_PATTERN dans
 // proxy/nextcloud.php : la validation ici n'est qu'un confort d'UX (message
@@ -114,7 +118,9 @@ function extractPathAfterWebdavRoot (href: string): string {
   return normalizePath(decodeURIComponent(relative))
 }
 
-async function fetchFromProxy (method: 'PROPFIND' | 'GET', share: NextcloudShare, path: string): Promise<{ status: number, text: string }> {
+type DavMethod = 'PROPFIND' | 'GET' | 'PUT' | 'DELETE' | 'MKCOL'
+
+async function fetchFromProxy (method: DavMethod, share: NextcloudShare, path: string, content?: string): Promise<{ status: number, text: string }> {
   let response: Response
   try {
     response = await fetch(PROXY_ENDPOINT, {
@@ -127,7 +133,9 @@ async function fetchFromProxy (method: 'PROPFIND' | 'GET', share: NextcloudShare
         method,
         instance: share.instance,
         token: share.token,
-        path
+        password: share.password ?? '',
+        path,
+        ...(content !== undefined ? { content } : {})
       })
     })
   } catch (e) {
@@ -196,6 +204,42 @@ export async function getFile (share: NextcloudShare, path: string): Promise<str
     throw new NextcloudError('network', 'Le proxy est injoignable, réessayez plus tard.')
   }
   return text
+}
+
+// Écriture — réservée au stockage personnel (share.password renseigné),
+// voir docs/specs/nextcloud-user-storage.md. 401 y signifie très
+// concrètement « mauvais mot de passe » (le seul champ variable de
+// l'authentification Basic pour un token déjà validé côté formulaire) ;
+// distingué de 'not-found' (403/404 générique de listFolder/getFile) pour
+// que l'UI puisse afficher un message adapté plutôt que « bibliothèque
+// plus accessible ».
+export async function putFile (share: NextcloudShare, path: string, content: string): Promise<void> {
+  const { status } = await fetchFromProxy('PUT', share, path, content)
+  if (status === 401) {
+    throw new NextcloudError('unauthorized', 'Mot de passe incorrect.')
+  }
+  if (status === 403) {
+    throw new NextcloudError('forbidden', "Ce partage n'autorise pas l'écriture.")
+  }
+  if (status < 200 || status >= 300) {
+    throw new NextcloudError('network', "Impossible d'envoyer ce fichier, réessayez plus tard.")
+  }
+}
+
+export async function deleteFile (share: NextcloudShare, path: string): Promise<void> {
+  const { status } = await fetchFromProxy('DELETE', share, path)
+  if (status === 401) {
+    throw new NextcloudError('unauthorized', 'Mot de passe incorrect.')
+  }
+  if (status === 403) {
+    throw new NextcloudError('forbidden', "Ce partage n'autorise pas la suppression.")
+  }
+  if (status === 404) {
+    throw new NextcloudError('not-found', "Ce fichier n'existe plus.")
+  }
+  if (status < 200 || status >= 300) {
+    throw new NextcloudError('network', 'Impossible de supprimer ce fichier, réessayez plus tard.')
+  }
 }
 
 const INCOMPATIBLE_FILE_ERROR = "Ce fichier n'est pas un QCM compatible."

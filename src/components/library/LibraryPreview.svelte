@@ -9,6 +9,7 @@
 
   export let library: Library
   export let file: NextcloudEntry
+  export let password: string | undefined
 
   const dispatch = createEventDispatcher<{ imported: void }>()
   const PREVIEW_ID = 'library-preview-questions'
@@ -28,7 +29,7 @@
     loading = true
     errorMessage = ''
     try {
-      rawText = await getFile({ instance: library.instance, token: library.token }, file.path)
+      rawText = await getFile({ instance: library.instance, token: library.token, password }, file.path)
       const parsedContent = validateQcmContent(rawText, file.name)
       qcmName = parsedContent.name
       if (parsedContent.format === 'qcmcam2') {

@@ -1,11 +1,20 @@
 <script lang="ts">
   import { createEventDispatcher, onMount } from 'svelte'
   import type { Library } from '../../lib/ts/services/nextcloudLibraries'
-  import { listFolder, looksLikeQcmFile, NextcloudError, type NextcloudEntry } from '../../lib/ts/services/nextcloudClient'
+  import { listFolder, looksLikeQcmFile, putFile, deleteFile, NextcloudError, type NextcloudEntry } from '../../lib/ts/services/nextcloudClient'
+  import { slugifyFilename } from '../../lib/ts/services/nextcloudUserStorage'
   import storage from '../../lib/ts/services/storage'
+  import { qcms } from '../../lib/ts/services/store'
+  import QcmModel from '../../lib/ts/models/qcm'
   import LibraryPreview from './LibraryPreview.svelte'
 
   export let library: Library
+  // Mode écriture (stockage personnel uniquement) : envoi/suppression de
+  // fichiers en plus de la navigation/prévisualisation en lecture seule
+  // partagée avec la bibliothèque commune — voir
+  // docs/specs/nextcloud-user-storage.md.
+  export let writable = false
+  export let password: string | undefined
 
   const dispatch = createEventDispatcher<{ back: void }>()
   const CACHE_TTL_MS = 5 * 60 * 1000
@@ -15,6 +24,13 @@
   let loading = false
   let errorMessage = ''
   let selectedFile: NextcloudEntry | null = null
+
+  let selectedQcmId = ''
+  let sending = false
+  let sendError = ''
+  let deletingPath = ''
+
+  $: share = { instance: library.instance, token: library.token, password }
 
   $: crumbs = breadcrumbSegments(currentPath)
 
@@ -65,7 +81,7 @@
     }
 
     try {
-      const result = await listFolder({ instance: library.instance, token: library.token }, path)
+      const result = await listFolder(share, path)
       entries = sortEntries(result)
       storage.session.set(cacheKey(path), JSON.stringify({ timestamp: Date.now(), entries: result }))
     } catch (e) {
@@ -81,6 +97,59 @@
     } else if (looksLikeQcmFile(entry.name)) {
       selectedFile = entry
     }
+  }
+
+  function invalidateCurrentCache (): void {
+    sessionStorage.removeItem(cacheKey(currentPath))
+  }
+
+  function uniqueFilename (base: string): string {
+    const existingNames = new Set(entries.filter((e) => !e.isFolder).map((e) => e.name))
+    if (!existingNames.has(base)) return base
+    const stem = base.replace(/\.json$/, '')
+    let i = 2
+    while (existingNames.has(`${stem}-${i}.json`)) i++
+    return `${stem}-${i}.json`
+  }
+
+  async function onSendQcm (): Promise<void> {
+    if (selectedQcmId === '') return
+    sendError = ''
+    sending = true
+    try {
+      const qcm = await QcmModel.load(Number(selectedQcmId))
+      const content = JSON.stringify(await qcm.export(), null, 2)
+      let filename = slugifyFilename(qcm.name)
+      const existingNames = new Set(entries.filter((e) => !e.isFolder).map((e) => e.name))
+      if (existingNames.has(filename)) {
+        const replace = confirm(
+          'Un fichier « ' + filename + ' » existe déjà dans ce dossier.\n\nOK pour le remplacer, Annuler pour l\'enregistrer sous un nouveau nom.'
+        )
+        if (!replace) filename = uniqueFilename(filename)
+      }
+      const targetPath = currentPath === '' ? filename : currentPath + '/' + filename
+      await putFile(share, targetPath, content)
+      invalidateCurrentCache()
+      await load(currentPath, true)
+      selectedQcmId = ''
+    } catch (e) {
+      sendError = e instanceof NextcloudError ? e.message : "Impossible d'envoyer ce QCM, réessayez plus tard."
+    }
+    sending = false
+  }
+
+  async function onDeleteEntry (entry: NextcloudEntry): Promise<void> {
+    if (!confirm('Supprimer « ' + entry.name + ' » de votre espace de sauvegarde ?')) return
+    deletingPath = entry.path
+    try {
+      await deleteFile(share, entry.path)
+      if (selectedFile?.path === entry.path) selectedFile = null
+      invalidateCurrentCache()
+      await load(currentPath, true)
+    } catch (e) {
+      errorMessage = e instanceof NextcloudError ? e.message : 'Impossible de supprimer ce fichier, réessayez plus tard.'
+    }
+    deletingPath = ''
   }
 </script>
 
@@ -108,6 +177,29 @@
       <i class="ri-refresh-line"></i>&nbsp;Rafraîchir
     </button>
 
+    {#if writable}
+      <div class="field has-addons mb-3">
+        <div class="control is-expanded">
+          <div class="select is-fullwidth">
+            <select bind:value={selectedQcmId} disabled={sending}>
+              <option value="">Envoyer un QCM ici…</option>
+              {#each $qcms.list as entry (entry[0])}
+                <option value={entry[0]}>{entry[1]}</option>
+              {/each}
+            </select>
+          </div>
+        </div>
+        <div class="control">
+          <button class="button is-link" disabled={selectedQcmId === '' || sending} on:click={() => { void onSendQcm() }}>
+            <i class="ri-upload-2-line"></i>&nbsp;Envoyer
+          </button>
+        </div>
+      </div>
+      {#if sendError !== ''}
+        <p class="has-text-danger mb-3">{sendError}</p>
+      {/if}
+    {/if}
+
     {#if loading}
       <p>Chargement…</p>
     {:else if errorMessage !== ''}
@@ -117,7 +209,7 @@
     {:else}
       <ul class="menu-list">
         {#each entries as entry (entry.path)}
-          <li>
+          <li class="is-flex is-align-items-center">
             <button
               class="button is-fullwidth is-justify-content-flex-start {selectedFile?.path === entry.path ? 'is-active' : ''}"
               disabled={!entry.isFolder && !looksLikeQcmFile(entry.name)}
@@ -125,6 +217,16 @@
             >
               <i class={entry.isFolder ? 'ri-folder-line' : 'ri-file-text-line'}></i>&nbsp;{entry.name}
             </button>
+            {#if writable && !entry.isFolder}
+              <button
+                class="button is-small is-danger is-outlined ml-2"
+                title="Supprimer ce fichier"
+                disabled={deletingPath === entry.path}
+                on:click={() => { void onDeleteEntry(entry) }}
+              >
+                <i class="ri-delete-bin-line"></i>
+              </button>
+            {/if}
           </li>
         {/each}
       </ul>
@@ -134,7 +236,7 @@
   <div class="library-browser-preview">
     {#if selectedFile !== null}
       {#key selectedFile.path}
-        <LibraryPreview {library} file={selectedFile} />
+        <LibraryPreview {library} file={selectedFile} {password} />
       {/key}
     {:else}
       <p class="has-text-grey py-6 has-text-centered">

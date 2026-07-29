@@ -1,20 +1,24 @@
 <?php
 /**
- * Proxy WebDAV en lecture seule pour la bibliothèque commune de QCM Nextcloud.
+ * Proxy WebDAV pour les bibliothèques de QCM Nextcloud (commune en lecture
+ * seule + stockage personnel en lecture/écriture).
  *
- * Relaie des requêtes PROPFIND (profondeur 1) et GET vers
- * https://<instance>/public.php/webdav/<chemin> d'un partage public
+ * Relaie des requêtes PROPFIND (profondeur 1), GET, PUT, DELETE et MKCOL
+ * vers https://<instance>/public.php/webdav/<chemin> d'un partage public
  * Nextcloud, avec l'authentification Basic (jeton de partage en nom
- * d'utilisateur, mot de passe vide) reconstruite ici.
+ * d'utilisateur, mot de passe du partage — vide pour un partage public
+ * sans mot de passe) reconstruite ici.
  *
- * Aucune écriture, aucun log du contenu ou des jetons, aucune donnée
- * stockée : passage strict. Voir docs/specs/nextcloud-library.md.
+ * Aucun log du contenu, des jetons ou du mot de passe, aucune donnée
+ * stockée : passage strict. Voir docs/specs/nextcloud-library.md et
+ * docs/specs/nextcloud-user-storage.md.
  *
- * API : POST avec corps JSON { "method": "PROPFIND"|"GET",
- * "instance": "...", "token": "...", "path": "..." }.
- * Le POST (plutôt que des paramètres en query string) garde le jeton
- * hors des logs d'accès du serveur — indispensable avant la
- * fonctionnalité « stockage personnel » où un mot de passe transitera.
+ * API : POST avec corps JSON { "method": "PROPFIND"|"GET"|"PUT"|"DELETE"|
+ * "MKCOL", "instance": "...", "token": "...", "password": "...",
+ * "path": "...", "content": "..." (PUT uniquement) }.
+ * Le POST (plutôt que des paramètres en query string ou des en-têtes
+ * HTTP dédiés) garde le jeton ET le mot de passe hors des logs d'accès
+ * du serveur (qui ne journalisent que la méthode/l'URL, jamais le corps).
  *
  * Anti-abus : toute requête doit porter l'en-tête X-Requested-With
  * (valeur libre). Un site tiers ne peut pas ajouter cet en-tête sans
@@ -52,8 +56,9 @@ const ALLOWED_ORIGINS = [
     'https://qcmcam.forge.apps.education.fr',
 ];
 
-const ALLOWED_METHODS = ['PROPFIND', 'GET'];
+const ALLOWED_METHODS = ['PROPFIND', 'GET', 'PUT', 'DELETE', 'MKCOL'];
 const MAX_RESPONSE_BYTES = 2 * 1024 * 1024; // 2 Mo
+const MAX_UPLOAD_BYTES = 2 * 1024 * 1024; // 2 Mo, cohérent avec la taille réelle des QCM
 const UPSTREAM_TIMEOUT_SECONDS = 10;
 
 function sendCorsHeaders(): void
@@ -122,7 +127,9 @@ if (!is_array($params)) {
 $davMethod = strtoupper((string) ($params['method'] ?? ''));
 $instance = (string) ($params['instance'] ?? '');
 $token = (string) ($params['token'] ?? '');
+$password = (string) ($params['password'] ?? '');
 $path = (string) ($params['path'] ?? '');
+$content = (string) ($params['content'] ?? '');
 
 if (!in_array($davMethod, ALLOWED_METHODS, true)) {
     fail(400, 'dav_method_not_allowed', 'Méthode WebDAV non autorisée.');
@@ -136,6 +143,10 @@ if ($token === '' || preg_match('/^[A-Za-z0-9]+$/', $token) !== 1) {
     fail(400, 'invalid_token', 'Jeton de partage invalide.');
 }
 
+if ($davMethod === 'PUT' && strlen($content) > MAX_UPLOAD_BYTES) {
+    fail(413, 'upload_too_large', 'Fichier trop volumineux (2 Mo maximum).');
+}
+
 // Empêche toute traversée de chemin ; chaque segment est réencodé
 // individuellement pour former une URL sûre.
 $segments = array_filter(explode('/', $path), static fn ($s) => $s !== '' && $s !== '.' && $s !== '..');
@@ -144,7 +155,11 @@ $encodedPath = implode('/', array_map('rawurlencode', $segments));
 $targetUrl = 'https://' . $instance . '/public.php/webdav/' . $encodedPath;
 
 $headers = [
-    'Authorization: Basic ' . base64_encode($token . ':'),
+    // Mot de passe vide (partage public sans mot de passe, cas de la
+    // bibliothèque commune) ou mot de passe du partage (stockage
+    // personnel) — jamais journalisé, reçu uniquement via le corps JSON
+    // POST ci-dessus.
+    'Authorization: Basic ' . base64_encode($token . ':' . $password),
     'User-Agent: QCMCam2-NextcloudProxy/1.0',
     // Sans Connection: close, les flux HTTP/1.1 de PHP peuvent rester
     // suspendus jusqu'au timeout en attendant la fermeture keep-alive.
@@ -166,6 +181,9 @@ if ($davMethod === 'PROPFIND') {
   </d:prop>
 </d:propfind>
 XML;
+} elseif ($davMethod === 'PUT') {
+    $headers[] = 'Content-Type: application/octet-stream';
+    $requestBody = $content;
 }
 
 $contextOptions = [
