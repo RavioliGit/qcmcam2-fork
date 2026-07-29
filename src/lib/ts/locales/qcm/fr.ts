@@ -11,9 +11,9 @@
 export default {
   // QCMSelection.svelte
   'qcm.selection.commandsLabel': 'Commandes :',
-  'qcm.selection.createQcm': 'Créer un qcm',
-  'qcm.selection.createMarkdownQcm': 'Créer un qcm (Markdown)',
-  'qcm.selection.importQcm': 'Importer des qcm',
+  'qcm.selection.createQcm': 'Créer un QCM',
+  'qcm.selection.createMarkdownQcm': 'Créer un QCM (Markdown)',
+  'qcm.selection.importQcm': 'Importer des QCM',
   'qcm.selection.download': 'Télécharger',
   'qcm.selection.deleteQcms': 'Supprimer',
   'qcm.selection.myQuestionnaires': 'Mes questionnaires',
@@ -25,9 +25,9 @@ export default {
   'qcm.selection.noSection': 'Sans section',
   'qcm.selection.newSectionPrompt': 'Nom de la nouvelle section :',
   'qcm.selection.renameSectionPrompt': 'Nouveau nom de la section :',
-  'qcm.selection.confirmDeleteSection': 'Voulez-vous supprimer cette section ?\nLes qcm qu\'elle contient seront déplacés dans "{noSection}".',
-  'qcm.selection.confirmDeleteAll': 'Voulez-vous supprimer tous les qcms ?',
-  'qcm.selection.confirmDeleteSelected': 'Voulez-vous supprimer les qcms sélectionnés ?',
+  'qcm.selection.confirmDeleteSection': 'Voulez-vous supprimer cette section ?\nLes QCM qu\'elle contient seront déplacés dans "{noSection}".',
+  'qcm.selection.confirmDeleteAll': 'Voulez-vous supprimer tous les QCM ?',
+  'qcm.selection.confirmDeleteSelected': 'Voulez-vous supprimer les QCM sélectionnés ?',
 
   // QCMSelectionLine.svelte / QCMSelectionCard.svelte (composants jumeaux, mêmes textes)
   'qcm.selection.errorLoadQcm': 'Erreur lors du chargement du QCM',
@@ -35,7 +35,7 @@ export default {
   'qcm.selection.errorBackupPasswordMissing': 'Reconnectez-vous à votre dossier de sauvegarde dans « Bibliothèques » (mot de passe non mémorisé).',
   'qcm.selection.backupSent': 'QCM « {name} » envoyé vers votre dossier de sauvegarde ({filename}).',
   'qcm.selection.errorBackupSend': "Impossible d'envoyer ce QCM vers votre dossier de sauvegarde.",
-  'qcm.selection.confirmDeleteQcm': 'Vous allez supprimer le qcm \n{title}\nConfirmez-vous ?',
+  'qcm.selection.confirmDeleteQcm': 'Vous allez supprimer le QCM \n{title}\nConfirmez-vous ?',
   'qcm.selection.markdownBadge': 'QCM Markdown',
   'qcm.selection.alreadyBackedUp': 'Déjà présent dans votre dossier de sauvegarde',
   'qcm.selection.actions.edit': 'Modifier',
@@ -54,7 +54,7 @@ export default {
   'qcm.import.onlinePlaceholder': "Coller l'adresse internet du fichier",
   'qcm.import.pasteLabel': 'Contenu de fichier copié/collé',
   'qcm.import.pastePlaceholder': 'Coller ici les données',
-  'qcm.import.footerLink': 'Importer des qcm ?',
+  'qcm.import.footerLink': 'Importer des QCM ?',
   'qcm.import.namePrompt': 'Donnez un nom au QCM :',
   'qcm.import.defaultName': 'QCM importé',
   'qcm.import.errorImport': "Erreur d'import",
@@ -77,7 +77,7 @@ export default {
   'qcm.edition.pasteAfterTitle': 'Coller la question après',
   'qcm.edition.layout.label': 'Disposition',
   'qcm.edition.layout.classic': ' liste de texte',
-  'qcm.edition.layout.imageAbove': ' Image au dessus',
+  'qcm.edition.layout.imageAbove': ' Image au-dessus',
   'qcm.edition.layout.imageAside': ' Image à gauche',
   'qcm.edition.layout.imagesInAnswers': ' Images dans les réponses',
   'qcm.edition.layout.answerWithoutContent': ' Réponses vides',
@@ -91,7 +91,7 @@ export default {
   'qcm.edition.move.up': ' monter',
   'qcm.edition.move.down': ' descendre',
   'qcm.edition.move.toBottom': ' en dernier',
-  'qcm.edition.addAnswer': 'Ajouter une reponse',
+  'qcm.edition.addAnswer': 'Ajouter une réponse',
   'qcm.edition.showCorrectAnswers': 'Colorer les réponses correctes',
   'qcm.edition.coloredAnswers': 'Colorer les réponses',
   'qcm.edition.defaultColor': 'Défaut',
@@ -106,7 +106,7 @@ export default {
   'qcm.markdown.placeholder.correctAnswer': 'Réponse correcte',
 
   // question.ts (modèle, alert() unique)
-  'qcm.question.tooManyAnswers': 'Attention, il y a déjà 4 réponses enregistrées\nPenser à supprimer !',
+  'qcm.question.tooManyAnswers': 'Attention, il y a déjà 4 réponses enregistrées\nPenser à en supprimer !',
 
   // ModalWaitAction.svelte
   'qcm.waitAction.loadingAlt': 'Chargement'

@@ -44,7 +44,7 @@ export default {
   'stats.note.abs': 'ABS',
   'stats.note.filename': 'Note-{group}.csv',
   'stats.note.modalTitle': 'Note erstellen — {group}',
-  'stats.note.targetLabel': 'Note auf',
+  'stats.note.targetLabel': 'Note aus',
   'stats.note.downloadCsv': 'CSV herunterladen',
   'stats.note.close': 'Schließen'
 }

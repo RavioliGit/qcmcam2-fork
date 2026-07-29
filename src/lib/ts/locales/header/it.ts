@@ -53,7 +53,7 @@ export default {
 
   'settings.title': 'Impostazioni',
   'settings.storageUsage': 'Stai attualmente utilizzando il {percent} % dello spazio di archiviazione disponibile sul tuo computer.',
-  'settings.storageQuotaWarning': 'La quota di archiviazione supera il 90%!\nEliminate alcuni dati',
+  'settings.storageQuotaWarning': 'La quota di archiviazione supera il 90%!\nElimina alcuni dati',
   'settings.language.title': 'Lingua',
   'settings.changeOpinion.title': 'Cambio di idea',
   'settings.changeOpinion.yes': 'Un partecipante <b>può</b> cambiare il proprio voto',

@@ -18,7 +18,7 @@ export default {
 
   'library.error.invalidShareLink': 'Ungültiger Nextcloud-Freigabelink (erwartetes Format: https://<Instanz>/s/<Token>).',
   'library.error.instanceNotAllowedProxy': 'Diese Nextcloud-Instanz ist von diesem Proxy nicht zugelassen.',
-  'library.confirm.fileExists': 'Eine Datei namens „{filename}" existiert bereits in Ihrem Sicherungsordner.\n\nOK zum Ersetzen, Abbrechen zum Speichern unter einem neuen Namen.',
+  'library.confirm.fileExists': 'Eine Datei namens „{filename}” existiert bereits in Ihrem Sicherungsordner.\n\nOK zum Ersetzen, Abbrechen zum Speichern unter einem neuen Namen.',
   'library.error.sessionsBackupUnreadable': 'Die Sicherungsdatei der Statistiken ist unlesbar.',
   'library.error.sessionsBackupInvalid': 'Diese Datei ist keine gültige QCMCam-Statistiksicherung.',
 
@@ -49,7 +49,7 @@ export default {
   'library.backup.saveStats': 'Meine Statistiken sichern',
   'library.backup.restoreStats': 'Meine Statistiken wiederherstellen',
   'library.shared.title': 'Quiz-Bibliotheken',
-  'library.shared.description': 'Durchsuchen Sie Quiz, die von anderen Lehrkräften auf öffentlichen Freigaben der „Cloud" von Apps Éducation (der einzigen zugelassenen Plattform) geteilt wurden, und importieren Sie sie in Ihre persönliche Bibliothek.',
+  'library.shared.description': 'Durchsuchen Sie Quiz, die von anderen Lehrkräften auf öffentlichen Freigaben der „Cloud” von Apps Éducation (der einzigen zugelassenen Plattform) geteilt wurden, und importieren Sie sie in Ihre persönliche Bibliothek.',
   'library.shared.empty': 'Noch keine Bibliothek konfiguriert.',
   'library.shared.renameTitle': 'Diese Bibliothek umbenennen',
   'library.shared.renameButton': 'Umbenennen',
@@ -71,8 +71,8 @@ export default {
   'library.alert.sessionsRestored': '{count} Sitzung(en) wiederhergestellt.',
   'library.error.restoreSessionsFailed': 'Die Statistiken konnten nicht wiederhergestellt werden.',
   'library.error.addLibraryFailed': 'Diese Bibliothek konnte nicht hinzugefügt werden.',
-  'library.confirm.removeLibrary': 'Bibliothek „{name}" entfernen?',
-  'library.prompt.renameLibrary': 'Neuer Name für „{name}":',
+  'library.confirm.removeLibrary': 'Bibliothek „{name}” entfernen?',
+  'library.prompt.renameLibrary': 'Neuer Name für „{name}”:',
 
   'library.browser.backButton': 'Bibliotheken',
   'library.browser.breadcrumbAriaLabel': 'Breadcrumb-Navigation',
@@ -84,9 +84,9 @@ export default {
   'library.browser.deleteFileTitle': 'Diese Datei löschen',
   'library.browser.selectFilePrompt': 'Wählen Sie links eine Quiz-Datei aus, um sie in der Vorschau anzuzeigen.',
   'library.error.sendQcmFailed': 'Dieses Quiz konnte nicht gesendet werden, bitte versuchen Sie es später erneut.',
-  'library.confirm.deleteFile': '„{name}" aus Ihrem Sicherungsbereich löschen?',
+  'library.confirm.deleteFile': '„{name}” aus Ihrem Sicherungsbereich löschen?',
 
-  'library.alert.qcmImported': 'Quiz „{name}" in Ihre Bibliothek importiert.',
+  'library.alert.qcmImported': 'Quiz „{name}” in Ihre Bibliothek importiert.',
   'library.error.importQcmFailed': 'Dieses Quiz konnte nicht importiert werden.',
   'library.preview.addButton': 'Zu meiner Bibliothek hinzufügen'
 }

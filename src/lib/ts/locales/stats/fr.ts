@@ -51,6 +51,6 @@ export default {
   'stats.note.filename': 'Note-{group}.csv',
   'stats.note.modalTitle': 'Créer une note — {group}',
   'stats.note.targetLabel': 'Note sur',
-  'stats.note.downloadCsv': 'Télécharger le csv',
+  'stats.note.downloadCsv': 'Télécharger le CSV',
   'stats.note.close': 'Fermer'
 }

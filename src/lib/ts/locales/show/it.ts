@@ -29,8 +29,8 @@ export default {
   'show.play.selectUserHasGood': 'Seleziona un partecipante che ha risposto correttamente',
   'show.play.selectUserHasBad': 'Seleziona un partecipante che ha risposto in modo errato',
   'show.play.hideQuestion': 'Nascondi la domanda',
-  'show.play.logoTitle': 'logo QCMCam',
-  'show.play.logoAlt': 'logo QCMCam',
+  'show.play.logoTitle': 'Logo QCMCam',
+  'show.play.logoAlt': 'Logo QCMCam',
 
   // ShowSettings.svelte
   'show.settings.title': 'Impostazioni della presentazione',
@@ -121,7 +121,7 @@ export default {
   'scan.shortcut.ios': 'Tocca Condividi, poi "Aggiungi a Home".',
   'scan.shortcut.android': 'Menu ⋮ del browser, poi "Aggiungi a schermata Home".',
   'scan.shortcut.generic': 'Usa il menu del tuo browser per aggiungere questa pagina alla schermata Home.',
-  'scan.rejected': 'Uno scanner è già connesso a questo postazione — nuovo tentativo automatico...',
+  'scan.rejected': 'Uno scanner è già connesso a questa postazione — nuovo tentativo automatico...',
   'scan.connectError': 'Impossibile raggiungere la postazione — nuovo tentativo automatico...',
   'scan.aimQrCode': 'Inquadra il QR code mostrato sulla postazione',
   'scan.connecting': 'Connessione alla postazione…',

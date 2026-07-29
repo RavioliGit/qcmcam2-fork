@@ -33,7 +33,7 @@ export default {
   'stats.export.sessionBlockLabel': 'Sessione {id}',
   'stats.export.selectToExport': 'Seleziona almeno una sessione da esportare.',
   'stats.export.selectToDelete': 'Seleziona almeno una sessione da eliminare.',
-  'stats.export.confirmDeleteSelected': 'Vuoi eliminare le {count} sessioni selezionate?',
+  'stats.export.confirmDeleteSelected': 'Vuoi eliminare la/le {count} sessione/i selezionata/e?',
 
   'stats.note.selectToCreate': 'Seleziona almeno una sessione per creare un voto.',
   'stats.note.multipleGroupsError': 'La sessione {id} riguarda più gruppi: seleziona solo sessioni a gruppo unico per creare un voto.',

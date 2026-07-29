@@ -30,7 +30,7 @@ export default {
   // Library.svelte
   'library.error.shareNotFound': "Ce partage n'est plus accessible (lien invalide ou supprimé).",
   'library.personalFolder.title': 'Votre dossier de sauvegarde',
-  'library.personalFolder.description': "Sauvegardez vos QCM sur un dossier Nuage Education que vous contrôlez, partagé par lien avec mot de passe et droit de dépôt. Votre mot de passe n'est jamais stocké sur QCMCam, mais localement sur votre appareil et utilisé uniquement pour se reconnecter à ce dossier.",
+  'library.personalFolder.description': "Sauvegardez vos QCM sur un dossier Nuage Éducation que vous contrôlez, partagé par lien avec mot de passe et droit de dépôt. Votre mot de passe n'est jamais stocké sur QCMCam, mais localement sur votre appareil et utilisé uniquement pour se reconnecter à ce dossier.",
   'library.form.shareLinkLabel': 'Lien de partage Nextcloud',
   'library.form.shareLinkPlaceholder': 'https://<instance>/s/<jeton>',
   'library.form.sharePasswordLabel': 'Mot de passe du partage',
@@ -77,8 +77,8 @@ export default {
   'library.alert.sessionsRestored': '{count} session(s) restaurée(s).',
   'library.error.restoreSessionsFailed': 'Impossible de restaurer les statistiques.',
   'library.error.addLibraryFailed': "Impossible d'ajouter cette bibliothèque.",
-  'library.confirm.removeLibrary': 'Retirer la bibliothèque "{name}" ?',
-  'library.prompt.renameLibrary': 'Nouveau nom pour "{name}" :',
+  'library.confirm.removeLibrary': 'Retirer la bibliothèque « {name} » ?',
+  'library.prompt.renameLibrary': 'Nouveau nom pour « {name} » :',
 
   // LibraryBrowser.svelte
   'library.browser.backButton': 'Bibliothèques',

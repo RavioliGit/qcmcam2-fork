@@ -3,7 +3,7 @@
 export default {
   // Group.svelte — menú lateral
   'group.menu.title': 'Tus grupos',
-  'group.menu.commands': 'Actiones',
+  'group.menu.commands': 'Acciones',
   'group.list.empty': 'Sin grupo',
   'group.actions.addGroup': 'Añadir un grupo',
   'group.actions.importGroups': 'Importar grupos',

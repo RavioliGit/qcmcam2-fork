@@ -72,7 +72,7 @@ export default {
   'qcm.edition.layout.imageAside': ' Imagen a la izquierda',
   'qcm.edition.layout.imagesInAnswers': ' Imágenes en las respuestas',
   'qcm.edition.layout.answerWithoutContent': ' Respuestas vacías',
-  'qcm.edition.question.shuffleTitle': 'Mezcla el orden de las respuestas',
+  'qcm.edition.question.shuffleTitle': 'Mezclar el orden de las respuestas',
   'qcm.edition.question.shuffleLabel': 'Mezclar',
   'qcm.edition.question.multipleAnswerLabel': 'Respuesta múltiple',
   'qcm.edition.question.secondsUnit': 's.',

@@ -42,7 +42,7 @@ export default {
   'about.libraries.downloadjs.text': 'Download.js es una función que permite provocar una descarga en JavaScript. La licencia está atribuida a dandavis, su desarrollador.',
   'about.libraries.downloadjs.license': 'Creative Commons Attribution 4.0 International License',
   'about.libraries.images.text1': 'Las imágenes de la página de inicio proceden del sitio <a href="https://undraw.co">unDraw</a>, que ofrece ilustraciones SVG gratuitas y de código abierto. Añade nuevas imágenes con regularidad.',
-  'about.libraries.images.text2': 'Iconos animados de espera: <a href="https://www.flaticon.com/fr/icones-animees-gratuite/rapport" title="rapport icônes animées">Iconos animados «rapport» creados por Freepik - Flaticon</a> <a href="https://lordicon.com/">Icons by Lordicon.com</a>',
+  'about.libraries.images.text2': 'Iconos animados de espera: <a href="https://www.flaticon.com/fr/icones-animees-gratuite/rapport" title="rapport icônes animées">Iconos animados «rapport» creados por Freepik - Flaticon</a> <a href="https://lordicon.com/">Icons de Lordicon.com</a>',
   'about.libraries.images.license': 'Licencia Open Source personal',
   'about.libraries.icons.text': 'Los iconos utilizados en el sitio provienen de <a href="https://remixicon.com">REMIX ICON</a>, que ofrece iconos gratuitos y de código abierto en formatos de fuente y SVG.',
   'about.libraries.icons.license': 'Licencia Apache 2.0',
@@ -53,7 +53,7 @@ export default {
 
   'settings.title': 'Ajustes',
   'settings.storageUsage': 'Actualmente está utilizando el {percent} % del almacenamiento disponible en su ordenador.',
-  'settings.storageQuotaWarning': 'La cuota de almacenamiento supera el 90%!\nElimine algunos datos',
+  'settings.storageQuotaWarning': '¡La cuota de almacenamiento supera el 90%!\nElimine algunos datos',
   'settings.language.title': 'Idioma',
   'settings.changeOpinion.title': 'Cambio de opinión',
   'settings.changeOpinion.yes': 'Un participante <b>puede</b> cambiar su voto',

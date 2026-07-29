@@ -121,7 +121,7 @@ export default {
   'scan.shortcut.ios': 'Tippen Sie auf Teilen, dann auf „Zum Home-Bildschirm“.',
   'scan.shortcut.android': 'Browsermenü ⋮, dann „Zum Startbildschirm hinzufügen“.',
   'scan.shortcut.generic': 'Nutzen Sie das Menü Ihres Browsers, um diese Seite zum Startbildschirm hinzuzufügen.',
-  'scan.rejected': 'An diesem Gerät ist bereits ein Scanner verbunden — automatischer neuer Versuch...',
+  'scan.rejected': 'Mit diesem Gerät ist bereits ein Scanner verbunden — automatischer neuer Versuch...',
   'scan.connectError': 'Gerät nicht erreichbar — automatischer neuer Versuch...',
   'scan.aimQrCode': 'Richten Sie die Kamera auf den am Gerät angezeigten QR-Code',
   'scan.connecting': 'Verbindung zum Gerät wird hergestellt…',

@@ -22,8 +22,8 @@ export default {
 
   // QCMSelectionLine.svelte / QCMSelectionCard.svelte
   'qcm.selection.errorLoadQcm': 'Errore durante il caricamento del quiz',
-  'qcm.selection.errorNoBackupFolder': 'Configura prima la tua cartella di backup in «Biblioteche».',
-  'qcm.selection.errorBackupPasswordMissing': 'Riconnettiti alla tua cartella di backup in «Biblioteche» (password non memorizzata).',
+  'qcm.selection.errorNoBackupFolder': 'Configura prima la tua cartella di backup in «Librerie».',
+  'qcm.selection.errorBackupPasswordMissing': 'Riconnettiti alla tua cartella di backup in «Librerie» (password non memorizzata).',
   'qcm.selection.backupSent': 'Quiz «{name}» inviato nella tua cartella di backup ({filename}).',
   'qcm.selection.errorBackupSend': 'Impossibile inviare questo quiz nella tua cartella di backup.',
   'qcm.selection.confirmDeleteQcm': 'Stai per eliminare il quiz \n{title}\nConfermi?',
@@ -45,7 +45,7 @@ export default {
   'qcm.import.onlinePlaceholder': "Incolla l'indirizzo internet del file",
   'qcm.import.pasteLabel': 'Contenuto del file incollato',
   'qcm.import.pastePlaceholder': 'Incolla qui i dati',
-  'qcm.import.footerLink': 'Importare dei quiz?',
+  'qcm.import.footerLink': 'Importare quiz?',
   'qcm.import.namePrompt': 'Dai un nome al quiz:',
   'qcm.import.defaultName': 'Quiz importato',
   'qcm.import.errorImport': "Errore d'importazione",

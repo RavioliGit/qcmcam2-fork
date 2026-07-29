@@ -18,7 +18,7 @@ export default {
 
   'library.error.invalidShareLink': 'Enlace de recurso compartido de Nextcloud no válido (formato esperado: https://<instancia>/s/<token>).',
   'library.error.instanceNotAllowedProxy': 'Esta instancia de Nextcloud no está autorizada por este proxy.',
-  'library.confirm.fileExists': 'Ya existe un archivo llamado «{filename}» en su carpeta de copia de seguridad.\n\nAceptar para reemplazarlo, Cancelar para guardarlo con un nuevo nombre.',
+  'library.confirm.fileExists': 'Ya existe un archivo llamado "{filename}" en su carpeta de copia de seguridad.\n\nAceptar para reemplazarlo, Cancelar para guardarlo con un nuevo nombre.',
   'library.error.sessionsBackupUnreadable': 'Archivo de copia de seguridad de las estadísticas ilegible.',
   'library.error.sessionsBackupInvalid': 'Este archivo no es una copia de seguridad de estadísticas de QCMCam válida.',
 
@@ -84,9 +84,9 @@ export default {
   'library.browser.deleteFileTitle': 'Eliminar este archivo',
   'library.browser.selectFilePrompt': 'Seleccione un archivo de cuestionario a la izquierda para previsualizarlo.',
   'library.error.sendQcmFailed': 'No se ha podido enviar este cuestionario, inténtelo de nuevo más tarde.',
-  'library.confirm.deleteFile': '¿Eliminar «{name}» de su espacio de copia de seguridad?',
+  'library.confirm.deleteFile': '¿Eliminar "{name}" de su espacio de copia de seguridad?',
 
-  'library.alert.qcmImported': 'Cuestionario «{name}» importado a su biblioteca.',
+  'library.alert.qcmImported': 'Cuestionario "{name}" importado a su biblioteca.',
   'library.error.importQcmFailed': 'No se ha podido importar este cuestionario.',
   'library.preview.addButton': 'Añadir a mi biblioteca'
 }

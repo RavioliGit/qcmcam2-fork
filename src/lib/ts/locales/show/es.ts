@@ -29,8 +29,8 @@ export default {
   'show.play.selectUserHasGood': 'Seleccionar un participante que haya acertado',
   'show.play.selectUserHasBad': 'Seleccionar un participante que haya fallado',
   'show.play.hideQuestion': 'Ocultar la pregunta',
-  'show.play.logoTitle': 'logo de QCMCam',
-  'show.play.logoAlt': 'logo de QCMCam',
+  'show.play.logoTitle': 'Logo de QCMCam',
+  'show.play.logoAlt': 'Logo de QCMCam',
 
   // ShowSettings.svelte
   'show.settings.title': 'Ajustes de la presentación',
