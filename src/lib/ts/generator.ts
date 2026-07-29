@@ -19,6 +19,11 @@ export async function runGenerator (): Promise<void> {
 }
 
 async function getGroupFromStorageIfAny (): Promise<void> {
+  // groups est un état de module (survit aux remontages du composant, sans
+  // routeur qui unload le module JS) : sans ce reset, chaque affichage de la
+  // vue rappelle runGenerator() et ré-empile les groupes déjà chargés au-dessus
+  // des précédents, dupliquant les entrées du select #classes.
+  groups = []
   if (storage.isAvailable()) {
     storage.db.store_groups.toArray()
       .then(async (result: Array<{ uid?: number, data: SerializableGroup }>) => {
