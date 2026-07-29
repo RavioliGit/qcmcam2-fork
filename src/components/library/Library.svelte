@@ -5,9 +5,10 @@
     loadPersonalStorage, savePersonalStorage, clearPersonalStorage,
     loadPassword, savePassword, forgetPassword, isPasswordRemembered, testConnection,
     sendGroupsBackup, fetchGroupsBackup, sendSessionsBackup, restoreSessionsBackup,
+    GROUPS_BACKUP_FILE, SESSIONS_BACKUP_FILE,
     type PersonalStorageConfig
   } from '../../lib/ts/services/nextcloudUserStorage'
-  import { NextcloudError } from '../../lib/ts/services/nextcloudClient'
+  import { listFolder, NextcloudError } from '../../lib/ts/services/nextcloudClient'
   import GroupModel from '../../lib/ts/models/group'
   import { groups } from '../../lib/ts/services/store'
   import LibraryBrowser from './LibraryBrowser.svelte'
@@ -45,6 +46,25 @@
     personalStorage = await loadPersonalStorage()
     cachedPassword = loadPassword()
     rememberPassword = isPasswordRemembered()
+    await refreshRootBackupFiles()
+  }
+
+  // Présence de groupes.json/sessions.json à la racine du dossier — voir
+  // docs/specs/nextcloud-user-storage-extensions.md, point 1.
+  let rootBackupFiles = new Set<string>()
+
+  async function refreshRootBackupFiles (): Promise<void> {
+    const share = personalShare()
+    if (share === null) {
+      rootBackupFiles = new Set()
+      return
+    }
+    try {
+      const entries = await listFolder(share, '')
+      rootBackupFiles = new Set(entries.filter((e) => !e.isFolder).map((e) => e.name))
+    } catch (e) {
+      rootBackupFiles = new Set()
+    }
   }
 
   function reasonToMessage (reason: 'unauthorized' | 'not-found' | 'network'): string {
@@ -70,6 +90,7 @@
       connectionWritable = result.writable
       personalPasswordInput = ''
       showPersonalForm = false
+      await refreshRootBackupFiles()
     } catch (e) {
       personalError = e instanceof Error ? e.message : 'Impossible de configurer ce dossier.'
     }
@@ -91,6 +112,7 @@
       cachedPassword = personalPasswordInput
       connectionWritable = result.writable
       personalPasswordInput = ''
+      await refreshRootBackupFiles()
     } catch (e) {
       personalError = 'Impossible de se connecter, réessayez plus tard.'
     }
@@ -102,6 +124,7 @@
     cachedPassword = ''
     rememberPassword = false
     personalBrowsing = false
+    rootBackupFiles = new Set()
   }
 
   async function onForgetPersonalStorage (): Promise<void> {
@@ -112,6 +135,7 @@
     rememberPassword = false
     personalBrowsing = false
     showPersonalForm = false
+    rootBackupFiles = new Set()
   }
 
   let backupBusy = false
@@ -130,6 +154,7 @@
     backupBusy = true
     try {
       await sendGroupsBackup(share, JSON.stringify($groups, null, 2))
+      rootBackupFiles = new Set(rootBackupFiles).add(GROUPS_BACKUP_FILE)
       alert('Groupes sauvegardés dans votre dossier de sauvegarde (groupes.json).')
     } catch (e) {
       alert(e instanceof NextcloudError ? e.message : 'Impossible de sauvegarder les groupes.')
@@ -164,6 +189,7 @@
     backupBusy = true
     try {
       await sendSessionsBackup(share)
+      rootBackupFiles = new Set(rootBackupFiles).add(SESSIONS_BACKUP_FILE)
       alert('Statistiques sauvegardées dans votre dossier de sauvegarde (sessions.json).')
     } catch (e) {
       alert(e instanceof NextcloudError ? e.message : 'Impossible de sauvegarder les statistiques.')
@@ -242,7 +268,7 @@
 
       {#if personalStorage === null}
         {#if showPersonalForm}
-          <div class="box">
+          <div class="box" style="max-width: 32em;">
             <div class="field">
               <label class="label" for="personal-share-url">Lien de partage Nextcloud</label>
               <input
@@ -317,7 +343,7 @@
           </div>
         </div>
       {:else}
-        <div class="box is-flex is-align-items-center is-justify-content-space-between" style="max-width: 32em;">
+        <div class="box is-flex is-align-items-center is-justify-content-space-between">
           <span>
             <i class="ri-folder-cloud-line mr-1"></i>{personalStorage.instance}
             {#if !connectionWritable}
@@ -337,8 +363,21 @@
           </div>
         </div>
 
-        <div class="box" style="max-width: 32em;">
+        <div class="box">
           <p class="mb-2 has-text-weight-semibold">Groupes et statistiques</p>
+          <p class="mb-2 is-size-7 has-text-grey">
+            {#if rootBackupFiles.has(GROUPS_BACKUP_FILE)}
+              <i class="ri-checkbox-circle-line has-text-success"></i> groupes.json présent
+            {:else}
+              <i class="ri-close-circle-line"></i> groupes.json absent
+            {/if}
+            &nbsp;·&nbsp;
+            {#if rootBackupFiles.has(SESSIONS_BACKUP_FILE)}
+              <i class="ri-checkbox-circle-line has-text-success"></i> sessions.json présent
+            {:else}
+              <i class="ri-close-circle-line"></i> sessions.json absent
+            {/if}
+          </p>
           <div class="buttons mb-0">
             <button class="button is-small" disabled={backupBusy} on:click={() => { void onSaveGroups() }}>
               <i class="ri-upload-cloud-2-line"></i>&nbsp;Sauvegarder mes groupes

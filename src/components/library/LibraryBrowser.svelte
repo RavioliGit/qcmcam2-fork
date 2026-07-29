@@ -2,10 +2,11 @@
   import { createEventDispatcher, onMount } from 'svelte'
   import type { Library } from '../../lib/ts/services/nextcloudLibraries'
   import { listFolder, looksLikeQcmFile, deleteFile, nextcloudListCacheKey, NEXTCLOUD_LIST_CACHE_TTL_MS, NextcloudError, type NextcloudEntry } from '../../lib/ts/services/nextcloudClient'
-  import { sendQcmToPersonalStorage, slugifyFolderName } from '../../lib/ts/services/nextcloudUserStorage'
+  import { sendQcmToPersonalStorage, slugifyFolderName, GROUPS_BACKUP_FILE, SESSIONS_BACKUP_FILE } from '../../lib/ts/services/nextcloudUserStorage'
   import storage from '../../lib/ts/services/storage'
   import { qcms, sections } from '../../lib/ts/services/store'
   import QcmModel from '../../lib/ts/models/qcm'
+  import type { entry as QcmEntry } from '../../lib/ts/models/qcmsList'
   import LibraryPreview from './LibraryPreview.svelte'
 
   export let library: Library
@@ -39,8 +40,14 @@
     return nextcloudListCacheKey(share, path)
   }
 
+  // Fichiers internes de sauvegarde groupes/stats (racine du dossier
+  // personnel) : jamais des QCM, jamais à afficher/importer ici — voir
+  // « Groupes et statistiques » dans Library.svelte.
+  const HIDDEN_ROOT_FILES = new Set([GROUPS_BACKUP_FILE, SESSIONS_BACKUP_FILE])
+
   function sortEntries (list: NextcloudEntry[]): NextcloudEntry[] {
-    return [...list].sort((a, b) => {
+    const visible = writable ? list.filter((e) => e.isFolder || !HIDDEN_ROOT_FILES.has(e.name)) : list
+    return [...visible].sort((a, b) => {
       if (a.isFolder !== b.isFolder) return a.isFolder ? -1 : 1
       return a.name.localeCompare(b.name, 'fr', { numeric: true, sensitivity: 'base' })
     })
@@ -96,6 +103,15 @@
     } else if (looksLikeQcmFile(entry.name)) {
       selectedFile = entry
     }
+  }
+
+  // Préfixe la section dans le sélecteur d'envoi, pour la distinguer du
+  // sous-dossier où le QCM atterrira réellement (voir onSendQcm) sans
+  // avoir à ouvrir chaque section pour deviner — voir
+  // docs/specs/nextcloud-user-storage-extensions.md, point 3.
+  function qcmOptionLabel (entry: QcmEntry): string {
+    const section = $sections.find((s) => s.id === (entry[4] ?? 0))
+    return section !== undefined ? `[${section.name}] ${entry[1]}` : entry[1]
   }
 
   function invalidateCurrentCache (): void {
@@ -173,7 +189,7 @@
             <select bind:value={selectedQcmId} disabled={sending}>
               <option value="">Envoyer un QCM ici…</option>
               {#each $qcms.list as entry (entry[0])}
-                <option value={entry[0]}>{entry[1]}</option>
+                <option value={entry[0]}>{qcmOptionLabel(entry)}</option>
               {/each}
             </select>
           </div>

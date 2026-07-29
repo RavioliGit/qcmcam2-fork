@@ -152,8 +152,21 @@ function uniqueFilename (base: string, existingNames: Set<string>): string {
 export async function sendQcmToPersonalStorage (share: NextcloudShare, folderPath: string, qcmName: string, content: string): Promise<string> {
   const filename = slugifyFilename(qcmName)
   if (folderPath !== '') await ensureFolder(share, folderPath)
-  const entries = await listFolder(share, folderPath)
-  const existingNames = new Set(entries.filter((e) => !e.isFolder).map((e) => e.name))
+  // Un PROPFIND immédiatement après un MKCOL peut renvoyer 404 sur
+  // certaines instances (le dossier vient d'être créé, sa vue côté partage
+  // public n'est pas toujours à jour dans la même seconde) — observé en
+  // pratique (Sabre\DAV\Exception\NotFound « File with name <dossier>
+  // could not be located ») alors que l'envoi qui suit réussit bien. Un
+  // dossier introuvable à cet instant n'a de toute façon aucune chance de
+  // contenir un fichier en collision : on le traite comme vide plutôt que
+  // de faire échouer tout l'envoi pour une simple vérification de confort.
+  let existingNames = new Set<string>()
+  try {
+    const entries = await listFolder(share, folderPath)
+    existingNames = new Set(entries.filter((e) => !e.isFolder).map((e) => e.name))
+  } catch (e) {
+    if (!(e instanceof NextcloudError && e.kind === 'not-found')) throw e
+  }
   let target = filename
   if (existingNames.has(filename)) {
     const replace = confirm(
@@ -216,8 +229,8 @@ export async function fetchBackupPresence (share: NextcloudShare, folderPaths: s
 // de sauvegarde (fichiers à nom fixe, écrasés à chaque sauvegarde — pas de
 // fusion/versionnage en v1) — voir
 // docs/specs/nextcloud-user-storage-extensions.md, point 1.
-const GROUPS_BACKUP_FILE = 'groupes.json'
-const SESSIONS_BACKUP_FILE = 'sessions.json'
+export const GROUPS_BACKUP_FILE = 'groupes.json'
+export const SESSIONS_BACKUP_FILE = 'sessions.json'
 // Marqueur de format dans sessions.json, sur le même principe que le
 // 'QCMCamQcms' de QcmList.export()/importQcmList() — permet de rejeter
 // clairement un fichier qui ne serait pas une sauvegarde de stats QCMCam
