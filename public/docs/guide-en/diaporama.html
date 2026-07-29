@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Running a quiz — QCMCam 2 Guide</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="guide-header">
+  <div class="brand">QCM<span class="cam">Cam</span> — Guide</div>
+  <nav>
+    <a href="index.html">Overview</a>
+    <a href="qcm.html">Quizzes</a>
+    <a href="groupes-marqueurs.html">Groups &amp; cards</a>
+    <a href="diaporama.html" class="current">Slideshow</a>
+    <a href="statistiques.html">Statistics</a>
+    <a href="bibliotheque.html">Libraries</a>
+    <a href="reglages.html">Settings</a>
+    <a href="../../?view=home">↩ Back to the app</a>
+  </nav>
+</header>
+<main>
+  <h1>Running a quiz</h1>
+  <p class="lead">The <strong>Start</strong> menu opens the session setup screen, before launching the actual slideshow in front of the class.</p>
+
+  <h2>Session settings</h2>
+  <figure>
+    <img src="images/10-show-parametres-duel.png" alt="Slideshow settings, duel mode selected">
+    <figcaption>Choice of mode, group (with a "(subgroups)" reminder if applicable), quiz(zes) (with the text + section filter seen on the Quizzes page), and quiz and duel mode options.</figcaption>
+  </figure>
+
+  <h3>The group and the quiz</h3>
+  <p>Select a group and one (or two) quiz(zes) from the corresponding lists. A text filter and a section filter, on the same line, let you quickly find a quiz in a long list — the two filters combine.</p>
+  <ul>
+    <li><strong>Questions</strong> — all, or a chosen number of them.</li>
+    <li><strong>Question order</strong> / <strong>answer order</strong> — as is or random (if shuffling is allowed on a per-question basis).</li>
+    <li><strong>Start</strong> — at launch, slide hidden (the teacher reveals the first question when ready), or by roll call.</li>
+  </ul>
+
+  <h3>The three modes</h3>
+  <table>
+    <tr><th>Mode</th><th>How it works</th></tr>
+    <tr><td><strong>Normal</strong></td><td>1 group answers 1 quiz.</td></tr>
+    <tr><td><strong>Double quiz</strong></td><td>2 different quizzes displayed in parallel for 2 distinct (sub)groups — useful for differentiation or to limit cheating.</td></tr>
+    <tr id="duel"><td><strong>Quiz duel</strong></td><td>2 (sub)groups answer the same quiz, in competition. Two variants (see below).</td></tr>
+  </table>
+
+  <p>For both double quiz and duel, the selection is validated before you can start: second quiz properly chosen, subgroups actually created, no duplicate card number between the two groups.</p>
+
+  <h3>Duel mode: team or relay</h3>
+  <p>Duel mode offers two ways to play:</p>
+  <ul>
+    <li><strong>Team</strong> (the classic mode) — all students on both teams answer each question at the same time; the final score compares the two teams' averages.</li>
+    <li><strong>Relay</strong> — for each question, a mini-group drawn at random from each team is the only one to answer (other cards don't count), revealed after a short, adjustable delay; no one goes again until everyone has had a turn. The final score adds up the points from each question rather than averaging them.</li>
+  </ul>
+  <p>At the end of a duel, an animated podium names the winning team.</p>
+
+  <h3>The camera</h3>
+  <figure>
+    <img src="images/11-show-camera.png" alt="Camera settings in the slideshow settings">
+    <figcaption>Camera choice, live preview with the resolution and frame rate obtained, and a resolution selector if the camera offers several.</figcaption>
+  </figure>
+  <p>QCMCam automatically negotiates the maximum native resolution of the chosen camera. If several resolutions are available, a selector lets you choose another one — resolutions that are too low (720p or less) are flagged in red, as reading cards is less reliable with few pixels.</p>
+
+  <p>Three choices are offered for card detection:</p>
+  <figure>
+    <img src="images/17-show-camera-smartphone.png" alt="Smartphone choice in camera settings, with no webcam selector">
+    <figcaption>The "Smartphone" choice hides the webcam selector: the computer's camera does not turn on in this mode.</figcaption>
+  </figure>
+  <ul>
+    <li><strong>Webcam</strong> — the usual behavior, camera plugged into the computer.</li>
+    <li><strong>Smartphone</strong> — one or more students scan with a colleague's phone (see below); the computer's webcam does not turn on at all.</li>
+    <li><strong>Webcam + Smartphone</strong> — both at once, useful at the back of the class to complement the webcam at the front.</li>
+  </ul>
+  <p>In <strong>Duel</strong> mode, only "Webcam" is offered: a real-time competition between two teams requires the same responsiveness on both sides, which smartphone scanning does not guarantee.</p>
+
+  <h3>Smartphone scan</h3>
+  <p>As soon as "Smartphone" or "Webcam + Smartphone" mode is chosen, a QR code and a 6-character code appear at the bottom right of the slideshow, while waiting for a phone to connect.</p>
+  <figure>
+    <img src="images/18-show-scan-pairing.png" alt="QR code and pairing code displayed while waiting for a phone">
+    <figcaption>As long as no phone is paired, the QR code (or the code shown in plain text, which can be typed manually) remains visible as an overlay.</figcaption>
+  </figure>
+  <p>On the phone, scanning the QR code (or going to the app's address and entering the code) opens a dedicated, full-screen page, without the app's menu: the rear camera is used to scan the cards, with the same detection algorithm as the webcam. No quiz content is ever sent to the phone — only the expected card numbers and the current question number.</p>
+  <figure>
+    <img src="images/19-scan-phone.png" alt="Phone page once connected, with remote control buttons">
+    <figcaption>Once connected, the phone shows the number of validated/missing cards and three remote-control buttons.</figcaption>
+  </figure>
+  <p>Votes validated by the phone are sent to the computer as they happen and combined with the webcam's if both are active — a student can change their mind by re-showing their card, if the <a href="reglages.html">setting</a> allows it. Three buttons also let you control the slideshow directly from the phone, handy for a teacher scanning while walking around the room rather than staying at the computer:</p>
+  <ul>
+    <li><strong>Correct answer</strong> — reveals the correct answer for the current question;</li>
+    <li><strong>Statistics</strong> — shows live answer statistics;</li>
+    <li><strong>Next</strong> — moves to the next question.</li>
+  </ul>
+  <p>Only one phone is accepted at a time per side (two in Double quiz mode, one per group). In case of a disconnection, an automatic reconnection is attempted for a few tens of seconds; if it fails (phone turned off, replaced by another one…), a "New QR code" button appears on the computer in place of the initial QR code to restart a clean pairing.</p>
+
+  <h2>The live slideshow</h2>
+  <figure>
+    <img src="images/12-show-diaporama-direct.png" alt="A question being run, with the list of participants">
+    <figcaption>The projected question (here with colored answers), the toolbar at the top left, and the list of participants with their card number on the right.</figcaption>
+  </figure>
+
+  <p>The toolbar (top left) lets you, question by question:</p>
+  <ul>
+    <li>hide/reveal the question,</li>
+    <li>move to the next question,</li>
+    <li>show the correct answer,</li>
+    <li>show live answer statistics,</li>
+    <li>start/stop the webcam scan (automatic stop possible after the last vote, adjustable in <a href="reglages.html">settings</a>).</li>
+  </ul>
+  <p>On the participants panel: show/hide names (toggle between names and card numbers), see who answered correctly or what someone answered, take roll call, or randomly call on a participant (among all, among those who got it right, or among those who got it wrong) — handy for getting the class to react to a particular answer.</p>
+
+  <h2>End of session</h2>
+  <figure>
+    <img src="images/13-show-fin.png" alt="Quiz end slide with the See scores button">
+    <figcaption>The "END" slide — the <strong>See scores</strong> button opens the results table of this session directly in statistics, without having to search for it.</figcaption>
+  </figure>
+  <p>The webcam turns off automatically once the session ends (it never stays on for no reason between two sessions).</p>
+
+  <div class="page-nav">
+    <a href="groupes-marqueurs.html">← Groups &amp; voting cards</a>
+    <a href="statistiques.html">Statistics →</a>
+  </div>
+</main>
+</body>
+</html>

@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Groups &amp; voting cards — QCMCam 2 Guide</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="guide-header">
+  <div class="brand">QCM<span class="cam">Cam</span> — Guide</div>
+  <nav>
+    <a href="index.html">Overview</a>
+    <a href="qcm.html">Quizzes</a>
+    <a href="groupes-marqueurs.html" class="current">Groups &amp; cards</a>
+    <a href="diaporama.html">Slideshow</a>
+    <a href="statistiques.html">Statistics</a>
+    <a href="bibliotheque.html">Libraries</a>
+    <a href="reglages.html">Settings</a>
+    <a href="../../?view=home">↩ Back to the app</a>
+  </nav>
+</header>
+<main>
+  <h1>Groups &amp; voting cards</h1>
+  <p class="lead">A <strong>group</strong> represents a class (or any other set of students); each student has a unique card number, which must match the printed card they hold during a session.</p>
+
+  <h2>Managing your groups</h2>
+  <figure>
+    <img src="images/07-groupes.png" alt="Groups view with a class student list">
+    <figcaption>The left column lists the groups; selecting a group displays its students, their card number, and their actions.</figcaption>
+  </figure>
+
+  <p>In the <strong>Groups</strong> menu:</p>
+  <ul>
+    <li><strong>Add a group</strong> — creates an empty group, to rename right away (pencil icon).</li>
+    <li><strong>Import groups</strong> — see below.</li>
+    <li><strong>Download</strong> — exports all groups into a single file.</li>
+    <li>For a selected group: rename, delete, or <strong>add a member</strong> ("+" icon).</li>
+  </ul>
+
+  <p>For each student, the <strong>Actions</strong> menu offers:</p>
+  <ul>
+    <li><strong>Marker</strong> — directly opens their individual card, ready to print, with their name.</li>
+    <li><strong>Edit</strong> — change their first/last name, change their card number, or add/remove them from other groups (a student can belong to several groups).</li>
+    <li><strong>Delete</strong> — removes them from the group (and from the application, if they don't belong to any other group).</li>
+  </ul>
+
+  <h3>Importing a student list</h3>
+  <p>Two ways to feed <strong>Import groups</strong>: drop a file (text or a spreadsheet exported as <code>.csv</code>) or paste the content directly. If the file is already a QCMCam export (JSON), it is used as is (merge or replace, your choice). Otherwise, a small wizard appears: it shows the first two lines of the file and lets you indicate which column corresponds to first name, last name, group and card number (with a checkbox to skip a possible header row) — handy for directly importing an export from a class register or a student-list spreadsheet. If no card number is provided, they are assigned automatically.</p>
+
+  <div class="callout">
+    <strong>Backing up your groups to the cloud</strong>
+    The "Download" button above produces a local file. For a backup that follows you from one computer to another, see "Groups and statistics" on the <a href="bibliotheque.html">Libraries</a> page — restoring even reuses this same merge/replace window.
+  </div>
+
+  <h3>Subgroups</h3>
+  <p>In the <strong>Start</strong> tab, the <strong>Subgroups</strong> button lets you split the students of a selected group into two teams ("Group A" / "Group B") — randomly or by moving them one by one (clicking a student switches their group). This is what then allows offering a <a href="diaporama.html#duel">duel or double mode</a> on a single group. A group for which subgroups have already been created is marked with "(subgroups)" wherever groups are listed.</p>
+
+  <h2>Voting cards (markers)</h2>
+  <p>Each card number corresponds to a unique printable pattern (an ArUco marker): the webcam recognizes the card's number and orientation (A/B/C/D) during the session.</p>
+
+  <h3>Ready-to-print sheets</h3>
+  <p>The <strong>Cards</strong> menu directly offers batches of already laid-out cards, in PDF format, to choose according to room and printer size:</p>
+  <figure>
+    <img src="images/09-marqueurs-telechargement.png" alt="Ready-to-print marker sheet download page">
+    <figcaption>A5 cards (#1-30), A5+ (#31-60), A4++ (#61-90), A4 (#1-30) and A4+ (#31-90) — one click to download.</figcaption>
+  </figure>
+  <div class="callout">
+    <strong>Tip</strong>
+    In a small room, A5 cards are enough; in a large room or with depth, prefer A4. Laminating them with a matte finish limits the glare that hinders reading by the camera. A wide-angle camera (120°), fixed facing the class, or in a corner, avoids having to move it to scan the whole room.
+  </div>
+
+  <h3>The generator</h3>
+  <p>For a one-off need — a single card to display on a tablet, a missing card to reprint, <strong>named cards</strong> — the <strong>generator</strong> (accessible from "Cards" or from "Marker" on a student's record) produces one or several cards on demand.</p>
+  <figure>
+    <img src="images/08-marqueurs-generateur.png" alt="Single-card generator">
+    <figcaption>Anonymous or named cards, a single card or a range of numbers, one or two cards per page, customizable letter color.</figcaption>
+  </figure>
+
+  <div class="page-nav">
+    <a href="qcm.html">← Create and organize your quizzes</a>
+    <a href="diaporama.html">Running a quiz →</a>
+  </div>
+</main>
+</body>
+</html>

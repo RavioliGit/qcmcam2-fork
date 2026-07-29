@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Libraries — QCMCam 2 Guide</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="guide-header">
+  <div class="brand">QCM<span class="cam">Cam</span> — Guide</div>
+  <nav>
+    <a href="index.html">Overview</a>
+    <a href="qcm.html">Quizzes</a>
+    <a href="groupes-marqueurs.html">Groups &amp; cards</a>
+    <a href="diaporama.html">Slideshow</a>
+    <a href="statistiques.html">Statistics</a>
+    <a href="bibliotheque.html" class="current">Libraries</a>
+    <a href="reglages.html">Settings</a>
+    <a href="../../?view=home">↩ Back to the app</a>
+  </nav>
+</header>
+<main>
+  <h1>Libraries</h1>
+  <p class="lead">The <strong>Libraries</strong> menu brings together two uses of the Apps Éducation "cloud" — the only platform currently authorized: browsing quizzes shared by other teachers in a public folder (read-only), and backing up your own quizzes/groups/statistics to a folder you control (read/write).</p>
+
+  <div class="callout">
+    <strong>No personal data passes through qcmcam.net</strong>
+    Whether for a shared library or for your backup folder, exchanges go through a technical relay on the qcmcam.net server side, with no retention — solely because browsers block direct requests to another Nextcloud site (CORS restriction). The password for your personal folder (see below) is never logged.
+  </div>
+
+  <h2>Choosing a library</h2>
+  <p>The page lists the libraries already known: those shipped with the application, and those you have added yourself. To add your own (or a colleague's), click "Add a library" and paste the Nextcloud share link (of the form <code>https://&lt;instance&gt;/s/&lt;token&gt;</code>) — this link is obtained from the Nextcloud interface, by sharing a folder "by link".</p>
+  <p>Each library in the list has three buttons:</p>
+  <ul>
+    <li><strong>Browse</strong> — opens its content (see below).</li>
+    <li><strong>Rename</strong> — only changes the name displayed in QCMCam; the share link and the actual folder on Nextcloud are not modified. Works both for a library shipped with the application and for a library you have added.</li>
+    <li><strong>Delete</strong> (trash icon) — removes the library from your list, including the one shipped by default with the application if you don't use it.</li>
+  </ul>
+
+  <h2>Browsing and previewing</h2>
+  <p>Clicking "Browse" opens the library in two side-by-side panes: the folder/file list on the left, the preview of the selected file on the right. Clicking another file simply replaces the content of the right pane — the left list stays displayed, no need to go back to compare several files before choosing.</p>
+  <p>In the left list: folders appear first, then files, sorted alphabetically. Only files that look like quizzes (<code>.txt</code>, <code>.json</code> or <code>.md</code> extension) are clickable; the others appear grayed out. A breadcrumb at the top lets you go back up the folder tree, and a "Refresh" button forces a fresh read of the folder (content is normally kept in memory for a few minutes to avoid needless reloading on every click).</p>
+  <p>Clicking a quiz file shows its preview on the right, read-only — title, questions and answers, with the correct answer already highlighted and math formulas rendered, exactly as the quiz will appear in the slideshow. Four formats are recognized automatically, as for import from the "Quizzes" page (see this guide): QCMCam v2, QCMCam v1 (older files predating this version of the application), Markdown and Aiken.</p>
+
+  <h2>Importing</h2>
+  <p>The "Add to my library" button (above the preview) copies the previewed quiz into your personal library ("Quizzes" page) and displays it once the import is done. It then becomes a quiz like any other: editable, usable immediately in a voting session, with no link kept to the original file.</p>
+
+  <h2>Your backup folder</h2>
+  <p>Unlike the libraries above (public, read-only), <strong>"Your backup folder"</strong> is a private space that only you control: a Nextcloud folder of your own, shared by link <strong>with a password and upload rights</strong>. It lets you find your quizzes from any computer (classroom, home) and back up groups and statistics, without any data being kept on qcmcam.net. Only one backup folder at a time.</p>
+
+  <h3>Setting up the folder</h3>
+  <p>In Nextcloud, create a folder, then share it <strong>by link</strong> with a <strong>password</strong> and <strong>"Can edit"</strong> (or "Can create") permission. In QCMCam, click "Set up my backup folder", paste this share link, enter the password, then "Connect": an immediate check confirms the connection, or clearly explains the problem (wrong password, share with no write permission…).</p>
+  <div class="callout">
+    <strong>Password: where is it kept?</strong>
+    By default, the password is only remembered for the duration of the open tab (it must be re-entered on every new visit). The "Remember password on this device" checkbox keeps it durably in the browser — handy on a personal computer, not recommended on a shared computer (staff room). The folder's link, on the other hand, is always remembered, whether or not this box is checked.
+  </div>
+  <p>Once connected, three actions are available next to the instance name: <strong>Browse</strong> (see below), <strong>Disconnect</strong> (only forgets the password, to be re-entered on the next visit) and the trash icon <strong>Forget this folder</strong> (also removes the saved link — use this to switch to a different backup folder).</p>
+
+  <h3>Browsing, sending, deleting</h3>
+  <p>"Browse" opens the same two-pane browser as the shared libraries, with in addition, on the write side: an "Send a quiz here…" dropdown (choose a quiz from your local library, then "Send") and a trash icon on each file to delete it from the cloud, after confirmation. If a file of the same name already exists at that location, a confirmation lets you <strong>replace</strong> it or save it under a <strong>new name</strong> (numbered suffix).</p>
+
+  <h3>Sending a quiz from the "Quizzes" page</h3>
+  <p>No need to go through "Libraries" to back up a quiz: from the quiz list, each quiz has a <strong>"Send to my backup folder"</strong> button directly (cloud icon with arrow), next to Export. If the personal folder isn't set up, or if the password is no longer remembered, a message invites you to go back to "Libraries".</p>
+  <p>A quiz already present in the backup folder (under its current name, in the right place) is marked with a small <strong>cloud</strong> icon next to its title, in the quiz list. This indicator updates right away after a successful send; however, it is only recalculated when the page opens (not continuously), to limit exchanges with the cloud.</p>
+
+  <h3>Filing by section</h3>
+  <p>If the sent quiz belongs to a section (see the "Quizzes" page), it is automatically filed into a subfolder of the same name on the Nextcloud side (created if needed); a quiz with no section stays at the root. This filing is computed at the moment of sending: renaming a section afterward, or moving a quiz to another section, does not move files already sent — they stay in their original subfolder until they are sent again manually.</p>
+
+  <h3>Groups and statistics</h3>
+  <p>In the "Your backup folder" section, once connected, a second "Groups and statistics" box offers four buttons:</p>
+  <ul>
+    <li><strong>Back up my groups</strong> — sends all your classes/students (<code>groupes.json</code> file at the root of the folder), overwriting the previous backup if there is one.</li>
+    <li><strong>Restore my groups</strong> — retrieves this file and reuses the same choice window as the usual group import (replace / merge / cancel).</li>
+    <li><strong>Back up my stats</strong> — sends the entire session history (<code>sessions.json</code> file).</li>
+    <li><strong>Restore my stats</strong> — entirely replaces the local history with the file's, after confirmation (no merge possible for statistics).</li>
+  </ul>
+  <div class="callout">
+    <strong>Known limitation</strong>
+    If groups have been re-imported in the meantime (new internal identifiers), a statistics restore may no longer correctly match the groups associated with older sessions. For a reliable result, restore groups then statistics together, on a base that hasn't changed since the backup.
+  </div>
+
+  <h2>If something goes wrong</h2>
+  <ul>
+    <li><strong>"This Nextcloud instance is not allowed"</strong> — the pasted link does not point to Apps Éducation, the only platform currently accepted; the library (or backup folder) is not added.</li>
+    <li><strong>"This library is no longer accessible"</strong> — the share was removed or its link changed on the Nextcloud side; remove the library from the list and ask for an up-to-date link.</li>
+    <li><strong>"Incorrect password"</strong> (backup folder only) — check the share's password on the Nextcloud side, or ask for a new one if you lost it.</li>
+    <li><strong>"This share does not allow writing"</strong> — the Nextcloud share is read-only; change its permission to "Can edit" from the Nextcloud interface.</li>
+    <li><strong>"This file is not a compatible quiz"</strong> — the clicked file is not a valid QCMCam export (invalid JSON or wrong format); browsing the rest of the library is not interrupted.</li>
+    <li><strong>Network message</strong> — the technical service on the qcmcam.net side is temporarily unreachable; try again later.</li>
+  </ul>
+
+  <div class="page-nav">
+    <a href="statistiques.html">← Statistics</a>
+    <a href="reglages.html">Settings →</a>
+  </div>
+</main>
+</body>
+</html>

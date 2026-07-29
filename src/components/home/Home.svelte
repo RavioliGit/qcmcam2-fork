@@ -12,7 +12,7 @@
       <h2 class="title">{t('home.hero.title')}</h2>
       <!-- eslint-disable-next-line svelte/no-at-html-tags -->
       <p>{@html t('home.hero.text')}</p>
-      <a class="button mt-4" id="btn-about" href="docs/guide/index.html">{t('home.hero.cta')}</a>
+      <a class="button mt-4" id="btn-about" href={$currentLocale === 'en' ? 'docs/guide-en/index.html' : 'docs/guide/index.html'}>{t('home.hero.cta')}</a>
     </div>
   </div>
   <div class="columns" style="margin: 6em;">

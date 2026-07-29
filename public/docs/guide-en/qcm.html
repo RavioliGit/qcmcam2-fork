@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Create and organize your quizzes — QCMCam 2 Guide</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="guide-header">
+  <div class="brand">QCM<span class="cam">Cam</span> — Guide</div>
+  <nav>
+    <a href="index.html">Overview</a>
+    <a href="qcm.html" class="current">Quizzes</a>
+    <a href="groupes-marqueurs.html">Groups &amp; cards</a>
+    <a href="diaporama.html">Slideshow</a>
+    <a href="statistiques.html">Statistics</a>
+    <a href="bibliotheque.html">Libraries</a>
+    <a href="reglages.html">Settings</a>
+    <a href="../../?view=home">↩ Back to the app</a>
+  </nav>
+</header>
+<main>
+  <h1>Create and organize your quizzes</h1>
+  <p class="lead">Two ways to write a quiz: the classic editor (rich formatting, mouse-driven) or the Markdown editor (keyboard-driven, with a faithful live preview). Both produce strictly equivalent quizzes for everything that follows (slideshow, statistics, export).</p>
+
+  <h2>The quiz list</h2>
+  <p>From the <strong>Quizzes</strong> menu, all your quizzes are displayed either as <strong>cards</strong> (preview of the first question) or as a <strong>list</strong> — the <em>Quiz display</em> button toggles between the two. The sort button alternates between alphabetical order and creation order.</p>
+  <figure>
+    <img src="images/02-qcm-liste-cartes.png" alt="Quiz list as cards, grouped by section">
+    <figcaption>Card view. Quizzes are grouped by section ("French", "Mathematics"…); the <strong>Markdown</strong> icon marks quizzes written in that format.</figcaption>
+  </figure>
+  <figure>
+    <img src="images/03-qcm-liste-lignes.png" alt="Quiz list as rows, grouped by section">
+    <figcaption>The same list in compact display.</figcaption>
+  </figure>
+
+  <h3>Sections (folders)</h3>
+  <p>To organize your quizzes by subject, level or chapter, you can classify them into <strong>sections</strong>: the "+" button next to the "My quizzes" title creates a new one, and each quiz has a dropdown menu to choose its section ("No section" by default). A section can be renamed or deleted using the icons next to its name — deleting it does not delete the quizzes it contained, they simply go back to "No section". Sections are always displayed in alphabetical order.</p>
+
+  <h3>Create, duplicate, import, export</h3>
+  <p>The command bar at the top of the list offers:</p>
+  <ul>
+    <li><strong>Create a quiz</strong> — opens a new empty quiz in the classic editor.</li>
+    <li><strong>Create a quiz (Markdown)</strong> — opens a new empty quiz in the Markdown editor (see below).</li>
+    <li><strong>Import quizzes</strong> — from a file, a URL, or by pasting content directly (the paste field accepts several lines). Four formats are recognized automatically, nothing to choose: QCMCam v2 (the app's native export), QCMCam v1 (older quizzes, converted automatically), Markdown (see below) and Aiken (see below). A quiz imported as Markdown reopens in the Markdown editor; a quiz imported as Aiken or v1 reopens in the classic editor.</li>
+    <li><strong>Download</strong> — exports all quizzes (or only the checked ones) into a single file, re-importable as is.</li>
+    <li><strong>Delete</strong> — deletes the checked quizzes (or all of them, if none are checked), after confirmation.</li>
+  </ul>
+  <p>Each quiz also has, individually, <strong>Edit</strong>, <strong>Duplicate</strong>, <strong>Export</strong>, <strong>Send to my backup folder</strong> and <strong>Delete</strong> actions.</p>
+
+  <div class="callout">
+    <strong>Send to my backup folder</strong>
+    This button (cloud icon) sends the quiz directly to your personal Nextcloud backup folder, without going through the "Libraries" menu. A quiz already present there is marked with a cloud icon next to its title. For configuration details, automatic filing by section, and backing up groups/statistics, see the <a href="bibliotheque.html">Libraries</a> page.
+  </div>
+
+  <h2>The classic editor</h2>
+  <p>Opened with <strong>Edit</strong> on a normally created quiz. Each question is an independent card with its own formatting.</p>
+  <figure>
+    <img src="images/04-qcm-editeur-classique.png" alt="Classic quiz editor">
+    <figcaption>The classic editor: rich text (CKEditor), colored answers, layout, timing, answer shuffling, zoom, and a "Back to list" button.</figcaption>
+  </figure>
+
+  <h3>Per question</h3>
+  <ul>
+    <li><strong>Question text</strong> — rich text editor: bold, italics, links, tables, images, math formulas (LaTeX), quotes…</li>
+    <li><strong>Layout</strong> — "text list" (default), "Image above", "Image on the left", "Images in answers", "Empty answers" (answers are simple colored tags, useful for very short answers or colors/shapes).</li>
+    <li><strong>Shuffle</strong> — whether or not to allow shuffling the order of answers on display.</li>
+    <li><strong>Multiple answer</strong> — several answers can be correct at once.</li>
+    <li><strong>Timing</strong> — a display duration in seconds, specific to this question (otherwise the default duration from settings applies).</li>
+    <li><strong>Zoom</strong> — enlarges/shrinks the question text, useful for visually balancing questions of different lengths.</li>
+    <li><strong>Copy / Cut / Paste before / Paste after</strong> (icons at the top of the card) — to duplicate or move a question, including to another quiz.</li>
+    <li><strong>Move</strong> — to first / up / down / to last, to reorder questions.</li>
+  </ul>
+
+  <h3>Colored answers</h3>
+  <p>Two toggles at the top of the editor: <strong>Highlight correct answers</strong> (visual preview during editing only) and <strong>Color answers</strong> (actually enables A/B/C/D coloring, with colors customizable per quiz or the default color from settings).</p>
+  <figure>
+    <img src="images/05-qcm-editeur-classique-couleurs.png" alt="Classic editor with correct answers highlighted">
+    <figcaption>"Highlight correct answers" enabled: the correct answer (B) is highlighted during editing.</figcaption>
+  </figure>
+
+  <h2>The Markdown editor</h2>
+  <p>A keyboard-driven alternative: the document is written on the left, and the preview — built with exactly the same styles as the actual slideshow — is displayed live on the right. Handy for writing quickly, pasting text already written elsewhere, or for anyone who prefers the keyboard to the mouse.</p>
+  <figure>
+    <img src="images/06-qcm-editeur-markdown.png" alt="Markdown editor, text on the left and preview on the right">
+    <figcaption>On the left, the document (with the syntax cheat sheet visible as a watermark); on the right, the preview — identical to what will be projected, correct answer and colors included.</figcaption>
+  </figure>
+
+  <h3>Syntax</h3>
+  <p>One document = one quiz. Here is the full syntax (the same cheat sheet is always visible as a watermark in the editor):</p>
+  <pre><code># Quiz title {colored}
+
+## Question text {timer=30 zoom=1.2 shuffle=false disposition=imageAbove}
+
+- [ ] Wrong answer
+- [x] Correct answer
+- [ ] Wrong answer
+
+Text with math: $x^2 + 1$ or on its own line: $$\int_0^1 x\,dx$$</code></pre>
+
+  <table>
+    <tr><th>Element</th><th>Effect</th></tr>
+    <tr><td><code># Title</code></td><td>Quiz name (optional — otherwise the name given at creation is kept).</td></tr>
+    <tr><td><code>{colored}</code> on the <code># Title</code> line</td><td>Enables answer coloring for the whole quiz.</td></tr>
+    <tr><td><code>## Question</code></td><td>Starts a new question; everything that follows up to the first answer is part of the question text (bold, links, math… in standard Markdown).</td></tr>
+    <tr><td><code>- [ ] text</code> / <code>- [x] text</code></td><td>An answer (4 maximum); <code>[x]</code> marks it correct. One checked box → single answer; two or more → multiple answer, automatically.</td></tr>
+    <tr><td><code>{timer=30}</code></td><td>Timing for the question, in seconds.</td></tr>
+    <tr><td><code>{zoom=1.2}</code></td><td>Size of the question text (1 = normal).</td></tr>
+    <tr><td><code>{shuffle=false}</code></td><td>Disables answer shuffling for this question (enabled by default).</td></tr>
+    <tr><td><code>{disposition=...}</code></td><td>Layout: <code>classic</code> (default), <code>imageAbove</code>, <code>imageAside</code>, <code>imagesInAnswers</code>, <code>answerWithoutContent</code>.</td></tr>
+    <tr><td><code>$...$</code> / <code>$$...$$</code></td><td>Inline / standalone math formula.</td></tr>
+  </table>
+
+  <p>These settings combine freely on the same <code>##</code> line, separated by spaces. A question without a checked correct answer, or a misspelled <code>disposition</code>, does not block typing: an error message simply appears in the preview, at the relevant spot.</p>
+
+  <div class="callout">
+    <strong>Save</strong>
+    The "Save" button at the top right validates the document and recreates the corresponding questions/answers. An "Unsaved changes" indicator appears as long as the document differs from the last save. Reopening the quiz later shows the original Markdown document again, not a reconstructed version.
+  </div>
+
+  <p>Advanced layouts ("Image above", "Image on the left", "Images in answers") are for now only available in the classic editor. An image can nevertheless be inserted in the Markdown editor with the standard <code>![alt text](url-or-encoded-image)</code> syntax — a web address or a base64-encoded image both work, in the question text as well as in an answer; it then displays inline, right where it is written.</p>
+
+  <p>A Markdown document written elsewhere (a <code>.md</code> file) is imported as is via <strong>Import quizzes</strong> — see above: it reopens directly in this editor, as if it had been written there from the start.</p>
+
+  <h3>Information slide (no expected answer)</h3>
+  <p>To insert a slide that informs the class without asking a question (an instruction, a break, a reminder), simply write a <code>##</code> title followed by normal text, <strong>with no answer line</strong> <code>- [ ]</code>/<code>- [x]</code>:</p>
+  <pre><code>## Before continuing
+
+Here is some important information for the class.</code></pre>
+  <p>This slide is not counted in the "slide N of M" indicator shown live, and the slideshow does not wait for any vote on it — the class simply moves on when the teacher clicks "Next". This is also possible in the classic editor: simply create a question then delete all its answers (trash icon under each answer) to get the same result.</p>
+
+  <h2>Aiken format import</h2>
+  <p>A simple, widely used text format (notably used by Moodle), for single-answer questions. It is imported like the other formats — file, URL or pasted text — and arrives in the classic editor, ready to be completed (formatting, timing, shuffling…) if needed.</p>
+  <pre><code>What is the capital of France?
+A. Berlin
+B. London
+C. Paris
+D. Madrid
+ANSWER: C
+
+Which planet is known as the Red Planet?
+A. Earth
+B. Mars
+C. Jupiter
+D. Saturn
+ANSWER: B</code></pre>
+  <table>
+    <tr><th>Element</th><th>Effect</th></tr>
+    <tr><td>Line(s) before the first option</td><td>The question text (can span several lines).</td></tr>
+    <tr><td><code>A.</code> / <code>B.</code> / <code>C.</code> / <code>D.</code></td><td>An answer (4 maximum; <code>A)</code> parenthesis style is also accepted).</td></tr>
+    <tr><td><code>ANSWER: X</code></td><td>Designates the letter of the single correct answer.</td></tr>
+    <tr><td>Blank line</td><td>Separates two questions.</td></tr>
+  </table>
+  <p>The Aiken format does not allow multiple answers — a single letter per <code>ANSWER:</code>. A question without a valid <code>ANSWER:</code>, or with more than 4 answers, is still imported (answers beyond the 4th are ignored); remember to review the imported quiz in the editor to check everything came through correctly.</p>
+
+  <div class="page-nav">
+    <a href="index.html">← Overview</a>
+    <a href="groupes-marqueurs.html">Groups &amp; voting cards →</a>
+  </div>
+</main>
+</body>
+</html>
