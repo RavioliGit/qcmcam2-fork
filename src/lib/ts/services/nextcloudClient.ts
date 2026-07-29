@@ -226,6 +226,22 @@ export async function putFile (share: NextcloudShare, path: string, content: str
   }
 }
 
+// Crée un dossier (sous-dossier de section, voir
+// docs/specs/nextcloud-user-storage-extensions.md) — idempotent : 405
+// (« déjà existant », renvoyé par Nextcloud pour un MKCOL sur un dossier
+// présent) est traité comme un succès, pas seulement 201.
+export async function ensureFolder (share: NextcloudShare, path: string): Promise<void> {
+  const { status } = await fetchFromProxy('MKCOL', share, path)
+  if (status === 201 || status === 405) return
+  if (status === 401) {
+    throw new NextcloudError('unauthorized', 'Mot de passe incorrect.')
+  }
+  if (status === 403) {
+    throw new NextcloudError('forbidden', "Ce partage n'autorise pas la création de dossier.")
+  }
+  throw new NextcloudError('network', 'Impossible de créer le sous-dossier, réessayez plus tard.')
+}
+
 export async function deleteFile (share: NextcloudShare, path: string): Promise<void> {
   const { status } = await fetchFromProxy('DELETE', share, path)
   if (status === 401) {

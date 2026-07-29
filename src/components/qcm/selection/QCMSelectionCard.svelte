@@ -5,6 +5,8 @@
   import type Answer from '../../../lib/ts/models/answer'
   import type Question from '../../../lib/ts/models/question'
   import type Section from '../../../lib/ts/models/section'
+  import { loadPersonalStorage, loadPassword, sendQcmToPersonalStorage, slugifyFolderName } from '../../../lib/ts/services/nextcloudUserStorage'
+  import { NextcloudError } from '../../../lib/ts/services/nextcloudClient'
 
   export let qcms
   export let index
@@ -21,6 +23,7 @@
   let miniature: Question
   let questionContent: string
   let answersList: Answer[] = []
+  let sendingToBackup = false
 
   $: if (qcms) {
     id = qcms.list[index][0]
@@ -70,6 +73,38 @@
     } catch (err) {
       console.warn('oupsi export qcm !', err)
     }
+  }
+
+  // Envoi direct vers le dossier de sauvegarde personnel sans repasser par
+  // « Bibliothèques » → Parcourir — voir
+  // docs/specs/nextcloud-user-storage-extensions.md, point 2.
+  const sendToBackup = async () => {
+    const personalStorage = await loadPersonalStorage()
+    if (personalStorage === null) {
+      alert('Configurez d\'abord votre dossier de sauvegarde dans « Bibliothèques ».')
+      return
+    }
+    const password = loadPassword()
+    if (password === '') {
+      alert('Reconnectez-vous à votre dossier de sauvegarde dans « Bibliothèques » (mot de passe non mémorisé).')
+      return
+    }
+    sendingToBackup = true
+    try {
+      const qcm = await Qcm.load(id)
+      const content = JSON.stringify(await qcm.export(), null, 2)
+      const share = { instance: personalStorage.instance, token: personalStorage.token, password }
+      // Rangé dans un sous-dossier nommé comme la section du QCM (créé au
+      // besoin), racine si sans section — voir
+      // docs/specs/nextcloud-user-storage-extensions.md, point 3.
+      const section = sections.find((s) => s.id === sectionId)
+      const folderPath = section !== undefined ? slugifyFolderName(section.name) : ''
+      const filename = await sendQcmToPersonalStorage(share, folderPath, qcm.name, content)
+      alert('QCM « ' + qcm.name + ' » envoyé vers votre dossier de sauvegarde (' + filename + ').')
+    } catch (err) {
+      alert(err instanceof NextcloudError ? err.message : "Impossible d'envoyer ce QCM vers votre dossier de sauvegarde.")
+    }
+    sendingToBackup = false
   }
 
   const deleteQcm = async () => {
@@ -124,6 +159,9 @@
     </button>
     <button class="card-footer-item" title="Exporter" on:click={downloadQcm}>
       <i class="ri-file-download-line"></i>
+    </button>
+    <button class="card-footer-item" title="Envoyer vers mon dossier de sauvegarde" disabled={sendingToBackup} on:click={sendToBackup}>
+      <i class="ri-upload-cloud-2-line"></i>
     </button>
     <button class="card-footer-item" title="Supprimer" on:click={deleteQcm}>
       <i class="ri-delete-bin-line"></i>

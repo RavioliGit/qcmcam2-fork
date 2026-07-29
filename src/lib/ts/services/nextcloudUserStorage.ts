@@ -2,7 +2,7 @@
 // mot de passe, lecture/écriture) — voir docs/specs/nextcloud-user-storage.md.
 // Un seul espace configurable (v1, cf. « Questions ouvertes » de la spec).
 import storage from './storage'
-import { parseShareLink, isAllowedInstance, listFolder, putFile, deleteFile, NextcloudError, type NextcloudShare } from './nextcloudClient'
+import { parseShareLink, isAllowedInstance, listFolder, putFile, deleteFile, ensureFolder, NextcloudError, type NextcloudShare } from './nextcloudClient'
 
 const CONFIG_KEY = 'QCMCamNextcloudUserStorage'
 const PASSWORD_KEY = 'QCMCamNextcloudUserStoragePassword'
@@ -107,12 +107,56 @@ export async function testConnection (share: NextcloudShare): Promise<Connection
   }
 }
 
-export function slugifyFilename (name: string): string {
+// Base commune à slugifyFilename() (nom de fichier) et
+// slugifyFolderName() (sous-dossier de section, voir
+// docs/specs/nextcloud-user-storage-extensions.md point 3) — un seul
+// point de vérité pour la translittération.
+export function slugify (name: string): string {
   const slug = name
     .normalize('NFD')
     .replace(/[̀-ͯ]/g, '')
     .toLowerCase()
     .replace(/[^a-z0-9]+/g, '-')
     .replace(/^-+|-+$/g, '')
-  return (slug !== '' ? slug : 'qcm') + '.json'
+  return slug !== '' ? slug : 'qcm'
+}
+
+export function slugifyFilename (name: string): string {
+  return slugify(name) + '.json'
+}
+
+export function slugifyFolderName (name: string): string {
+  return slugify(name)
+}
+
+function uniqueFilename (base: string, existingNames: Set<string>): string {
+  const stem = base.replace(/\.json$/, '')
+  let i = 2
+  while (existingNames.has(`${stem}-${i}.json`)) i++
+  return `${stem}-${i}.json`
+}
+
+// Envoi d'un QCM vers un dossier du stockage personnel, avec la même
+// logique de collision que LibraryBrowser.svelte en mode écriture :
+// remplacer ou dupliquer avec suffixe si un fichier du même nom existe
+// déjà à l'emplacement cible — point d'entrée partagé par le bouton
+// d'envoi de la vue QCM et par le rangement par sous-dossier de section,
+// voir docs/specs/nextcloud-user-storage-extensions.md. folderPath vide =
+// racine du dossier de sauvegarde ; sinon créé à la volée (MKCOL,
+// idempotent) avant l'envoi.
+export async function sendQcmToPersonalStorage (share: NextcloudShare, folderPath: string, qcmName: string, content: string): Promise<string> {
+  const filename = slugifyFilename(qcmName)
+  if (folderPath !== '') await ensureFolder(share, folderPath)
+  const entries = await listFolder(share, folderPath)
+  const existingNames = new Set(entries.filter((e) => !e.isFolder).map((e) => e.name))
+  let target = filename
+  if (existingNames.has(filename)) {
+    const replace = confirm(
+      'Un fichier « ' + filename + ' » existe déjà dans votre dossier de sauvegarde.\n\nOK pour le remplacer, Annuler pour l\'enregistrer sous un nouveau nom.'
+    )
+    if (!replace) target = uniqueFilename(filename, existingNames)
+  }
+  const targetPath = folderPath === '' ? target : folderPath + '/' + target
+  await putFile(share, targetPath, content)
+  return target
 }

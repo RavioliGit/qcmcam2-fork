@@ -9,7 +9,7 @@
 
   export let library: Library
   export let file: NextcloudEntry
-  export let password: string | undefined
+  export let password: string | undefined = undefined
 
   const dispatch = createEventDispatcher<{ imported: void }>()
   const PREVIEW_ID = 'library-preview-questions'

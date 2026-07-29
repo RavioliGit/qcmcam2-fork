@@ -1,10 +1,10 @@
 <script lang="ts">
   import { createEventDispatcher, onMount } from 'svelte'
   import type { Library } from '../../lib/ts/services/nextcloudLibraries'
-  import { listFolder, looksLikeQcmFile, putFile, deleteFile, NextcloudError, type NextcloudEntry } from '../../lib/ts/services/nextcloudClient'
-  import { slugifyFilename } from '../../lib/ts/services/nextcloudUserStorage'
+  import { listFolder, looksLikeQcmFile, deleteFile, NextcloudError, type NextcloudEntry } from '../../lib/ts/services/nextcloudClient'
+  import { sendQcmToPersonalStorage, slugifyFolderName } from '../../lib/ts/services/nextcloudUserStorage'
   import storage from '../../lib/ts/services/storage'
-  import { qcms } from '../../lib/ts/services/store'
+  import { qcms, sections } from '../../lib/ts/services/store'
   import QcmModel from '../../lib/ts/models/qcm'
   import LibraryPreview from './LibraryPreview.svelte'
 
@@ -14,7 +14,7 @@
   // partagée avec la bibliothèque commune — voir
   // docs/specs/nextcloud-user-storage.md.
   export let writable = false
-  export let password: string | undefined
+  export let password: string | undefined = undefined
 
   const dispatch = createEventDispatcher<{ back: void }>()
   const CACHE_TTL_MS = 5 * 60 * 1000
@@ -103,34 +103,24 @@
     sessionStorage.removeItem(cacheKey(currentPath))
   }
 
-  function uniqueFilename (base: string): string {
-    const existingNames = new Set(entries.filter((e) => !e.isFolder).map((e) => e.name))
-    if (!existingNames.has(base)) return base
-    const stem = base.replace(/\.json$/, '')
-    let i = 2
-    while (existingNames.has(`${stem}-${i}.json`)) i++
-    return `${stem}-${i}.json`
-  }
-
   async function onSendQcm (): Promise<void> {
     if (selectedQcmId === '') return
     sendError = ''
     sending = true
     try {
-      const qcm = await QcmModel.load(Number(selectedQcmId))
+      const qcmId = Number(selectedQcmId)
+      const qcm = await QcmModel.load(qcmId)
       const content = JSON.stringify(await qcm.export(), null, 2)
-      let filename = slugifyFilename(qcm.name)
-      const existingNames = new Set(entries.filter((e) => !e.isFolder).map((e) => e.name))
-      if (existingNames.has(filename)) {
-        const replace = confirm(
-          'Un fichier « ' + filename + ' » existe déjà dans ce dossier.\n\nOK pour le remplacer, Annuler pour l\'enregistrer sous un nouveau nom.'
-        )
-        if (!replace) filename = uniqueFilename(filename)
-      }
-      const targetPath = currentPath === '' ? filename : currentPath + '/' + filename
-      await putFile(share, targetPath, content)
-      invalidateCurrentCache()
-      await load(currentPath, true)
+      // Rangé dans un sous-dossier nommé comme la section du QCM (créé au
+      // besoin), racine si sans section — calculé directement, sans
+      // dépendre du dossier actuellement affiché — voir
+      // docs/specs/nextcloud-user-storage-extensions.md, point 3.
+      const entry = $qcms.list.find((e) => e[0] === qcmId)
+      const section = entry !== undefined ? $sections.find((s) => s.id === entry[4]) : undefined
+      const folderPath = section !== undefined ? slugifyFolderName(section.name) : ''
+      await sendQcmToPersonalStorage(share, folderPath, qcm.name, content)
+      sessionStorage.removeItem(cacheKey(folderPath))
+      if (currentPath === folderPath) await load(currentPath, true)
       selectedQcmId = ''
     } catch (e) {
       sendError = e instanceof NextcloudError ? e.message : "Impossible d'envoyer ce QCM, réessayez plus tard."
