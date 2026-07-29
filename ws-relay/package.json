@@ -1,0 +1,13 @@
+{
+  "name": "qcmcam-ws-relay",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Relais WebSocket de secours (votes poste <-> téléphone) pour le scan de cartes par smartphone, utilisé quand le broker PeerJS n'est pas disponible — application Node.js séparée, déployée sur l'hébergement o2switch via Setup Node.js App.",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "ws": "^8.0.0"
+  }
+}

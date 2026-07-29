@@ -1,0 +1,209 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Test du relais WebSocket — QCMCam</title>
+<style>
+  body { font-family: system-ui, sans-serif; max-width: 40em; margin: 2em auto; padding: 0 1em; }
+  fieldset { margin-bottom: 1.5em; }
+  label { display: block; margin: 0.5em 0 0.2em; }
+  input[type="text"], input[type="number"], select { width: 100%; padding: 0.4em; box-sizing: border-box; }
+  button { padding: 0.5em 1em; margin-top: 0.5em; cursor: pointer; }
+  #log { background: #111; color: #0f0; font-family: monospace; font-size: 0.85em; padding: 1em; height: 16em; overflow-y: auto; white-space: pre-wrap; }
+  .status-ok { color: #0a0; }
+  .status-bad { color: #a00; }
+  .row { display: flex; gap: 1em; }
+  .row > div { flex: 1; }
+</style>
+</head>
+<body>
+<h1>Test du relais WebSocket QCMCam <small style="font-weight:normal;color:#888">(page v3)</small></h1>
+<p style="background:#ffd; border:1px solid #cc0; padding:0.5em">
+  Cette page doit afficher <strong>« page v3 »</strong> ci-dessus et une ligne de compteurs
+  dans la section 2. Sinon, c'est une version en cache : recharger avec
+  <kbd>Ctrl</kbd>+<kbd>Maj</kbd>+<kbd>R</kbd>.
+</p>
+<p>
+  Page de diagnostic autonome, indépendante de l'application QCMCam2 — sert uniquement
+  à vérifier que le relais déployé (voir <code>ws-relay/README.md</code>) fonctionne
+  réellement : pas de négociation WebRTC ici, juste une connexion WebSocket directe au
+  relais, qui route les messages entre un rôle « host » et un rôle « scanner » partageant
+  le même code de session. Ouvrir cette même page dans deux onglets (ou deux appareils),
+  y saisir le <strong>même code de session</strong>, un rôle différent dans chacun, puis
+  se connecter.
+</p>
+
+<fieldset>
+  <legend>1. Relais à tester</legend>
+  <label for="host">Host (sous-domaine du relais, sans <code>wss://</code>)</label>
+  <input type="text" id="host" placeholder="wsrelay.q2.qcmcam.net" value="wsrelay.qcmcam.net">
+  <div class="row">
+    <div>
+      <label for="port">Port</label>
+      <input type="number" id="port" value="443">
+    </div>
+    <div>
+      <label><input type="checkbox" id="secure" checked style="width:auto"> Secure (WSS)</label>
+    </div>
+  </div>
+  <label for="code">Code de session (identique dans les deux onglets)</label>
+  <input type="text" id="code" placeholder="ex. AB12CD">
+  <button id="btn-random-code" type="button">Générer un code</button>
+  <label for="role">Rôle</label>
+  <select id="role">
+    <option value="host">host (poste)</option>
+    <option value="scanner">scanner (téléphone)</option>
+  </select>
+  <button id="btn-connect">Se connecter au relais</button>
+  <p id="connStatus">Non connecté.</p>
+</fieldset>
+
+<fieldset>
+  <legend>2. Test d'aller-retour</legend>
+  <button id="btn-ping" disabled>Envoyer un ping</button>
+  <p>Reçoit un ping de l'autre onglet ? Un pong est renvoyé automatiquement.</p>
+  <p>
+    <label><input type="checkbox" id="autoKeepalive" checked style="width:auto">
+    Keepalive automatique (un message toutes les 5 s, comme l'appli réelle)</label>
+  </p>
+  <p id="counters">Envoyés : 0 — Reçus : 0 — <code>bufferedAmount</code> : 0</p>
+</fieldset>
+
+<fieldset>
+  <legend>3. Journal</legend>
+  <div id="log"></div>
+</fieldset>
+
+<script>
+  const logEl = document.getElementById('log')
+  function log (message) {
+    const time = new Date().toLocaleTimeString()
+    logEl.textContent += '[' + time + '] ' + message + '\n'
+    logEl.scrollTop = logEl.scrollHeight
+  }
+
+  function randomCode () {
+    const alphabet = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789' // sans caractères ambigus
+    let code = ''
+    for (let i = 0; i < 6; i++) code += alphabet[Math.floor(Math.random() * alphabet.length)]
+    return code
+  }
+  document.getElementById('btn-random-code').addEventListener('click', () => {
+    document.getElementById('code').value = randomCode()
+  })
+
+  let ws = null
+  let sentCount = 0
+  let receivedCount = 0
+  let keepaliveTimer = null
+
+  function setStatus (text, ok) {
+    const el = document.getElementById('connStatus')
+    el.textContent = text
+    el.className = ok === undefined ? '' : (ok ? 'status-ok' : 'status-bad')
+  }
+
+  function updateCounters () {
+    const buffered = ws === null ? 0 : ws.bufferedAmount
+    document.getElementById('counters').innerHTML =
+      'Envoyés : ' + sentCount + ' — Reçus : ' + receivedCount +
+      ' — <code>bufferedAmount</code> : ' + buffered
+  }
+
+  // Envoi centralisé : incrémente le compteur et surveille bufferedAmount, qui est la
+  // mesure décisive quand « rien n'arrive en face » — s'il reste durablement > 0, les
+  // octets n'ont même pas quitté le navigateur (socket bloquée en écriture) ; s'il
+  // retombe à 0 et que le relais ne voit toujours rien, ce sont les frames de données
+  // montantes qui sont perdues en route (proxy).
+  function sendMessage (payload) {
+    if (ws === null || ws.readyState !== WebSocket.OPEN) {
+      log('Envoi impossible : socket non ouverte (readyState=' + (ws === null ? 'null' : ws.readyState) + ').')
+      return
+    }
+    ws.send(JSON.stringify(payload))
+    sentCount++
+    updateCounters()
+    log('Envoyé : ' + JSON.stringify(payload) + ' (bufferedAmount=' + ws.bufferedAmount + ')')
+  }
+
+  function stopKeepalive () {
+    if (keepaliveTimer !== null) {
+      clearInterval(keepaliveTimer)
+      keepaliveTimer = null
+    }
+  }
+
+  // Trafic applicatif périodique, calqué sur le heartbeat de ScanLink
+  // (scanConnection.ts, 5 s) : rend le diagnostic autonome (le relais doit voir des
+  // messages arriver sans qu'on clique quoi que ce soit) et maintient la connexion
+  // active face à un éventuel timeout d'inactivité du proxy.
+  function startKeepalive () {
+    stopKeepalive()
+    if (!document.getElementById('autoKeepalive').checked) return
+    keepaliveTimer = setInterval(() => {
+      sendMessage({ v: 1, type: 'keepalive', t: Date.now() })
+    }, 5000)
+  }
+
+  document.getElementById('btn-connect').addEventListener('click', () => {
+    const host = document.getElementById('host').value.trim()
+    const port = Number(document.getElementById('port').value)
+    const secure = document.getElementById('secure').checked
+    const code = document.getElementById('code').value.trim().toUpperCase()
+    const role = document.getElementById('role').value
+    if (host === '' || code === '') {
+      log('Erreur : renseigner le host du relais et le code de session avant de se connecter.')
+      return
+    }
+    const scheme = secure ? 'wss' : 'ws'
+    const url = scheme + '://' + host + ':' + port + '/?code=' + encodeURIComponent(code) + '&role=' + role
+    log('Connexion à ' + url + ' (rôle ' + role + ')…')
+    setStatus('Connexion en cours…')
+
+    if (ws !== null) ws.close()
+    ws = new WebSocket(url)
+
+    ws.addEventListener('open', () => {
+      setStatus('Connecté au relais en tant que ' + role + '.', true)
+      log('WebSocket ouverte.')
+      document.getElementById('btn-ping').disabled = false
+      // Premier message immédiat : si le relais ne le voit pas apparaître dans /debug,
+      // le problème est sur le trajet montant, sans autre manipulation à faire.
+      sendMessage({ v: 1, type: 'hello', role })
+      startKeepalive()
+    })
+    ws.addEventListener('message', (event) => {
+      receivedCount++
+      updateCounters()
+      log('Reçu : ' + event.data)
+      try {
+        const msg = JSON.parse(event.data)
+        if (msg && msg.type === 'ping') {
+          sendMessage({ v: 1, type: 'pong', t: Date.now() })
+        }
+      } catch (e) { /* message non-JSON, ignoré ici */ }
+    })
+    ws.addEventListener('close', (event) => {
+      stopKeepalive()
+      setStatus('Fermée (code ' + event.code + (event.reason ? ' — ' + event.reason : '') + ').', false)
+      log('WebSocket fermée, code ' + event.code + ', raison « ' + event.reason + ' ».')
+      document.getElementById('btn-ping').disabled = true
+      updateCounters()
+    })
+    ws.addEventListener('error', () => {
+      log('Erreur WebSocket (voir aussi la console réseau du navigateur).')
+    })
+  })
+
+  document.getElementById('autoKeepalive').addEventListener('change', () => {
+    if (ws !== null && ws.readyState === WebSocket.OPEN) startKeepalive()
+    else stopKeepalive()
+  })
+
+  document.getElementById('btn-ping').addEventListener('click', () => {
+    sendMessage({ v: 1, type: 'ping', t: Date.now() })
+  })
+</script>
+</body>
+</html>
