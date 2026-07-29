@@ -50,8 +50,13 @@ src/
     js/                  (aruco, chartjs, ckeditor5, katex, quill)
 public/
 proxy/nextcloud.php      (Relais WebDAV)
+proxy/scanrelay.php      (Repli polling HTTP votes poste/scan — seul transport OK sur o2switch)
+proxy/turncredentials.php (Identifiants TURN éphémères ; secret dans turnconfig.php, non versionné)
 peer-server/             (Signalement PeerJS)
+ws-relay/                (Relais WebSocket de secours — inexploitable sur o2switch, cf. son README)
 ```[cite: 4]
+
+**Transports scan smartphone :** o2switch n'achemine aucune frame de données WebSocket (`peer-server/`+`ws-relay/` KO là-bas). Déploiement cible : VPS Debian (PeerJS + coturn), cf. `docs/deploiement-vps.md`. Repli permanent : `proxy/scanrelay.php`.
 
 ## Feats
 1. **MD Syntax :** `# Titre`, `## Q {timer=30 shuffle=false}`, `- [x] Vrai`, `- [ ] Faux`[cite: 4].
