@@ -1,0 +1,210 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Test du relais de polling HTTP — QCMCam</title>
+<style>
+  body { font-family: system-ui, sans-serif; max-width: 40em; margin: 2em auto; padding: 0 1em; }
+  fieldset { margin-bottom: 1.5em; }
+  label { display: block; margin: 0.5em 0 0.2em; }
+  input[type="text"], select { width: 100%; padding: 0.4em; box-sizing: border-box; }
+  button { padding: 0.5em 1em; margin-top: 0.5em; cursor: pointer; }
+  #log { background: #111; color: #0f0; font-family: monospace; font-size: 0.85em; padding: 1em; height: 16em; overflow-y: auto; white-space: pre-wrap; }
+  .status-ok { color: #0a0; }
+  .status-bad { color: #a00; }
+</style>
+</head>
+<body>
+<h1>Test du relais de polling HTTP QCMCam <small style="font-weight:normal;color:#888">(page v1)</small></h1>
+<p>
+  Page de diagnostic autonome, indépendante de l'application QCMCam2 — vérifie que
+  <code>scanrelay.php</code> relaie bien les messages entre le poste (« host ») et le
+  téléphone (« scanner »). Contrairement au relais WebSocket (<code>ws-relay/</code>,
+  inexploitable sur o2switch), tout passe ici par des requêtes HTTP classiques.
+  Ouvrir cette page dans deux onglets, y saisir le <strong>même code de session</strong>
+  avec un rôle différent dans chacun, puis démarrer.
+</p>
+<p>
+  <strong>Cette page doit être servie depuis une origine autorisée</strong> (qcmcam.net,
+  q2.qcmcam.net ou la forge) — sinon le relais refuse en 403.
+</p>
+
+<fieldset>
+  <legend>1. Session</legend>
+  <label for="endpoint">URL du relais</label>
+  <input type="text" id="endpoint" value="/scanrelay.php">
+  <label for="code">Code de session (identique dans les deux onglets)</label>
+  <input type="text" id="code" placeholder="ex. AB12CD">
+  <button id="btn-random-code" type="button">Générer un code</button>
+  <label for="role">Rôle</label>
+  <select id="role">
+    <option value="host">host (poste)</option>
+    <option value="scanner">scanner (téléphone)</option>
+  </select>
+  <button id="btn-start">Démarrer le polling</button>
+  <button id="btn-stop" disabled>Arrêter</button>
+  <p id="connStatus">Arrêté.</p>
+</fieldset>
+
+<fieldset>
+  <legend>2. Test d'aller-retour</legend>
+  <button id="btn-ping" disabled>Envoyer un ping</button>
+  <p>
+    <label><input type="checkbox" id="autoKeepalive" checked style="width:auto">
+    Keepalive automatique (un message toutes les 5 s)</label>
+  </p>
+  <p id="counters">Envoyés : 0 — Reçus : 0 — Pair présent : non</p>
+</fieldset>
+
+<fieldset>
+  <legend>3. Journal</legend>
+  <div id="log"></div>
+</fieldset>
+
+<script>
+  const logEl = document.getElementById('log')
+  function log (message) {
+    const time = new Date().toLocaleTimeString()
+    logEl.textContent += '[' + time + '] ' + message + '\n'
+    logEl.scrollTop = logEl.scrollHeight
+  }
+
+  function randomCode () {
+    const alphabet = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789' // sans caractères ambigus
+    let code = ''
+    for (let i = 0; i < 6; i++) code += alphabet[Math.floor(Math.random() * alphabet.length)]
+    return code
+  }
+  document.getElementById('btn-random-code').addEventListener('click', () => {
+    document.getElementById('code').value = randomCode()
+  })
+
+  // Identifie cet appareil auprès du relais pour la règle « un seul scanner à la fois » :
+  // un rechargement de page compte comme un nouveau client, ce qui est le comportement
+  // voulu (l'ancien est considéré parti passé le délai de présence).
+  const clientId = 'test-' + Math.random().toString(36).slice(2, 10)
+
+  let polling = false
+  let since = 0
+  let sentCount = 0
+  let receivedCount = 0
+  let peerPresent = false
+  let pollTimer = null
+  let keepaliveTimer = null
+  // File d'attente locale : tout ce qui est produit entre deux cycles part au prochain
+  // sync, ce qui garde une seule requête par cycle (envoi et relève combinés).
+  let outbox = []
+
+  function setStatus (text, ok) {
+    const el = document.getElementById('connStatus')
+    el.textContent = text
+    el.className = ok === undefined ? '' : (ok ? 'status-ok' : 'status-bad')
+  }
+
+  function updateCounters () {
+    document.getElementById('counters').textContent =
+      'Envoyés : ' + sentCount + ' — Reçus : ' + receivedCount +
+      ' — Pair présent : ' + (peerPresent ? 'oui' : 'non')
+  }
+
+  async function syncOnce () {
+    const endpoint = document.getElementById('endpoint').value.trim()
+    const code = document.getElementById('code').value.trim().toUpperCase()
+    const role = document.getElementById('role').value
+    const toSend = outbox
+    outbox = []
+    let response
+    try {
+      response = await fetch(endpoint, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'X-Requested-With': 'qcmcam-test' },
+        body: JSON.stringify({ action: 'sync', code, role, clientId, since, messages: toSend })
+      })
+    } catch (e) {
+      // Remise en file : un aléa réseau ne doit pas faire perdre les messages.
+      outbox = toSend.concat(outbox)
+      log('Erreur réseau : ' + e.message)
+      return
+    }
+    const text = await response.text()
+    let data
+    try {
+      data = JSON.parse(text)
+    } catch (e) {
+      outbox = toSend.concat(outbox)
+      log('Réponse illisible (HTTP ' + response.status + ') : ' + text.slice(0, 200))
+      return
+    }
+    if (!response.ok || data.ok !== true) {
+      log('Refus du relais (HTTP ' + response.status + ') : ' + (data.code || '?') + ' — ' + (data.error || text))
+      if (data.code === 'scanner_already_connected') stop()
+      return
+    }
+    if (toSend.length > 0) {
+      sentCount += toSend.length
+      log('Envoyé ' + toSend.length + ' message(s).')
+    }
+    since = data.since
+    peerPresent = data.peerPresent
+    for (const message of data.messages) {
+      receivedCount++
+      log('Reçu : ' + JSON.stringify(message))
+      if (message && message.type === 'ping') {
+        outbox.push({ v: 1, type: 'pong', t: Date.now() })
+        log('Pong mis en file.')
+      }
+    }
+    updateCounters()
+  }
+
+  function start () {
+    const code = document.getElementById('code').value.trim()
+    if (code === '') {
+      log('Erreur : renseigner un code de session.')
+      return
+    }
+    polling = true
+    since = 0
+    outbox = []
+    document.getElementById('btn-start').disabled = true
+    document.getElementById('btn-stop').disabled = false
+    document.getElementById('btn-ping').disabled = false
+    setStatus('Polling actif en tant que ' + document.getElementById('role').value + '.', true)
+    log('Démarrage du polling (1 requête par seconde).')
+    outbox.push({ v: 1, type: 'hello', role: document.getElementById('role').value })
+    // setTimeout ré-armé après chaque cycle plutôt que setInterval : évite
+    // d'empiler des requêtes si l'une d'elles traîne (réseau mobile lent).
+    const loop = async () => {
+      if (!polling) return
+      await syncOnce()
+      if (polling) pollTimer = setTimeout(loop, 1000)
+    }
+    loop()
+    if (document.getElementById('autoKeepalive').checked) {
+      keepaliveTimer = setInterval(() => {
+        outbox.push({ v: 1, type: 'keepalive', t: Date.now() })
+      }, 5000)
+    }
+  }
+
+  function stop () {
+    polling = false
+    if (pollTimer !== null) { clearTimeout(pollTimer); pollTimer = null }
+    if (keepaliveTimer !== null) { clearInterval(keepaliveTimer); keepaliveTimer = null }
+    document.getElementById('btn-start').disabled = false
+    document.getElementById('btn-stop').disabled = true
+    document.getElementById('btn-ping').disabled = true
+    setStatus('Arrêté.', false)
+    log('Polling arrêté.')
+  }
+
+  document.getElementById('btn-start').addEventListener('click', start)
+  document.getElementById('btn-stop').addEventListener('click', stop)
+  document.getElementById('btn-ping').addEventListener('click', () => {
+    outbox.push({ v: 1, type: 'ping', t: Date.now() })
+    log('Ping mis en file (partira au prochain cycle).')
+  })
+</script>
+</body>
+</html>
