@@ -2,7 +2,8 @@
 // mot de passe, lecture/écriture) — voir docs/specs/nextcloud-user-storage.md.
 // Un seul espace configurable (v1, cf. « Questions ouvertes » de la spec).
 import storage from './storage'
-import { parseShareLink, isAllowedInstance, listFolder, putFile, deleteFile, ensureFolder, NextcloudError, type NextcloudShare } from './nextcloudClient'
+import type { StoreSessions } from './storage'
+import { parseShareLink, isAllowedInstance, listFolder, getFile, putFile, deleteFile, ensureFolder, NextcloudError, type NextcloudShare } from './nextcloudClient'
 
 const CONFIG_KEY = 'QCMCamNextcloudUserStorage'
 const PASSWORD_KEY = 'QCMCamNextcloudUserStoragePassword'
@@ -159,4 +160,60 @@ export async function sendQcmToPersonalStorage (share: NextcloudShare, folderPat
   const targetPath = folderPath === '' ? target : folderPath + '/' + target
   await putFile(share, targetPath, content)
   return target
+}
+
+// Sauvegarde/restauration des groupes et des stats à la racine du dossier
+// de sauvegarde (fichiers à nom fixe, écrasés à chaque sauvegarde — pas de
+// fusion/versionnage en v1) — voir
+// docs/specs/nextcloud-user-storage-extensions.md, point 1.
+const GROUPS_BACKUP_FILE = 'groupes.json'
+const SESSIONS_BACKUP_FILE = 'sessions.json'
+// Marqueur de format dans sessions.json, sur le même principe que le
+// 'QCMCamQcms' de QcmList.export()/importQcmList() — permet de rejeter
+// clairement un fichier qui ne serait pas une sauvegarde de stats QCMCam
+// plutôt que de planter silencieusement à la restauration.
+const SESSIONS_BACKUP_FORMAT = 'QCMCamSessions'
+
+// content = JSON.stringify($groups) côté appelant, même sérialisation que
+// Group.svelte#downloadGroups() — la restauration réutilise Group.import(),
+// qui sait déjà lire ce format (choix remplacer/fusionner/annuler via son
+// propre dialogue).
+export async function sendGroupsBackup (share: NextcloudShare, groupsJson: string): Promise<void> {
+  await putFile(share, GROUPS_BACKUP_FILE, groupsJson)
+}
+
+export async function fetchGroupsBackup (share: NextcloudShare): Promise<string> {
+  return await getFile(share, GROUPS_BACKUP_FILE)
+}
+
+// Dump brut de store_sessions (pas de passage par le modèle Session) :
+// préserve les uid d'origine, seule façon de garder les références
+// numériques de Session._groups/_questions cohérentes si les groupes/QCM
+// concernés n'ont pas changé depuis — limite connue si les groupes ont
+// entre-temps été réimportés (nouveaux id, cf. Group.import()), documentée
+// dans la spec comme question ouverte plutôt que résolue ici.
+export async function sendSessionsBackup (share: NextcloudShare): Promise<void> {
+  const rows = await storage.db.store_sessions.toArray()
+  const content = JSON.stringify({ uid: SESSIONS_BACKUP_FORMAT, sessions: rows }, null, 2)
+  await putFile(share, SESSIONS_BACKUP_FILE, content)
+}
+
+// Remplace entièrement l'historique local (pas de fusion en v1) — l'appelant
+// doit avoir obtenu confirmation explicite avant d'appeler cette fonction.
+export async function restoreSessionsBackup (share: NextcloudShare): Promise<number> {
+  const text = await getFile(share, SESSIONS_BACKUP_FILE)
+  let parsed: { uid?: string, sessions?: StoreSessions[] }
+  try {
+    parsed = JSON.parse(text)
+  } catch (e) {
+    throw new Error('Fichier de sauvegarde des statistiques illisible.')
+  }
+  if (parsed.uid !== SESSIONS_BACKUP_FORMAT || !Array.isArray(parsed.sessions)) {
+    throw new Error("Ce fichier n'est pas une sauvegarde de statistiques QCMCam valide.")
+  }
+  await storage.db.store_sessions.clear()
+  for (const row of parsed.sessions) {
+    await storage.db.store_sessions.put(row)
+  }
+  return parsed.sessions.length
 }

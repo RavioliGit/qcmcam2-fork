@@ -4,8 +4,12 @@
   import {
     loadPersonalStorage, savePersonalStorage, clearPersonalStorage,
     loadPassword, savePassword, forgetPassword, isPasswordRemembered, testConnection,
+    sendGroupsBackup, fetchGroupsBackup, sendSessionsBackup, restoreSessionsBackup,
     type PersonalStorageConfig
   } from '../../lib/ts/services/nextcloudUserStorage'
+  import { NextcloudError } from '../../lib/ts/services/nextcloudClient'
+  import GroupModel from '../../lib/ts/models/group'
+  import { groups } from '../../lib/ts/services/store'
   import LibraryBrowser from './LibraryBrowser.svelte'
 
   let libraries: Library[] = []
@@ -108,6 +112,77 @@
     rememberPassword = false
     personalBrowsing = false
     showPersonalForm = false
+  }
+
+  let backupBusy = false
+
+  function personalShare (): { instance: string, token: string, password: string } | null {
+    if (personalStorage === null || cachedPassword === '') return null
+    return { instance: personalStorage.instance, token: personalStorage.token, password: cachedPassword }
+  }
+
+  // Sauvegarde/restauration des groupes et des stats à la racine du
+  // dossier de sauvegarde — voir
+  // docs/specs/nextcloud-user-storage-extensions.md, point 1.
+  async function onSaveGroups (): Promise<void> {
+    const share = personalShare()
+    if (share === null) return
+    backupBusy = true
+    try {
+      await sendGroupsBackup(share, JSON.stringify($groups, null, 2))
+      alert('Groupes sauvegardés dans votre dossier de sauvegarde (groupes.json).')
+    } catch (e) {
+      alert(e instanceof NextcloudError ? e.message : 'Impossible de sauvegarder les groupes.')
+    }
+    backupBusy = false
+  }
+
+  async function onRestoreGroups (): Promise<void> {
+    const share = personalShare()
+    if (share === null) return
+    backupBusy = true
+    try {
+      const content = await fetchGroupsBackup(share)
+      // Group.import() gère déjà son propre dialogue remplacer/fusionner/
+      // annuler (askImportChoice) — même mécanisme que l'import JSON de
+      // groupes existant (Group.svelte/ModalImportGroups.svelte).
+      const result = await GroupModel.import(content, $groups)
+      if (!result[1]) {
+        alert("Ce fichier n'est pas une sauvegarde de groupes QCMCam valide.")
+      } else {
+        groups.set(result[0])
+      }
+    } catch (e) {
+      alert(e instanceof NextcloudError ? e.message : 'Impossible de restaurer les groupes.')
+    }
+    backupBusy = false
+  }
+
+  async function onSaveSessions (): Promise<void> {
+    const share = personalShare()
+    if (share === null) return
+    backupBusy = true
+    try {
+      await sendSessionsBackup(share)
+      alert('Statistiques sauvegardées dans votre dossier de sauvegarde (sessions.json).')
+    } catch (e) {
+      alert(e instanceof NextcloudError ? e.message : 'Impossible de sauvegarder les statistiques.')
+    }
+    backupBusy = false
+  }
+
+  async function onRestoreSessions (): Promise<void> {
+    const share = personalShare()
+    if (share === null) return
+    if (!confirm('Restaurer les statistiques va remplacer tout votre historique de sessions local. Continuer ?')) return
+    backupBusy = true
+    try {
+      const count = await restoreSessionsBackup(share)
+      alert(count + ' session(s) restaurée(s).')
+    } catch (e) {
+      alert(e instanceof Error ? e.message : 'Impossible de restaurer les statistiques.')
+    }
+    backupBusy = false
   }
 
   async function refreshLibraries (): Promise<void> {
@@ -260,6 +335,24 @@
             </button>
             <button class="button is-small is-danger is-outlined" title="Oublier ce dossier" on:click={() => { void onForgetPersonalStorage() }}>
               <i class="ri-delete-bin-line"></i>
+            </button>
+          </div>
+        </div>
+
+        <div class="box" style="max-width: 32em;">
+          <p class="mb-2 has-text-weight-semibold">Groupes et statistiques</p>
+          <div class="buttons mb-0">
+            <button class="button is-small" disabled={backupBusy} on:click={() => { void onSaveGroups() }}>
+              <i class="ri-upload-cloud-2-line"></i>&nbsp;Sauvegarder mes groupes
+            </button>
+            <button class="button is-small" disabled={backupBusy} on:click={() => { void onRestoreGroups() }}>
+              <i class="ri-download-cloud-2-line"></i>&nbsp;Restaurer mes groupes
+            </button>
+            <button class="button is-small" disabled={backupBusy} on:click={() => { void onSaveSessions() }}>
+              <i class="ri-upload-cloud-2-line"></i>&nbsp;Sauvegarder mes stats
+            </button>
+            <button class="button is-small" disabled={backupBusy} on:click={() => { void onRestoreSessions() }}>
+              <i class="ri-download-cloud-2-line"></i>&nbsp;Restaurer mes stats
             </button>
           </div>
         </div>
