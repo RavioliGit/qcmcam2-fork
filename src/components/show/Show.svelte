@@ -69,12 +69,26 @@ const scannerLinks: Record<string, ScanLink | undefined> = { '': undefined, 0: u
 const scannerStatuses: Record<string, LinkStatus | 'idle'> = { '': 'idle', 0: 'idle' }
 const scanQrDataUrls: Record<string, string> = { '': '', 0: '' }
 const scanSessionCodes: Record<string, string> = { '': '', 0: '' }
+// Verrou de démarrage, par côté. Nécessaire depuis que hostSession() est asynchrone
+// (les identifiants TURN sont demandés au serveur, cf. peerServerConfig.ts) : le seul
+// test de scanSessions[] laisserait passer deux appels rapprochés — syncPreShowScanSessions()
+// se déclenche à chaque changement de réglage Caméra/Mode — qui enregistreraient deux
+// pairs PeerJS pour le même côté, dont un ne serait jamais détruit.
+const scanSessionsStarting: Record<string, boolean> = { '': false, 0: false }
 
 async function startScanSession (second = ''): Promise<void> {
-  if (scanSessions[second] !== undefined) return
+  if (scanSessions[second] !== undefined || scanSessionsStarting[second]) return
+  scanSessionsStarting[second] = true
   const code = generateSessionCode()
   scanSessionCodes[second] = code
-  const hosted = hostSession(code)
+  let hosted: HostSession
+  try {
+    hosted = await hostSession(code)
+  } finally {
+    // Libéré avant l'affectation ci-dessous, mais sans await entre les deux : la
+    // séquence reste atomique vis-à-vis d'un autre appel.
+    scanSessionsStarting[second] = false
+  }
   scanSessions[second] = hosted
   try {
     scanQrDataUrls[second] = await QRCode.toDataURL(window.location.origin + window.location.pathname + '?view=scan#' + code)

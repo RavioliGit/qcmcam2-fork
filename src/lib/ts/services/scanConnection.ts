@@ -5,7 +5,7 @@
 // (`scanProtocol.ts`) restent les deux seuls autres points de couplage.
 
 import Peer, { type DataConnection } from 'peerjs'
-import { peerBrokerConfig, iceServers, PEER_ID_PREFIX } from './peerServerConfig'
+import { peerBrokerConfig, loadIceServers, PEER_ID_PREFIX } from './peerServerConfig'
 import { isScanMessage, type ScanMessage } from './scanProtocol'
 
 export type LinkStatus = 'connecting' | 'connected' | 'disconnected'
@@ -16,13 +16,17 @@ const HEARTBEAT_INTERVAL_MS = 5000
 // aller-retour manqué isolé.
 const HEARTBEAT_TIMEOUT_MS = 13000
 
-function newPeer (id?: string): Peer {
+// Asynchrone parce que les identifiants TURN sont obtenus à la demande auprès d'un
+// endpoint serveur (cf. loadIceServers, peerServerConfig.ts) : ils sont éphémères et ne
+// peuvent donc pas être une constante du bundle. loadIceServers() met en cache et ne
+// rejette jamais — l'attente est nulle après le premier appel.
+async function newPeer (id?: string): Promise<Peer> {
   const options = {
     host: peerBrokerConfig.host,
     port: peerBrokerConfig.port,
     path: peerBrokerConfig.path,
     secure: peerBrokerConfig.secure,
-    config: { iceServers }
+    config: { iceServers: await loadIceServers() }
   }
   return id !== undefined ? new Peer(id, options) : new Peer(options)
 }
@@ -103,8 +107,8 @@ export interface HostSession {
 // déjà est immédiatement fermée sans y répondre, sans nouveau type de message dans le
 // protocole (le téléphone rejeté interprète une fermeture quasi immédiate, avant tout
 // message `session`, comme un refus — voir Scan.svelte).
-export function hostSession (code: string): HostSession {
-  const peer = newPeer(PEER_ID_PREFIX + code)
+export async function hostSession (code: string): Promise<HostSession> {
+  const peer = await newPeer(PEER_ID_PREFIX + code)
   let activeLink: ScanLink | null = null
   let connectedCallback: ((link: ScanLink) => void) | null = null
   let rejectedCallback: (() => void) | null = null
@@ -146,7 +150,7 @@ export interface ScannerConnectResult {
 // injoignable) ou immédiatement après ouverture sans qu'aucun message `session` ne
 // suive (poste déjà occupé par un autre scanner, cf. hostSession ci-dessus).
 export async function connectAsScanner (code: string): Promise<ScannerConnectResult> {
-  const peer = newPeer()
+  const peer = await newPeer()
   return await new Promise((resolve, reject) => {
     peer.on('open', () => {
       const conn = peer.connect(PEER_ID_PREFIX + code, { reliable: true })

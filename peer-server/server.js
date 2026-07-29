@@ -18,10 +18,23 @@ if (typeof PhusionPassenger !== 'undefined') {
   PhusionPassenger.configure({ autoInstall: false })
 }
 
-// Configurable depuis l'outil "Setup Node.js App" (variable d'environnement) sans
-// toucher au code — utile tant que le sous-domaine définitif du broker n'est pas
-// encore choisi, ou pour tester depuis une autre origine (ex. localhost en dev).
-const allowedOrigin = process.env.QCMCAM_ALLOWED_ORIGIN || 'https://q2.qcmcam.net'
+// Configurable par variable d'environnement (unité systemd sur un VPS, outil "Setup
+// Node.js App" sur o2switch) sans toucher au code — utile tant que le sous-domaine
+// définitif du broker n'est pas figé, ou pour tester depuis une autre origine (ex.
+// localhost en dev).
+//
+// Liste d'origines séparées par des virgules, et non plus une seule : le front est
+// servi depuis plusieurs origines légitimes (qcmcam.net, q2.qcmcam.net, et la forge
+// Apps Éducation qui héberge une copie du site) — même liste que ws-relay/server.js et
+// proxy/nextcloud.php. QCMCAM_ALLOWED_ORIGIN (au singulier) reste accepté pour ne pas
+// casser un déploiement existant configuré avec l'ancien nom.
+const DEFAULT_ALLOWED_ORIGINS = 'https://q2.qcmcam.net,https://qcmcam.net,https://qcmcam.forge.apps.education.fr'
+const allowedOrigins = (
+  process.env.QCMCAM_ALLOWED_ORIGINS || process.env.QCMCAM_ALLOWED_ORIGIN || DEFAULT_ALLOWED_ORIGINS
+)
+  .split(',')
+  .map((origin) => origin.trim())
+  .filter((origin) => origin.length > 0)
 
 const app = express()
 // C'est CE http.Server (créé par nous) qui doit appeler listen(port) avec le mot-clé
@@ -35,7 +48,7 @@ const peerServer = ExpressPeerServer(server, {
   // Passenger fait office de reverse proxy HTTPS devant ce process : sans ça, le
   // serveur PeerJS se croit en HTTP brut et négocie mal ses propres URLs internes.
   proxied: true,
-  corsOptions: { origin: allowedOrigin },
+  corsOptions: { origin: allowedOrigins },
   // Compression WebSocket (permessage-deflate) désactivée : constaté en test réel
   // sur l'hébergement o2switch, le reverse proxy Apache/Passenger devant ce process
   // ne relaie pas les frames WebSocket compressées de façon transparente — Chromium
@@ -50,10 +63,21 @@ app.use('/', peerServer)
 
 // Vérification de vie simple, sans négociation WebRTC — voir README.md, test 1.
 app.get('/health', (req, res) => {
-  res.json({ status: 'ok', allowedOrigin })
+  res.json({ status: 'ok', allowedOrigins })
 })
 
-const port = typeof PhusionPassenger !== 'undefined' ? 'passenger' : 3000
-server.listen(port, () => {
-  console.log('PeerServer en écoute sur', port, '- origine autorisée :', allowedOrigin)
+// Sous Passenger (o2switch), le mot-clé spécial est obligatoire (cf. plus haut).
+// Ailleurs (VPS avec systemd derrière un reverse proxy nginx), le port vient de
+// l'environnement, avec 3000 comme valeur par défaut.
+const port = typeof PhusionPassenger !== 'undefined'
+  ? 'passenger'
+  : Number(process.env.PORT || 3000)
+// Écoute limitée à la boucle locale hors Passenger : le broker n'est jamais exposé
+// directement à Internet, c'est nginx qui termine le TLS et relaie vers lui. Sans ça,
+// le port 3000 serait joignable en clair depuis l'extérieur, contournant à la fois le
+// chiffrement et le contrôle d'origine du reverse proxy.
+const host = typeof PhusionPassenger !== 'undefined' ? undefined : (process.env.HOST || '127.0.0.1')
+const listenArgs = host === undefined ? [port] : [port, host]
+server.listen(...listenArgs, () => {
+  console.log('PeerServer en écoute sur', host ?? 'passenger', port, '- origines autorisées :', allowedOrigins.join(', '))
 })
