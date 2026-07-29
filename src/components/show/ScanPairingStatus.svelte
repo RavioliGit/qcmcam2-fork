@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { t, currentLocale } from '../../lib/ts/services/i18n'
   // Petit indicateur d'appairage du scan par smartphone (docs/specs/webrtc-remote-scan.md) —
   // affiche le QR code + code en clair tant qu'aucun téléphone n'est connecté, puis un
   // simple indicateur d'état. Composant à part (plutôt qu'imbriqué dans le HTML
@@ -17,37 +18,39 @@
   export let onRegenerate: (() => void) | undefined = undefined
 </script>
 
+{#key $currentLocale}
 <div class="scan-pairing-status">
   {#if label !== ''}
     <div class="scan-pairing-label">{label}</div>
   {/if}
   {#if status === 'connected'}
-    <span class="scan-pairing-badge scan-pairing-connected" title="Téléphone connecté">
-      <i class="ri-smartphone-line"></i> Scan connecté
+    <span class="scan-pairing-badge scan-pairing-connected" title={t('scan.pairing.connectedTitle')}>
+      <i class="ri-smartphone-line"></i> {t('scan.pairing.connectedBadge')}
     </span>
   {:else if status === 'disconnected'}
     <div class="scan-pairing-disconnected">
-      <span class="scan-pairing-badge scan-pairing-lost" title="Connexion perdue, reconnexion en attente">
-        <i class="ri-wifi-off-line"></i> Téléphone déconnecté
+      <span class="scan-pairing-badge scan-pairing-lost" title={t('scan.pairing.lostTitle')}>
+        <i class="ri-wifi-off-line"></i> {t('scan.pairing.disconnectedBadge')}
       </span>
       {#if onRegenerate !== undefined}
         <button class="button is-small is-light" on:click={onRegenerate}>
-          <i class="ri-qr-code-line"></i>&nbsp;Nouveau QR code
+          <i class="ri-qr-code-line"></i>&nbsp;{t('scan.pairing.regenerate')}
         </button>
       {/if}
     </div>
   {:else}
     <div class="scan-pairing-pending">
       {#if qrDataUrl !== ''}
-        <img src={qrDataUrl} alt="QR code d'appairage du scan smartphone" width="96" height="96">
+        <img src={qrDataUrl} alt={t('scan.pairing.qrAlt')} width="96" height="96">
       {/if}
       <span>
-        Code : <strong>{code}</strong><br>
-        <span class="has-text-grey is-size-7">Scanner avec le smartphone</span>
+        {t('scan.pairing.codeLabel')}<strong>{code}</strong><br>
+        <span class="has-text-grey is-size-7">{t('scan.pairing.scanWithPhone')}</span>
       </span>
     </div>
   {/if}
 </div>
+{/key}
 
 <style>
   .scan-pairing-status {

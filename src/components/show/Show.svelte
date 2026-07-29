@@ -23,6 +23,7 @@
   import QRCode from 'qrcode'
   import { hostSession, type HostSession, type ScanLink, type LinkStatus } from '../../lib/ts/services/scanConnection'
   import { generateSessionCode } from '../../lib/ts/services/scanProtocol'
+  import { t } from '../../lib/ts/services/i18n'
 
   onDestroy(() => {
     $tictoc.forEach((t) => {
@@ -618,7 +619,7 @@ function setPlayButtonState (second: string, running: boolean, disabled = false)
     if (current === undefined || current.answers.length === 0) return ''
     const total = questions.filter(q => q.answers.length > 0).length
     const realPosition = questions.slice(0, position).filter(q => q.answers.length > 0).length
-    return String(realPosition) + ' / ' + String(total)
+    return t('show.questionProgress', { current: realPosition, total })
   }
   function startCallRoll (group1: Group, group2?: Group) {
     const tictoc0 = $tictoc[0]
@@ -763,7 +764,7 @@ function setPlayButtonState (second: string, running: boolean, disabled = false)
         }
       }
     } else {
-      alert('Veuillez sélectionner au moins un QCM')
+      alert(t('show.selectAtLeastOneQcm'))
       return
     }
     if (mode === 'double') {
@@ -779,7 +780,7 @@ function setPlayButtonState (second: string, running: boolean, disabled = false)
         }
       }
       if (listsOfQCMs[1].length === 0) {
-        alert('Veuillez sélectionner au moins un 2e QCM')
+        alert(t('show.selectAtLeastOneQcm2'))
         return
       }
       // get questions id for each QCM
@@ -841,10 +842,10 @@ function setPlayButtonState (second: string, running: boolean, disabled = false)
         }
       }
       if (groupIds.length > 2) {
-        alert('Trop de groupes sélectionnés')
+        alert(t('show.tooManyGroupsSelected'))
         return
       } else if (mode === 'normal' && groupIds.length > 1) {
-        alert('Trop de groupes sélectionnés')
+        alert(t('show.tooManyGroupsSelected'))
         return
       } else if (mode === 'normal') {
         group1 = Group.getGroupById(Number(groupIds[0]), groups) as Group
@@ -854,19 +855,19 @@ function setPlayButtonState (second: string, running: boolean, disabled = false)
           // usage des sous-groupes si existants
           const group0 = Group.getGroupById(Number(groupIds[0]), groups) as Group
           if (group0.subgroups[0].length === 0 || group0.subgroups[1].length === 0) {
-            alert('Le groupe sélectionné n\'a pas de sous-groupes défini')
+            alert(t('show.groupNoSubgroups'))
             return
           } else {
             listsOfStudents[0] = group0.subgroups[0]
             listsOfStudents[1] = group0.subgroups[1]
-            group1 = new Group('Groupe A')
+            group1 = new Group(t('show.groupA'))
             for (const id of group0.subgroups[0]) {
               if(group0.students[id] === undefined) {
                 continue
               }
               group1.pushStudent(await Student.load(id))
             }
-            group2 = new Group('Groupe B')
+            group2 = new Group(t('show.groupB'))
             for (const id of group0.subgroups[1]) {
               if(group0.students[id] === undefined) {
                 continue
@@ -887,7 +888,7 @@ function setPlayButtonState (second: string, running: boolean, disabled = false)
               }
             }
             if (double) {
-              alert('Il y a au moins une carte de numéro identique dans les 2 groupes')
+              alert(t('show.duplicateMarkerInGroups'))
               return
             }
           }
@@ -911,7 +912,7 @@ function setPlayButtonState (second: string, running: boolean, disabled = false)
         }
       }
       if (selectedGroupIds.length !== 1 && selectedGroupIds.length !== 2) {
-        alert('Sélectionnez soit un groupe (avec deux sous-groupes définis), soit deux groupes, pour le mode double')
+        alert(t('show.selectGroupsForDouble'))
         return
       }
       const qcm1WantsFirstOption = (document.getElementById('groupqcmselect0') as HTMLInputElement | null)?.checked === true
@@ -919,19 +920,19 @@ function setPlayButtonState (second: string, running: boolean, disabled = false)
       if (selectedGroupIds.length === 1) {
         const group0 = Group.getGroupById(selectedGroupIds[0], groups) as Group
         if (group0.subgroups[0].length === 0 || group0.subgroups[1].length === 0) {
-          alert('Le groupe sélectionné n\'a pas deux sous-groupes définis')
+          alert(t('show.groupNoTwoSubgroups'))
           return
         }
         const idx1 = qcm1WantsFirstOption ? 0 : 1
         const idx2 = qcm2WantsFirstOption ? 0 : 1
         listsOfStudents[0] = group0.subgroups[idx1]
         listsOfStudents[1] = group0.subgroups[idx2]
-        group1 = new Group('Groupe A')
+        group1 = new Group(t('show.groupA'))
         for (const id of group0.subgroups[idx1]) {
           if (group0.students[id] === undefined) continue
           group1.pushStudent(await Student.load(id))
         }
-        group2 = new Group('Groupe B')
+        group2 = new Group(t('show.groupB'))
         for (const id of group0.subgroups[idx2]) {
           if (group0.students[id] === undefined) continue
           group2.pushStudent(await Student.load(id))
@@ -952,7 +953,7 @@ function setPlayButtonState (second: string, running: boolean, disabled = false)
           if (duplicate) break
         }
         if (duplicate) {
-          alert('Il y a au moins une carte de numéro identique dans les 2 groupes')
+          alert(t('show.duplicateMarkerInGroups'))
           return
         }
         group1 = qcm1WantsFirstOption ? groupA : groupB
@@ -1237,7 +1238,7 @@ function setPlayButtonState (second: string, running: boolean, disabled = false)
     }
     renderLatex('qcm-container' + second)
     const fin = utils.DOM.create('div', { id: 'slideEnd' + second, class: 'question fin minus100' })
-    const finLabel = utils.DOM.create('div', { text: 'FIN' })
+    const finLabel = utils.DOM.create('div', { text: t('show.slideEnd') })
     fin.appendChild(finLabel)
     fin.appendChild(createSeeScoresButton())
     qcmContainer?.appendChild(fin)
@@ -1249,7 +1250,7 @@ function setPlayButtonState (second: string, running: boolean, disabled = false)
   // par défaut de la diapo FIN) et showDuelFinale() (qui réécrit entièrement
   // #slideEnd avec le podium, donc doit rajouter le bouton après coup).
   function createSeeScoresButton (): HTMLButtonElement {
-    const btnSeeScores = utils.DOM.createButton({ class: 'button is-info', text: 'Voir les scores' })
+    const btnSeeScores = utils.DOM.createButton({ class: 'button is-info', text: t('show.seeScores') })
     btnSeeScores.onclick = (event) => {
       pendingStatsSessionId.set(session.id)
       goToView(event, 'stats')
@@ -1302,7 +1303,7 @@ function setPlayButtonState (second: string, running: boolean, disabled = false)
         }
       }
       if ($absentContainer.children.length > 0) {
-        const $header = utils.DOM.create('h3', { text: 'Absents' })
+        const $header = utils.DOM.create('h3', { text: t('show.absentsHeader') })
         $absentContainer.prepend($header)
         $groupContainer.appendChild($absentContainer)
       }
@@ -1542,7 +1543,7 @@ function setPlayButtonState (second: string, running: boolean, disabled = false)
       }
       total += studentScore
     }
-    return { value: roster.length > 0 ? total / roster.length : 0, label: 'pt/élève' }
+    return { value: roster.length > 0 ? total / roster.length : 0, label: t('show.scorePerStudent') }
   }
   // score total d'une équipe en mode duel "en relais" : pour chaque question,
   // la proportion de bonnes réponses au sein du seul mini-groupe qui répondait
@@ -1565,7 +1566,7 @@ function setPlayButtonState (second: string, running: boolean, disabled = false)
       }
       total += correctCount / miniGroup.length
     }
-    return { value: total, label: 'pt au total' }
+    return { value: total, label: t('show.scoreTotal') }
   }
   // construit le paquet d'étincelles du feu d'artifice CSS (positionné par le
   // CSS du parent dans lequel on l'insère : au-dessus de la barre gagnante,

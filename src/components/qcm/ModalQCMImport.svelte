@@ -4,6 +4,7 @@
   import utils from '../../lib/ts/services/utils'
   import QcmsList from '../../lib/ts/models/qcmsList.js'
   import { hideModal } from '../../lib/ts/services/modal'
+  import { t, currentLocale } from '../../lib/ts/services/i18n'
 
   export let listQcms: () => void
   export let selectedQcmId: number
@@ -43,7 +44,7 @@
                 }
                 listQcms()
               } else {
-                (importModalFoot as HTMLElement).innerText = 'Erreur d\'import'
+                (importModalFoot as HTMLElement).innerText = t('qcm.import.errorImport')
               }
             } else {
               const qcm = await qcms.importQcm(data, file.name)
@@ -53,14 +54,14 @@
                 displayQcmEditor()
                 utils.DOM.removeClass('qm-import-qcm', 'is-active')
               } else {
-                (importModalFoot as HTMLElement).innerText = 'Erreur d\'import'
+                (importModalFoot as HTMLElement).innerText = t('qcm.import.errorImport')
               }
             }
           }
         }
         reader.onerror = function () {
           if (importModalFoot !== null) {
-            (importModalFoot as HTMLElement).innerText = 'Erreur de chargement'
+            (importModalFoot as HTMLElement).innerText = t('qcm.import.errorLoad')
           }
         }
         reader.readAsText(file)
@@ -80,9 +81,9 @@ async function importOnlineFile (qcms: QcmsList, event: Event): Promise<void> {
     const importModalFoot = document.querySelector('#qcm-import-qcm .has-text-danger')
     const pathName = testurl.pathname
     const fileName = pathName.split('/').pop()
-    let nomDuFichier = window.prompt('Donnez un nom au QCM :', fileName)
+    let nomDuFichier = window.prompt(t('qcm.import.namePrompt'), fileName)
     if (nomDuFichier === null) {
-      nomDuFichier = 'QCM importé'
+      nomDuFichier = t('qcm.import.defaultName')
     }
     const reader = new XMLHttpRequest()
     reader.open('GET', 'phploader.php?url=' + encodeURIComponent(url), false)
@@ -102,7 +103,7 @@ async function importOnlineFile (qcms: QcmsList, event: Event): Promise<void> {
               displayQcmEditor()
               utils.DOM.removeClass('qm-import-qcm', 'is-active')
             } else if (importModalFoot !== null) {
-              (importModalFoot as HTMLElement).innerText = 'Erreur de format de fichier'
+              (importModalFoot as HTMLElement).innerText = t('qcm.import.errorFormat')
             }
           } catch (e) {
             console.log(e)
@@ -118,9 +119,9 @@ async function importQCMFromText (qcms: QcmsList, event: Event): Promise<void> {
     const importModalFoot = document.querySelector('#qcm-import-qcm .has-text-danger')
     const input = event.target as HTMLTextAreaElement
     if (input.value !== '') {
-      let Titre = window.prompt('Donnez un nom au QCM :')
+      let Titre = window.prompt(t('qcm.import.namePrompt'))
       if (Titre === null) {
-        Titre = 'QCM importé'
+        Titre = t('qcm.import.defaultName')
       }
       // cf commentaire de importOnlineFile ci-dessus : await indispensable, importQcm()
       // est asynchrone.
@@ -131,24 +132,25 @@ async function importQCMFromText (qcms: QcmsList, event: Event): Promise<void> {
         displayQcmEditor()
         utils.DOM.removeClass('qm-import-qcm', 'is-active')
       } else if (importModalFoot !== null) {
-        (importModalFoot as HTMLElement).innerText = 'Erreur de format de fichier'
+        (importModalFoot as HTMLElement).innerText = t('qcm.import.errorFormat')
       }
     }
   }
 }
 </script>
 
+{#key $currentLocale}
 <!-- svelte-ignore a11y-no-static-element-interactions -->
 <!-- svelte-ignore a11y-click-events-have-key-events -->
 <div class="modal" id="qm-import-qcm" bind:this={modal}>
   <div class="modal-background" on:click|self={() => hideModal(modal)}></div>
   <div class="modal-card">
     <header class="modal-card-head">
-      <p class="modal-card-title">Import de QCM</p>
+      <p class="modal-card-title">{t('qcm.import.title')}</p>
       <button class="delete closebutton" aria-label="close" data-modal="qm-import-qcm" on:click={() => hideModal(modal)}></button>
     </header>
     <section class="modal-card-body">
-      <div class="label">Fichier à importer depuis l'ordinateur</div>
+      <div class="label">{t('qcm.import.fileLabel')}</div>
       <div class="file is-centered">
         <label class="file-label">
           <input
@@ -165,21 +167,21 @@ async function importQCMFromText (qcms: QcmsList, event: Event): Promise<void> {
               <i class="ri-upload-2-line"></i>
             </span>
             <span class="file-label">
-              Fichier…
+              {t('qcm.import.fileButton')}
             </span>
           </span>
-          <span class="file-name">QCMCam v1/v2, Markdown ou Aiken</span>
+          <span class="file-name">{t('qcm.import.fileFormats')}</span>
         </label>
       </div>
-      <div class="label">Fichier en ligne</div>
+      <div class="label">{t('qcm.import.onlineLabel')}</div>
       <input
         type="text"
         id="import-qcm-url"
         class="input"
-        placeholder="Coller l'adresse internet du fichier"
+        placeholder={t('qcm.import.onlinePlaceholder')}
         on:input={(event) => { importOnlineFile($qcms, event) }}
       >
-      <div class="label">Contenu de fichier copié/collé</div>
+      <div class="label">{t('qcm.import.pasteLabel')}</div>
       <!-- textarea (pas un <input> mono-ligne) : indispensable pour les formats
            sensibles aux retours à la ligne (Markdown, Aiken) — un <input> les aurait
            silencieusement aplatis en une seule ligne, rendant leur import impossible
@@ -188,13 +190,14 @@ async function importQCMFromText (qcms: QcmsList, event: Event): Promise<void> {
         id="import-qcm-text"
         class="textarea"
         rows="4"
-        placeholder="Coller ici les données"
+        placeholder={t('qcm.import.pastePlaceholder')}
         on:input={(event) => { importQCMFromText($qcms, event) }}
       ></textarea>
     </section>
     <footer class="modal-card-foot">
-      <a href="blabla.html">Importer des qcm ?</a>
+      <a href="blabla.html">{t('qcm.import.footerLink')}</a>
       <span class="has-text-danger"></span>
     </footer>
   </div>
 </div>
+{/key}

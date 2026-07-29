@@ -7,6 +7,7 @@
   import { qcms, sections } from '../../lib/ts/services/store'
   import QcmModel from '../../lib/ts/models/qcm'
   import type { entry as QcmEntry } from '../../lib/ts/models/qcmsList'
+  import { t, currentLocale } from '../../lib/ts/services/i18n'
   import LibraryPreview from './LibraryPreview.svelte'
 
   export let library: Library
@@ -92,7 +93,7 @@
       storage.session.set(cacheKey(path), JSON.stringify({ timestamp: Date.now(), entries: result }))
     } catch (e) {
       entries = []
-      errorMessage = e instanceof NextcloudError ? e.message : 'Le proxy est injoignable, réessayez plus tard.'
+      errorMessage = e instanceof NextcloudError ? e.message : t('library.error.network')
     }
     loading = false
   }
@@ -138,13 +139,13 @@
       if (currentPath === folderPath) await load(currentPath, true)
       selectedQcmId = ''
     } catch (e) {
-      sendError = e instanceof NextcloudError ? e.message : "Impossible d'envoyer ce QCM, réessayez plus tard."
+      sendError = e instanceof NextcloudError ? e.message : t('library.error.sendQcmFailed')
     }
     sending = false
   }
 
   async function onDeleteEntry (entry: NextcloudEntry): Promise<void> {
-    if (!confirm('Supprimer « ' + entry.name + ' » de votre espace de sauvegarde ?')) return
+    if (!confirm(t('library.confirm.deleteFile', { name: entry.name }))) return
     deletingPath = entry.path
     try {
       await deleteFile(share, entry.path)
@@ -152,19 +153,20 @@
       invalidateCurrentCache()
       await load(currentPath, true)
     } catch (e) {
-      errorMessage = e instanceof NextcloudError ? e.message : 'Impossible de supprimer ce fichier, réessayez plus tard.'
+      errorMessage = e instanceof NextcloudError ? e.message : t('library.error.deleteFailed')
     }
     deletingPath = ''
   }
 </script>
 
+{#key $currentLocale}
 <div class="library-browser-layout">
   <div class="library-browser-files">
     <button class="button is-small mb-3" on:click={() => dispatch('back')}>
-      <i class="ri-arrow-left-line"></i>&nbsp;Bibliothèques
+      <i class="ri-arrow-left-line"></i>&nbsp;{t('library.browser.backButton')}
     </button>
 
-    <nav class="breadcrumb mb-3" aria-label="fil d'ariane">
+    <nav class="breadcrumb mb-3" aria-label={t('library.browser.breadcrumbAriaLabel')}>
       <ul>
         {#each crumbs as crumb, index (crumb.path)}
           <li class={index === crumbs.length - 1 ? 'is-active' : ''}>
@@ -179,7 +181,7 @@
     </nav>
 
     <button class="button is-small mb-3" on:click={() => { void load(currentPath, true) }}>
-      <i class="ri-refresh-line"></i>&nbsp;Rafraîchir
+      <i class="ri-refresh-line"></i>&nbsp;{t('library.browser.refresh')}
     </button>
 
     {#if writable}
@@ -187,7 +189,7 @@
         <div class="control is-expanded">
           <div class="select is-fullwidth">
             <select bind:value={selectedQcmId} disabled={sending}>
-              <option value="">Envoyer un QCM ici…</option>
+              <option value="">{t('library.browser.sendHerePlaceholder')}</option>
               {#each $qcms.list as entry (entry[0])}
                 <option value={entry[0]}>{qcmOptionLabel(entry)}</option>
               {/each}
@@ -196,7 +198,7 @@
         </div>
         <div class="control">
           <button class="button is-link" disabled={selectedQcmId === '' || sending} on:click={() => { void onSendQcm() }}>
-            <i class="ri-upload-2-line"></i>&nbsp;Envoyer
+            <i class="ri-upload-2-line"></i>&nbsp;{t('library.browser.sendButton')}
           </button>
         </div>
       </div>
@@ -206,11 +208,11 @@
     {/if}
 
     {#if loading}
-      <p>Chargement…</p>
+      <p>{t('library.common.loading')}</p>
     {:else if errorMessage !== ''}
       <p class="has-text-danger">{errorMessage}</p>
     {:else if entries.length === 0}
-      <p class="has-text-grey">Dossier vide.</p>
+      <p class="has-text-grey">{t('library.browser.emptyFolder')}</p>
     {:else}
       <ul class="menu-list">
         {#each entries as entry (entry.path)}
@@ -225,7 +227,7 @@
             {#if writable && !entry.isFolder}
               <button
                 class="button is-small is-danger is-outlined ml-2"
-                title="Supprimer ce fichier"
+                title={t('library.browser.deleteFileTitle')}
                 disabled={deletingPath === entry.path}
                 on:click={() => { void onDeleteEntry(entry) }}
               >
@@ -245,11 +247,12 @@
       {/key}
     {:else}
       <p class="has-text-grey py-6 has-text-centered">
-        <i class="ri-arrow-left-line"></i> Sélectionnez un fichier QCM à gauche pour le prévisualiser.
+        <i class="ri-arrow-left-line"></i> {t('library.browser.selectFilePrompt')}
       </p>
     {/if}
   </div>
 </div>
+{/key}
 
 <style>
   /* Aperçu à droite du navigateur plutôt qu'en remplacement de la liste :

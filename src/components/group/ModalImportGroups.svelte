@@ -4,6 +4,7 @@
   import storage from '../../lib/ts/services/storage'
   import { groups as groupsStore } from '../../lib/ts/services/store'
   import { askImportChoice } from '../../lib/ts/services/importConfirm'
+  import { t, currentLocale } from '../../lib/ts/services/i18n'
 
   export let GroupList: (groups: Group[]) => void
 
@@ -98,11 +99,11 @@
     const line0 = lines[0].split(/[\t;,]/g)
     const line1 = lines[1].split(/[\t;,]/g)
     const selectContent = `
-    <option value=''>Choix</option>
-    <option>Prénom</option>
-    <option>NOM</option>
-    <option>groupe</option>
-    <option>marqueur</option>
+    <option value=''>${t('group.import.select.choice')}</option>
+    <option>${t('group.import.select.firstname')}</option>
+    <option>${t('group.import.select.lastname')}</option>
+    <option>${t('group.import.select.group')}</option>
+    <option>${t('group.import.select.marker')}</option>
     `
     const domImport = document.getElementById('import-2nd')
     domImport?.classList.remove('is-hidden')
@@ -121,11 +122,11 @@
     const TR2 = document.createElement('tr')
     thead.appendChild(TR2)
     const TH1 = document.createElement('th')
-    TH1.innerText = 'Ligne 1'
+    TH1.innerText = t('group.import.line1')
     const TH2 = document.createElement('th')
-    TH2.innerText = 'Ligne 2'
+    TH2.innerText = t('group.import.line2')
     const TH3 = document.createElement('th')
-    TH3.innerText = 'Corresp.'
+    TH3.innerText = t('group.import.correspondence')
     TR2.appendChild(TH1)
     TR2.appendChild(TH2)
     TR2.appendChild(TH3)
@@ -133,15 +134,15 @@
     chckbxIgnoreL0.type = 'checkbox'
     chckbxIgnoreL0.id = 'ignorel0'
     chckbxIgnoreL0.value = 'true'
-    chckbxIgnoreL0.title = 'ignorer'
+    chckbxIgnoreL0.title = t('group.import.ignore')
     TD1.appendChild(chckbxIgnoreL0)
     const chckbxIgnoreL1 = document.createElement('input')
     chckbxIgnoreL1.type = 'checkbox'
     chckbxIgnoreL1.id = 'ignorel1'
     chckbxIgnoreL1.value = 'true'
-    chckbxIgnoreL1.title = 'ignorer'
+    chckbxIgnoreL1.title = t('group.import.ignore')
     TD2.appendChild(chckbxIgnoreL1)
-    TD3.innerText = '<- Ignorer'
+    TD3.innerText = t('group.import.ignoreArrow')
     const tbody = document.createElement('tbody')
     table.appendChild(tbody)
     let headerRowDetected = false
@@ -184,7 +185,7 @@
     newBtn.type = 'submit'
     newBtn.classList.add('button', 'is-success')
     newBtn.id = 'btn-import-students'
-    newBtn.innerText = 'Valider'
+    newBtn.innerText = t('group.import.validate')
     domImport?.appendChild(newBtn)
     newBtn.onclick = async (evt) => {
       evt.preventDefault()
@@ -220,8 +221,8 @@
         if (row.nom !== '' && row.prenom !== '') continue
         const identityKey = (row.groupe ?? defaultGroupName) + '|' + row.nom + '|' + row.prenom
         if (seenIdentities.has(identityKey)) {
-          const label = row.prenom || row.nom || '(vide)'
-          alert(`Doublon détecté pour "${label}" : import annulé.\nComplétez les noms/prénoms pour différencier les élèves.`)
+          const label = row.prenom || row.nom || t('group.import.emptyLabel')
+          alert(t('group.import.duplicateAlert', { label }))
           return
         }
         seenIdentities.add(identityKey)
@@ -232,7 +233,7 @@
         let recordGroups: string[]
         if (row.groupe === undefined) {
           if (importGroup === undefined) {
-            importGroup = new Group('Classe')
+            importGroup = new Group(t('group.import.defaultGroupName'))
             await importGroup.init()
           }
           targetGroup = importGroup
@@ -270,12 +271,12 @@
       }
       if (importGroup !== undefined) groups.push(importGroup)
       if (domImport !== null) {
-        let bilanHtml = `<div class="has-text-danger has-text-weight-bold is-family-sans-serif">Import d${groupNumber > 1 ? 'e ' : '’'}${groupNumber} groupe${groupNumber > 1 ? 's' : ''} et de ${userNumber} élèves effectué</div>`
+        let bilanHtml = `<div class="has-text-danger has-text-weight-bold is-family-sans-serif">${t('group.import.summary', { groupCount: groupNumber, studentCount: userNumber })}</div>`
         if (allAddedNames.length > 0) {
-          bilanHtml += `<div class="mt-2"><strong>Élèves ajoutés (${allAddedNames.length}) :</strong> ${allAddedNames.map(escapeHtml).join(', ')}</div>`
+          bilanHtml += `<div class="mt-2"><strong>${t('group.import.addedStudents', { count: allAddedNames.length })}</strong> ${allAddedNames.map(escapeHtml).join(', ')}</div>`
         }
         if (allRemovedNames.length > 0) {
-          bilanHtml += `<div class="mt-2"><strong>Élèves supprimés (${allRemovedNames.length}) :</strong> ${allRemovedNames.map(escapeHtml).join(', ')}</div>`
+          bilanHtml += `<div class="mt-2"><strong>${t('group.import.removedStudents', { count: allRemovedNames.length })}</strong> ${allRemovedNames.map(escapeHtml).join(', ')}</div>`
         }
         domImport.innerHTML = bilanHtml
       }
@@ -299,6 +300,7 @@
 
 <!-- svelte-ignore a11y-no-static-element-interactions -->
 <!-- svelte-ignore a11y-click-events-have-key-events -->
+{#key $currentLocale}
 <div
   class="modal"
   id="qm-import-groups"
@@ -310,7 +312,7 @@
   </div>
   <div class="modal-card">
     <header class="modal-card-head">
-      <p class="modal-card-title">Import de groupes</p>
+      <p class="modal-card-title">{t('group.import.title')}</p>
       <button
         class="delete closebutton"
         aria-label="close"
@@ -320,7 +322,7 @@
     </header>
     <section class="modal-card-body">
       <!-- svelte-ignore a11y-label-has-associated-control -->
-      <label class="label">Fichier à importer</label>
+      <label class="label">{t('group.import.fileLabel')}</label>
       <div class="file is-centered">
         <label class="file-label">
           <input
@@ -335,21 +337,29 @@
               <i class="ri-upload-2-line"></i>
             </span>
             <span class="file-label">
-              Fichier…
+              {t('group.import.fileCta')}
             </span>
           </span>
-          <span class="file-name">Fichier txt ou csv</span>
+          <span class="file-name">{t('group.import.fileName')}</span>
         </label>
       </div>
       <!-- svelte-ignore a11y-label-has-associated-control -->
-      <label class="label">Données copiées/collées</label>
-      <textarea class="input" placeholder="Coller ici les données" cols="50" rows="1" on:input={handleImportGroupTextInput}></textarea>
+      <label class="label">{t('group.import.pasteLabel')}</label>
+      <textarea class="input" placeholder={t('group.import.pastePlaceholder')} cols="50" rows="1" on:input={handleImportGroupTextInput}></textarea>
     </section>
+    <!--
+      #import-2nd reste hors du contenu géré ci-dessus mais est quand même dans
+      ce {#key} : son placeholder initial est immédiatement écrasé par
+      GroupImportString() (imperatif, cf. script) dès qu'un import démarre, donc
+      pas de risque de perte de contenu comme pour #groups-list/#students-list
+      dans Group.svelte.
+    -->
     <section id="import-2nd" class="modal-card-body is-hidden">
-      2de Étape de l'import
+      {t('group.import.step2')}
     </section>
     <footer class="modal-card-foot">
-      <a href="forgotpassword.html">Importer des groupes ?</a>
+      <a href="forgotpassword.html">{t('group.import.footerLink')}</a>
     </footer>
   </div>
 </div>
+{/key}

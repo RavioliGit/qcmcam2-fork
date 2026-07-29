@@ -4,6 +4,7 @@
   import { hideModal } from '../../../lib/ts/services/modal'
   import { currentGroup, tictoc } from '../../../lib/ts/services/store'
   import utils from '../../../lib/ts/services/utils'
+  import { t, currentLocale } from '../../../lib/ts/services/i18n'
 
   export let displaySubgroups: (group: Group) => void
 
@@ -41,6 +42,7 @@
   }
 </script>
 
+{#key $currentLocale}
 <!-- svelte-ignore a11y-no-static-element-interactions -->
 <!-- svelte-ignore a11y-click-events-have-key-events -->
 <div class="modal" id="qm-gp-maker" bind:this={modal}>
@@ -49,26 +51,27 @@
   ></div>
   <div class="modal-card">
     <header class="modal-card-head">
-      <p class="modal-card-title">Créer des groupe</p>
+      <p class="modal-card-title">{t('show.groupMaker.title')}</p>
       <button class="delete closebutton" aria-label="close" data-modal="gp-maker" on:click={() => hideModal(modal)}></button>
     </header>
     <section class="modal-card-body">
       <div class="colums">
         <div class="column">
-          <div class="label">Groupe A</div>
+          <div class="label">{t('show.groupA')}</div>
           <div id="gpA-container"></div>
         </div>
         <div class="column">
-          <div class="label">Groupe B</div>
+          <div class="label">{t('show.groupB')}</div>
           <div id="gpB-container"></div>
         </div>
       </div>
     </section>
     <footer class="modal-card-foot">
-      <button class="button is-success is-outlined mx-2" on:click={() => createRandomSubgroups()}>Aléatoire</button>
-      <button class="button is-primary is-outlined mx-2" on:click={() => { createSubgroupsByVote() }}>Appel</button>
-      <button class="button is-danger is-outlined mx-2" on:click={() => { hideModal(utils.DOM.getById('qm-gp-maker')) }}>Annuler</button>
-      <button class="button is-link mx-2" on:click={() => { confirmSubGroups().catch(err => { console.log(err) }); hideModal(utils.DOM.getById('qm-gp-maker')) }}>Valider</button>
+      <button class="button is-success is-outlined mx-2" on:click={() => createRandomSubgroups()}>{t('show.groupMaker.random')}</button>
+      <button class="button is-primary is-outlined mx-2" on:click={() => { createSubgroupsByVote() }}>{t('show.groupMaker.rollCall')}</button>
+      <button class="button is-danger is-outlined mx-2" on:click={() => { hideModal(utils.DOM.getById('qm-gp-maker')) }}>{t('show.groupMaker.cancel')}</button>
+      <button class="button is-link mx-2" on:click={() => { confirmSubGroups().catch(err => { console.log(err) }); hideModal(utils.DOM.getById('qm-gp-maker')) }}>{t('show.groupMaker.confirm')}</button>
     </footer>
   </div>
 </div>
+{/key}

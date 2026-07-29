@@ -6,6 +6,7 @@
 
 import { compileMarkdownQcm, looksLikeMarkdownQcm, type ParsedQcm } from './markdownQcm.js'
 import { parseAikenQcm, looksLikeAiken } from './aikenQcm.js'
+import { t } from './i18n'
 
 // Adresse complète (pas un chemin relatif) : le proxy est déployé à la main aux
 // côtés de `dist/` sur qcmcam.net, pas produit par `npm run build` (voir
@@ -149,7 +150,7 @@ async function fetchFromProxy (method: DavMethod, share: NextcloudShare, path: s
       })
     })
   } catch (e) {
-    throw new NextcloudError('network', 'Le proxy est injoignable, réessayez plus tard.')
+    throw new NextcloudError('network', t('library.error.network'))
   }
   const text = await response.text()
   return { status: response.status, text }
@@ -158,7 +159,7 @@ async function fetchFromProxy (method: DavMethod, share: NextcloudShare, path: s
 function parsePropfindXml (xml: string, requestedPath: string): NextcloudEntry[] {
   const doc = new DOMParser().parseFromString(xml, 'text/xml')
   if (doc.getElementsByTagName('parsererror').length > 0) {
-    throw new NextcloudError('network', 'Réponse du partage illisible.')
+    throw new NextcloudError('network', t('library.error.unreadableResponse'))
   }
   const normalizedRequested = normalizePath(requestedPath)
   const entries: NextcloudEntry[] = []
@@ -191,13 +192,13 @@ function parsePropfindXml (xml: string, requestedPath: string): NextcloudEntry[]
 export async function listFolder (share: NextcloudShare, path: string = ''): Promise<NextcloudEntry[]> {
   const { status, text } = await fetchFromProxy('PROPFIND', share, path)
   if (status === 401 || status === 404) {
-    throw new NextcloudError('not-found', "Cette bibliothèque n'est plus accessible.")
+    throw new NextcloudError('not-found', t('library.error.libraryNotFound'))
   }
   if (status === 403) {
-    throw new NextcloudError('forbidden', "Cette instance Nextcloud n'est pas autorisée.")
+    throw new NextcloudError('forbidden', t('library.error.instanceNotAllowed'))
   }
   if (status < 200 || status >= 300) {
-    throw new NextcloudError('network', 'Le proxy est injoignable, réessayez plus tard.')
+    throw new NextcloudError('network', t('library.error.network'))
   }
   return parsePropfindXml(text, path)
 }
@@ -205,13 +206,13 @@ export async function listFolder (share: NextcloudShare, path: string = ''): Pro
 export async function getFile (share: NextcloudShare, path: string): Promise<string> {
   const { status, text } = await fetchFromProxy('GET', share, path)
   if (status === 401 || status === 404) {
-    throw new NextcloudError('not-found', "Ce fichier n'est plus accessible.")
+    throw new NextcloudError('not-found', t('library.error.fileNotFound'))
   }
   if (status === 403) {
-    throw new NextcloudError('forbidden', "Cette instance Nextcloud n'est pas autorisée.")
+    throw new NextcloudError('forbidden', t('library.error.instanceNotAllowed'))
   }
   if (status < 200 || status >= 300) {
-    throw new NextcloudError('network', 'Le proxy est injoignable, réessayez plus tard.')
+    throw new NextcloudError('network', t('library.error.network'))
   }
   return text
 }
@@ -226,13 +227,13 @@ export async function getFile (share: NextcloudShare, path: string): Promise<str
 export async function putFile (share: NextcloudShare, path: string, content: string): Promise<void> {
   const { status } = await fetchFromProxy('PUT', share, path, content)
   if (status === 401) {
-    throw new NextcloudError('unauthorized', 'Mot de passe incorrect.')
+    throw new NextcloudError('unauthorized', t('library.error.wrongPassword'))
   }
   if (status === 403) {
-    throw new NextcloudError('forbidden', "Ce partage n'autorise pas l'écriture.")
+    throw new NextcloudError('forbidden', t('library.error.writeNotAllowed'))
   }
   if (status < 200 || status >= 300) {
-    throw new NextcloudError('network', "Impossible d'envoyer ce fichier, réessayez plus tard.")
+    throw new NextcloudError('network', t('library.error.sendFailed'))
   }
 }
 
@@ -244,31 +245,29 @@ export async function ensureFolder (share: NextcloudShare, path: string): Promis
   const { status } = await fetchFromProxy('MKCOL', share, path)
   if (status === 201 || status === 405) return
   if (status === 401) {
-    throw new NextcloudError('unauthorized', 'Mot de passe incorrect.')
+    throw new NextcloudError('unauthorized', t('library.error.wrongPassword'))
   }
   if (status === 403) {
-    throw new NextcloudError('forbidden', "Ce partage n'autorise pas la création de dossier.")
+    throw new NextcloudError('forbidden', t('library.error.createFolderNotAllowed'))
   }
-  throw new NextcloudError('network', 'Impossible de créer le sous-dossier, réessayez plus tard.')
+  throw new NextcloudError('network', t('library.error.createFolderFailed'))
 }
 
 export async function deleteFile (share: NextcloudShare, path: string): Promise<void> {
   const { status } = await fetchFromProxy('DELETE', share, path)
   if (status === 401) {
-    throw new NextcloudError('unauthorized', 'Mot de passe incorrect.')
+    throw new NextcloudError('unauthorized', t('library.error.wrongPassword'))
   }
   if (status === 403) {
-    throw new NextcloudError('forbidden', "Ce partage n'autorise pas la suppression.")
+    throw new NextcloudError('forbidden', t('library.error.deleteNotAllowed'))
   }
   if (status === 404) {
-    throw new NextcloudError('not-found', "Ce fichier n'existe plus.")
+    throw new NextcloudError('not-found', t('library.error.fileGone'))
   }
   if (status < 200 || status >= 300) {
-    throw new NextcloudError('network', 'Impossible de supprimer ce fichier, réessayez plus tard.')
+    throw new NextcloudError('network', t('library.error.deleteFailed'))
   }
 }
-
-const INCOMPATIBLE_FILE_ERROR = "Ce fichier n'est pas un QCM compatible."
 
 function isRawAnswer (value: unknown): value is RawAnswer {
   return value !== null && typeof value === 'object' &&
@@ -311,7 +310,7 @@ function extractV1Questions (parsed: unknown): RawQcmV1Question[] | null {
 }
 
 function nameFromFilename (filename: string | undefined): string {
-  if (filename === undefined || filename === '') return 'QCM importé'
+  if (filename === undefined || filename === '') return t('library.defaultImportedName')
   return filename.includes('.') ? filename.split('.').slice(0, -1).join('.') : filename
 }
 
@@ -345,12 +344,12 @@ export function validateQcmContent (text: string, filename?: string): QcmPreview
   if (parsed !== undefined) {
     if (parsed !== null && typeof parsed === 'object' && !Array.isArray(parsed) && parsed.type === 'qcmcam2') {
       if (typeof parsed.qcm !== 'object' || parsed.qcm === null) {
-        throw new NextcloudError('invalid-format', INCOMPATIBLE_FILE_ERROR)
+        throw new NextcloudError('invalid-format', t('library.error.incompatibleFile'))
       }
       if (!Array.isArray(parsed.questions) || !parsed.questions.every(isRawQuestion)) {
-        throw new NextcloudError('invalid-format', INCOMPATIBLE_FILE_ERROR)
+        throw new NextcloudError('invalid-format', t('library.error.incompatibleFile'))
       }
-      const name = typeof parsed.qcm._name === 'string' && parsed.qcm._name !== '' ? parsed.qcm._name : 'QCM importé'
+      const name = typeof parsed.qcm._name === 'string' && parsed.qcm._name !== '' ? parsed.qcm._name : t('library.defaultImportedName')
       return { format: 'qcmcam2', name, raw: parsed as RawQcmExport }
     }
     const v1Questions = extractV1Questions(parsed)
@@ -366,5 +365,5 @@ export function validateQcmContent (text: string, filename?: string): QcmPreview
   if (looksLikeAiken(text)) {
     return { format: 'aiken', name: nameFromFilename(filename), raw: parseAikenQcm(text) }
   }
-  throw new NextcloudError('invalid-format', INCOMPATIBLE_FILE_ERROR)
+  throw new NextcloudError('invalid-format', t('library.error.incompatibleFile'))
 }

@@ -1,6 +1,7 @@
 import Group from '../models/group.js'
 import utils from './utils.js'
 import AR from '../../js/aruco.js'
+import { t } from './i18n.js'
 
 const dictionary = new AR.Dictionary('QCMCAM_4X4_157h3')
 export const dicLength = dictionary.codeList.length
@@ -25,7 +26,7 @@ function formatMarkerId (markerId: number | undefined): number {
   if (markerId === undefined && mid !== null) markerId = Number(mid.value)
   if (Number(markerId) > dicLength || Number(markerId) <= 0) {
     // todo : à revoir en fonction du max du modèle choisi
-    alert('Numéro non valide, il faut un nombre entre 1 et ' + String(dicLength))
+    alert(t('marker.invalidNumber', { max: dicLength }))
     return 0
   } else {
     return markerId

@@ -4,6 +4,7 @@ import Student from './models/student.js'
 import storage from './services/storage.js'
 import type { SerializableGroup } from './services/storage.js'
 import { generateMarker, dicLength } from './services/marker.js'
+import { t } from './services/i18n'
 
 let lettersColor = '#E0E0E0'
 let groups: Group[] = []
@@ -52,9 +53,9 @@ function populateGroupsSelect (action: string): void {
 
 function importationStartMessage (action: string): string {
   if (action === 'new') {
-    return 'Import des groupes '
+    return t('marker.generator.importingGroups')
   } else if (action === 'fromMemory') {
-    return 'Récupération des groupes en mémoire '
+    return t('marker.generator.loadingGroupsFromMemory')
   } else {
     return ''
   }
@@ -74,7 +75,7 @@ function emptyGroupsSelectElement (): void {
 function addFirstOptionAsTitle (classesSelectElement: HTMLSelectElement): void {
   const optionElement = document.createElement('option')
   optionElement.value = '0'
-  optionElement.text = 'Sélectionner la classe pour attribuer les noms'
+  optionElement.text = t('marker.generator.selectClassOption')
   classesSelectElement.add(optionElement)
 }
 

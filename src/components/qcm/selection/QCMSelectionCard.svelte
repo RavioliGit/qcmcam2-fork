@@ -7,6 +7,7 @@
   import type Section from '../../../lib/ts/models/section'
   import { loadPersonalStorage, loadPassword, sendQcmToPersonalStorage, slugifyFolderName } from '../../../lib/ts/services/nextcloudUserStorage'
   import { NextcloudError } from '../../../lib/ts/services/nextcloudClient'
+  import { t, currentLocale } from '../../../lib/ts/services/i18n'
 
   export let qcms
   export let index
@@ -48,7 +49,7 @@
       updateSelectedQcmId(index)
       displayQcmEditor()
     } catch (e) {
-      alert('Erreur lors du chargement du QCM')
+      alert(t('qcm.selection.errorLoadQcm'))
       console.warn(e)
     }
   }
@@ -83,12 +84,12 @@
   const sendToBackup = async () => {
     const personalStorage = await loadPersonalStorage()
     if (personalStorage === null) {
-      alert('Configurez d\'abord votre dossier de sauvegarde dans « Bibliothèques ».')
+      alert(t('qcm.selection.errorNoBackupFolder'))
       return
     }
     const password = loadPassword()
     if (password === '') {
-      alert('Reconnectez-vous à votre dossier de sauvegarde dans « Bibliothèques » (mot de passe non mémorisé).')
+      alert(t('qcm.selection.errorBackupPasswordMissing'))
       return
     }
     sendingToBackup = true
@@ -103,20 +104,21 @@
       const folderPath = section !== undefined ? slugifyFolderName(section.name) : ''
       const filename = await sendQcmToPersonalStorage(share, folderPath, qcm.name, content)
       markBackedUp(id)
-      alert('QCM « ' + qcm.name + ' » envoyé vers votre dossier de sauvegarde (' + filename + ').')
+      alert(t('qcm.selection.backupSent', { name: qcm.name, filename }))
     } catch (err) {
-      alert(err instanceof NextcloudError ? err.message : "Impossible d'envoyer ce QCM vers votre dossier de sauvegarde.")
+      alert(err instanceof NextcloudError ? err.message : t('qcm.selection.errorBackupSend'))
     }
     sendingToBackup = false
   }
 
   const deleteQcm = async () => {
-    if (confirm(`Vous allez supprimer le qcm \n${title}\nConfirmez-vous ?`)) {
+    if (confirm(t('qcm.selection.confirmDeleteQcm', { title }))) {
       qcms.deleteQcmById(id).then(() => {listQcms()} )
     }
   }
 </script>
 
+{#key $currentLocale}
 <article class="is-card m4">
   <div class="is-media mb4">
     <div class="floatting">
@@ -124,14 +126,14 @@
     </div>
     <div class="is-media-left">
       {#if isMarkdown}
-        <i class="ri-markdown-line title is-3" title="QCM Markdown"></i>
+        <i class="ri-markdown-line title is-3" title={t('qcm.selection.markdownBadge')}></i>
       {:else}
         <i class="ri-file-line title is-3"></i>
       {/if}
     </div>
     <div class="is-media-content">
       <label class="is-title" for="qcm-selection-{index}">
-        {#if backedUp}<i class="ri-cloud-line has-text-success" title="Déjà présent dans votre dossier de sauvegarde"></i>{/if}
+        {#if backedUp}<i class="ri-cloud-line has-text-success" title={t('qcm.selection.alreadyBackedUp')}></i>{/if}
         {title}
       </label>
     </div>
@@ -157,36 +159,37 @@
     </div>
   </div>
   <footer class="is-card-footer">
-    <button class="card-footer-item" title="Modifier" on:click={editQcm}>
+    <button class="card-footer-item" title={t('qcm.selection.actions.edit')} on:click={editQcm}>
       <i class="ri-edit-line"></i>
     </button>
-    <button class="card-footer-item" title="Dupliquer" on:click={copyQcm}>
+    <button class="card-footer-item" title={t('qcm.selection.actions.duplicate')} on:click={copyQcm}>
       <i class="ri-file-copy-line"></i>
     </button>
-    <button class="card-footer-item" title="Exporter" on:click={downloadQcm}>
+    <button class="card-footer-item" title={t('qcm.selection.actions.export')} on:click={downloadQcm}>
       <i class="ri-file-download-line"></i>
     </button>
-    <button class="card-footer-item" title="Envoyer vers mon dossier de sauvegarde" disabled={sendingToBackup} on:click={sendToBackup}>
+    <button class="card-footer-item" title={t('qcm.selection.actions.sendToBackup')} disabled={sendingToBackup} on:click={sendToBackup}>
       <i class="ri-upload-cloud-2-line"></i>
     </button>
-    <button class="card-footer-item" title="Supprimer" on:click={deleteQcm}>
+    <button class="card-footer-item" title={t('qcm.selection.actions.delete')} on:click={deleteQcm}>
       <i class="ri-delete-bin-line"></i>
     </button>
   </footer>
   <div class="p4 pb4">
     <select
       class="qcm-section-select"
-      title="Déplacer vers une section"
+      title={t('qcm.selection.actions.moveToSection')}
       value={sectionId}
       on:change={(e) => { if (e.target instanceof HTMLSelectElement) moveQcmToSection(id, Number(e.target.value)) }}
     >
-      <option value={0}>Sans section</option>
+      <option value={0}>{t('qcm.selection.noSection')}</option>
       {#each sections as section}
         <option value={section.id}>{section.name}</option>
       {/each}
     </select>
   </div>
 </article>
+{/key}
 
 <style>
   .is-card {

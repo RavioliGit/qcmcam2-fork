@@ -8,9 +8,13 @@
   import utils from '../../lib/ts/services/utils'
   import Student from '../../lib/ts/models/student'
   import storage from '../../lib/ts/services/storage'
+  import { t, currentLocale } from '../../lib/ts/services/i18n'
 
   let modalImportGroups: ModalImportGroups
   let sortMode: 'alpha' | 'subgroup' = 'alpha'
+  // Groupe actuellement affiché dans #students-list, mémorisé pour pouvoir
+  // rafraîchir son contenu (traductions) quand la langue change.
+  let selectedGroupId: number | undefined
 
   onMount(() => {
     GroupList($groups)
@@ -26,6 +30,19 @@
   // réellement - même pattern déjà utilisé par QCMSelection.svelte pour $qcms/$groups.
   $: if ($groups.length > 0) {
     GroupList($groups)
+  }
+
+  // Les listes de groupes/élèves sont construites impérativement en JS (innerHTML,
+  // createElement...), donc {#key $currentLocale} sur le template seul ne suffit
+  // pas à les retraduire (voir services/i18n.ts) : on reconstruit explicitement
+  // ces zones au changement de langue, comme au changement de $groups ci-dessus.
+  $: if ($currentLocale) {
+    GroupList($groups)
+    if (selectedGroupId !== undefined) {
+      GroupStudentsList(selectedGroupId, $groups)
+    } else {
+      resetGroupStudentsList()
+    }
   }
 
   function GroupList (groups: Group[]): void {
@@ -48,6 +65,7 @@
         anchor.dataset.id = String(group.id)
         anchor.onclick = () => {
           storage.db.store_data.put({ uid: 'QCMCamlatestSelectedGroup', data: String(group.id) })
+          selectedGroupId = group.id
           GroupStudentsList(group.id, groups)
           unActiveGroupList()
           anchor.classList.add('is-active')
@@ -60,7 +78,7 @@
         onlyAnchor?.click()
       }
     } else {
-      dom.innerHTML = '<li>Pas de groupe</li>'
+      dom.innerHTML = '<li>' + t('group.list.empty') + '</li>'
     }
   }
 
@@ -100,7 +118,7 @@
     const containers = [containerA, containerB]
     for (const [key, subgroup] of group.subgroups.entries()) {
       containers[key].innerHTML = '';
-      ((containers[key].parentNode as HTMLElement).querySelector('.label') as HTMLLabelElement).innerText = 'Groupe ' + ['A', 'B'][key] + ' (' + String(subgroup.length) + ')'
+      ((containers[key].parentNode as HTMLElement).querySelector('.label') as HTMLLabelElement).innerText = t('group.subgroups.label', { letter: ['A', 'B'][key], count: subgroup.length })
       for (const studentId of subgroup) {
         const student = group.students[studentId]
         if (student === undefined) {
@@ -149,16 +167,16 @@
           dom0?.appendChild(dom)
           const groupNameH4 = document.createElement('h4')
           groupNameH4.className = 'cell has-background-grey-lighter is-col-span-7 p-3 has-text-weight-bold is-size-3'
-          groupNameH4.innerText = 'Groupe "'
+          groupNameH4.innerText = t('group.detail.titlePrefix')
           const groupNameContent = utils.DOM.create('span', { id: 'group-name-content', text: group.name })
           groupNameContent.onfocus = () => {
-            if (groupNameContent.innerText === 'Nom') groupNameContent.innerText = ''
+            if (groupNameContent.innerText === t('group.new.defaultName')) groupNameContent.innerText = ''
           }
           let groupNameValue = group.name
           groupNameH4.appendChild(groupNameContent)
-          groupNameH4.appendChild(document.createTextNode('"'))
+          groupNameH4.appendChild(document.createTextNode(t('group.detail.titleSuffix')))
           const divStudentsGroupCommands = utils.DOM.create('div', { id: 'students-list-commands', class: 'cell is-col-span-5 has-text-right' })
-          const btnAddStudent = utils.DOM.createButton({ class: 'button', id: 'btn-add-student', html: '<img src="./images/plus-circle-1427-svgrepo-com.svg" style="height:1.5em">', title: 'Ajouter un participant' })
+          const btnAddStudent = utils.DOM.createButton({ class: 'button', id: 'btn-add-student', html: '<img src="./images/plus-circle-1427-svgrepo-com.svg" style="height:1.5em">', title: t('group.students.addTitle') })
           divStudentsGroupCommands.appendChild(btnAddStudent)
           const btnEditGroupName = utils.DOM.createButton({ class: 'button is-info', id: 'btn-edit-group-name', html: '<i class="ri-edit-line"></i>' })
           divStudentsGroupCommands.appendChild(btnEditGroupName)
@@ -168,7 +186,7 @@
           divStudentsGroupCommands.appendChild(btnCancelGroupName)
           const btnDeleteGroup = utils.DOM.createButton({ class: 'button is-danger', id: 'btn-group-delete', html: '<i class="ri-delete-bin-line"></i>' })
           divStudentsGroupCommands.appendChild(btnDeleteGroup)
-          const btnManageSubgroups = utils.DOM.createButton({ class: 'button is-link ml-2', id: 'btn-manage-subgroups', html: '<i class="ri-group-line"></i> Sous-groupes', title: 'Gérer les sous-groupes' })
+          const btnManageSubgroups = utils.DOM.createButton({ class: 'button is-link ml-2', id: 'btn-manage-subgroups', html: '<i class="ri-group-line"></i> ' + t('group.subgroups.manage'), title: t('group.subgroups.manageTitle') })
           divStudentsGroupCommands.appendChild(btnManageSubgroups)
           btnManageSubgroups.onclick = () => {
             openSubgroupManager(group)
@@ -193,7 +211,7 @@
               if (groupNameContent.textContent === groupNameValue) {
                 return
               } else if (groupsNames.includes(groupNameContent.textContent)) {
-                alert('Nom de groupe déjà utilisé !')
+                alert(t('group.name.duplicate'))
                 return
               } else {
                 group.name = groupNameContent.textContent
@@ -212,7 +230,7 @@
                 GroupStudentsList(group.id, groups)
               }
             } else {
-              alert('Pas de nom défini')
+              alert(t('group.name.empty'))
               return
             }
             btnValidateGroupName.classList.add('is-hidden')
@@ -229,7 +247,7 @@
             groupNameContent.classList.remove('editable')
           }
           btnDeleteGroup.onclick = async () => {
-            if (confirm('Vous êtes sur le point de supprimer le groupe ' + group.name + '\nConfirmez-vous ?')) {
+            if (confirm(t('group.delete.confirm', { name: group.name }))) {
               for (const [index, group] of groups.entries()) {
                 if (group.id === id) {
                   await Group.deleteGroup(group)
@@ -242,6 +260,7 @@
                     storage.db.store_data.put({ uid: 'QCMCamGroups', data: JSON.stringify(data) })
                   }
                   GroupList(groups)
+                  selectedGroupId = undefined
                   resetGroupStudentsList()
                   break
                 }
@@ -251,23 +270,23 @@
           dom.appendChild(groupNameH4)
           dom.appendChild(divStudentsGroupCommands)
           const headerNom = utils.DOM.create('header', { class: 'cell is-col-span-3 pointer' })
-          headerNom.appendChild(document.createTextNode('NOM '))
+          headerNom.appendChild(document.createTextNode(t('group.table.name') + ' '))
           headerNom.appendChild(utils.DOM.create('i', { class: 'ri-arrow-up-down-line' + (sortMode === 'alpha' ? ' has-text-link' : ' has-text-grey-light') }))
           headerNom.onclick = () => {
             sortMode = 'alpha'
             GroupStudentsList(id, groups)
           }
           dom.appendChild(headerNom)
-          dom.appendChild(utils.DOM.create('header', { class: 'cell is-col-span-3', text: 'Prénom' }))
-          dom.appendChild(utils.DOM.create('header', { class: 'cell has-text-centered', text: 'Carte' }))
+          dom.appendChild(utils.DOM.create('header', { class: 'cell is-col-span-3', text: t('group.table.firstname') }))
+          dom.appendChild(utils.DOM.create('header', { class: 'cell has-text-centered', text: t('group.table.marker') }))
           const headerSubgroup = utils.DOM.create('header', { class: 'cell pointer has-text-centered' })
-          headerSubgroup.appendChild(document.createTextNode('Ss-gp '))
+          headerSubgroup.appendChild(document.createTextNode(t('group.table.subgroup') + ' '))
           headerSubgroup.appendChild(utils.DOM.create('i', { class: 'ri-arrow-up-down-line' + (sortMode === 'subgroup' ? ' has-text-link' : ' has-text-grey-light') }))
           headerSubgroup.onclick = () => {
             sortMode = 'subgroup'
             GroupStudentsList(id, groups)
           }
-          dom.appendChild(utils.DOM.create('header', { class: 'cell is-col-span-2 has-text-centered', text: 'Groupes' }))
+          dom.appendChild(utils.DOM.create('header', { class: 'cell is-col-span-2 has-text-centered', text: t('group.table.groups') }))
           dom.appendChild(headerSubgroup)
           dom.appendChild(utils.DOM.create('header', { class: 'cell is-col-span-2' }))
         }
@@ -296,7 +315,7 @@
           const buttonDropDownTrigger = utils.DOM.createButton({ class: 'button' })
           buttonDropDownTrigger.setAttribute('aria-haspopup', 'true')
           buttonDropDownTrigger.setAttribute('aria-controls', 'dropdown-menu')
-          buttonDropDownTrigger.appendChild(utils.DOM.create('span', { text: 'Actions' }))
+          buttonDropDownTrigger.appendChild(utils.DOM.create('span', { text: t('group.actions.label') }))
           buttonDropDownTrigger.appendChild(utils.DOM.create('span', { class: 'icon is-small' }).appendChild(utils.DOM.create('i', { class: 'ri-arrow-down-s-line' })))
           buttonDropDownTrigger.onclick = () => {
             const hisClass = divDropDownActions.classList
@@ -313,7 +332,7 @@
           const buttonPrintMarker = utils.DOM.createAnchor({ class: 'dropdown-item' })
           const iPrint = utils.DOM.create('i', { class: 'ri-printer-line' })
           buttonPrintMarker.appendChild(iPrint)
-          buttonPrintMarker.appendChild(document.createTextNode(' Marqueur'))
+          buttonPrintMarker.appendChild(document.createTextNode(' ' + t('group.actions.marker')))
           buttonPrintMarker.onclick = () => {
             divDropDownActions.classList.remove('is-active')
             const fenetre = window.open('?view=marker&action=generate&id=' + String(student.markerId) + '&name=' + student.firstname + (student.name !== '' ? ' ' + student.name : ''))
@@ -323,7 +342,7 @@
           const buttonEdit = utils.DOM.createAnchor({ class: 'dropdown-item' })
           const i = utils.DOM.create('i', { class: 'ri-edit-line' })
           buttonEdit.appendChild(i)
-          buttonEdit.appendChild(document.createTextNode(' Éditer'))
+          buttonEdit.appendChild(document.createTextNode(' ' + t('group.actions.edit')))
           buttonEdit.onclick = () => {
             if (header.contentEditable === 'true') return false
             let changes = false
@@ -352,9 +371,9 @@
             editGroupsButton.onclick = () => {
               modal.classList.toggle('is-hidden')
             }
-            const confirmButton = utils.DOM.createButton({ html: '<i class="ri-checkbox-circle-line"></i>', class: 'is-success button ml-3 is-outlined is-small', title: 'Valider les modifications' })
+            const confirmButton = utils.DOM.createButton({ html: '<i class="ri-checkbox-circle-line"></i>', class: 'is-success button ml-3 is-outlined is-small', title: t('group.actions.confirmTitle') })
             divContainerActions.appendChild(confirmButton)
-            const cancelButton = utils.DOM.createButton({ html: '<i class="ri-close-circle-line"></i>', class: 'is-danger button ml-3 is-outlined is-small', title: 'Annuler les modifications' })
+            const cancelButton = utils.DOM.createButton({ html: '<i class="ri-close-circle-line"></i>', class: 'is-danger button ml-3 is-outlined is-small', title: t('group.actions.cancelTitle') })
             divContainerActions.appendChild(cancelButton)
             confirmButton.onclick = async () => {
               header.contentEditable = 'false'
@@ -402,10 +421,10 @@
           const buttonRemove = utils.DOM.createAnchor({ class: 'dropdown-item' })
           const i2 = utils.DOM.create('i', { class: 'ri-user-unfollow-line' })
           buttonRemove.appendChild(i2)
-          buttonRemove.appendChild(document.createTextNode(' Supprimer'))
+          buttonRemove.appendChild(document.createTextNode(' ' + t('group.actions.remove')))
           buttonRemove.onclick = async () => {
             divDropDownActions.classList.remove('is-active')
-            if (confirm('Vous allez supprimer ' + student.name + '.\nConfirmez-vous ?')) {
+            if (confirm(t('group.student.deleteConfirm', { name: student.name }))) {
               await group.removeStudentById(student.id)
               GroupStudentsList(id, groups)
             }
@@ -422,24 +441,24 @@
   }
 
   async function editNewStudent (dom: HTMLElement, group: Group, groups: Group[]): Promise<void> {
-    const student = new Student('Nom', 'Prénom', [group.name], 0)
+    const student = new Student(t('group.student.defaultName'), t('group.student.defaultFirstname'), [group.name], 0)
     await student.init(group.id)
     const divContainerStudent = utils.DOM.create('div', { class: 'columns student p-1 is-vcentered' })
     const header = utils.DOM.create('header', { class: 'column is-3', text: student.name })
     divContainerStudent.appendChild(header)
     const header2 = utils.DOM.create('header', { class: 'column is-2', text: student.firstname })
     divContainerStudent.appendChild(header2)
-    const divMarker = utils.DOM.create('div', { class: 'column is-2', text: 'Marqueur n° ' })
+    const divMarker = utils.DOM.create('div', { class: 'column is-2', text: t('group.student.markerLabel') + ' ' })
     const spanNumeroMarker = utils.DOM.create('span', { text: String(student.markerId) })
     divMarker.appendChild(spanNumeroMarker)
     divContainerStudent.appendChild(divMarker)
-    const divGroup = utils.DOM.create('div', { class: 'column is-2', text: 'groupes : ' + student.groups.join(', ') })
+    const divGroup = utils.DOM.create('div', { class: 'column is-2', text: t('group.student.groupsLabel') + ' ' + student.groups.join(', ') })
     divContainerStudent.appendChild(divGroup)
     const divContainerActions = utils.DOM.create('div', { class: 'column' })
     const buttonPrintMarker = utils.DOM.createAnchor({ class: 'button' })
     const iPrint = utils.DOM.create('i', { class: 'ri-printer-line' })
     buttonPrintMarker.appendChild(iPrint)
-    buttonPrintMarker.appendChild(document.createTextNode(' Marqueur'))
+    buttonPrintMarker.appendChild(document.createTextNode(' ' + t('group.actions.marker')))
     buttonPrintMarker.onclick = () => {
       const fenetre = window.open('?view=marker&action=generate&id=' + String(student.markerId) + '&name=' + student.name)
       if (fenetre !== null) fenetre.onclose = () => { return false }
@@ -447,11 +466,11 @@
     divContainerActions.appendChild(buttonPrintMarker)
     header.contentEditable = 'true'
     header.onfocus = () => {
-      if (header.innerText === 'Nom') header.innerText = ''
+      if (header.innerText === t('group.student.defaultName')) header.innerText = ''
     }
     header2.contentEditable = 'true'
     header2.onfocus = () => {
-      if (header2.innerText === 'Prénom') header2.innerText = ''
+      if (header2.innerText === t('group.student.defaultFirstname')) header2.innerText = ''
     }
     spanNumeroMarker.innerHTML = ''
     const listOfDisponibleMarkers = group.getListOfDisponibleMarkers()
@@ -471,13 +490,13 @@
     editGroupsButton.onclick = () => {
       modal.classList.toggle('is-hidden')
     }
-    const confirmButton = utils.DOM.createButton({ html: '<i class="ri-checkbox-circle-line"></i>', class: 'is-success button ml-3 is-outlined is-small', title: 'Valider les modifications' })
+    const confirmButton = utils.DOM.createButton({ html: '<i class="ri-checkbox-circle-line"></i>', class: 'is-success button ml-3 is-outlined is-small', title: t('group.actions.confirmTitle') })
     divContainerActions.appendChild(confirmButton)
-    const cancelButton = utils.DOM.createButton({ html: '<i class="ri-close-circle-line"></i>', class: 'is-danger button ml-3 is-outlined is-small', title: 'Annuler les modifications' })
+    const cancelButton = utils.DOM.createButton({ html: '<i class="ri-close-circle-line"></i>', class: 'is-danger button ml-3 is-outlined is-small', title: t('group.actions.cancelTitle') })
     divContainerActions.appendChild(cancelButton)
     confirmButton.onclick = async () => {
-      if (header.innerText === 'Nom' || header.innerText === '') {
-        if (confirm('Vous n\'avez pas donné de nom à l\'utilisateur !\nConfirmer ?')) {
+      if (header.innerText === t('group.student.defaultName') || header.innerText === '') {
+        if (confirm(t('group.student.noNameConfirm'))) {
           return false
         }
       }
@@ -503,7 +522,7 @@
     const div = utils.DOM.getById('students-list')
     if (div !== null) {
       div.innerHTML = `<div class="py-6 is-size-3 has-text-grey-light has-text-weight-bold">
-      <i class="ri-arrow-left-s-line"></i> Sélectionner un groupe pour voir/éditer ses éléments
+      <i class="ri-arrow-left-s-line"></i> ${t('group.select.prompt')}
     </div>`
     }
   }
@@ -543,11 +562,12 @@
   }
 
   function addGroup () {
-    const group = new Group('Nom')
+    const group = new Group(t('group.new.defaultName'))
     group
       .init()
       .then(() => {
         $groups.push(group)
+        selectedGroupId = group.id
         GroupStudentsList(group.id, $groups)
       })
       .catch(err => {
@@ -561,21 +581,33 @@
   }
 </script>
 
+<!--
+  #groups-list et #students-list restent HORS de tout bloc {#key $currentLocale} :
+  leur contenu est entièrement reconstruit de façon impérative par GroupList()/
+  GroupStudentsList()/resetGroupStudentsList() (cf. bloc réactif $currentLocale
+  plus haut). Les inclure dans un {#key} provoquerait une course avec Svelte, qui
+  détruirait/recréerait ces conteneurs (et donc le contenu injecté en JS) au même
+  tick que notre repopulation - {#key} n'entoure donc que les libellés 100%
+  statiques du menu, jamais touchés par le JS.
+-->
 <div class="tab is-flex">
   <div>
     <aside class="menu mx-2">
-      <p class="menu-label">Vos groupes</p>
+      {#key $currentLocale}
+      <p class="menu-label">{t('group.menu.title')}</p>
+      {/key}
       <ul class="menu-list" id="groups-list">
-        <li>Pas de groupe</li>
+        <li>{t('group.list.empty')}</li>
       </ul>
-      <p class="menu-label">Commandes</p>
+      {#key $currentLocale}
+      <p class="menu-label">{t('group.menu.commands')}</p>
       <ul class="menu-list">
         <li>
           <button
             on:click={addGroup}
           >
             <i class="ri-play-list-add-line"></i>
-            Ajouter un groupe
+            {t('group.actions.addGroup')}
           </button>
         </li>
         <li>
@@ -583,7 +615,7 @@
             on:click={() => { modalImportGroups?.resetImportUI(); showModal('qm-import-groups') }}
           >
             <i class="ri-file-upload-line"></i>
-            Importer des groupes
+            {t('group.actions.importGroups')}
           </button>
         </li>
         <li>
@@ -591,17 +623,18 @@
             on:click={downloadGroups}
           >
           <i class="ri-file-download-line"></i>
-          Télécharger
+          {t('group.actions.download')}
           </button>
         </li>
         <!--<li id="btn-save-groups"><button><i class="ri-save-line"></i> Enregistrer</button></li>-->
       </ul>
+      {/key}
     </aside>
   </div>
   <div class="p-3 is-flex-grow-1">
     <div class="p-3" id="students-list">
       <div class="py-6 is-size-3 has-text-grey-light has-text-weight-bold">
-        <i class="ri-arrow-left-s-line"></i> Sélectionner un groupe pour voir/éditer ses éléments
+        <i class="ri-arrow-left-s-line"></i> {t('group.select.prompt')}
       </div>
     </div>
   </div>

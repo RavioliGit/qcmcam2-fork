@@ -8,6 +8,7 @@ import {
   nextcloudListCacheKey, NEXTCLOUD_LIST_CACHE_TTL_MS, NextcloudError,
   type NextcloudShare, type NextcloudEntry
 } from './nextcloudClient'
+import { t } from './i18n'
 
 const CONFIG_KEY = 'QCMCamNextcloudUserStorage'
 const PASSWORD_KEY = 'QCMCamNextcloudUserStoragePassword'
@@ -37,10 +38,10 @@ export async function loadPersonalStorage (): Promise<PersonalStorageConfig | nu
 export async function savePersonalStorage (shareUrl: string): Promise<PersonalStorageConfig> {
   const share = parseShareLink(shareUrl)
   if (share === null) {
-    throw new Error('Lien de partage Nextcloud invalide (format attendu : https://<instance>/s/<jeton>).')
+    throw new Error(t('library.error.invalidShareLink'))
   }
   if (!isAllowedInstance(share.instance)) {
-    throw new Error("Cette instance Nextcloud n'est pas autorisée par ce proxy.")
+    throw new Error(t('library.error.instanceNotAllowedProxy'))
   }
   const config: PersonalStorageConfig = { shareUrl, instance: share.instance, token: share.token }
   await storage.db.store_data.put({ uid: CONFIG_KEY, data: JSON.stringify(config) })
@@ -169,9 +170,7 @@ export async function sendQcmToPersonalStorage (share: NextcloudShare, folderPat
   }
   let target = filename
   if (existingNames.has(filename)) {
-    const replace = confirm(
-      'Un fichier « ' + filename + ' » existe déjà dans votre dossier de sauvegarde.\n\nOK pour le remplacer, Annuler pour l\'enregistrer sous un nouveau nom.'
-    )
+    const replace = confirm(t('library.confirm.fileExists', { filename }))
     if (!replace) target = uniqueFilename(filename, existingNames)
   }
   const targetPath = folderPath === '' ? target : folderPath + '/' + target
@@ -269,10 +268,10 @@ export async function restoreSessionsBackup (share: NextcloudShare): Promise<num
   try {
     parsed = JSON.parse(text)
   } catch (e) {
-    throw new Error('Fichier de sauvegarde des statistiques illisible.')
+    throw new Error(t('library.error.sessionsBackupUnreadable'))
   }
   if (parsed.uid !== SESSIONS_BACKUP_FORMAT || !Array.isArray(parsed.sessions)) {
-    throw new Error("Ce fichier n'est pas une sauvegarde de statistiques QCMCam valide.")
+    throw new Error(t('library.error.sessionsBackupInvalid'))
   }
   await storage.db.store_sessions.clear()
   for (const row of parsed.sessions) {

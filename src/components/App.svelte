@@ -17,14 +17,13 @@
   import Group from '../lib/ts/models/group'
   import QcmsList, { type entry } from '../lib/ts/models/qcmsList.js'
   import Section from '../lib/ts/models/section'
-  import language from '../lib/ts/services/language'
-  import { saveSettings } from '../lib/ts/services/settings'
+  import { setLocale, detectLocale, type Locale } from '../lib/ts/services/i18n'
   import { updateColors } from '../lib/ts/services/colors'
   import type { Config } from '../lib/ts/models/config'
   import { setQCMQuestionFontSize, setQuestionFontSize } from '../lib/ts/services/qcm'
 
   onMount(() => {
-    language.getNavigatorLanguage()
+    setLocale(detectLocale())
     updateDataFromStorage()
     updateParams()
     addEventListener('popstate', updateParams)
@@ -104,11 +103,9 @@
     if (settings.startMessage !== undefined) {
       $config.startMessage = settings.startMessage
     }
-    if (settings.language !== undefined) {
+    if (settings.language !== undefined && settings.language !== '') {
       $config.language = settings.language
-      // refresh page
-      language.setLanguage(settings.language)
-      saveSettings()
+      setLocale(settings.language as Locale)
     }
     if (settings.defaultColors !== undefined) {
       $config.defaultColors = settings.defaultColors

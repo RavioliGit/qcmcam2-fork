@@ -2,6 +2,7 @@
 // l'utilisateur) — voir docs/specs/nextcloud-library.md.
 import storage from './storage'
 import { parseShareLink, isAllowedInstance } from './nextcloudClient'
+import { t } from './i18n'
 import preconfiguredLibrariesData from '../data/nextcloud-libraries.json'
 
 const USER_LIBRARIES_KEY = 'QCMCamNextcloudLibraries'
@@ -120,7 +121,7 @@ export async function renameLibrary (id: string, newName: string): Promise<void>
 export async function addLibraryByLink (shareUrl: string, displayName: string): Promise<Library> {
   const share = parseShareLink(shareUrl)
   if (share === null) {
-    throw new Error("Lien de partage Nextcloud invalide (format attendu : https://<instance>/s/<jeton>).")
+    throw new Error(t('library.error.invalidShareLink'))
   }
   // Vérification immédiate côté client (confort d'UX uniquement — voir le
   // commentaire d'ALLOWED_INSTANCE_PATTERN dans nextcloudClient.ts) : sans
@@ -128,7 +129,7 @@ export async function addLibraryByLink (shareUrl: string, displayName: string): 
   // même enregistrée, et l'échec (403 du proxy) n'apparaissait qu'au moment
   // de "Parcourir", avec un message générique de proxy injoignable.
   if (!isAllowedInstance(share.instance)) {
-    throw new Error("Cette instance Nextcloud n'est pas autorisée par ce proxy.")
+    throw new Error(t('library.error.instanceNotAllowedProxy'))
   }
   const userLibraries = await loadUserLibraries()
   const name = displayName.trim() !== '' ? displayName.trim() : share.instance

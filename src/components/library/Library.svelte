@@ -11,6 +11,7 @@
   import { listFolder, NextcloudError } from '../../lib/ts/services/nextcloudClient'
   import GroupModel from '../../lib/ts/models/group'
   import { groups } from '../../lib/ts/services/store'
+  import { t, currentLocale } from '../../lib/ts/services/i18n'
   import LibraryBrowser from './LibraryBrowser.svelte'
 
   let libraries: Library[] = []
@@ -34,7 +35,7 @@
   let testingConnection = false
 
   $: personalLibrary = personalStorage !== null
-    ? { id: personalStorage.token, name: 'Votre dossier de sauvegarde', instance: personalStorage.instance, token: personalStorage.token, builtin: false }
+    ? { id: personalStorage.token, name: t('library.personalFolder.title'), instance: personalStorage.instance, token: personalStorage.token, builtin: false }
     : null
 
   onMount(() => {
@@ -68,9 +69,9 @@
   }
 
   function reasonToMessage (reason: 'unauthorized' | 'not-found' | 'network'): string {
-    if (reason === 'unauthorized') return 'Mot de passe incorrect.'
-    if (reason === 'not-found') return "Ce partage n'est plus accessible (lien invalide ou supprimé)."
-    return 'Le proxy est injoignable, réessayez plus tard.'
+    if (reason === 'unauthorized') return t('library.error.wrongPassword')
+    if (reason === 'not-found') return t('library.error.shareNotFound')
+    return t('library.error.network')
   }
 
   async function onConnectPersonalStorage (): Promise<void> {
@@ -92,7 +93,7 @@
       showPersonalForm = false
       await refreshRootBackupFiles()
     } catch (e) {
-      personalError = e instanceof Error ? e.message : 'Impossible de configurer ce dossier.'
+      personalError = e instanceof Error ? e.message : t('library.error.configureFolderFailed')
     }
     testingConnection = false
   }
@@ -114,7 +115,7 @@
       personalPasswordInput = ''
       await refreshRootBackupFiles()
     } catch (e) {
-      personalError = 'Impossible de se connecter, réessayez plus tard.'
+      personalError = t('library.error.connectFailed')
     }
     testingConnection = false
   }
@@ -128,7 +129,7 @@
   }
 
   async function onForgetPersonalStorage (): Promise<void> {
-    if (!confirm('Oublier ce dossier de sauvegarde ? Le lien et le mot de passe enregistrés seront supprimés de cet appareil.')) return
+    if (!confirm(t('library.confirm.forgetFolder'))) return
     await clearPersonalStorage()
     personalStorage = null
     cachedPassword = ''
@@ -155,9 +156,9 @@
     try {
       await sendGroupsBackup(share, JSON.stringify($groups, null, 2))
       rootBackupFiles = new Set(rootBackupFiles).add(GROUPS_BACKUP_FILE)
-      alert('Groupes sauvegardés dans votre dossier de sauvegarde (groupes.json).')
+      alert(t('library.alert.groupsSaved'))
     } catch (e) {
-      alert(e instanceof NextcloudError ? e.message : 'Impossible de sauvegarder les groupes.')
+      alert(e instanceof NextcloudError ? e.message : t('library.error.saveGroupsFailed'))
     }
     backupBusy = false
   }
@@ -173,12 +174,12 @@
       // groupes existant (Group.svelte/ModalImportGroups.svelte).
       const result = await GroupModel.import(content, $groups)
       if (!result[1]) {
-        alert("Ce fichier n'est pas une sauvegarde de groupes QCMCam valide.")
+        alert(t('library.error.groupsBackupInvalid'))
       } else {
         groups.set(result[0])
       }
     } catch (e) {
-      alert(e instanceof NextcloudError ? e.message : 'Impossible de restaurer les groupes.')
+      alert(e instanceof NextcloudError ? e.message : t('library.error.restoreGroupsFailed'))
     }
     backupBusy = false
   }
@@ -190,9 +191,9 @@
     try {
       await sendSessionsBackup(share)
       rootBackupFiles = new Set(rootBackupFiles).add(SESSIONS_BACKUP_FILE)
-      alert('Statistiques sauvegardées dans votre dossier de sauvegarde (sessions.json).')
+      alert(t('library.alert.sessionsSaved'))
     } catch (e) {
-      alert(e instanceof NextcloudError ? e.message : 'Impossible de sauvegarder les statistiques.')
+      alert(e instanceof NextcloudError ? e.message : t('library.error.saveSessionsFailed'))
     }
     backupBusy = false
   }
@@ -200,13 +201,13 @@
   async function onRestoreSessions (): Promise<void> {
     const share = personalShare()
     if (share === null) return
-    if (!confirm('Restaurer les statistiques va remplacer tout votre historique de sessions local. Continuer ?')) return
+    if (!confirm(t('library.confirm.restoreSessions'))) return
     backupBusy = true
     try {
       const count = await restoreSessionsBackup(share)
-      alert(count + ' session(s) restaurée(s).')
+      alert(t('library.alert.sessionsRestored', { count }))
     } catch (e) {
-      alert(e instanceof Error ? e.message : 'Impossible de restaurer les statistiques.')
+      alert(e instanceof Error ? e.message : t('library.error.restoreSessionsFailed'))
     }
     backupBusy = false
   }
@@ -224,24 +225,25 @@
       showAddForm = false
       await refreshLibraries()
     } catch (e) {
-      addError = e instanceof Error ? e.message : "Impossible d'ajouter cette bibliothèque."
+      addError = e instanceof Error ? e.message : t('library.error.addLibraryFailed')
     }
   }
 
   async function onRemoveLibrary (library: Library): Promise<void> {
-    if (!confirm('Retirer la bibliothèque "' + library.name + '" ?')) return
+    if (!confirm(t('library.confirm.removeLibrary', { name: library.name }))) return
     await removeLibrary(library.id)
     await refreshLibraries()
   }
 
   async function onRenameLibrary (library: Library): Promise<void> {
-    const newName = prompt('Nouveau nom pour "' + library.name + '" :', library.name)
+    const newName = prompt(t('library.prompt.renameLibrary', { name: library.name }), library.name)
     if (newName === null) return
     await renameLibrary(library.id, newName)
     await refreshLibraries()
   }
 </script>
 
+{#key $currentLocale}
 <div class="tab">
   {#if personalBrowsing && personalLibrary !== null}
     <div class="p-3">
@@ -261,26 +263,26 @@
     </div>
   {:else}
     <div class="p-3">
-      <h2 class="title">Votre dossier de sauvegarde</h2>
+      <h2 class="title">{t('library.personalFolder.title')}</h2>
       <p class="mb-4">
-        Sauvegardez vos QCM sur un dossier Nuage Education que vous contrôlez, partagé par lien avec mot de passe et droit de dépôt. Votre mot de passe n'est jamais stocké sur QCMCam, mais localement sur votre appareil et utilisé uniquement pour se reconnecter à ce dossier.
+        {t('library.personalFolder.description')}
       </p>
 
       {#if personalStorage === null}
         {#if showPersonalForm}
           <div class="box" style="max-width: 32em;">
             <div class="field">
-              <label class="label" for="personal-share-url">Lien de partage Nextcloud</label>
+              <label class="label" for="personal-share-url">{t('library.form.shareLinkLabel')}</label>
               <input
                 id="personal-share-url"
                 class="input"
                 type="text"
-                placeholder="https://<instance>/s/<jeton>"
+                placeholder={t('library.form.shareLinkPlaceholder')}
                 bind:value={personalUrlInput}
               >
             </div>
             <div class="field">
-              <label class="label" for="personal-share-password">Mot de passe du partage</label>
+              <label class="label" for="personal-share-password">{t('library.form.sharePasswordLabel')}</label>
               <input
                 id="personal-share-password"
                 class="input"
@@ -291,7 +293,7 @@
             <div class="field">
               <label class="checkbox">
                 <input type="checkbox" bind:checked={rememberPassword}>
-                Retenir le mot de passe sur cet appareil (déconseillé sur un poste partagé)
+                {t('library.form.rememberPassword')}
               </label>
             </div>
             {#if personalError !== ''}
@@ -299,14 +301,14 @@
             {/if}
             <div class="field is-grouped">
               <button class="button is-link" disabled={testingConnection} on:click={() => { void onConnectPersonalStorage() }}>
-                {testingConnection ? 'Connexion…' : 'Se connecter'}
+                {testingConnection ? t('library.form.connecting') : t('library.form.connect')}
               </button>
-              <button class="button" on:click={() => { showPersonalForm = false; personalError = '' }}>Annuler</button>
+              <button class="button" on:click={() => { showPersonalForm = false; personalError = '' }}>{t('library.common.cancel')}</button>
             </div>
           </div>
         {:else}
           <button class="button" on:click={() => { showPersonalForm = true }}>
-            <i class="ri-add-line"></i>&nbsp;Configurer mon dossier de sauvegarde
+            <i class="ri-add-line"></i>&nbsp;{t('library.personalFolder.configureButton')}
           </button>
         {/if}
       {:else if cachedPassword === ''}
@@ -314,9 +316,9 @@
           <p class="mb-2">
             <i class="ri-folder-cloud-line mr-1"></i>{personalStorage.instance}
           </p>
-          <p class="has-text-grey mb-3">Mot de passe requis pour se reconnecter à ce dossier.</p>
+          <p class="has-text-grey mb-3">{t('library.personalFolder.passwordRequired')}</p>
           <div class="field">
-            <label class="label" for="personal-reconnect-password">Mot de passe du partage</label>
+            <label class="label" for="personal-reconnect-password">{t('library.form.sharePasswordLabel')}</label>
             <input
               id="personal-reconnect-password"
               class="input"
@@ -327,7 +329,7 @@
           <div class="field">
             <label class="checkbox">
               <input type="checkbox" bind:checked={rememberPassword}>
-              Retenir le mot de passe sur cet appareil (déconseillé sur un poste partagé)
+              {t('library.form.rememberPassword')}
             </label>
           </div>
           {#if personalError !== ''}
@@ -335,10 +337,10 @@
           {/if}
           <div class="field is-grouped">
             <button class="button is-link" disabled={testingConnection} on:click={() => { void onReconnectPersonalStorage() }}>
-              {testingConnection ? 'Connexion…' : 'Se connecter'}
+              {testingConnection ? t('library.form.connecting') : t('library.form.connect')}
             </button>
             <button class="button is-danger is-outlined" on:click={() => { void onForgetPersonalStorage() }}>
-              Oublier ce dossier
+              {t('library.personalFolder.forgetButton')}
             </button>
           </div>
         </div>
@@ -347,49 +349,49 @@
           <span>
             <i class="ri-folder-cloud-line mr-1"></i>{personalStorage.instance}
             {#if !connectionWritable}
-              <br><span class="has-text-danger is-size-7">Ce partage ne semble pas autoriser le dépôt de fichiers.</span>
+              <br><span class="has-text-danger is-size-7">{t('library.personalFolder.readOnlyWarning')}</span>
             {/if}
           </span>
           <div class="buttons mb-0 library-actions">
             <button class="button is-small" on:click={() => { personalBrowsing = true }}>
-              <i class="ri-folder-open-line"></i>&nbsp;Parcourir
+              <i class="ri-folder-open-line"></i>&nbsp;{t('library.common.browse')}
             </button>
-            <button class="button is-small" title="Se déconnecter (oublier le mot de passe)" on:click={onDisconnectPersonalStorage}>
-              <i class="ri-logout-box-line"></i>&nbsp;Déconnecter
+            <button class="button is-small" title={t('library.personalFolder.disconnectTitle')} on:click={onDisconnectPersonalStorage}>
+              <i class="ri-logout-box-line"></i>&nbsp;{t('library.personalFolder.disconnectButton')}
             </button>
-            <button class="button is-small is-danger is-outlined" title="Oublier ce dossier" on:click={() => { void onForgetPersonalStorage() }}>
+            <button class="button is-small is-danger is-outlined" title={t('library.personalFolder.forgetButton')} on:click={() => { void onForgetPersonalStorage() }}>
               <i class="ri-delete-bin-line"></i>
             </button>
           </div>
         </div>
 
         <div class="box">
-          <p class="mb-2 has-text-weight-semibold">Groupes et statistiques</p>
+          <p class="mb-2 has-text-weight-semibold">{t('library.backup.title')}</p>
           <p class="mb-2 is-size-7 has-text-grey">
             {#if rootBackupFiles.has(GROUPS_BACKUP_FILE)}
-              <i class="ri-checkbox-circle-line has-text-success"></i> groupes.json présent
+              <i class="ri-checkbox-circle-line has-text-success"></i> {t('library.backup.groupsPresent')}
             {:else}
-              <i class="ri-close-circle-line"></i> groupes.json absent
+              <i class="ri-close-circle-line"></i> {t('library.backup.groupsAbsent')}
             {/if}
             &nbsp;·&nbsp;
             {#if rootBackupFiles.has(SESSIONS_BACKUP_FILE)}
-              <i class="ri-checkbox-circle-line has-text-success"></i> sessions.json présent
+              <i class="ri-checkbox-circle-line has-text-success"></i> {t('library.backup.sessionsPresent')}
             {:else}
-              <i class="ri-close-circle-line"></i> sessions.json absent
+              <i class="ri-close-circle-line"></i> {t('library.backup.sessionsAbsent')}
             {/if}
           </p>
           <div class="buttons mb-0">
             <button class="button is-small" disabled={backupBusy} on:click={() => { void onSaveGroups() }}>
-              <i class="ri-upload-cloud-2-line"></i>&nbsp;Sauvegarder mes groupes
+              <i class="ri-upload-cloud-2-line"></i>&nbsp;{t('library.backup.saveGroups')}
             </button>
             <button class="button is-small" disabled={backupBusy} on:click={() => { void onRestoreGroups() }}>
-              <i class="ri-download-cloud-2-line"></i>&nbsp;Restaurer mes groupes
+              <i class="ri-download-cloud-2-line"></i>&nbsp;{t('library.backup.restoreGroups')}
             </button>
             <button class="button is-small" disabled={backupBusy} on:click={() => { void onSaveSessions() }}>
-              <i class="ri-upload-cloud-2-line"></i>&nbsp;Sauvegarder mes stats
+              <i class="ri-upload-cloud-2-line"></i>&nbsp;{t('library.backup.saveStats')}
             </button>
             <button class="button is-small" disabled={backupBusy} on:click={() => { void onRestoreSessions() }}>
-              <i class="ri-download-cloud-2-line"></i>&nbsp;Restaurer mes stats
+              <i class="ri-download-cloud-2-line"></i>&nbsp;{t('library.backup.restoreStats')}
             </button>
           </div>
         </div>
@@ -397,15 +399,13 @@
     </div>
 
     <div class="p-3">
-      <h2 class="title">Bibliothèques de QCM</h2>
+      <h2 class="title">{t('library.shared.title')}</h2>
       <p class="mb-4">
-        Parcourez des QCM partagés par d'autres enseignants sur des partages publics du
-        « nuage » Apps Éducation (seule plateforme autorisée) et importez-les dans votre
-        bibliothèque personnelle.
+        {t('library.shared.description')}
       </p>
 
       {#if libraries.length === 0}
-        <p class="has-text-grey mb-4">Aucune bibliothèque configurée pour l'instant.</p>
+        <p class="has-text-grey mb-4">{t('library.shared.empty')}</p>
       {:else}
         <ul class="menu-list mb-4 library-list">
           {#each libraries as library (library.id)}
@@ -417,18 +417,18 @@
               </span>
               <div class="buttons mb-0 library-actions">
                 <button class="button is-small" on:click={() => { selectedLibrary = library }}>
-                  <i class="ri-folder-open-line"></i>&nbsp;Parcourir
+                  <i class="ri-folder-open-line"></i>&nbsp;{t('library.common.browse')}
                 </button>
                 <button
                   class="button is-small"
-                  title="Renommer cette bibliothèque"
+                  title={t('library.shared.renameTitle')}
                   on:click={() => { void onRenameLibrary(library) }}
                 >
-                  <i class="ri-edit-line"></i>&nbsp;Renommer
+                  <i class="ri-edit-line"></i>&nbsp;{t('library.shared.renameButton')}
                 </button>
                 <button
                   class="button is-small is-danger is-outlined"
-                  title="Retirer cette bibliothèque"
+                  title={t('library.shared.removeTitle')}
                   on:click={() => { void onRemoveLibrary(library) }}
                 >
                   <i class="ri-delete-bin-line"></i>
@@ -442,22 +442,22 @@
       {#if showAddForm}
         <div class="box" style="max-width: 32em;">
           <div class="field">
-            <label class="label" for="library-share-url">Lien de partage Nextcloud</label>
+            <label class="label" for="library-share-url">{t('library.form.shareLinkLabel')}</label>
             <input
               id="library-share-url"
               class="input"
               type="text"
-              placeholder="https://<instance>/s/<jeton>"
+              placeholder={t('library.form.shareLinkPlaceholder')}
               bind:value={newLibraryUrl}
             >
           </div>
           <div class="field">
-            <label class="label" for="library-name">Nom affiché (optionnel)</label>
+            <label class="label" for="library-name">{t('library.shared.nameLabel')}</label>
             <input
               id="library-name"
               class="input"
               type="text"
-              placeholder="Nom de la bibliothèque"
+              placeholder={t('library.shared.namePlaceholder')}
               bind:value={newLibraryName}
             >
           </div>
@@ -465,18 +465,19 @@
             <p class="has-text-danger mb-2">{addError}</p>
           {/if}
           <div class="field is-grouped">
-            <button class="button is-link" on:click={() => { void onAddLibrary() }}>Ajouter</button>
-            <button class="button" on:click={() => { showAddForm = false; addError = '' }}>Annuler</button>
+            <button class="button is-link" on:click={() => { void onAddLibrary() }}>{t('library.shared.addButton')}</button>
+            <button class="button" on:click={() => { showAddForm = false; addError = '' }}>{t('library.common.cancel')}</button>
           </div>
         </div>
       {:else}
         <button class="button" on:click={() => { showAddForm = true }}>
-          <i class="ri-add-line"></i>&nbsp;Ajouter une bibliothèque
+          <i class="ri-add-line"></i>&nbsp;{t('library.shared.addLibraryButton')}
         </button>
       {/if}
     </div>
   {/if}
 </div>
+{/key}
 
 <style>
   /* Bulma applique `.menu-list button { display: block; width: 100% }`

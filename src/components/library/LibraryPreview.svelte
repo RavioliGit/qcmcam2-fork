@@ -6,6 +6,7 @@
   import { renderLatex } from '../../lib/ts/services/katex'
   import { qcms } from '../../lib/ts/services/store'
   import { goToView } from '../../lib/ts/services/navigation'
+  import { t, currentLocale } from '../../lib/ts/services/i18n'
 
   export let library: Library
   export let file: NextcloudEntry
@@ -57,7 +58,7 @@
       renderLatex(PREVIEW_ID)
     } catch (e) {
       previewQuestions = []
-      errorMessage = e instanceof NextcloudError ? e.message : 'Le proxy est injoignable, réessayez plus tard.'
+      errorMessage = e instanceof NextcloudError ? e.message : t('library.error.network')
       loading = false
     }
   }
@@ -78,25 +79,26 @@
       // signal, ce qui la rendait indiscernable d'un import silencieux —
       // même convention alert() que le reste de l'appli (Group.svelte,
       // QCMEdition.svelte) plutôt qu'un nouveau système de notification.
-      alert('QCM « ' + qcmName + ' » importé dans votre bibliothèque.')
+      alert(t('library.alert.qcmImported', { name: qcmName }))
       goToView(event, 'qcm')
     } catch (e) {
-      importError = "Impossible d'importer ce QCM."
+      importError = t('library.error.importQcmFailed')
     }
     importing = false
   }
 </script>
 
+{#key $currentLocale}
 <div>
   {#if loading}
-    <p>Chargement…</p>
+    <p>{t('library.common.loading')}</p>
   {:else if errorMessage !== ''}
     <p class="has-text-danger">{errorMessage}</p>
   {:else}
     <div class="is-flex is-align-items-center is-justify-content-space-between mb-3">
       <h3 class="title is-5">{qcmName}</h3>
       <button class="button is-link" disabled={importing} on:click={onImport}>
-        <i class="ri-download-2-line"></i>&nbsp;Ajouter à ma bibliothèque
+        <i class="ri-download-2-line"></i>&nbsp;{t('library.preview.addButton')}
       </button>
     </div>
     {#if importError !== ''}
@@ -107,6 +109,7 @@
     </div>
   {/if}
 </div>
+{/key}
 
 <style>
   .library-preview-questions :global(.library-preview-question) {

@@ -1,5 +1,6 @@
 import storage from '../services/storage.js'
 import Answer from './answer.js'
+import { t } from '../services/i18n.js'
 
 // a question has a content and a max of 4 answers
 type questionType = 'text' | 'questionWithMedia' | 'answersWithMedia' | 'questionAndAnswersWithMedia'
@@ -49,7 +50,7 @@ export default class Question {
   }
 
   addAnwser (answer: string): Answer {
-    if (this._answers.length > 3) alert('Attention, il y a déjà 4 réponses enregistrées\nPenser à supprimer !')
+    if (this._answers.length > 3) alert(t('qcm.question.tooManyAnswers'))
     const theAnswer = new Answer(answer)
     if (!this._answers.includes(theAnswer)) {
       this._answers.push(theAnswer)

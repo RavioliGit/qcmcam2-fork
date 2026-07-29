@@ -10,6 +10,7 @@
   import type Question from '../../lib/ts/models/question'
   import { groups, pendingStatsSessionId } from '../../lib/ts/services/store'
   import { get } from 'svelte/store'
+  import { t, currentLocale } from '../../lib/ts/services/i18n'
 
   let container: HTMLElement
   let scoresContainer: HTMLElement
@@ -19,6 +20,10 @@
   // reconstruction de la liste (changement de filtre, suppression, ...)
   const selectedSessions = new Set<number>()
   let selectedCount = 0
+  // session actuellement affichée dans scoresContainer (persiste au-delà d'une
+  // reconstruction de la liste) : permet de la ré-afficher, traduite, après un
+  // changement de langue (cf. bloc réactif sur $currentLocale plus bas)
+  let lastShownSessionId: number | undefined
 
   interface NoteRow { studentId: number, name: string, raw: number, max: number, participated: boolean }
   let noteModalOpen = false
@@ -43,15 +48,28 @@
     statisticsDisplay()
   })
 
+  // recharge la liste (traductions incluses) et ré-affiche la session en
+  // cours de consultation, le cas échéant : déclenché après un changement de
+  // langue. Le premier passage (init du composant, avant que $currentLocale
+  // n'ait "changé") est ignoré via localeInitialized.
+  let localeInitialized = false
+  $: if ($currentLocale !== undefined) {
+    if (localeInitialized) {
+      statisticsDisplay()
+    } else {
+      localeInitialized = true
+    }
+  }
+
   // "N°/A" (ou "N°/B") si le groupe complet a été partagé en sous-groupes pour cette session
   async function groupLabel (groupIds: number[], students1: number[], students2: number[]): Promise<{ label: string, ids: number[] }> {
-    if (groupIds.length === 0) return { label: 'Groupe inconnu', ids: [] }
+    if (groupIds.length === 0) return { label: t('stats.group.unknown'), ids: [] }
     if (groupIds.length === 1) {
       const group = await Group.load(groupIds[0])
       const usesSubgroups =
         (students1.length > 0 && students1.length < group.size) ||
         (students2.length > 0 && students2.length < group.size)
-      return { label: group.name + (usesSubgroups ? ' (sous-groupes)' : ''), ids: [groupIds[0]] }
+      return { label: group.name + (usesSubgroups ? t('stats.group.subgroupsSuffix') : ''), ids: [groupIds[0]] }
     }
     const names: string[] = []
     for (const id of groupIds) {
@@ -71,7 +89,7 @@
       names.push(qcm.name)
       if (index === 0) {
         const section = sections.find(s => s.id === qcm.sectionId)
-        sectionName = section !== undefined ? section.name : 'Sans section'
+        sectionName = section !== undefined ? section.name : t('stats.qcm.noSection')
       }
     }
     return { names: names.join(', '), sectionName }
@@ -93,7 +111,7 @@
     const $headerRow = utils.DOM.create('div', { class: 'stats-session-row stats-session-header' })
     $list.appendChild($headerRow)
     const $selectAllCell = utils.DOM.create('div')
-    const $selectAll = utils.DOM.createInput({ type: 'checkbox', title: 'Tout sélectionner' })
+    const $selectAll = utils.DOM.createInput({ type: 'checkbox', title: t('stats.table.selectAllTitle') })
     $selectAllCell.appendChild($selectAll)
     $headerRow.appendChild($selectAllCell)
     $selectAll.onchange = () => {
@@ -105,14 +123,25 @@
       })
       selectedCount = selectedSessions.size
     }
-    for (const label of ['N°', 'Date', 'Groupe', 'Section', 'QCM', '']) {
+    const headerLabels = [
+      t('stats.table.header.number'),
+      t('stats.table.header.date'),
+      t('stats.table.header.group'),
+      t('stats.table.header.section'),
+      t('stats.table.header.qcm'),
+      ''
+    ]
+    for (const label of headerLabels) {
       $headerRow.appendChild(utils.DOM.create('div', { text: label }))
     }
     // session à ouvrir directement une fois la liste construite (posée par
     // Show.svelte, bouton "Voir les scores" sur la diapo FIN) - lue puis
-    // aussitôt vidée, cf pendingStatsSessionId dans store.ts
+    // aussitôt vidée, cf pendingStatsSessionId dans store.ts. À défaut, on
+    // retombe sur la session déjà consultée (utile après un changement de
+    // langue, pour la ré-afficher traduite).
     const targetSessionId = get(pendingStatsSessionId)
     if (targetSessionId !== undefined) pendingStatsSessionId.set(undefined)
+    const idToReopen = targetSessionId ?? lastShownSessionId
     let $targetRow: HTMLElement | undefined
     if (storage.isAvailable()) {
       storage.db.store_sessions.toArray()
@@ -132,7 +161,7 @@
             const qcm = await qcmLabel(qcmIds)
             const $row = utils.DOM.create('div', { class: 'stats-session-row list-item pointer' })
             $list.appendChild($row)
-            if (sessionId === targetSessionId) $targetRow = $row
+            if (sessionId === idToReopen) $targetRow = $row
             const $checkboxCell = utils.DOM.create('div')
             const $checkbox = utils.DOM.createInput({ type: 'checkbox' })
             $checkbox.dataset.sessionId = String(sessionId)
@@ -152,13 +181,10 @@
             const $actions = utils.DOM.create('div', { class: 'stats-session-actions' })
             $row.appendChild($actions)
             $row.onclick = async () => {
-              sessionStatistics(sessionId, 'dom').then((node: string) => {
-                if (node === undefined) return
-                scoresContainer.innerHTML = node
-              })
+              await showSessionDetail(sessionId)
               unActiveResultList($row)
             }
-            const $btnExport = utils.DOM.createButton({ class: 'btn-export', html: '<i class="ri-download-line"></i>', title: 'Exporter pour tableur' })
+            const $btnExport = utils.DOM.createButton({ class: 'btn-export', html: '<i class="ri-download-line"></i>', title: t('stats.session.exportTitle') })
             $actions.appendChild($btnExport)
             $btnExport.onclick = async (evt: Event) => {
               // prevent bubbling
@@ -166,28 +192,35 @@
               const text = await sessionStatistics(sessionId, 'csv') as string
               exportSession(text, sessionId)
             }
-            const $suppress = utils.DOM.create('div', { class: 'btn-close', text: 'X', title: 'Supprimer la session' })
+            const $suppress = utils.DOM.create('div', { class: 'btn-close', text: 'X', title: t('stats.session.deleteTitle') })
             $actions.appendChild($suppress)
             $suppress.onclick = async (evt: Event) => {
               // prevent bubbling
               evt.stopPropagation()
-              if (confirm('Voulez-vous supprimer la session ' + sessionId + ' ?')) {
+              if (confirm(t('stats.session.deleteConfirm', { id: sessionId }))) {
                 await storage.db.store_sessions.delete(sessionId)
                 // la session supprimée peut être celle dont les stats sont affichées : on vide
+                if (lastShownSessionId === sessionId) lastShownSessionId = undefined
                 scoresContainer.innerHTML = ''
                 statisticsDisplay()
               }
             }
           }
-          if ($targetRow !== undefined) {
-            sessionStatistics(targetSessionId as number, 'dom').then((node: string) => {
-              if (node === undefined) return
-              scoresContainer.innerHTML = node
-            })
+          if ($targetRow !== undefined && idToReopen !== undefined) {
+            await showSessionDetail(idToReopen)
             unActiveResultList($targetRow)
           }
         }).catch((error: any) => { console.error('Problème chargement des sessions.', error) })
     }
+  }
+  // affiche le détail (tableau des résultats) d'une session dans scoresContainer
+  // et mémorise son id (cf lastShownSessionId, pour la ré-afficher traduite
+  // après un changement de langue)
+  async function showSessionDetail (sessionId: number): Promise<void> {
+    lastShownSessionId = sessionId
+    const node = await sessionStatistics(sessionId, 'dom') as string
+    if (node === undefined) return
+    scoresContainer.innerHTML = node
   }
   function unActiveResultList(elementToActive: HTMLElement): void {
     const $lis = document.querySelectorAll('.list-item')
@@ -359,7 +392,7 @@
     if (loaded !== undefined) {
       const { session, qcms } = loaded
       if (typeof container !== 'string') {
-        container.appendChild(utils.DOM.create('h2', { text: 'QCM ' + String(session.mode), class: 'title' }))
+        container.appendChild(utils.DOM.create('h2', { text: t('stats.detail.title', { mode: session.mode }), class: 'title' }))
       }
       if (session !== undefined) {
         // il peut y avoir deux groupes
@@ -372,19 +405,19 @@
             container.appendChild(table)
             const tr = utils.DOM.create('tr')
             table.appendChild(tr)
-            tr.appendChild(utils.DOM.create('th', { text: 'Participant' }))
+            tr.appendChild(utils.DOM.create('th', { text: t('stats.detail.participant') }))
             // colonnes pour les questions
             for (let id = 0; id < qcm.questionsList.length; id++) {
-              tr.appendChild(utils.DOM.create('th', { text: 'Q' + String(id + 1) }))
+              tr.appendChild(utils.DOM.create('th', { text: t('stats.detail.questionHeader', { n: id + 1 }) }))
             }
-            tr.appendChild(utils.DOM.create('th', { text: 'Scores' }))
+            tr.appendChild(utils.DOM.create('th', { text: t('stats.detail.scores') }))
             // ligne des bonnes réponses
             const tr2 = utils.DOM.create('tr')
             table.appendChild(tr2)
-            tr2.appendChild(utils.DOM.create('td', { text: 'Bonnes réponses' }))
+            tr2.appendChild(utils.DOM.create('td', { text: t('stats.detail.goodAnswers') }))
             for (let i = 0; i < qcm.questions.length; i++) {
               const goodAns = utils.numberToLetter(qcm.questions[i].getGoodAnswer()).join(',')
-              tr2.appendChild(utils.DOM.create('td', { text: goodAns ?? 'N/A' }))
+              tr2.appendChild(utils.DOM.create('td', { text: goodAns ?? t('stats.detail.na') }))
             }
             tr2.appendChild(utils.DOM.create('td', { text: '--', id: 'gp-score'+index }))
             for (const key in group.students) {
@@ -395,14 +428,14 @@
             container.appendChild(table);
             (table.querySelector('#gp-score'+index) as HTMLElement).innerText = String(scores.reduce((a, b) => a + b, 0))
           } else {
-            container += 'Participant'
+            container += t('stats.detail.participant')
             for (let id = 0; id < qcm.questionsList.length; id++) {
-              container += '\tQ' + String(id + 1)
+              container += '\t' + t('stats.detail.questionHeader', { n: id + 1 })
             }
-            container += '\tScores\nBonnes réponses'
+            container += '\t' + t('stats.detail.scores') + '\n' + t('stats.detail.goodAnswers')
             for (let i = 0; i < qcm.questions.length; i++) {
               const goodAns = utils.numberToLetter(qcm.questions[i].getGoodAnswer()).join(',')
-              container += '\t' + (goodAns ?? 'N/A')
+              container += '\t' + (goodAns ?? t('stats.detail.na'))
             }
             container += '\t--'
             for (const key in group.students) {
@@ -425,7 +458,7 @@
     const url = URL.createObjectURL(blob)
     const link = document.createElement('a')
     link.setAttribute('href', url)
-    link.setAttribute('download', 'Session-' + uid + '-resultats.csv')
+    link.setAttribute('download', t('stats.export.singleFilename', { id: uid }))
     link.click()
   }
   function studentStatistics (student: Student, results: Array<[number, number, string]> | undefined, questions: Question[]): [HTMLElement, number] {
@@ -482,26 +515,26 @@
     const entry = await storage.db.store_sessions.get(sessionId)
     const loaded = await loadSessionWithQcms(sessionId)
     if (entry === undefined || loaded === undefined) {
-      rows.push(['Session ' + String(sessionId) + ' introuvable'])
+      rows.push([t('stats.export.sessionNotFound', { id: sessionId })])
       return rows
     }
     const { session, qcms } = loaded
     const data = entry.data as unknown as RawSessionData
     const group = await groupLabel(data._groups[0] ?? [], data._groups[1] ?? [], data._groups[2] ?? [])
     const qcm = await qcmLabel(data._qcms[0] ?? [])
-    rows.push(['Session ' + String(sessionId)])
-    rows.push(['Date', new Date(data._date).toLocaleString()])
-    rows.push(['Groupe', group.label])
-    rows.push(['QCM', qcm.names])
+    rows.push([t('stats.export.sessionBlockLabel', { id: sessionId })])
+    rows.push([t('stats.table.header.date'), new Date(data._date).toLocaleString()])
+    rows.push([t('stats.table.header.group'), group.label])
+    rows.push([t('stats.table.header.qcm'), qcm.names])
     for (const [index, cGroup] of session.constructedGroups.entries()) {
       const sideQcm = qcms[index] ?? qcms[0]
-      const header = ['Participant']
-      for (let id = 0; id < sideQcm.questionsList.length; id++) header.push('Q' + String(id + 1))
-      header.push('Scores')
+      const header = [t('stats.detail.participant')]
+      for (let id = 0; id < sideQcm.questionsList.length; id++) header.push(t('stats.detail.questionHeader', { n: id + 1 }))
+      header.push(t('stats.detail.scores'))
       rows.push(header)
-      const goodRow = ['Bonnes réponses']
+      const goodRow = [t('stats.detail.goodAnswers')]
       for (let i = 0; i < sideQcm.questions.length; i++) {
-        goodRow.push(utils.numberToLetter(sideQcm.questions[i].getGoodAnswer()).join(',') || 'N/A')
+        goodRow.push(utils.numberToLetter(sideQcm.questions[i].getGoodAnswer()).join(',') || t('stats.detail.na'))
       }
       goodRow.push('--')
       rows.push(goodRow)
@@ -526,7 +559,7 @@
   async function exportSelectedSessions (): Promise<void> {
     const ids = Array.from(selectedSessions).sort((a, b) => a - b)
     if (ids.length === 0) {
-      alert('Sélectionnez au moins une session à exporter.')
+      alert(t('stats.export.selectToExport'))
       return
     }
     const blocks = await Promise.all(ids.map(async id => await buildSessionBlock(id)))
@@ -544,16 +577,22 @@
       })
       combinedRows.push(cells.join(','))
     }
-    downloadCsv(combinedRows.join('\r\n'), (ids.length === 1 ? 'Session-' + String(ids[0]) : 'Sessions-' + ids.join('-')) + '-resultats.csv')
+    downloadCsv(
+      combinedRows.join('\r\n'),
+      ids.length === 1
+        ? t('stats.export.singleFilename', { id: ids[0] })
+        : t('stats.export.multiFilename', { ids: ids.join('-') })
+    )
   }
   async function deleteSelectedSessions (): Promise<void> {
     const ids = Array.from(selectedSessions)
     if (ids.length === 0) {
-      alert('Sélectionnez au moins une session à supprimer.')
+      alert(t('stats.export.selectToDelete'))
       return
     }
-    if (!confirm('Voulez-vous supprimer les ' + String(ids.length) + ' session(s) sélectionnée(s) ?')) return
+    if (!confirm(t('stats.export.confirmDeleteSelected', { count: ids.length }))) return
     await storage.db.store_sessions.bulkDelete(ids)
+    if (lastShownSessionId !== undefined && ids.includes(lastShownSessionId)) lastShownSessionId = undefined
     scoresContainer.innerHTML = ''
     statisticsDisplay()
   }
@@ -564,7 +603,7 @@
   async function openCreateNoteModal (): Promise<void> {
     const ids = Array.from(selectedSessions).sort((a, b) => a - b)
     if (ids.length === 0) {
-      alert('Sélectionnez au moins une session pour créer une note.')
+      alert(t('stats.note.selectToCreate'))
       return
     }
     let targetGroupId: number | undefined
@@ -580,12 +619,12 @@
       const data = entry.data as unknown as RawSessionData
       const groupIds: number[] = data._groups[0] ?? []
       if (groupIds.length !== 1) {
-        alert('La session ' + String(id) + ' concerne plusieurs groupes : sélectionnez uniquement des sessions à groupe unique pour créer une note.')
+        alert(t('stats.note.multipleGroupsError', { id }))
         return
       }
       if (targetGroupId === undefined) targetGroupId = groupIds[0]
       else if (targetGroupId !== groupIds[0]) {
-        alert('Les sessions sélectionnées ne correspondent pas toutes au même groupe.')
+        alert(t('stats.note.mismatchedGroupsError'))
         return
       }
       const loaded = await loadSessionWithQcms(id)
@@ -628,31 +667,44 @@
     return Math.round((row.raw / row.max) * noteTarget * 100) / 100
   }
   function downloadNoteCsv (): void {
-    const rows: string[][] = [['Élève', 'Note brute', 'Note (/' + String(noteTarget) + ')']]
+    const abs = t('stats.note.abs')
+    const rows: string[][] = [[t('stats.note.studentHeader'), t('stats.note.rawHeader'), t('stats.note.gradeHeader', { target: noteTarget })]]
     for (const row of noteRows) {
       const grade = adaptedGrade(row)
-      rows.push([row.name, row.participated ? String(row.raw) + '/' + String(row.max) : 'ABS', grade === null ? 'ABS' : grade.toFixed(2)])
+      rows.push([row.name, row.participated ? String(row.raw) + '/' + String(row.max) : abs, grade === null ? abs : grade.toFixed(2)])
     }
-    downloadCsv(rows.map(r => r.map(csvEscape).join(',')).join('\r\n'), 'Note-' + noteGroupLabel.replace(/[^\w-]+/g, '_') + '.csv')
+    downloadCsv(rows.map(r => r.map(csvEscape).join(',')).join('\r\n'), t('stats.note.filename', { group: noteGroupLabel.replace(/[^\w-]+/g, '_') }))
   }
 </script>
 
 <div class="tab">
-  <h1 class="title is-3">Dernières sessions de QCM</h1>
+  <!--
+    {#key $currentLocale} n'enveloppe ici que le contenu piloté par le
+    template (titre, filtre, barre d'outils, modale) : les deux div ci-dessous
+    (bind:this={container}/{scoresContainer}) sont peuplées impérativement en
+    JS (statisticsDisplay/showSessionDetail) et doivent rester des noeuds DOM
+    stables — les envelopper dans {#key} les détruirait/recréerait au moment
+    même où le bloc réactif sur $currentLocale les repeuple, provoquant une
+    course où le nouveau contenu atterrit dans l'ancien noeud sur le point
+    d'être supprimé.
+  -->
+  {#key $currentLocale}
+  <h1 class="title is-3">{t('stats.title')}</h1>
   <div class="stats-filter">
-    <label for="stats-group-filter">Filtrer par groupe : </label>
+    <label for="stats-group-filter">{t('stats.filter.label')}</label>
     <select id="stats-group-filter" bind:value={groupFilter} on:change={statisticsDisplay}>
-      <option value="">Tous les groupes</option>
+      <option value="">{t('stats.filter.all')}</option>
       {#each $groups as group}
         <option value={String(group.id)}>{group.name}</option>
       {/each}
     </select>
     <div class="stats-toolbar">
-      <button class="button" disabled={selectedCount === 0} on:click={exportSelectedSessions}><i class="ri-download-line mr-1"></i>Exporter</button>
-      <button class="button" disabled={selectedCount === 0} on:click={openCreateNoteModal}><i class="ri-file-edit-line mr-1"></i>Créer une note</button>
-      <button class="button is-danger" disabled={selectedCount === 0} on:click={deleteSelectedSessions}><i class="ri-delete-bin-line mr-1"></i>Supprimer</button>
+      <button class="button" disabled={selectedCount === 0} on:click={exportSelectedSessions}><i class="ri-download-line mr-1"></i>{t('stats.toolbar.export')}</button>
+      <button class="button" disabled={selectedCount === 0} on:click={openCreateNoteModal}><i class="ri-file-edit-line mr-1"></i>{t('stats.toolbar.createNote')}</button>
+      <button class="button is-danger" disabled={selectedCount === 0} on:click={deleteSelectedSessions}><i class="ri-delete-bin-line mr-1"></i>{t('stats.toolbar.delete')}</button>
     </div>
   </div>
+  {/key}
   <div
     bind:this={container}
     id="stats-container"
@@ -661,42 +713,44 @@
   <div bind:this={scoresContainer} id="scores-container"></div>
 </div>
 
+{#key $currentLocale}
 {#if noteModalOpen}
   <div class="modal is-active" id="qm-create-note">
     <div class="modal-background" on:click|self={closeNoteModal}></div>
     <div class="modal-card">
       <header class="modal-card-head">
-        <p class="modal-card-title">Créer une note — {noteGroupLabel}</p>
+        <p class="modal-card-title">{t('stats.note.modalTitle', { group: noteGroupLabel })}</p>
         <button class="delete" aria-label="close" on:click={closeNoteModal}></button>
       </header>
       <section class="modal-card-body">
         <div class="field">
-          <label class="label" for="note-target">Note sur</label>
+          <label class="label" for="note-target">{t('stats.note.targetLabel')}</label>
           <input class="input" type="number" id="note-target" min="1" step="0.5" bind:value={noteTarget}>
         </div>
         <table class="table is-fullwidth is-striped">
           <thead>
             <tr>
-              <th>Élève</th>
-              <th>Note brute</th>
-              <th>Note (/{noteTarget})</th>
+              <th>{t('stats.note.studentHeader')}</th>
+              <th>{t('stats.note.rawHeader')}</th>
+              <th>{t('stats.note.gradeHeader', { target: noteTarget })}</th>
             </tr>
           </thead>
           <tbody>
             {#each noteRows as row (row.studentId)}
               <tr>
                 <td>{row.name}</td>
-                <td>{row.participated ? row.raw + '/' + row.max : 'ABS'}</td>
-                <td>{row.participated && row.max > 0 ? ((row.raw / row.max) * noteTarget).toFixed(2) : 'ABS'}</td>
+                <td>{row.participated ? row.raw + '/' + row.max : t('stats.note.abs')}</td>
+                <td>{row.participated && row.max > 0 ? ((row.raw / row.max) * noteTarget).toFixed(2) : t('stats.note.abs')}</td>
               </tr>
             {/each}
           </tbody>
         </table>
       </section>
       <footer class="modal-card-foot is-justify-content-flex-end">
-        <button class="button is-link" on:click={downloadNoteCsv}><i class="ri-download-line mr-2"></i>Télécharger le csv</button>
-        <button class="button" on:click={closeNoteModal}>Fermer</button>
+        <button class="button is-link" on:click={downloadNoteCsv}><i class="ri-download-line mr-2"></i>{t('stats.note.downloadCsv')}</button>
+        <button class="button" on:click={closeNoteModal}>{t('stats.note.close')}</button>
       </footer>
     </div>
   </div>
 {/if}
+{/key}

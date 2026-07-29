@@ -10,6 +10,7 @@
   import camera, { RESOLUTION_PRESETS } from '../../../lib/ts/services/camera'
   import { showModal } from '../../../lib/ts/services/modal'
   import type Student from '../../../lib/ts/models/student'
+  import { t, currentLocale } from '../../../lib/ts/services/i18n'
 
   export let startQCM: (groups: Group[], rollCallIsOver?: boolean) => Promise<void>
   export let cancelShow: () => Promise<void>
@@ -80,7 +81,7 @@
         selectQCM0.innerHTML = ''
         for (const group of groups) {
           const hasSubgroups = group.subgroups[0].length > 0 && group.subgroups[1].length > 0
-          const label = hasSubgroups ? group.name + ' (sous-groupes)' : group.name
+          const label = hasSubgroups ? t('show.settings.groupWithSubgroups', { name: group.name }) : group.name
           const option = utils.DOM.createOption({ value: String(group.id), text: label })
           if (latestSelectedGroup === String(group.id)) option.selected = true
           option.onclick = () => {
@@ -171,7 +172,7 @@
     }
     await camera.detect().then((data) => {
       if (container !== null) {
-        container.innerHTML = '<option value="-1">Pas de caméra</option>'
+        container.innerHTML = '<option value="-1">' + t('show.settings.camera.noCamera') + '</option>'
         if (typeof data !== 'string') {
           data.forEach(element => {
             const option = utils.DOM.createOption({ text: element[1], value: String(element[2]) })
@@ -217,13 +218,13 @@
   // de la caméra (pas toujours 4K).
   function maxResolutionLabel (): string {
     const max = camera.maxResolution
-    if (max === null) return 'maximale (native)'
+    if (max === null) return t('show.settings.camera.resolutionMax')
     const preset = RESOLUTION_PRESETS.find(p => p.width === max.width && p.height === max.height)
     if (preset !== undefined) {
       const shortName = /\(([^)]+)\)/.exec(preset.label)?.[1] ?? preset.label
-      return 'maximale (' + shortName + ' native)'
+      return t('show.settings.camera.resolutionMaxNamed', { name: shortName })
     }
-    return 'maximale (' + String(max.width) + '×' + String(max.height) + ' native)'
+    return t('show.settings.camera.resolutionMaxSized', { width: String(max.width), height: String(max.height) })
   }
 
   // reconstruit le sélecteur de résolution à partir de camera.resolutionTestResults
@@ -252,7 +253,7 @@
       }
       if (result.height <= 720) {
         option.style.color = 'red'
-        option.title = 'Résolution un peu basse pour bien fonctionner'
+        option.title = t('show.settings.camera.resolutionLowWarning')
       }
       select.appendChild(option)
     }
@@ -285,7 +286,7 @@
         }
       }
       if (selectedGroups.length > 2) {
-        alert('Trop de groupes sélectionnés')
+        alert(t('show.tooManyGroupsSelected'))
       }
       if (selectedGroups.length === 2) {
         // alimenter les radios avec les noms des groupes
@@ -299,13 +300,13 @@
         utils.forms.setValue('groupqcmselect21', String($groups[selectedGroups[1]].id))
       } else if (selectedGroups.length === 1 && $groups[selectedGroups[0]].subgroups[0].length > 0 && $groups[selectedGroups[0]].subgroups[1].length > 0) {
         // alimenter les radios avec les sous-groupes, si les deux sont définis
-        utils.DOM.text('groupqcmselect0label', 'Groupe A')
+        utils.DOM.text('groupqcmselect0label', t('show.groupA'))
         utils.forms.setValue('groupqcmselect0', String($groups[selectedGroups[0]].id) + ',0')
-        utils.DOM.text('groupqcmselect20label', 'Groupe A')
+        utils.DOM.text('groupqcmselect20label', t('show.groupA'))
         utils.forms.setValue('groupqcmselect20', String($groups[selectedGroups[0]].id) + ',0')
-        utils.DOM.text('groupqcmselect1label', 'Groupe B')
+        utils.DOM.text('groupqcmselect1label', t('show.groupB'))
         utils.forms.setValue('groupqcmselect1', String($groups[selectedGroups[0]].id) + ',1')
-        utils.DOM.text('groupqcmselect21label', 'Groupe B')
+        utils.DOM.text('groupqcmselect21label', t('show.groupB'))
         utils.forms.setValue('groupqcmselect21', String($groups[selectedGroups[0]].id) + ',1')
       } else {
         // rien de valide (0 groupe, plus de 2 groupes, ou 1 groupe sans ses
@@ -313,13 +314,13 @@
         // sélection précédente qui ne correspond plus au choix actuel -
         // startQCM revalide de toute façon tout à partir de zéro au démarrage,
         // mais l'affichage ne doit pas mentir en attendant
-        utils.DOM.text('groupqcmselect0label', 'Groupe A')
+        utils.DOM.text('groupqcmselect0label', t('show.groupA'))
         utils.forms.setValue('groupqcmselect0', '')
-        utils.DOM.text('groupqcmselect20label', 'Groupe A')
+        utils.DOM.text('groupqcmselect20label', t('show.groupA'))
         utils.forms.setValue('groupqcmselect20', '')
-        utils.DOM.text('groupqcmselect1label', 'Groupe B')
+        utils.DOM.text('groupqcmselect1label', t('show.groupB'))
         utils.forms.setValue('groupqcmselect1', '')
-        utils.DOM.text('groupqcmselect21label', 'Groupe B')
+        utils.DOM.text('groupqcmselect21label', t('show.groupB'))
         utils.forms.setValue('groupqcmselect21', '')
       }
     }
@@ -344,9 +345,9 @@
       }
     }
     if (groupIds.length === 0) {
-      alert('Veuillez selectionner un groupe')
+      alert(t('show.settings.selectOneGroup'))
     } else if (groupIds.length > 1) {
-      alert('Veuillez ne selectionner qu’un seul groupe')
+      alert(t('show.settings.selectOnlyOneGroup'))
     } else {
       // récupération des élèves du groupe
       currentGroup.set(Group.getGroupById(Number(groupIds[0]), groups))
@@ -437,7 +438,7 @@
     const containers = [$containerA, $containerB]
     for (const [key, subgroup] of group.subgroups.entries()) {
       containers[key].innerHTML = '';
-      ((containers[key].parentNode as HTMLElement).querySelector('.label') as HTMLLabelElement).innerText = 'Groupe ' + ['A', 'B'][key] + ' (' + String(subgroup.length) + ')'
+      ((containers[key].parentNode as HTMLElement).querySelector('.label') as HTMLLabelElement).innerText = t(key === 0 ? 'show.settings.groupACount' : 'show.settings.groupBCount', { count: subgroup.length })
       for (const studentId of subgroup) {
         const student = group.students[studentId]
         if (student === undefined) {
@@ -465,7 +466,7 @@
     const option = Array.from($selectGroup.options).find((o) => o.value === String(group.id))
     if (option === undefined) return
     const hasSubgroups = group.subgroups[0].length > 0 && group.subgroups[1].length > 0
-    option.text = hasSubgroups ? group.name + ' (sous-groupes)' : group.name
+    option.text = hasSubgroups ? t('show.settings.groupWithSubgroups', { name: group.name }) : group.name
   }
   function createStudentCard (student: Student): HTMLElement {
     const card = utils.DOM.create('article', { class: 'student pointer', id: 'gp-student' + String(student.markerId) })
@@ -478,12 +479,13 @@
   }
 </script>
 
+{#key $currentLocale}
 <div id="show-settings" class="tab mx-6">
-  <h1 class="title is-3 has-text-centered">Paramètres du diaporama</h1>
+  <h1 class="title is-3 has-text-centered">{t('show.settings.title')}</h1>
   <div class="block">
     <div class="columns">
       <div class="column">
-        <b>Mode</b>
+        <b>{t('show.settings.mode.label')}</b>
       </div>
       <div class="column">
         <input type="radio" class="is-checkradio is-success" value="normal" name="qcm-mode-choice"
@@ -491,84 +493,84 @@
           checked={true}
           on:click={() => { mode = 'normal' }}
         >
-          <label for="qcm-mode-choice0">Normal</label>
-          <p class="help">1 groupe pour 1 QCM</p>
+          <label for="qcm-mode-choice0">{t('show.settings.mode.normal')}</label>
+          <p class="help">{t('show.settings.mode.normalHelp')}</p>
       </div>
       <div class="column">
         <input type="radio" class="is-checkradio is-success" value="double" name="qcm-mode-choice"
           id="qcm-mode-choice1"
           on:click={() => { mode = 'double';   setQcmGroupSelect(); }}
         >
-          <label for="qcm-mode-choice1">Double QCM</label>
-          <p class="help">2 QCM pour 2 (sous-)groupes</p>
+          <label for="qcm-mode-choice1">{t('show.settings.mode.double')}</label>
+          <p class="help">{t('show.settings.mode.doubleHelp')}</p>
       </div>
       <div class="column">
         <input type="radio" class="is-checkradio is-success" value="duel" name="qcm-mode-choice"
           id="qcm-mode-choice2"
           on:click={() => { mode = 'duel' }}
         >
-        <label for="qcm-mode-choice2">Duel de QCM</label>
-        <p class="help">2 (sous-)groupes avec le même QCM</p>
+        <label for="qcm-mode-choice2">{t('show.settings.mode.duel')}</label>
+        <p class="help">{t('show.settings.mode.duelHelp')}</p>
       </div>
     </div>
   </div>
   <div class="block">
     <div class="columns">
       <div class="column has-text-centered">
-        <b>Groupe</b><br>Deux possible<br>
+        <b>{t('show.settings.group.label')}</b><br>{t('show.settings.group.twoPossible')}<br>
         <select name="group-choice" class="select is-primary is-multiple border border-gray-400" id="select-group-choice" size="5"
           style="width: 50%; overflow: hidden;" multiple={true}>
         </select><br>
         <button class="button" on:click={() => {
           showModal('qm-gp-maker')
           createSubgroups($groups)
-        }}>Sous-groupes</button>
+        }}>{t('show.settings.group.subgroupsButton')}</button>
       </div>
       <div class="column has-text-centered has-background-light">
-        <b>QCM</b><button title="Filtrer les QCM" id="icon-filter" on:click={() => {if(filter1 === 'hidden') filter1 = ''; else {filter1 = 'hidden'; restoreQcmList('')}}}><i class="ri-filter-line"></i></button>
+        <b>{t('show.settings.qcm.label')}</b><button title={t('show.settings.qcm.filterTitle')} id="icon-filter" on:click={() => {if(filter1 === 'hidden') filter1 = ''; else {filter1 = 'hidden'; restoreQcmList('')}}}><i class="ri-filter-line"></i></button>
         <div class="is-flex is-align-items-center {filter1 === 'hidden' ? 'is-hidden' : ''}" style="gap: 0.4em;">
-          <input type="text" placeholder="Commence par..." class="input" id="qcm-filter" on:input={() => qcmsFilter('')}>
+          <input type="text" placeholder={t('show.settings.qcm.filterPlaceholder')} class="input" id="qcm-filter" on:input={() => qcmsFilter('')}>
           <select class="select" id="qcm-section-filter" on:change={() => qcmsFilter('')}>
-            <option value="">Toutes les sections</option>
+            <option value="">{t('show.settings.qcm.allSections')}</option>
             {#each $sections as section}
               <option value={section.id}>{section.name}</option>
             {/each}
           </select>
         </div>
-        Multisélection possible<br>
+        {t('show.settings.qcm.multiSelect')}<br>
         <select name="qcm-choice" class="select is-info is-multiple border border-gray-400" id="select-qcm-choice" size="5"
           style="width: 95%;" multiple={true}>
         </select><br>
         <div id="groupqcmselect" class="{mode === 'double' ? '' : 'is-hidden'}">
           <input type="radio" name="groupqcmselect" class="is-checkradio is-info" id="groupqcmselect0" on:click={() => checkGroups(0,0)} checked>
-          <label for="groupqcmselect0" id="groupqcmselect0label">Groupe A</label>
+          <label for="groupqcmselect0" id="groupqcmselect0label">{t('show.groupA')}</label>
           <input type="radio" name="groupqcmselect" class="is-checkradio is-info" id="groupqcmselect1"  on:click={() => checkGroups(0,1)}>
-          <label for="groupqcmselect1" id="groupqcmselect1label">Groupe B</label>
+          <label for="groupqcmselect1" id="groupqcmselect1label">{t('show.groupB')}</label>
         </div>
       </div>
       <div
         class="column has-text-centered has-background-light {mode === 'double' ? '' : 'is-hidden'}"
         id="qcm-choice2">
-        <b>QCM 2</b>
-        <button id="icon-filter" title="Filtrer les QCM" on:click={() => {if(filter2 === 'hidden') filter2 = ''; else {filter2 = 'hidden'; restoreQcmList('0')}}}><i  class="ri-filter-line"></i></button>
+        <b>{t('show.settings.qcm2.label')}</b>
+        <button id="icon-filter" title={t('show.settings.qcm.filterTitle')} on:click={() => {if(filter2 === 'hidden') filter2 = ''; else {filter2 = 'hidden'; restoreQcmList('0')}}}><i  class="ri-filter-line"></i></button>
         <div class="is-flex is-align-items-center {filter2 === 'hidden' ? 'is-hidden' : ''}" style="gap: 0.4em;">
-          <input type="text" placeholder="Commence par..." class="input" id="qcm-filter0" on:input={() => qcmsFilter('0')}>
+          <input type="text" placeholder={t('show.settings.qcm.filterPlaceholder')} class="input" id="qcm-filter0" on:input={() => qcmsFilter('0')}>
           <select class="select" id="qcm-section-filter0" on:change={() => qcmsFilter('0')}>
-            <option value="">Toutes les sections</option>
+            <option value="">{t('show.settings.qcm.allSections')}</option>
             {#each $sections as section}
               <option value={section.id}>{section.name}</option>
             {/each}
           </select>
         </div>
-        Multisélection possible<br>
+        {t('show.settings.qcm.multiSelect')}<br>
         <select name="qcm-choice0" class="select is-info is-multiple" id="select-qcm-choice0" size="5"
           style="width: 95%;" multiple={true}>
         </select><br>
         <div id="groupqcmselect2">
           <input type="radio" name="groupqcmselect2" class="is-checkradio is-info" id="groupqcmselect20" on:click={() => checkGroups(1,0)}>
-          <label for="groupqcmselect20" id="groupqcmselect20label">Groupe A</label>
+          <label for="groupqcmselect20" id="groupqcmselect20label">{t('show.groupA')}</label>
           <input type="radio" name="groupqcmselect2" class="is-checkradio is-info" id="groupqcmselect21" on:click={() => checkGroups(1,1)} checked>
-          <label for="groupqcmselect21" id="groupqcmselect21label">Groupe B</label>
+          <label for="groupqcmselect21" id="groupqcmselect21label">{t('show.groupB')}</label>
         </div>
       </div>
     </div>
@@ -576,81 +578,81 @@
   <div class="block">
     <div class="columns">
       <div class="column">
-        <b>Commencer</b>
+        <b>{t('show.settings.start.label')}</b>
         <div class="field">
           &nbsp;<input type="radio" class="is-checkradio is-info" value="slider" name="qcm-start"
             id="qcm-start-choice0" checked={true}>
-          <label for="qcm-start-choice0">au démarrage</label><br>
+          <label for="qcm-start-choice0">{t('show.settings.start.atStart')}</label><br>
           <input type="radio" class="is-checkradio is-info" value="hidden" name="qcm-start" id="qcm-start-choice1">
-          <label for="qcm-start-choice1">diapo caché</label><br>
+          <label for="qcm-start-choice1">{t('show.settings.start.hidden')}</label><br>
           <input type="radio" class="is-checkradio is-info" name="qcm-start" id="qcm-start-choice2" value="appel">
-          <label for="qcm-start-choice2">par l'appel</label>
+          <label for="qcm-start-choice2">{t('show.settings.start.rollCall')}</label>
         </div>
       </div>
       <div class="column has-background-light">
-        <b>Paramètres QCM</b>
+        <b>{t('show.settings.qcmParams.label')}</b>
         <div class="field">
-          <p>Questions</p>
+          <p>{t('show.settings.questions.label')}</p>
           &nbsp;<input type="radio" class="is-checkradio is-info" value="0" name="qcm-slides"
             id="qcm-slides-choice0" checked={true}>
-          <label for="qcm-slides-choice0">Toutes <span id="qcm-nb-slides">(0)</span></label><br>
+          <label for="qcm-slides-choice0">{t('show.settings.questions.all')} <span id="qcm-nb-slides">(0)</span></label><br>
           <input type="radio" class="is-checkradio is-info" value="extract" name="qcm-slides"
             id="qcm-slides-choice1">
-          <label for="qcm-slides-choice1">un extrait de</label>
+          <label for="qcm-slides-choice1">{t('show.settings.questions.extract')}</label>
           <input type="number" name="qcm-slides-number" id="qcm-slides-number" size="4" min="1" max="20" value="3">
-          questions
+          {t('show.settings.questions.suffix')}
         </div>
         <div class="field">
-          <p>Ordre des questions</p>
-          &nbsp;<input type="radio" class="is-checkradio is-info" name="qcm-order-questions" id="qcm-order-questions-choice0" checked={true} value="ordered"><label for="qcm-order-questions-choice0">tel quel</label>
-          <input type="radio" class="is-checkradio is-info" name="qcm-order-questions" id="qcm-order-questions-choice1" value="random"><label for="qcm-order-questions-choice1" title="si autorisé">aléatoire</label>
+          <p>{t('show.settings.questionsOrder.label')}</p>
+          &nbsp;<input type="radio" class="is-checkradio is-info" name="qcm-order-questions" id="qcm-order-questions-choice0" checked={true} value="ordered"><label for="qcm-order-questions-choice0">{t('show.settings.order.asIs')}</label>
+          <input type="radio" class="is-checkradio is-info" name="qcm-order-questions" id="qcm-order-questions-choice1" value="random"><label for="qcm-order-questions-choice1" title={t('show.settings.order.titleIfAllowed')}>{t('show.settings.order.random')}</label>
         </div>
         <div class="field">
-          <p>Ordre des réponses</p>
-          &nbsp;<input type="radio" class="is-checkradio is-info" name="qcm-order-answers" id="qcm-order-answers-choice0" checked={true} value="ordered"><label for="qcm-order-answers-choice0">tel quel</label>
-          <input type="radio" class="is-checkradio is-info" name="qcm-order-answers" id="qcm-order-answers-choice1" value="random"><label for="qcm-order-answers-choice1" title="si autorisé">aléatoire (si autorisé)</label>
+          <p>{t('show.settings.answersOrder.label')}</p>
+          &nbsp;<input type="radio" class="is-checkradio is-info" name="qcm-order-answers" id="qcm-order-answers-choice0" checked={true} value="ordered"><label for="qcm-order-answers-choice0">{t('show.settings.order.asIs')}</label>
+          <input type="radio" class="is-checkradio is-info" name="qcm-order-answers" id="qcm-order-answers-choice1" value="random"><label for="qcm-order-answers-choice1" title={t('show.settings.order.titleIfAllowed')}>{t('show.settings.order.randomIfAllowed')}</label>
         </div>
       </div>
       <div class="column {mode === 'double' ? '' : 'is-hidden'}" id="qcm-questions-choice2">
-        <b>Paramètres QCM 2</b>
+        <b>{t('show.settings.qcmParams.label2')}</b>
         <div class="field">
-          <p>Questions</p>
+          <p>{t('show.settings.questions.label')}</p>
           &nbsp;<input type="radio" class="is-checkradio is-info" value="0" name="qcm-slides0"
             id="qcm-slides-choice00" checked={true}>
-          <label for="qcm-slides-choice00">Toutes <span id="qcm-nb-slides0">(0)</span></label><br>
+          <label for="qcm-slides-choice00">{t('show.settings.questions.all')} <span id="qcm-nb-slides0">(0)</span></label><br>
           <input type="radio" class="is-checkradio is-info" value="extract" name="qcm-slides0"
             id="qcm-slides-choice10">
-          <label for="qcm-slides-choice10">un extrait de</label>
+          <label for="qcm-slides-choice10">{t('show.settings.questions.extract')}</label>
           <input type="number" name="qcm-slides-number0" id="qcm-slides-number0" size="4" min="1" max="20" value="3">
-          questions
+          {t('show.settings.questions.suffix')}
         </div>
         <div class="field">
-          <p>Ordre des questions</p>
+          <p>{t('show.settings.questionsOrder.label')}</p>
           &nbsp;<input type="radio" class="is-checkradio is-info" name="qcm-order-questions0"
-            id="qcm-order-questions-choice00" checked={true} value="ordered"><label for="qcm-order-questions-choice00">tel quel</label>
+            id="qcm-order-questions-choice00" checked={true} value="ordered"><label for="qcm-order-questions-choice00">{t('show.settings.order.asIs')}</label>
           <input type="radio" class="is-checkradio is-info" name="qcm-order-questions0"
-            id="qcm-order-questions-choice01" value="random"><label for="qcm-order-questions-choice01" title="si autorisé">aleatoire</label>
+            id="qcm-order-questions-choice01" value="random"><label for="qcm-order-questions-choice01" title={t('show.settings.order.titleIfAllowed')}>{t('show.settings.order.random')}</label>
         </div>
         <div class="field">
-          <p>Ordre des réponses</p>
+          <p>{t('show.settings.answersOrder.label')}</p>
           &nbsp;<input type="radio" class="is-checkradio is-info" name="qcm-order-answers0"
-            id="qcm-order-answers-choice00" checked={true} value="ordered"><label for="qcm-order-answers-choice00">tel quel</label>
+            id="qcm-order-answers-choice00" checked={true} value="ordered"><label for="qcm-order-answers-choice00">{t('show.settings.order.asIs')}</label>
           <input type="radio" class="is-checkradio is-info" name="qcm-order-answers0"
-            id="qcm-order-answers-choice01" value="random"><label for="qcm-order-answers-choice01" title="si autorisé">aleatoire</label>
+            id="qcm-order-answers-choice01" value="random"><label for="qcm-order-answers-choice01" title={t('show.settings.order.titleIfAllowed')}>{t('show.settings.order.random')}</label>
         </div>
       </div>
       <div class="column {mode === 'duel' ? '' : 'is-hidden'}" id="qcm-duel-choice">
-        <b>Duel</b>
+        <b>{t('show.settings.duel.label')}</b>
         <div class="field">
           &nbsp;<input type="radio" class="is-checkradio is-info" name="qcm-duel-mode" id="qcm-duel-mode-choice0" value="team" checked={true} on:click={() => { duelRelay = false }}>
-          <label for="qcm-duel-mode-choice0">En équipe</label>
-          <p class="help">Tous les élèves répondent en même temps (mode actuel)</p>
+          <label for="qcm-duel-mode-choice0">{t('show.settings.duel.team')}</label>
+          <p class="help">{t('show.settings.duel.teamHelp')}</p>
           <input type="radio" class="is-checkradio is-info" name="qcm-duel-mode" id="qcm-duel-mode-choice1" value="relay" on:click={() => { duelRelay = true }}>
-          <label for="qcm-duel-mode-choice1">En relais</label>
-          <p class="help">À chaque question, un mini-groupe tiré au sort répond seul pour l'équipe ; tout le monde passe avant qu'un participant repasse</p>
+          <label for="qcm-duel-mode-choice1">{t('show.settings.duel.relay')}</label>
+          <p class="help">{t('show.settings.duel.relayHelp')}</p>
         </div>
         <div class="field {duelRelay ? '' : 'is-hidden'}" id="qcm-duel-relay-options">
-          <label for="qcm-duel-relay-delay">Délai avant affichage du mini-groupe (secondes)</label>
+          <label for="qcm-duel-relay-delay">{t('show.settings.duel.relayDelay')}</label>
           <input type="number" name="qcm-duel-relay-delay" id="qcm-duel-relay-delay" size="4" min="0" max="30" value="3">
         </div>
       </div>
@@ -659,30 +661,30 @@
   <div class="block">
     <div class="columns">
       <div class="column">
-        <b>Caméra</b>
+        <b>{t('show.settings.camera.label')}</b>
         <div class="field">
           &nbsp;<input type="radio" class="is-checkradio" value="webcam" name="camera-mode-choice"
             id="camera-mode-choice0" checked={cameraMode === 'webcam'} on:click={() => { cameraMode = 'webcam' }}>
-          <label for="camera-mode-choice0">Webcam</label>
-          <p class="help">Détection par la caméra branchée à l'ordinateur, pas de smartphone</p>
+          <label for="camera-mode-choice0">{t('show.settings.camera.webcam')}</label>
+          <p class="help">{t('show.settings.camera.webcamHelp')}</p>
           <input type="radio" class="is-checkradio" value="smartphone" name="camera-mode-choice"
             id="camera-mode-choice1" checked={cameraMode === 'smartphone'} disabled={mode === 'duel'} on:click={() => { cameraMode = 'smartphone' }}>
-          <label for="camera-mode-choice1">Smartphone</label>
-          <p class="help">QR code d'appairage, la webcam de l'ordinateur ne s'allume pas</p>
+          <label for="camera-mode-choice1">{t('show.settings.camera.smartphone')}</label>
+          <p class="help">{t('show.settings.camera.smartphoneHelp')}</p>
           <input type="radio" class="is-checkradio" value="both" name="camera-mode-choice"
             id="camera-mode-choice2" checked={cameraMode === 'both'} disabled={mode === 'duel'} on:click={() => { cameraMode = 'both' }}>
-          <label for="camera-mode-choice2">Webcam + Smartphone</label>
-          <p class="help">Les deux flux de votes sont cumulés{mode === 'duel' ? ' (indisponible en mode duel)' : ''}</p>
+          <label for="camera-mode-choice2">{t('show.settings.camera.both')}</label>
+          <p class="help">{t('show.settings.camera.bothHelp')}{mode === 'duel' ? t('show.settings.camera.bothHelpDuelSuffix') : ''}</p>
         </div>
       </div>
       <div class="column {cameraMode === 'smartphone' ? 'is-hidden' : ''}">
         <div>
-          Camera : <select id="selectCameraChoice"></select> <button on:click={() => refreshCamerasList()} title="Rafraichir la liste des caméras"><i class="ri-refresh-line"></i></button>
+          {t('show.settings.camera.inlineLabel')} <select id="selectCameraChoice"></select> <button on:click={() => refreshCamerasList()} title={t('show.settings.camera.refreshTitle')}><i class="ri-refresh-line"></i></button>
         </div>
         <div class="mt-2">
-            Résolution(s) :
+            {t('show.settings.camera.resolutionLabel')}
           <select id="cameraResolutionChoice" on:change={onResolutionChoiceChange}>
-            <option value="max">maximale (native)</option>
+            <option value="max">{t('show.settings.camera.resolutionMax')}</option>
           </select>
         </div>
         <div class="is-flex is-align-items-center">
@@ -692,7 +694,7 @@
       </div>
       <div class="column">
           <button class="button is-light is-large" on:click={() => { startQCM($groups).catch(err => { console.log(err) }) }}>
-            <img src="images/play-circle-line.svg" alt="Play button">
+            <img src="images/play-circle-line.svg" alt={t('show.settings.playButtonAlt')}>
           </button>
       </div>
     </div>
@@ -705,3 +707,4 @@
 <ModalGroupMaker
   {displaySubgroups}
 />
+{/key}

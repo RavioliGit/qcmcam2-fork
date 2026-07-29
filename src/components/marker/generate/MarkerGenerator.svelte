@@ -1,6 +1,7 @@
 <script lang="ts">
     import { onMount, tick } from 'svelte'
     import { runGenerator, displayList } from '../../../lib/ts/generator'
+    import { t, currentLocale } from '../../../lib/ts/services/i18n'
 
   onMount(async () => {
     await tick()
@@ -8,30 +9,56 @@
   })
   let istwoPerPage = false
   let iswithname = false
+
+  // #png-container, #classes, #log, #generateOne/#generateMulti/#importGroupList
+  // et tous les <input>/<select> ci-dessous sont récupérés par leur id et
+  // manipulés impérativement par lib/ts/generator.ts (options, classes CSS,
+  // contenu du canvas généré...). Il ne faut donc jamais les envelopper dans
+  // {#key $currentLocale} : Svelte détruirait/recréerait ces nœuds au
+  // changement de langue, cassant les références DOM détenues par generator.ts
+  // et effaçant les cartes déjà générées. On retraduit donc uniquement les
+  // textes/attributs isolés, via de petits blocs {#key} ciblés ou, pour un
+  // attribut porté par un élément non-recréable, une valeur réactive dérivée.
+  let pngContainerTitle: string
+  $: if ($currentLocale) { pngContainerTitle = t('marker.generator.copyHint') }
 </script>
 
 <svelte:head>
-  <title>Générateur de cartes Aruko 4 bits</title>
+  {#key $currentLocale}
+  <title>{t('marker.generator.pageTitle')}</title>
+  {/key}
 </svelte:head>
 
 <div class="w3-center">
 <div class="noprint">
-      <h1 style="font-size:1.6em; text-align:center;" class="noprint">Générateur de cartes Aruco</h1>
+      {#key $currentLocale}
+      <h1 style="font-size:1.6em; text-align:center;" class="noprint">{t('marker.generator.heading')}</h1>
+      {/key}
       <br>
-      <h3>Imprimer ou exporter en pdf avec des marges nulles</h3>
+      {#key $currentLocale}
+      <h3>{t('marker.generator.printHint')}</h3>
+      {/key}
       <div class="btn-switch">
         <input type="radio" value="yes" id="wnyes" name="withname"
           class="btn-switch__radio btn-switch__radio_yes" checked on:click={() => {iswithname = true; displayList(iswithname)}}>
         <input type="radio" checked value="no" id="wnno" name="withname"
           class="btn-switch__radio btn-switch__radio_no" on:click={() => {iswithname = false; displayList(iswithname)}}>
+        <!--
+          {#key} entoure ici seulement le contenu des <label>, jamais les
+          <label> eux-mêmes : ce sont eux que ciblent les sélecteurs CSS
+          "input:checked ~ label" du <style> plus bas (combinateur de
+          fratrie). Les envelopper romprait ce lien pour l'analyse statique
+          de Svelte, qui élaguerait alors ces règles CSS comme "inutilisées"
+          (vérifié : voir historique de ce fichier).
+        -->
         <label for="wnyes" class="btn-switch__label btn-switch__label_yes">
           <span class="btn-switch__txt">
-            <i class="ri-user-unfollow-line qm-rel-top1"></i> Cartes anonymes
+            <i class="ri-user-unfollow-line qm-rel-top1"></i> {#key $currentLocale}{t('marker.generator.anonymous')}{/key}
           </span>
         </label>
         <label for="wnno" class="btn-switch__label btn-switch__label_no">
           <span class="btn-switch__txt">
-            <i class="qm-rel-top1 ri-user-follow-line"></i> Cartes nominatives
+            <i class="qm-rel-top1 ri-user-follow-line"></i> {#key $currentLocale}{t('marker.generator.nominative')}{/key}
           </span>
         </label>
       </div>
@@ -41,12 +68,12 @@
           class="btn-switch__radio btn-switch__radio_no">
         <label for="myes" class="btn-switch__label btn-switch__label_yes">
           <span class="btn-switch__txt">
-            <i class="qm-rel-top1 ri-bill-line"></i> Carte unique &nbsp; &nbsp; &nbsp;
+            <i class="qm-rel-top1 ri-bill-line"></i> {#key $currentLocale}{t('marker.generator.singleCard')}{/key} &nbsp; &nbsp; &nbsp;
           </span>
         </label>
         <label for="mno" class="btn-switch__label btn-switch__label_no">
           <span class="btn-switch__txt">
-            <i class="qm-rel-top1 ri-file-copy-2-line"></i> Plusieurs cartes
+            <i class="qm-rel-top1 ri-file-copy-2-line"></i> {#key $currentLocale}{t('marker.generator.multipleCards')}{/key}
           </span>
         </label>
       </div>
@@ -56,31 +83,31 @@
           class="btn-switch__radio btn-switch__radio_no" on:click={() => istwoPerPage = true}>
         <label for="mppyes" class="btn-switch__label btn-switch__label_yes">
           <span class="btn-switch__txt">
-            <i class="qm-rel-top1 ri-file-line"></i> Une carte par page &nbsp; &nbsp; &nbsp;
+            <i class="qm-rel-top1 ri-file-line"></i> {#key $currentLocale}{t('marker.generator.onePerPage')}{/key} &nbsp; &nbsp; &nbsp;
           </span>
         </label>
         <label for="mppno" class="btn-switch__label btn-switch__label_no">
           <span class="btn-switch__txt">
-            <i class="qm-rel-top1 ri-file-fill"></i> Deux cartes par page
+            <i class="qm-rel-top1 ri-file-fill"></i> {#key $currentLocale}{t('marker.generator.twoPerPage')}{/key}
           </span>
         </label>
       </div>
       <div id="generateOne" class="w3-border w3-round-xxlarge l200">
-        Générer carte n° : <input type="number" min="1" max="120" step="1" name="valeur" id="mid" style="width:3.5em;" value="1">
+        {#key $currentLocale}{t('marker.generator.singleLabel')}{/key} <input type="number" min="1" max="120" step="1" name="valeur" id="mid" style="width:3.5em;" value="1">
       </div>
       <div id="generateMulti" class="w3-border w3-round-xxlarge l300 hidden">
-        Générer de la carte n° <input type="number" min="1" max="120" step="1" name="valeur" id="minid" style="width:3.5em;" value="1">
-        à la carte <input type="number" min="2" max="120"
+        {#key $currentLocale}{t('marker.generator.rangeFromLabel')}{/key} <input type="number" min="1" max="120" step="1" name="valeur" id="minid" style="width:3.5em;" value="1">
+        {#key $currentLocale}{t('marker.generator.rangeToLabel')}{/key} <input type="number" min="2" max="120"
           step="1" name="valeurmax" id="maxid" style="width:3.5em;" value="2">
       </div>
       <div class="w3-border w3-round-xxlarge l200">
-        Couleur des lettres : <input type="color" class="noborder" value="#E0E0E0" id="colorsetter">
+        {#key $currentLocale}{t('marker.generator.letterColor')}{/key} <input type="color" class="noborder" value="#E0E0E0" id="colorsetter">
       </div>
       <div id="importGroupList" class="w3-border w3-round-xxlarge l300 hidden">
-        Importer une classe : <input type="file" id="file" accept="text/plain, .csv" title="Charger les élèves depuis son ordinateur" class="inputfile">
+        {#key $currentLocale}{t('marker.generator.importClass')}{/key} <input type="file" id="file" accept="text/plain, .csv" title={t('marker.generator.importClassTitle')} class="inputfile">
         <select id="classes" class="hidden">
-          <option value="0" title="Importer d'abord des classes pour pouvoir générer des fichiers nomminatifs">
-            Importer un fichier</option>
+          <option value="0" title={t('marker.generator.importFirstTitle')}>
+            {t('marker.generator.importFileOption')}</option>
         </select>
       </div>
 
@@ -89,7 +116,7 @@
     <div id="markercanvas" style="display: none;"></div>
     <div id="png-container"
     class="flex flex-col items-center justify-center {istwoPerPage ? 'twoPerPage' : ''}"
-    title="Clic droit copier pour coller dans un document.">
+    title={pngContainerTitle}>
   <div class="centeredflex">
     <img src="" alt="">
   </div>

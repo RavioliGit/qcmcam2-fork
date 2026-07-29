@@ -6,22 +6,32 @@
   import { syncMarkdownQcm } from '../../lib/ts/services/markdownQcmSync'
   import { renderLatex } from '../../lib/ts/services/katex'
   import { goToView } from '../../lib/ts/services/navigation'
+  import { t, currentLocale } from '../../lib/ts/services/i18n'
 
   export let selectedQcmId: number
 
   const PREVIEW_ID = 'md-qcm-preview'
-  const PLACEHOLDER = `# Nom du QCM
+  // Contenu d'exemple prérempli pour un nouveau QCM Markdown vide : les
+  // marqueurs de syntaxe (#, ##, - [ ], - [x]) restent volontairement en dur
+  // (syntaxe technique du format, cf commentaire de LEGEND ci-dessous), seul
+  // le texte d'exemple est traduit via t().
+  function buildPlaceholder (): string {
+    return `# ${t('qcm.markdown.placeholder.qcmName')}
 
-## Ma première question ?
+## ${t('qcm.markdown.placeholder.question')}
 
-- [ ] Réponse fausse
-- [x] Réponse correcte
-- [ ] Réponse fausse
-- [ ] Réponse fausse
+- [ ] ${t('qcm.markdown.placeholder.wrongAnswer')}
+- [x] ${t('qcm.markdown.placeholder.correctAnswer')}
+- [ ] ${t('qcm.markdown.placeholder.wrongAnswer')}
+- [ ] ${t('qcm.markdown.placeholder.wrongAnswer')}
 `
+  }
   // aide-mémoire affiché en filigrane en haut à droite de la zone de texte -
   // toute la syntaxe tient sur ces lignes, pour éviter d'avoir à retourner
-  // consulter CLAUDE.md/la doc pendant la frappe
+  // consulter CLAUDE.md/la doc pendant la frappe. Volontairement NON traduit
+  // (cf CLAUDE.md, limite de portée i18n) : c'est la syntaxe technique du
+  // format de fichier .md (parsée par markdownQcm.ts), qui doit rester
+  // identique dans toutes les langues.
   const LEGEND = `# Titre {colored}
 ## Question {timer=30 zoom=1.2 shuffle=false disposition=...}
 disposition: classic imageAbove imageAside imagesInAnswers answerWithoutContent
@@ -45,7 +55,7 @@ disposition: classic imageAbove imageAside imagesInAnswers answerWithoutContent
   onMount(async () => {
     qcm = await Qcm.load($qcms.list[selectedQcmId][0])
     currentQcm.set(qcm)
-    source = qcm.markdownSource !== '' ? qcm.markdownSource : PLACEHOLDER
+    source = qcm.markdownSource !== '' ? qcm.markdownSource : buildPlaceholder()
     lastSavedSource = qcm.markdownSource
     await updatePreview()
   })
@@ -142,19 +152,20 @@ disposition: classic imageAbove imageAside imagesInAnswers answerWithoutContent
   $: isDirty = source !== lastSavedSource
 </script>
 
+{#key $currentLocale}
 <div class="qcm-edition-markdown">
   <div class="qcm-edition-markdown-toolbar">
     <button class="button" on:click={(mouseEvent) => { goToView(mouseEvent, 'qcm') }}>
-      <i class="ri-arrow-left-line mr-2"></i>Retour à la liste
+      <i class="ri-arrow-left-line mr-2"></i>{t('qcm.edition.backToList')}
     </button>
     <span class="qcm-edition-markdown-name">{qcm?.name ?? ''}</span>
-    {#if isDirty}<span class="qcm-edition-markdown-dirty">Modifications non enregistrées</span>{/if}
+    {#if isDirty}<span class="qcm-edition-markdown-dirty">{t('qcm.markdown.unsavedChanges')}</span>{/if}
     <button
       class="button is-success"
       disabled={saving}
       on:click={() => { save().catch(err => { console.error(err) }) }}
     >
-      {saving ? 'Enregistrement…' : 'Enregistrer'}
+      {saving ? t('qcm.markdown.saving') : t('qcm.markdown.save')}
     </button>
   </div>
   <div class="qcm-edition-markdown-panes">
@@ -178,6 +189,7 @@ disposition: classic imageAbove imageAside imagesInAnswers answerWithoutContent
     </div>
   </div>
 </div>
+{/key}
 
 <style>
   .qcm-edition-markdown {

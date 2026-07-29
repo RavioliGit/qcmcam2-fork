@@ -1,3 +1,5 @@
+import { t } from './i18n'
+
 let videoSources: Array<[string, string, number]> = []
 let selectedSource = 0
 let resolution = 1920
@@ -73,7 +75,7 @@ const camera = {
         localStorage.camera = selectedSource
       }
     } else if (videoSources.length === 0) {
-      alert('Pas de caméra détectée')
+      alert(t('show.cameraNotDetected'))
       if (localStorage !== undefined) {
         delete localStorage.camera
       }

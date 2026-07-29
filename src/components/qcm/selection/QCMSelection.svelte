@@ -14,6 +14,7 @@
   import QcmList from '../../../lib/ts/models/qcmsList';
   import { saveSettings } from '../../../lib/ts/services/settings'
   import { loadPersonalStorage, loadPassword, fetchBackupPresence, slugifyFolderName, slugifyFilename } from '../../../lib/ts/services/nextcloudUserStorage'
+  import { t, currentLocale } from '../../../lib/ts/services/i18n'
 
   export let selectedQcmId: number
 
@@ -54,9 +55,12 @@
   interface SectionGroup { id: number, name: string, indices: number[] }
 
   // "Sans section" (id 0) n'est affichée que si elle contient des qcm, ou qu'aucune section n'existe encore
-  $: sectionGroups = groupQcmsBySection($qcms.list, $sections)
+  // $currentLocale référencé explicitement pour forcer la recomputation du libellé
+  // "Sans section" (via t()) au changement de langue - il ne fait sinon partie
+  // d'aucune dépendance naturelle de $qcms.list/$sections.
+  $: sectionGroups = groupQcmsBySection($qcms.list, $sections, $currentLocale)
 
-  function groupQcmsBySection (list: typeof $qcms.list, sectionList: Section[]): SectionGroup[] {
+  function groupQcmsBySection (list: typeof $qcms.list, sectionList: Section[], _locale: string): SectionGroup[] {
     const indicesBySection: Record<number, number[]> = {}
     list.forEach((entry, index) => {
       const sectionId = entry[4] ?? 0
@@ -71,13 +75,13 @@
         indices: indicesBySection[section.id] ?? []
       }))
     if ((indicesBySection[0]?.length ?? 0) > 0 || sectionList.length === 0) {
-      groups.unshift({ id: 0, name: 'Sans section', indices: indicesBySection[0] ?? [] })
+      groups.unshift({ id: 0, name: t('qcm.selection.noSection'), indices: indicesBySection[0] ?? [] })
     }
     return groups
   }
 
   async function addSection (): Promise<void> {
-    const name = window.prompt('Nom de la nouvelle section :')
+    const name = window.prompt(t('qcm.selection.newSectionPrompt'))
     if (name === null || name.trim() === '') return
     const section = new Section(name.trim())
     await section.init()
@@ -87,7 +91,7 @@
   async function renameSection (sectionId: number): Promise<void> {
     const section = $sections.find(s => s.id === sectionId)
     if (section === undefined) return
-    const name = window.prompt('Nouveau nom de la section :', section.name)
+    const name = window.prompt(t('qcm.selection.renameSectionPrompt'), section.name)
     if (name === null || name.trim() === '') return
     section.name = name.trim()
     await section.save()
@@ -95,7 +99,7 @@
   }
 
   async function removeSection (sectionId: number): Promise<void> {
-    if (!confirm('Voulez-vous supprimer cette section ?\nLes qcm qu\'elle contient seront déplacés dans "Sans section".')) return
+    if (!confirm(t('qcm.selection.confirmDeleteSection', { noSection: t('qcm.selection.noSection') }))) return
     for (const entry of $qcms.list) {
       if ((entry[4] ?? 0) === sectionId) {
         await $qcms.moveQcmToSection(entry[0], 0)
@@ -196,14 +200,14 @@
   async function deleteQcms () {
     const selection = document.querySelectorAll('#qcms-list .check-selection:checked')
     if(selection.length === 0) {
-      if (confirm('Voulez-vous supprimer tous les qcms ?')) {
+      if (confirm(t('qcm.selection.confirmDeleteAll'))) {
         for (const qcm of $qcms.list) {
           await $qcms.deleteQcmById(qcm[0])
         }
         listQcms()
       }
     } else {
-      if (confirm('Voulez-vous supprimer les qcms sélectionnés ?')) {
+      if (confirm(t('qcm.selection.confirmDeleteSelected'))) {
         for (const element of Array.from(selection)) {
           await $qcms.deleteQcmById(parseInt((element as HTMLInputElement).value))
         }
@@ -246,32 +250,33 @@
   
 </script>
 
+{#key $currentLocale}
 <div class="tab">
   <nav class="navbar">
     <div class="navbar-menu">
       <div class="navbar-brand">
-        <div class="navbar-item"> Commandes :</div>
+        <div class="navbar-item"> {t('qcm.selection.commandsLabel')}</div>
       </div>
       <div class="navbar-start">
         <Button on:click={addQcm}>
           <i class="ri-play-list-add-line"></i>
-          Créer un qcm
+          {t('qcm.selection.createQcm')}
         </Button>
         <Button on:click={addMarkdownQcm}>
           <i class="ri-markdown-line"></i>
-          Créer un qcm (Markdown)
+          {t('qcm.selection.createMarkdownQcm')}
         </Button>
         <Button on:click={() => showModal('qm-import-qcm')}>
           <i class="ri-file-upload-line"></i>
-          Importer des qcm
+          {t('qcm.selection.importQcm')}
         </Button>
         <Button on:click={downloadQcms}>
           <i class="ri-file-download-line"></i>
-          Télécharger
+          {t('qcm.selection.download')}
         </Button>
         <Button on:click={deleteQcms}>
           <i class="ri-delete-bin-line"></i>
-          Supprimer
+          {t('qcm.selection.deleteQcms')}
         </Button>
         <!-- <a id="btn-save-qcms"><i class="ri-save-line"></i> Enregistrer</a>-->
       </div>
@@ -280,12 +285,12 @@
   <div id="qcms-list">
     <div class="flex flex-row border-b">
       <ul class="flex flex-row items-center">
-        <li class="h-12 px-2 border-b border-transparent hover:border-black transition-colors duration-300 flex items-center"><button class="h-12">Mes questionnaires</button></li>
+        <li class="h-12 px-2 border-b border-transparent hover:border-black transition-colors duration-300 flex items-center"><button class="h-12">{t('qcm.selection.myQuestionnaires')}</button></li>
         <li class="h-12 px-2 border-b border-transparent hover:border-black transition-colors duration-300 flex items-center">
-          <button class="h-12" title="Tri des QCM" on:click={() => { $config.isAlphabeticallySorted = !$config.isAlphabeticallySorted; saveSettings(); sortQcms() }}><i id="icon-sort" class="ri-sort-alphabet-asc"></i></button>
+          <button class="h-12" title={t('qcm.selection.sortTitle')} on:click={() => { $config.isAlphabeticallySorted = !$config.isAlphabeticallySorted; saveSettings(); sortQcms() }}><i id="icon-sort" class="ri-sort-alphabet-asc"></i></button>
         </li>
-        <li class="h-12 px-2 border-b border-transparent hover:border-black transition-colors duration-300 flex items-center"><button class="h-12" title="Affichage des QCM" on:click={() => { $config.isCardList = !$config.isCardList; saveSettings(); listQcms() }}><i class="ri-list-settings-line"></i></button></li>
-        <li class="h-12 px-2 border-b border-transparent hover:border-black transition-colors duration-300 flex items-center"><button class="h-12" title="Ajouter une section" on:click={addSection}><i class="ri-add-line"></i></button></li>
+        <li class="h-12 px-2 border-b border-transparent hover:border-black transition-colors duration-300 flex items-center"><button class="h-12" title={t('qcm.selection.displayTitle')} on:click={() => { $config.isCardList = !$config.isCardList; saveSettings(); listQcms() }}><i class="ri-list-settings-line"></i></button></li>
+        <li class="h-12 px-2 border-b border-transparent hover:border-black transition-colors duration-300 flex items-center"><button class="h-12" title={t('qcm.selection.addSectionTitle')} on:click={addSection}><i class="ri-add-line"></i></button></li>
       </ul>
     </div>
     {#each sectionGroups as group (group.id)}
@@ -293,8 +298,8 @@
         {#if group.id !== 0}
           <h3 class="qcm-section-title">
             <i class="ri-folder-3-line"></i> {group.name}
-            <button class="button is-small" title="Renommer la section" on:click={() => renameSection(group.id)}><i class="ri-edit-line"></i></button>
-            <button class="button is-small" title="Supprimer la section" on:click={() => removeSection(group.id)}><i class="ri-delete-bin-line"></i></button>
+            <button class="button is-small" title={t('qcm.selection.renameSectionTitle')} on:click={() => renameSection(group.id)}><i class="ri-edit-line"></i></button>
+            <button class="button is-small" title={t('qcm.selection.deleteSectionTitle')} on:click={() => removeSection(group.id)}><i class="ri-delete-bin-line"></i></button>
           </h3>
         {:else if $sections.length > 0}
           <h3 class="qcm-section-title">{group.name}</h3>
@@ -332,6 +337,7 @@
     {/each}
   </div>
 </div>
+{/key}
 <ModalQcmImport
   {listQcms}
   bind:selectedQcmId={selectedQcmId}

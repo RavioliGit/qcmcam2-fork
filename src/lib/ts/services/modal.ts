@@ -1,5 +1,6 @@
 import { goToView } from './navigation'
 import utils from './utils'
+import { t } from './i18n'
 
 export function showModal (id: string) {
   utils.DOM.addClass(id, 'is-active')
@@ -7,7 +8,7 @@ export function showModal (id: string) {
     navigator.storage.estimate().then(({ usage, quota }) => {
       const used = ((usage ?? 0) / (quota ?? 1)) * 100
       if (used > 90) {
-        alert('Le quota de stockage dépasse 90% !\nVeuillez supprimer des données')
+        alert(t('settings.storageQuotaWarning'))
       }
       const progress = document.getElementById('storagesize') as HTMLElement
       if (progress !== null) progress.innerHTML = used.toFixed(2)

@@ -1,0 +1,131 @@
+// Groupes & Cartes/Marqueurs : Group.svelte, ModalImportGroups.svelte, Marker.svelte,
+// MarkerDownloads.svelte, MarkerGenerator.svelte, services/marker.ts — voir docs/specs/i18n.md.
+// Langue de référence (source complète).
+export default {
+  // Group.svelte — menu latéral
+  'group.menu.title': 'Vos groupes',
+  'group.menu.commands': 'Actions',
+  'group.list.empty': 'Pas de groupe',
+  'group.actions.addGroup': 'Ajouter un groupe',
+  'group.actions.importGroups': 'Importer des groupes',
+  'group.actions.download': 'Télécharger',
+  'group.select.prompt': 'Sélectionner un groupe pour voir/éditer ses éléments',
+
+  // Group.svelte — nouveau groupe / nouvel élève (valeurs par défaut utilisées
+  // aussi comme sentinelles de comparaison, cf. onfocus des champs éditables)
+  'group.new.defaultName': 'Nom',
+  'group.student.defaultName': 'Nom',
+  'group.student.defaultFirstname': 'Prénom',
+
+  // Group.svelte — en-tête de groupe et actions
+  'group.detail.titlePrefix': 'Groupe "',
+  'group.detail.titleSuffix': '"',
+  'group.students.addTitle': 'Ajouter un participant',
+  'group.subgroups.manage': 'Sous-groupes',
+  'group.subgroups.manageTitle': 'Gérer les sous-groupes',
+  'group.subgroups.label': 'Groupe {letter} ({count})',
+  'group.name.duplicate': 'Nom de groupe déjà utilisé !',
+  'group.name.empty': 'Pas de nom défini',
+  'group.delete.confirm': 'Vous êtes sur le point de supprimer le groupe {name}\nConfirmez-vous ?',
+
+  // Group.svelte — en-têtes du tableau des élèves
+  'group.table.name': 'NOM',
+  'group.table.firstname': 'Prénom',
+  'group.table.marker': 'Carte',
+  'group.table.groups': 'Groupes',
+  'group.table.subgroup': 'Ss-gp',
+
+  // Group.svelte — actions par élève
+  'group.actions.label': 'Actions',
+  'group.actions.marker': 'Marqueur',
+  'group.actions.edit': 'Éditer',
+  'group.actions.remove': 'Supprimer',
+  'group.actions.confirmTitle': 'Valider les modifications',
+  'group.actions.cancelTitle': 'Annuler les modifications',
+  'group.student.deleteConfirm': 'Vous allez supprimer {name}.\nConfirmez-vous ?',
+  'group.student.noNameConfirm': "Vous n'avez pas donné de nom à l'utilisateur !\nConfirmer ?",
+  'group.student.markerLabel': 'Marqueur n°',
+  'group.student.groupsLabel': 'groupes :',
+
+  // ModalImportGroups.svelte — modal statique
+  'group.import.title': 'Import de groupes',
+  'group.import.fileLabel': 'Fichier à importer',
+  'group.import.fileCta': 'Fichier…',
+  'group.import.fileName': 'Fichier txt ou csv',
+  'group.import.pasteLabel': 'Données copiées/collées',
+  'group.import.pastePlaceholder': 'Coller ici les données',
+  'group.import.step2': "2de Étape de l'import",
+  'group.import.footerLink': 'Importer des groupes ?',
+
+  // ModalImportGroups.svelte — assistant de rapprochement des colonnes (généré en JS)
+  'group.import.line1': 'Ligne 1',
+  'group.import.line2': 'Ligne 2',
+  'group.import.correspondence': 'Corresp.',
+  'group.import.ignore': 'ignorer',
+  'group.import.ignoreArrow': '<- Ignorer',
+  'group.import.select.choice': 'Choix',
+  'group.import.select.firstname': 'Prénom',
+  'group.import.select.lastname': 'NOM',
+  'group.import.select.group': 'groupe',
+  'group.import.select.marker': 'marqueur',
+  'group.import.validate': 'Valider',
+  'group.import.duplicateAlert': 'Doublon détecté pour "{label}" : import annulé.\nComplétez les noms/prénoms pour différencier les élèves.',
+  'group.import.emptyLabel': '(vide)',
+  'group.import.defaultGroupName': 'Classe',
+  'group.import.summary': 'Import de {groupCount} groupe(s) et de {studentCount} élève(s) effectué',
+  'group.import.addedStudents': 'Élèves ajoutés ({count}) :',
+  'group.import.removedStudents': 'Élèves supprimés ({count}) :',
+
+  // Marker.svelte
+  'marker.hero.alt': '4 cartes QCMCam',
+  'marker.title': 'Cartes',
+  'marker.intro.p1': 'Imprimez vos cartes à la bonne taille. Dans des assez petites salles, les cartes A5 conviennent. Dans des salles un peu plus grandes, vous pouvez imprimer sur du A4, voir du A3 pour les très longues salles.',
+  'marker.intro.p2': "La caméra aussi a de l'importance. Dans l'idéal c'est une caméra HD, pour plus de précision, à focale large (120°) qui pourra être installée face à votre classe et vous n'aurez ainsi pas besoin de la bouger pour scanner tout le monde.",
+  'marker.intro.p3': 'Vous pouvez imprimer vos cartes et les plastifier dans des films mat pour éviter les reflets et les distribuer à chaque séance. Personnellement, je les ai distribués à chaque élève en leur demandant de les coller sur du carton et ils le gardent dans leur cahier.',
+  'marker.cards.download': 'Télécharger',
+  'marker.cards.open': 'Ouvrir',
+  'marker.cards.a5.title': 'Cartes A5',
+  'marker.cards.a5.range': 'Cartes numérotés de 1 à 30',
+  'marker.cards.a5.desc': 'Pour une salle de taille moyenne, notamment en profondeur, deux cartes par page imprimée.',
+  'marker.cards.a5plus.title': 'Cartes A5+',
+  'marker.cards.a5plus.range': 'Cartes numérotés de 31 à 60',
+  'marker.cards.a5plus.desc': 'Pour une salle de taille moyenne, notamment en profondeur, deux cartes par page.',
+  'marker.cards.a4pp.title': 'Cartes A4++',
+  'marker.cards.a4pp.range': 'Cartes numérotés de 61 à 90',
+  'marker.cards.a4pp.desc': 'Pour une salle de taille moyenne, notamment en profondeur, deux cartes par page imprimée.',
+  'marker.cards.a4.title': 'Cartes A4',
+  'marker.cards.a4.range': 'Cartes numérotés de 1 à 30',
+  'marker.cards.a4.desc': 'Pour une salle de bonne taille, notamment en profondeur, un marqueur par page.',
+  'marker.cards.a4plus.title': 'Cartes A4+',
+  'marker.cards.a4plus.range': 'Cartes numérotés de 31 à 90',
+  'marker.cards.a4plus.desc': 'Pour une salle de taille moyenne, notamment en profondeur, deux cartes par page imprimée.',
+  'marker.cards.generator.title': 'Générateur',
+  'marker.cards.generator.range': 'Générateur de cartes',
+  'marker.cards.generator.desc': "Pour les élèves distraits, afficher un marqueur sur une tablette, ou générer le nombre de marqueur que l'on veut (jusqu'à 157).",
+
+  // MarkerGenerator.svelte
+  'marker.generator.pageTitle': 'Générateur de cartes Aruko 4 bits',
+  'marker.generator.heading': 'Générateur de cartes Aruco',
+  'marker.generator.printHint': 'Imprimer ou exporter en pdf avec des marges nulles',
+  'marker.generator.anonymous': 'Cartes anonymes',
+  'marker.generator.nominative': 'Cartes nominatives',
+  'marker.generator.singleCard': 'Carte unique',
+  'marker.generator.multipleCards': 'Plusieurs cartes',
+  'marker.generator.onePerPage': 'Une carte par page',
+  'marker.generator.twoPerPage': 'Deux cartes par page',
+  'marker.generator.singleLabel': 'Générer carte n° :',
+  'marker.generator.rangeFromLabel': 'Générer de la carte n°',
+  'marker.generator.rangeToLabel': 'à la carte',
+  'marker.generator.letterColor': 'Couleur des lettres :',
+  'marker.generator.importClass': 'Importer une classe :',
+  'marker.generator.importingGroups': 'Import des groupes ',
+  'marker.generator.loadingGroupsFromMemory': 'Récupération des groupes en mémoire ',
+  'marker.generator.selectClassOption': 'Sélectionner la classe pour attribuer les noms',
+  'marker.generator.importClassTitle': 'Charger les élèves depuis son ordinateur',
+  'marker.generator.importFirstTitle': "Importer d'abord des classes pour pouvoir générer des fichiers nomminatifs",
+  'marker.generator.importFileOption': 'Importer un fichier',
+  'marker.generator.copyHint': 'Clic droit copier pour coller dans un document.',
+
+  // services/marker.ts
+  'marker.invalidNumber': 'Numéro non valide, il faut un nombre entre 1 et {max}'
+}

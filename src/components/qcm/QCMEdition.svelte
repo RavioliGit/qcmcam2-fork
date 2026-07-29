@@ -8,6 +8,7 @@
   import { hideModal } from '../../lib/ts/services/modal'
   import Question from '../../lib/ts/models/question'
   import { goToView } from '../../lib/ts/services/navigation'
+  import { t, currentLocale } from '../../lib/ts/services/i18n'
 
   // quand le plugin math sera implémenté pour un usage compatible import du package
   // sans erreur Uncaught CKEditorError: ckeditor-duplicated-modules
@@ -75,7 +76,7 @@
           }
           dom.appendChild(container)
           const divImageInCenter = utils.DOM.create('div', { class: 'has-text-centered pointer btn-add-answer' })
-          const imagePlus = utils.DOM.createImage({ src: './images/plus-circle-1427-svgrepo-com.svg', title: 'Ajouter une question', class: 'is-inline-flex' })
+          const imagePlus = utils.DOM.createImage({ src: './images/plus-circle-1427-svgrepo-com.svg', title: t('qcm.edition.addQuestion'), class: 'is-inline-flex' })
           divImageInCenter.appendChild(imagePlus)
           divImageInCenter.onclick = async () => {
           // création des deux premières questions
@@ -97,7 +98,7 @@
           setQuestionFontSize()
         }).catch(err => { console.error('Erreur de chargement des questions', err) })
       // renderLatex('questions-list')
-      } else dom.appendChild(document.createTextNode('?! Questionnaire non trouvé !?'))
+      } else dom.appendChild(document.createTextNode(t('qcm.edition.qcmNotFound')))
     } else {
       hideModal(document.getElementById('waitAction'))
     }
@@ -128,7 +129,7 @@
   }
 
   function QCMDelete (qcms: QcmList) {
-    if (confirm('Vous êtes sur le point de supprimer le QCM.\nConfirmer ?')) {
+    if (confirm(t('qcm.edition.confirmDeleteQcm'))) {
       const editorQCMName = utils.DOM.getById('editor-qcm-name')
       if (editorQCMName !== null) {
         const qcmID = Number(editorQCMName.dataset.id)
@@ -146,14 +147,14 @@
     const questionListName = utils.DOM.getById('question-list-name')
     if (questionListName !== null) {
       questionListName.innerHTML = ''
-      questionListName.appendChild(document.createTextNode('Sélectionner un QCM...'))
+      questionListName.appendChild(document.createTextNode(t('qcm.edition.selectQcmPlaceholder')))
     }
     const dom = utils.DOM.getById('questions-list')
     if (dom !== null) {
       dom.innerHTML = `<div class="py-6 is-size-3 has-text-grey-light has-text-weight-bold is-flex">
       <div class="is-flex is-justify-content-center is-flex-direction-column mx-4"><i
           class="ri-arrow-left-s-line"></i></div>
-      <div>Sélectionner/Créer/Charger un qcm<br> pour voir et éditer ses questions</div>
+      <div>${t('qcm.edition.selectPrompt')}</div>
     </div>`
     }
   }
@@ -168,7 +169,7 @@
       }
       dom.appendChild(container)
       const divImageInCenter = utils.DOM.create('div', { class: 'has-text-centered pointer btn-add-answer' })
-      const imagePlus = utils.DOM.createImage({ src: './images/plus-circle-1427-svgrepo-com.svg', title: 'Ajouter une question' })
+      const imagePlus = utils.DOM.createImage({ src: './images/plus-circle-1427-svgrepo-com.svg', title: t('qcm.edition.addQuestion') })
       divImageInCenter.appendChild(imagePlus)
       divImageInCenter.onclick = async () => {
         // création des deux premières questions
@@ -192,12 +193,12 @@
     const qcmId = qcms.getQcmIndex(qcm.id)
     let timeOutTextSizer: undefined | number
     let timeOutSaveTimer: undefined | number
-    const questionNumero = utils.DOM.create('h2', { text: 'Question n°' + String(index + 1), class: 'title has-background-grey-light p-2' })
+    const questionNumero = utils.DOM.create('h2', { text: t('qcm.edition.questionNumber', { number: index + 1 }), class: 'title has-background-grey-light p-2' })
     container.appendChild(questionNumero)
     const buttonDelete = utils.DOM.createButton({ class: 'button ml-4 is-pulled-right', html: '<i class="ri-delete-bin-line"></i>' })
     switchIsQCMColored(qcm.coloredAnswers)
     buttonDelete.onclick = () => {
-      if (confirm('Supprimer la question ' + String(index + 1) + ' ?')) {
+      if (confirm(t('qcm.edition.confirmDeleteQuestion', { number: index + 1 }))) {
         qcm.removeQuestion(index)
         qcm.save()
         qcms.updateQcm(qcm)
@@ -207,7 +208,7 @@
     }
     questionNumero.appendChild(buttonDelete)
     const buttonCancel = utils.DOM.createButton({ class: 'button ml-4 is-pulled-right has-text-danger is-hidden paste-btn', html: '<i class="ri-file-close-line"></i>' })
-    buttonCancel.title = 'Annuler la copie de question'
+    buttonCancel.title = t('qcm.edition.cancelCopyTitle')
     buttonCancel.onclick = () => {
       removeCopyCutClasses()
       questionToCopy = 0
@@ -215,7 +216,7 @@
     }
     questionNumero.appendChild(buttonCancel)
     const buttonCopy = utils.DOM.createButton({ class: 'button ml-4 is-pulled-right copy-btn', html: '<i class="ri-file-copy-line"></i>' })
-    buttonCopy.title = 'Copier la question'
+    buttonCopy.title = t('qcm.edition.copyQuestionTitle')
     buttonCopy.onclick = () => {
       utils.DOM.addClass('questions-list', 'copy-mode')
       questionContainer.classList.add('copied')
@@ -223,7 +224,7 @@
     }
     questionNumero.appendChild(buttonCopy)
     const buttonCut = utils.DOM.createButton({ class: 'button ml-4 is-pulled-right copy-btn', html: '<i class="ri-scissors-line"></i>' })
-    buttonCut.title = 'Couper la question'
+    buttonCut.title = t('qcm.edition.cutQuestionTitle')
     buttonCut.onclick = () => {
       utils.DOM.addClass('questions-list', 'copy-mode')
       questionContainer.classList.add('cutted')
@@ -231,7 +232,7 @@
     }
     questionNumero.appendChild(buttonCut)
     const buttonPasteBefore = utils.DOM.createButton({ class: 'button ml-4 is-pulled-right paste-btn is-hidden', html: '<i class="ri-file-upload-line"></i>' })
-    buttonPasteBefore.title = 'Coller la question avant'
+    buttonPasteBefore.title = t('qcm.edition.pasteBeforeTitle')
     buttonPasteBefore.onclick = async () => {
       if (questionToCopy !== 0) {
         const newQuestionId = Number(await Question.duplicate(questionToCopy))
@@ -266,7 +267,7 @@
     }
     questionNumero.appendChild(buttonPasteBefore)
     const buttonPasteAfter = utils.DOM.createButton({ class: 'button ml-4 is-pulled-right paste-btn is-hidden', html: '<i class="ri-file-download-line"></i>' })
-    buttonPasteAfter.title = 'Coller la question après'
+    buttonPasteAfter.title = t('qcm.edition.pasteAfterTitle')
     buttonPasteAfter.onclick = async () => {
       if (questionToCopy !== 0) {
         const newQuestionId = Number(await Question.duplicate(questionToCopy))
@@ -317,7 +318,7 @@
     const buttonDropDownTrigger = utils.DOM.createButton({ class: 'button' })
     buttonDropDownTrigger.setAttribute('aria-haspopup', 'true')
     buttonDropDownTrigger.setAttribute('aria-controls', 'dropdown-menu')
-    buttonDropDownTrigger.appendChild(utils.DOM.create('span', { text: 'Disposition' }))
+    buttonDropDownTrigger.appendChild(utils.DOM.create('span', { text: t('qcm.edition.layout.label') }))
     buttonDropDownTrigger.appendChild(utils.DOM.create('span', { class: 'icon is-small' }).appendChild(utils.DOM.create('i', { class: 'ri-arrow-down-s-line' })))
     buttonDropDownTrigger.onclick = () => {
       const hisClass = divDropDownActions.classList
@@ -334,7 +335,7 @@
     const buttonDisplayClassic = utils.DOM.createAnchor({ class: 'dropdown-item' })
     const iPrint = utils.DOM.create('i', { class: 'ri-list-check' })
     buttonDisplayClassic.appendChild(iPrint)
-    buttonDisplayClassic.appendChild(document.createTextNode(' liste de texte'))
+    buttonDisplayClassic.appendChild(document.createTextNode(t('qcm.edition.layout.classic')))
     if (question.displayMode === 'classic') buttonDisplayClassic.classList.add('is-active')
     buttonDisplayClassic.onclick = () => {
       divDropDownActions.classList.toggle('is-active')
@@ -347,7 +348,7 @@
     divDropDownContent.appendChild(buttonDisplayClassic)
     const buttonImage = utils.DOM.createAnchor({ class: 'dropdown-item' })
     buttonImage.appendChild(utils.DOM.create('i', { class: 'ri-image-line' }))
-    buttonImage.appendChild(document.createTextNode(' Image au dessus'))
+    buttonImage.appendChild(document.createTextNode(t('qcm.edition.layout.imageAbove')))
     if (question.displayMode === 'imageAbove') buttonImage.classList.add('is-active')
     buttonImage.onclick = () => {
       divDropDownActions.classList.toggle('is-active')
@@ -361,7 +362,7 @@
     divDropDownContent.appendChild(buttonImage)
     const buttonImageAside = utils.DOM.createAnchor({ class: 'dropdown-item' })
     buttonImageAside.appendChild(utils.DOM.create('i', { class: 'ri-indent-decrease' }))
-    buttonImageAside.appendChild(document.createTextNode(' Image à gauche'))
+    buttonImageAside.appendChild(document.createTextNode(t('qcm.edition.layout.imageAside')))
     if (question.displayMode === 'imageAside') buttonImageAside.classList.add('is-active')
     buttonImageAside.onclick = () => {
       divDropDownActions.classList.toggle('is-active')
@@ -376,7 +377,7 @@
     const buttonImagesInAnswers = utils.DOM.createAnchor({ class: 'dropdown-item' })
     const i2 = utils.DOM.create('i', { class: 'ri-gallery-line' })
     buttonImagesInAnswers.appendChild(i2)
-    buttonImagesInAnswers.appendChild(document.createTextNode(' Images dans les réponses'))
+    buttonImagesInAnswers.appendChild(document.createTextNode(t('qcm.edition.layout.imagesInAnswers')))
     if (question.displayMode === 'imagesInAnswers') buttonImagesInAnswers.classList.add('is-active')
     buttonImagesInAnswers.onclick = () => {
       divDropDownActions.classList.toggle('is-active')
@@ -390,7 +391,7 @@
     divDropDownContent.appendChild(buttonImagesInAnswers)
     const buttonAnswerWithoutContent = utils.DOM.createAnchor({ class: 'dropdown-item' })
     buttonAnswerWithoutContent.appendChild(utils.DOM.create('i', { class: 'ri-rectangle-line' }))
-    buttonAnswerWithoutContent.appendChild(document.createTextNode(' Réponses vides'))
+    buttonAnswerWithoutContent.appendChild(document.createTextNode(t('qcm.edition.layout.answerWithoutContent')))
     if (question.displayMode === 'answerWithoutContent') buttonAnswerWithoutContent.classList.add('is-active')
     buttonAnswerWithoutContent.onclick = () => {
       divDropDownActions.classList.toggle('is-active')
@@ -409,19 +410,19 @@
     /* shuffle mode */
     const shuffleModeQuestion = utils.DOM.createSwitchButton('shuffleModeQuestion' + String(index))
     if (question.shuffleMode) shuffleModeQuestion.checked = true
-    shuffleModeQuestion.title = 'Mélange l’ordre des réponses'
+    shuffleModeQuestion.title = t('qcm.edition.question.shuffleTitle')
     shuffleModeQuestion.onclick = () => {
       question.shuffleMode = shuffleModeQuestion.checked
       question.save()
     }
     div.appendChild(shuffleModeQuestion)
-    div.appendChild(utils.DOM.createSwitchLabelButton('shuffleModeQuestion' + String(index), 'Mélanger'))
+    div.appendChild(utils.DOM.createSwitchLabelButton('shuffleModeQuestion' + String(index), t('qcm.edition.question.shuffleLabel')))
     /* answer mode */
     const multipleAnswerModeQuestion = utils.DOM.createSwitchButton('multipleAnswerModeQuestion' + String(index), 'is-info')
     if (question.multipleAnswerMode) multipleAnswerModeQuestion.checked = true
     multipleAnswerModeQuestion.onclick = () => { question.multipleAnswerMode = multipleAnswerModeQuestion.checked; qcm.save() }
     div.appendChild(multipleAnswerModeQuestion)
-    div.appendChild(utils.DOM.createSwitchLabelButton('multipleAnswerModeQuestion' + String(index), 'Réponse multiple'))
+    div.appendChild(utils.DOM.createSwitchLabelButton('multipleAnswerModeQuestion' + String(index), t('qcm.edition.question.multipleAnswerLabel')))
     /* chronometer mode */
     const divQuestionTimer = utils.DOM.create('div', { class: 'field is-inline-block mx-2 is-vertical-aligned' })
     const pQuestionTimer = utils.DOM.create('p', { class: 'control has-icons-left has-icons-right' })
@@ -433,11 +434,11 @@
     questionTimerIcon.innerHTML = '<i class="ri-timer-line"></i>'
     pQuestionTimer.appendChild(questionTimerIcon)
     const questionTimerUnit = utils.DOM.create('span', { class: 'icon is-right' })
-    questionTimerUnit.innerHTML = 's.'
+    questionTimerUnit.innerHTML = t('qcm.edition.question.secondsUnit')
     pQuestionTimer.appendChild(questionTimerUnit)
     questionTimer.min = '0'
     questionTimer.max = '360'
-    questionTimer.title = '0 = illimité'
+    questionTimer.title = t('qcm.edition.question.durationUnlimited')
     const timeOutSaveTime = 1200
     questionTimer.oninput = () => {
       question.duration = Number(questionTimer.value)
@@ -504,7 +505,7 @@
     const buttonDropDownTrigger2 = utils.DOM.createButton({ class: 'button' })
     buttonDropDownTrigger2.setAttribute('aria-haspopup', 'true')
     buttonDropDownTrigger2.setAttribute('aria-controls', 'dropdown-menu')
-    buttonDropDownTrigger2.appendChild(utils.DOM.create('span', { text: 'Déplacer' }))
+    buttonDropDownTrigger2.appendChild(utils.DOM.create('span', { text: t('qcm.edition.move.label') }))
     buttonDropDownTrigger2.appendChild(utils.DOM.create('span', { class: 'icon is-small' }).appendChild(utils.DOM.create('i', { class: 'ri-arrow-down-s-line' })))
     buttonDropDownTrigger2.onclick = () => {
       const hisClass = divDropDownMoveActions.classList
@@ -523,7 +524,7 @@
       const buttonMoveToTop = utils.DOM.createAnchor({ class: 'dropdown-item' })
       const itop = utils.DOM.create('i', { class: 'ri-skip-up-line' })
       buttonMoveToTop.appendChild(itop)
-      buttonMoveToTop.appendChild(document.createTextNode(' en premier'))
+      buttonMoveToTop.appendChild(document.createTextNode(t('qcm.edition.move.toTop')))
       buttonMoveToTop.onclick = () => {
         qcm.moveQuestionOnTop(questionId)
         qcm.save()
@@ -540,7 +541,7 @@
       const buttonMoveUp = utils.DOM.createAnchor({ class: 'dropdown-item' })
       const iup = utils.DOM.create('i', { class: 'ri-arrow-up-s-line' })
       buttonMoveUp.appendChild(iup)
-      buttonMoveUp.appendChild(document.createTextNode(' monter'))
+      buttonMoveUp.appendChild(document.createTextNode(t('qcm.edition.move.up')))
       buttonMoveUp.onclick = () => {
         qcm.moveQuestionUp(questionId)
         qcm.save()
@@ -559,7 +560,7 @@
       const buttonMoveDown = utils.DOM.createAnchor({ class: 'dropdown-item' })
       const idown = utils.DOM.create('i', { class: 'ri-arrow-down-s-line' })
       buttonMoveDown.appendChild(idown)
-      buttonMoveDown.appendChild(document.createTextNode(' descendre'))
+      buttonMoveDown.appendChild(document.createTextNode(t('qcm.edition.move.down')))
       buttonMoveDown.onclick = () => {
         qcm.moveQuestionDown(questionId)
         qcm.save()
@@ -576,7 +577,7 @@
       const buttonMoveToBottom = utils.DOM.createAnchor({ class: 'dropdown-item' })
       const ibottom = utils.DOM.create('i', { class: 'ri-skip-down-line' })
       buttonMoveToBottom.appendChild(ibottom)
-      buttonMoveToBottom.appendChild(document.createTextNode(' en dernier'))
+      buttonMoveToBottom.appendChild(document.createTextNode(t('qcm.edition.move.toBottom')))
       buttonMoveToBottom.onclick = () => {
         qcm.moveQuestionToBottom(questionId)
         qcm.save()
@@ -608,7 +609,7 @@
       }
     ).catch((error: unknown) => { console.error('Pb création éditeur', error) })
     const answersContainer = utils.DOM.create('ol', { class: 'answers ' + question.type + ' is-relative' }) as HTMLOListElement
-    const addAnswerButton = utils.DOM.create('div', { class: 'has-text-centered pointer is-hidden btn-add-answer', title: 'Ajouter une reponse' })
+    const addAnswerButton = utils.DOM.create('div', { class: 'has-text-centered pointer is-hidden btn-add-answer', title: t('qcm.edition.addAnswer') })
     addAnswerButton.innerHTML = '<i class="ri-play-list-add-line"></i>'
     addAnswerButton.onclick = () => {
       const answerDestroy = utils.DOM.create('div', { class: 'absolute-left is-clickable answer-destroy' })
@@ -754,6 +755,7 @@
   }
 </script>
 
+{#key $currentLocale}
 <div id="qm-qcm-editor" class="tab is-flex">
   <div class="p-3 is-flex-grow-1">
     <div class="p-3" id="questions-list-container">
@@ -762,9 +764,9 @@
       </div>
       <div class="qcm-title-row">
         <button class="button" on:click={(mouseEvent) => { goToView(mouseEvent, 'qcm') }}>
-          <i class="ri-arrow-left-line mr-2"></i>Retour à la liste
+          <i class="ri-arrow-left-line mr-2"></i>{t('qcm.edition.backToList')}
         </button>
-        <h4 id="question-list-name" class="title p-3 mb-0">Sélectionner un QCM...</h4>
+        <h4 id="question-list-name" class="title p-3 mb-0">{t('qcm.edition.selectQcmPlaceholder')}</h4>
       </div>
       <div id="questions-list-general-commands">
         <input
@@ -774,7 +776,7 @@
           class="switch is-rounded"
           on:click={() => utils.DOM.toggleClass('questions-list', 'showCorrectAnswers')}
         >
-        <label for="switchShowCorrectAnswers">Colorer les réponses correctes</label>
+        <label for="switchShowCorrectAnswers">{t('qcm.edition.showCorrectAnswers')}</label>
         <input
           id="switchIsQCMColored"
           type="checkbox"
@@ -787,10 +789,10 @@
             }
           }}
         >
-        <label for="switchIsQCMColored">Colorer les réponses</label>
+        <label for="switchIsQCMColored">{t('qcm.edition.coloredAnswers')}</label>
         <div class="{isQCMColored ? 'is-inline-block' : 'is-hidden'}">
           <div class="field is-horizontal" id="defaultColorsEditor">
-            <button class="button" id="defaultColorEditor0">Défaut
+            <button class="button" id="defaultColorEditor0">{t('qcm.edition.defaultColor')}
               <span id="editorConfigColor1">A</span>
               <span id="editorConfigColor2">B</span>
               <span id="editorConfigColor3">C</span>
@@ -811,9 +813,11 @@
         <div class="py-6 is-size-3 has-text-grey-light has-text-weight-bold is-flex">
           <div class="is-flex is-justify-content-center is-flex-direction-column mx-4"><i
               class="ri-arrow-left-s-line"></i></div>
-          <div>Sélectionner/Créer/Charger un qcm<br> pour voir et éditer ses questions</div>
+          <!-- eslint-disable-next-line svelte/no-at-html-tags -->
+          <div>{@html t('qcm.edition.selectPrompt')}</div>
         </div>
       </div>
     </div>
   </div>
 </div>
+{/key}

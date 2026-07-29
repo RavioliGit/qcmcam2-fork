@@ -13,6 +13,7 @@
   import Question from '../../lib/ts/models/question'
   import { connectAsScanner, type ScanLink } from '../../lib/ts/services/scanConnection'
   import type { AnswerLetter, ScanCommand } from '../../lib/ts/services/scanProtocol'
+  import { t, currentLocale } from '../../lib/ts/services/i18n'
 
   // 'scanning-qr' : page ouverte sans code de session dans le hash (raccourci
   // d'écran d'accueil pointant vers ?view=scan tout court, ou lien générique) — on
@@ -100,12 +101,12 @@
   function shortcutInstructions (): string {
     const ua = navigator.userAgent
     if (/iPhone|iPad|iPod/.test(ua)) {
-      return 'Appuyez sur Partager, puis "Sur l\'écran d\'accueil".'
+      return t('scan.shortcut.ios')
     }
     if (/Android/.test(ua)) {
-      return 'Menu ⋮ du navigateur, puis "Ajouter à l\'écran d\'accueil".'
+      return t('scan.shortcut.android')
     }
-    return 'Utilisez le menu de votre navigateur pour ajouter cette page à l\'écran d\'accueil.'
+    return t('scan.shortcut.generic')
   }
 
   // Relance la lecture si le navigateur l'a mise en pause de son propre chef (écran
@@ -124,7 +125,7 @@
       stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' }, audio: false })
     } catch (e) {
       phase = 'error'
-      errorMessage = "Impossible d'accéder à la caméra (autorisation refusée ou aucune caméra disponible)."
+      errorMessage = t('scan.cameraError')
       return
     }
     videoElement.srcObject = stream
@@ -257,8 +258,8 @@
     } catch (e) {
       phase = e instanceof Error && e.message === 'closed-before-open' ? 'rejected' : 'error'
       errorMessage = phase === 'rejected'
-        ? 'Un scanner est déjà connecté à ce poste — nouvelle tentative automatique...'
-        : 'Impossible de joindre le poste — nouvelle tentative automatique...'
+        ? t('scan.rejected')
+        : t('scan.connectError')
       scheduleReconnect()
     }
   }
@@ -329,6 +330,7 @@
 
 <svelte:window on:beforeunload={cleanup} />
 
+{#key $currentLocale}
 <div class="scan-page">
   <video bind:this={videoElement} id="videotest" autoplay muted playsinline class={phase === 'scanning-qr' ? 'scan-qr-video' : 'is-hidden'}></video>
   <canvas id="cameraCopy" class="scan-canvas"></canvas>
@@ -339,24 +341,30 @@
 
   <div class="scan-overlay">
     {#if phase === 'scanning-qr'}
-      <p>Visez le QR code affiché sur le poste</p>
+      <p>{t('scan.aimQrCode')}</p>
     {:else if phase === 'connecting'}
-      <p>Connexion au poste…</p>
+      <p>{t('scan.connecting')}</p>
     {:else if phase === 'connected'}
       <p class="scan-status-ok">
-        <i class="ri-checkbox-circle-line"></i> Connecté
-        {#if wakeLockActive}<i class="ri-eye-line" title="Écran maintenu allumé"></i>{/if}
+        <i class="ri-checkbox-circle-line"></i> {t('scan.connected')}
+        {#if wakeLockActive}<i class="ri-eye-line" title={t('scan.wakeLockTitle')}></i>{/if}
       </p>
       {#if started}
-        <p>{validatedCount} validé{validatedCount > 1 ? 's' : ''} — {missingIds.length} manquant{missingIds.length > 1 ? 's' : ''}</p>
+        <p>
+          {#if validatedCount > 1}{t('scan.validatedPlural', { count: validatedCount })}{:else}{t('scan.validated', { count: validatedCount })}{/if}
+          —
+          {#if missingIds.length > 1}{t('scan.missingPlural', { count: missingIds.length })}{:else}{t('scan.missing', { count: missingIds.length })}{/if}
+        </p>
         {#if missingIds.length > 0}
-          <p class="scan-missing-list">Manque{missingIds.length > 1 ? 'nt' : ''} : {missingIds.join(', ')}</p>
+          <p class="scan-missing-list">
+            {#if missingIds.length > 1}{t('scan.missingListPlural', { list: missingIds.join(', ') })}{:else}{t('scan.missingList', { list: missingIds.join(', ') })}{/if}
+          </p>
         {/if}
       {:else}
-        <p>En attente du lancement du diaporama…</p>
+        <p>{t('scan.waitingStart')}</p>
       {/if}
     {:else if phase === 'disconnected'}
-      <p class="scan-status-bad"><i class="ri-wifi-off-line"></i> Connexion perdue, reconnexion…</p>
+      <p class="scan-status-bad"><i class="ri-wifi-off-line"></i> {t('scan.disconnectedReconnecting')}</p>
     {:else if phase === 'rejected'}
       <p class="scan-status-bad">{errorMessage}</p>
     {:else if phase === 'error'}
@@ -364,8 +372,8 @@
     {/if}
     {#if showShortcutHint}
       <div class="scan-shortcut-hint">
-        <span><i class="ri-add-box-line"></i> Astuce : {shortcutInstructions()}</span>
-        <button class="scan-shortcut-hint-close" on:click={dismissShortcutHint} aria-label="Fermer cette astuce">
+        <span><i class="ri-add-box-line"></i> {t('scan.hintPrefix', { instructions: shortcutInstructions() })}</span>
+        <button class="scan-shortcut-hint-close" on:click={dismissShortcutHint} aria-label={t('scan.closeHint')}>
           <i class="ri-close-line"></i>
         </button>
       </div>
@@ -376,7 +384,7 @@
     <div class="scan-start-overlay">
       <button class="scan-start-btn" on:click={() => { sendCommand('start') }}>
         <i class="ri-play-circle-line"></i>
-        <span>Démarrer</span>
+        <span>{t('scan.start')}</span>
       </button>
     </div>
   {/if}
@@ -385,19 +393,20 @@
     <div class="scan-controls">
       <button class="scan-control-btn" on:click={() => { sendCommand('goodAnswer') }}>
         <i class="ri-check-line"></i>
-        <span>Bonne réponse</span>
+        <span>{t('scan.goodAnswer')}</span>
       </button>
       <button class="scan-control-btn" on:click={() => { sendCommand('stats') }}>
         <i class="ri-bar-chart-2-line"></i>
-        <span>Statistiques</span>
+        <span>{t('scan.stats')}</span>
       </button>
       <button class="scan-control-btn" on:click={() => { sendCommand('next') }}>
         <i class="ri-skip-right-line"></i>
-        <span>Suivant</span>
+        <span>{t('scan.next')}</span>
       </button>
     </div>
   {/if}
 </div>
+{/key}
 
 <style>
   :global(body) {
