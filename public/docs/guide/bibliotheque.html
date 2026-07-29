@@ -22,11 +22,11 @@
 </header>
 <main>
   <h1>Bibliothèques</h1>
-  <p class="lead">Le menu <strong>Bibliothèques</strong> permet de parcourir des QCM partagés par d'autres enseignants sur un dossier public du « nuage » Apps Éducation — seule plateforme actuellement autorisée — et de les importer dans votre bibliothèque personnelle, en lecture seule.</p>
+  <p class="lead">Le menu <strong>Bibliothèques</strong> réunit deux usages du « nuage » Apps Éducation — seule plateforme actuellement autorisée : parcourir des QCM partagés par d'autres enseignants sur un dossier public (lecture seule), et sauvegarder vos propres QCM/groupes/statistiques dans un dossier que vous contrôlez (lecture/écriture).</p>
 
   <div class="callout">
-    <strong>Aucune donnée personnelle ne transite</strong>
-    Seuls des contenus de QCM publics et des jetons de partages publics circulent. Les consultations passent par un relais technique côté serveur qcmcam.net (sans conservation), uniquement parce que les navigateurs bloquent les requêtes directes vers un autre site Nextcloud (restriction CORS).
+    <strong>Aucune donnée personnelle ne transite par qcmcam.net</strong>
+    Que ce soit pour une bibliothèque partagée ou pour votre dossier de sauvegarde, les échanges passent par un relais technique côté serveur qcmcam.net, sans aucune conservation — uniquement parce que les navigateurs bloquent les requêtes directes vers un autre site Nextcloud (restriction CORS). Le mot de passe de votre dossier personnel (voir plus bas) n'est jamais journalisé.
   </div>
 
   <h2>Choisir une bibliothèque</h2>
@@ -46,10 +46,46 @@
   <h2>Importer</h2>
   <p>Le bouton « Ajouter à ma bibliothèque » (au-dessus de l'aperçu) copie le QCM prévisualisé dans votre bibliothèque personnelle (page « QCM ») et l'affiche une fois l'import terminé. Il devient alors un QCM comme un autre : modifiable, utilisable immédiatement en session de vote, sans lien conservé avec le fichier d'origine.</p>
 
+  <h2>Votre dossier de sauvegarde</h2>
+  <p>Contrairement aux bibliothèques ci-dessus (publiques, en lecture seule), <strong>« Votre dossier de sauvegarde »</strong> est un espace privé que vous seul contrôlez : un dossier Nextcloud à vous, partagé par lien <strong>avec mot de passe et droit de dépôt</strong>. Il permet de retrouver ses QCM depuis n'importe quel poste (salle de classe, domicile) et de sauvegarder groupes et statistiques, sans qu'aucune donnée ne soit conservée sur qcmcam.net. Un seul dossier de sauvegarde à la fois.</p>
+
+  <h3>Configurer le dossier</h3>
+  <p>Dans Nextcloud, créez un dossier, puis partagez-le <strong>par lien</strong> avec un <strong>mot de passe</strong> et le droit <strong>« Peut modifier »</strong> (ou « Peut créer »). Dans QCMCam, cliquez sur « Configurer mon dossier de sauvegarde », collez ce lien de partage, saisissez le mot de passe, puis « Se connecter » : une vérification immédiate confirme la connexion, ou explique clairement le problème (mot de passe incorrect, partage sans droit d'écriture…).</p>
+  <div class="callout">
+    <strong>Mot de passe : où est-il conservé ?</strong>
+    Par défaut, le mot de passe n'est retenu que le temps de l'onglet ouvert (il faut le ressaisir à chaque nouvelle visite). La case « Retenir le mot de passe sur cet appareil » le conserve durablement dans le navigateur — pratique sur un ordinateur personnel, déconseillé sur un poste partagé (salle des profs). Le lien du dossier, lui, est toujours mémorisé, avec ou sans cette case cochée.
+  </div>
+  <p>Une fois connecté, trois actions sont disponibles à côté du nom de l'instance : <strong>Parcourir</strong> (voir ci-dessous), <strong>Déconnecter</strong> (oublie uniquement le mot de passe, à ressaisir à la prochaine visite) et l'icône corbeille <strong>Oublier ce dossier</strong> (supprime aussi le lien enregistré — à utiliser pour changer de dossier de sauvegarde).</p>
+
+  <h3>Parcourir, envoyer, supprimer</h3>
+  <p>« Parcourir » ouvre le même navigateur à deux volets que les bibliothèques partagées, avec en plus, côté écriture : un menu déroulant « Envoyer un QCM ici… » (choisissez un QCM de votre bibliothèque locale, puis « Envoyer ») et une icône corbeille sur chaque fichier pour le supprimer du nuage, après confirmation. Si un fichier du même nom existe déjà à cet endroit, une confirmation propose de le <strong>remplacer</strong> ou de l'enregistrer sous un <strong>nouveau nom</strong> (suffixe numéroté).</p>
+
+  <h3>Envoyer un QCM depuis la page « QCM »</h3>
+  <p>Pas besoin de passer par « Bibliothèques » pour sauvegarder un QCM : depuis la liste des QCM, chaque QCM a directement un bouton <strong>« Envoyer vers mon dossier de sauvegarde »</strong> (icône nuage avec flèche), à côté d'Exporter. Si le dossier personnel n'est pas configuré, ou si le mot de passe n'est plus mémorisé, un message invite à retourner dans « Bibliothèques ».</p>
+  <p>Un QCM déjà présent dans le dossier de sauvegarde (sous son nom actuel, au bon endroit) est repéré par une petite icône <strong>nuage</strong> à côté de son titre, dans la liste des QCM. Cet indicateur se met à jour tout de suite après un envoi réussi ; en revanche, il n'est recalculé qu'à l'ouverture de la page (pas en continu), pour limiter les échanges avec le nuage.</p>
+
+  <h3>Rangement par section</h3>
+  <p>Si le QCM envoyé appartient à une section (voir la page « QCM »), il est automatiquement rangé dans un sous-dossier du même nom côté Nextcloud (créé au besoin) ; un QCM sans section reste à la racine. Ce rangement est calculé au moment de l'envoi : renommer une section ensuite, ou déplacer un QCM vers une autre section, ne déplace pas les fichiers déjà envoyés — ils restent dans leur sous-dossier d'origine tant qu'ils n'y sont pas renvoyés manuellement.</p>
+
+  <h3>Groupes et statistiques</h3>
+  <p>Dans la section « Votre dossier de sauvegarde », une fois connecté, un second encadré « Groupes et statistiques » propose quatre boutons :</p>
+  <ul>
+    <li><strong>Sauvegarder mes groupes</strong> — envoie l'ensemble de vos classes/élèves (fichier <code>groupes.json</code> à la racine du dossier), en écrasant la sauvegarde précédente s'il y en a une.</li>
+    <li><strong>Restaurer mes groupes</strong> — récupère ce fichier et réutilise la même fenêtre de choix que l'import habituel de groupes (remplacer / fusionner / annuler).</li>
+    <li><strong>Sauvegarder mes stats</strong> — envoie tout l'historique de sessions (fichier <code>sessions.json</code>).</li>
+    <li><strong>Restaurer mes stats</strong> — remplace entièrement l'historique local par celui du fichier, après confirmation (pas de fusion possible pour les statistiques).</li>
+  </ul>
+  <div class="callout">
+    <strong>Limite connue</strong>
+    Si des groupes ont été réimportés entre-temps (nouveaux identifiants internes), une restauration de statistiques peut ne plus retrouver correctement les groupes associés à d'anciennes sessions. Pour un résultat fiable, restaurez groupes puis statistiques ensemble, sur une base qui n'a pas changé depuis la sauvegarde.
+  </div>
+
   <h2>En cas de problème</h2>
   <ul>
-    <li><strong>« Cette instance Nextcloud n'est pas autorisée »</strong> — le lien collé ne pointe pas vers Apps Éducation, seule plateforme actuellement acceptée ; la bibliothèque n'est pas ajoutée.</li>
+    <li><strong>« Cette instance Nextcloud n'est pas autorisée »</strong> — le lien collé ne pointe pas vers Apps Éducation, seule plateforme actuellement acceptée ; la bibliothèque (ou le dossier de sauvegarde) n'est pas ajouté(e).</li>
     <li><strong>« Cette bibliothèque n'est plus accessible »</strong> — le partage a été supprimé ou son lien a changé côté Nextcloud ; retirez la bibliothèque de la liste et redemandez un lien à jour.</li>
+    <li><strong>« Mot de passe incorrect »</strong> (dossier de sauvegarde uniquement) — vérifiez le mot de passe du partage côté Nextcloud, ou redemandez-en un si vous l'avez perdu.</li>
+    <li><strong>« Ce partage n'autorise pas l'écriture »</strong> — le partage Nextcloud est en lecture seule ; changez son droit en « Peut modifier » depuis l'interface Nextcloud.</li>
     <li><strong>« Ce fichier n'est pas un QCM compatible »</strong> — le fichier cliqué n'est pas un export QCMCam valide (JSON invalide ou mauvais format) ; la navigation dans le reste de la bibliothèque n'est pas interrompue.</li>
     <li><strong>Message réseau</strong> — le service technique côté qcmcam.net est momentanément injoignable ; réessayez un peu plus tard.</li>
   </ul>
