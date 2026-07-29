@@ -42,6 +42,13 @@
     <HeaderItem view="home" title="Réglages" callback={() => showModal('qm-settings')}>
       <i class="ri-settings-3-line"></i>
     </HeaderItem>
+    <a
+      class="flex flex-grow items-center shrink-0 px-4 h-10 transition-colors duration-300 hover:bg-gray-100"
+      href="docs/guide/index.html"
+    >
+      <i class="ri-book-2-line"></i>
+      &nbsp;Documentation
+    </a>
     <HeaderItem view="about">
       <i class="ri-group-line"></i>
       &nbsp;À propos
