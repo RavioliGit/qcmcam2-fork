@@ -1,7 +1,7 @@
 <script lang="ts">
   import { createEventDispatcher, onMount } from 'svelte'
   import type { Library } from '../../lib/ts/services/nextcloudLibraries'
-  import { listFolder, looksLikeQcmFile, deleteFile, NextcloudError, type NextcloudEntry } from '../../lib/ts/services/nextcloudClient'
+  import { listFolder, looksLikeQcmFile, deleteFile, nextcloudListCacheKey, NEXTCLOUD_LIST_CACHE_TTL_MS, NextcloudError, type NextcloudEntry } from '../../lib/ts/services/nextcloudClient'
   import { sendQcmToPersonalStorage, slugifyFolderName } from '../../lib/ts/services/nextcloudUserStorage'
   import storage from '../../lib/ts/services/storage'
   import { qcms, sections } from '../../lib/ts/services/store'
@@ -17,7 +17,6 @@
   export let password: string | undefined = undefined
 
   const dispatch = createEventDispatcher<{ back: void }>()
-  const CACHE_TTL_MS = 5 * 60 * 1000
 
   let currentPath = ''
   let entries: NextcloudEntry[] = []
@@ -37,7 +36,7 @@
   onMount(() => { void load('') })
 
   function cacheKey (path: string): string {
-    return 'QCMCamNextcloudCache:' + library.instance + ':' + library.token + ':' + path
+    return nextcloudListCacheKey(share, path)
   }
 
   function sortEntries (list: NextcloudEntry[]): NextcloudEntry[] {
@@ -69,7 +68,7 @@
       if (cached !== undefined) {
         try {
           const parsedCache = JSON.parse(cached) as { timestamp: number, entries: NextcloudEntry[] }
-          if (Date.now() - parsedCache.timestamp < CACHE_TTL_MS) {
+          if (Date.now() - parsedCache.timestamp < NEXTCLOUD_LIST_CACHE_TTL_MS) {
             entries = sortEntries(parsedCache.entries)
             loading = false
             return

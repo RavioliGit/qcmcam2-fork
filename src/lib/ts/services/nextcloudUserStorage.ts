@@ -3,7 +3,11 @@
 // Un seul espace configurable (v1, cf. « Questions ouvertes » de la spec).
 import storage from './storage'
 import type { StoreSessions } from './storage'
-import { parseShareLink, isAllowedInstance, listFolder, getFile, putFile, deleteFile, ensureFolder, NextcloudError, type NextcloudShare } from './nextcloudClient'
+import {
+  parseShareLink, isAllowedInstance, listFolder, getFile, putFile, deleteFile, ensureFolder,
+  nextcloudListCacheKey, NEXTCLOUD_LIST_CACHE_TTL_MS, NextcloudError,
+  type NextcloudShare, type NextcloudEntry
+} from './nextcloudClient'
 
 const CONFIG_KEY = 'QCMCamNextcloudUserStorage'
 const PASSWORD_KEY = 'QCMCamNextcloudUserStoragePassword'
@@ -159,7 +163,53 @@ export async function sendQcmToPersonalStorage (share: NextcloudShare, folderPat
   }
   const targetPath = folderPath === '' ? target : folderPath + '/' + target
   await putFile(share, targetPath, content)
+  // Le dossier vient de changer : évite qu'un contrôle de présence juste
+  // après l'envoi (fetchBackupPresence ci-dessous) reste sur une entrée en
+  // cache périmée jusqu'à expiration du TTL.
+  sessionStorage.removeItem(nextcloudListCacheKey(share, folderPath))
   return target
+}
+
+async function listFolderCached (share: NextcloudShare, path: string): Promise<NextcloudEntry[]> {
+  const key = nextcloudListCacheKey(share, path)
+  const cached = storage.session.get(key)
+  if (cached !== undefined) {
+    try {
+      const parsedCache = JSON.parse(cached) as { timestamp: number, entries: NextcloudEntry[] }
+      if (Date.now() - parsedCache.timestamp < NEXTCLOUD_LIST_CACHE_TTL_MS) return parsedCache.entries
+    } catch (e) {
+      // cache corrompu : on ignore et on recharge depuis le proxy
+    }
+  }
+  const entries = await listFolder(share, path)
+  storage.session.set(key, JSON.stringify({ timestamp: Date.now(), entries }))
+  return entries
+}
+
+// Indicateur « déjà présent dans le dossier de sauvegarde » pour la vue
+// QCM — voir docs/specs/nextcloud-user-storage-extensions.md, point 1
+// (minimisation des requêtes). Un PROPFIND par dossier DISTINCT (racine +
+// un par section réellement utilisée), pas un par QCM : pour une
+// quinzaine de QCM répartis sur trois sections, c'est 3-4 requêtes plutôt
+// que 15, en s'appuyant en plus sur le même cache sessionStorage que
+// LibraryBrowser.svelte (5 min de TTL — un dossier déjà parcouru
+// récemment ne redéclenche aucune requête). Un dossier de section jamais
+// envoyé (404) ou une erreur proxy ponctuelle laisse simplement les QCM de
+// ce dossier non marqués plutôt que de faire échouer tout l'indicateur.
+// Retourne, par dossier demandé, l'ensemble des noms de fichiers présents.
+export async function fetchBackupPresence (share: NextcloudShare, folderPaths: string[]): Promise<Map<string, Set<string>>> {
+  const distinctFolders = [...new Set(folderPaths)]
+  const present = new Map<string, Set<string>>()
+  for (const folderPath of distinctFolders) {
+    let entries: NextcloudEntry[]
+    try {
+      entries = await listFolderCached(share, folderPath)
+    } catch (e) {
+      continue
+    }
+    present.set(folderPath, new Set(entries.filter((e) => !e.isFolder).map((e) => e.name)))
+  }
+  return present
 }
 
 // Sauvegarde/restauration des groupes et des stats à la racine du dossier

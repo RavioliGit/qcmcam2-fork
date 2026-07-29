@@ -13,6 +13,8 @@
   export let displayQcmEditor: () => void
   export let sections: Section[] = []
   export let moveQcmToSection: (qcmId: number, sectionId: number) => Promise<void> = async () => {}
+  export let backedUp = false
+  export let markBackedUp: (qcmId: number) => void = () => {}
 
   let id: number
   let title: string
@@ -95,6 +97,7 @@
       const section = sections.find((s) => s.id === sectionId)
       const folderPath = section !== undefined ? slugifyFolderName(section.name) : ''
       const filename = await sendQcmToPersonalStorage(share, folderPath, qcm.name, content)
+      markBackedUp(id)
       alert('QCM « ' + qcm.name + ' » envoyé vers votre dossier de sauvegarde (' + filename + ').')
     } catch (err) {
       alert(err instanceof NextcloudError ? err.message : "Impossible d'envoyer ce QCM vers votre dossier de sauvegarde.")
@@ -117,6 +120,7 @@
     </div>
     <label for="qcm-selection-{index}" class="qcm-title">
       {#if isMarkdown}<i class="ri-markdown-line" title="QCM Markdown"></i>{/if}
+      {#if backedUp}<i class="ri-cloud-line has-text-success" title="Déjà présent dans votre dossier de sauvegarde"></i>{/if}
       {title}
     </label>
     <select

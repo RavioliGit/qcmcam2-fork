@@ -237,14 +237,12 @@
     <div class="p-3">
       <h2 class="title">Votre dossier de sauvegarde</h2>
       <p class="mb-4">
-        Sauvegardez vos QCM sur un dossier Nextcloud que vous contrôlez (votre « nuage »
-        Apps Éducation), partagé par lien avec mot de passe et droit de dépôt. Un seul
-        dossier de sauvegarde à la fois.
+        Sauvegardez vos QCM sur un dossier Nuage Education que vous contrôlez, partagé par lien avec mot de passe et droit de dépôt. Votre mot de passe n'est jamais stocké sur QCMCam, mais localement sur votre appareil et utilisé uniquement pour se reconnecter à ce dossier.
       </p>
 
       {#if personalStorage === null}
         {#if showPersonalForm}
-          <div class="box" style="max-width: 32em;">
+          <div class="box">
             <div class="field">
               <label class="label" for="personal-share-url">Lien de partage Nextcloud</label>
               <input

@@ -13,8 +13,43 @@
   import QcmSelectionLine from './QCMSelectionLine.svelte'
   import QcmList from '../../../lib/ts/models/qcmsList';
   import { saveSettings } from '../../../lib/ts/services/settings'
+  import { loadPersonalStorage, loadPassword, fetchBackupPresence, slugifyFolderName, slugifyFilename } from '../../../lib/ts/services/nextcloudUserStorage'
 
   export let selectedQcmId: number
+
+  // Icône « déjà sauvegardé » par QCM — voir
+  // docs/specs/nextcloud-user-storage-extensions.md, point 1. Calculé une
+  // fois au montage (pas à chaque rendu, cf. fetchBackupPresence : peu de
+  // requêtes, mais pas gratuit), puis mis à jour localement par
+  // markBackedUp() après un envoi réussi plutôt que de tout recharger.
+  let backedUpQcmIds = new Set<number>()
+
+  function qcmFolderPath (sectionId: number): string {
+    const section = $sections.find(s => s.id === sectionId)
+    return section !== undefined ? slugifyFolderName(section.name) : ''
+  }
+
+  async function refreshBackupPresence (): Promise<void> {
+    const personalStorage = await loadPersonalStorage()
+    const password = loadPassword()
+    if (personalStorage === null || password === '') {
+      backedUpQcmIds = new Set()
+      return
+    }
+    const share = { instance: personalStorage.instance, token: personalStorage.token, password }
+    const folderPaths = $qcms.list.map(entry => qcmFolderPath(entry[4] ?? 0))
+    const present = await fetchBackupPresence(share, folderPaths)
+    const result = new Set<number>()
+    for (const entry of $qcms.list) {
+      const filenames = present.get(qcmFolderPath(entry[4] ?? 0))
+      if (filenames?.has(slugifyFilename(entry[1])) === true) result.add(entry[0])
+    }
+    backedUpQcmIds = result
+  }
+
+  function markBackedUp (qcmId: number): void {
+    backedUpQcmIds = new Set(backedUpQcmIds).add(qcmId)
+  }
 
   interface SectionGroup { id: number, name: string, indices: number[] }
 
@@ -88,6 +123,7 @@
       } else {
         listQcms()
       }
+      void refreshBackupPresence()
   })
 
   function listQcms () {
@@ -273,6 +309,8 @@
               {displayQcmEditor}
               sections={$sections}
               {moveQcmToSection}
+              backedUp={backedUpQcmIds.has($qcms.list[index][0])}
+              {markBackedUp}
             />
           {/each}
         {:else}
@@ -285,6 +323,8 @@
               {displayQcmEditor}
               sections={$sections}
               {moveQcmToSection}
+              backedUp={backedUpQcmIds.has($qcms.list[index][0])}
+              {markBackedUp}
             />
           {/each}
         {/if}

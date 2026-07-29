@@ -34,6 +34,16 @@ export interface NextcloudEntry {
 
 export type NextcloudErrorKind = 'not-found' | 'invalid-format' | 'network' | 'forbidden' | 'unauthorized'
 
+// Clé de cache sessionStorage partagée par tout appelant qui liste un même
+// dossier (LibraryBrowser.svelte, indicateur « déjà sauvegardé » de la vue
+// QCM, voir nextcloudUserStorage.ts#fetchBackupPresence) : mêmes
+// instance/token/chemin => même entrée, un composant profite du cache posé
+// par l'autre au lieu de refaire un PROPFIND. TTL 5 min.
+export const NEXTCLOUD_LIST_CACHE_TTL_MS = 5 * 60 * 1000
+export function nextcloudListCacheKey (share: NextcloudShare, path: string): string {
+  return 'QCMCamNextcloudCache:' + share.instance + ':' + share.token + ':' + path
+}
+
 // Doit rester synchronisée avec ALLOWED_INSTANCE_PATTERN dans
 // proxy/nextcloud.php : la validation ici n'est qu'un confort d'UX (message
 // d'erreur immédiat et clair au moment d'ajouter une bibliothèque) — la
