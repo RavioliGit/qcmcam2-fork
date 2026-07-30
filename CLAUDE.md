@@ -24,7 +24,8 @@
 * **State :** Stores Svelte (`src/lib/ts/services/store.ts`). Mutate array => `$store = $store`.
 * **DB :** Dexie IndexedDB `db_qcmcam2` (`src/lib/ts/services/storage.ts`).
 * **Dexie Rule :** Raw object interdit. Réhydrater via `Model.remake(raw)`.
-* **CSS :** Défaut = `<style>` du composant. `src/styles/` réservé au partagé : `base.css` (surcharges Bulma + contenu CKEditor, importé par `main.ts`), `question.css` (rendu d'une question, 5 vues), `show.css` (grille du diaporama, dossier `show/`). Ordre figé dans `main.ts`. DOM créé en JS (`utils.DOM.create`) => `:global()` obligatoire.
+* **CSS appli :** Défaut = `<style>` du composant. `src/styles/` réservé au partagé : `base.css` (surcharges Bulma + contenu CKEditor, importé par `main.ts`), `question.css` (rendu d'une question, 5 vues), `show.css` (grille du diaporama, dossier `show/`). Ordre figé dans `main.ts`. DOM créé en JS (`utils.DOM.create`) => `:global()` obligatoire.
+* **CSS tiers :** Sources dans `vendor-css/` (hors `public/`, non déployé). `public/css/vendor.css` = élagué + concaténé, **généré** par `npm run css:vendor`. Jamais éditer à la main. Élagage sûr **tant qu'aucune classe n'est construite dynamiquement** (`'prefix-' + var`) : cette règle est la condition de validité de tout le dispositif.
 
 ## Models (`src/lib/ts/models/`)
 
