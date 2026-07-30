@@ -162,7 +162,7 @@
 {#key $currentLocale}
 <div class="library-browser-layout">
   <div class="library-browser-files">
-    <button class="button is-small mb-3" on:click={() => dispatch('back')}>
+    <button class="button mb-3" on:click={() => dispatch('back')}>
       <i class="ri-arrow-left-line"></i>&nbsp;{t('library.browser.backButton')}
     </button>
 
@@ -180,7 +180,7 @@
       </ul>
     </nav>
 
-    <button class="button is-small mb-3" on:click={() => { void load(currentPath, true) }}>
+    <button class="button mb-3" on:click={() => { void load(currentPath, true) }}>
       <i class="ri-refresh-line"></i>&nbsp;{t('library.browser.refresh')}
     </button>
 
@@ -226,7 +226,7 @@
             </button>
             {#if writable && !entry.isFolder}
               <button
-                class="button is-small is-danger is-outlined ml-2"
+                class="button is-danger is-outlined ml-2"
                 title={t('library.browser.deleteFileTitle')}
                 disabled={deletingPath === entry.path}
                 on:click={() => { void onDeleteEntry(entry) }}

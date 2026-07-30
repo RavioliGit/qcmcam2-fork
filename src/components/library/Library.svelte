@@ -349,17 +349,17 @@
           <span>
             <i class="ri-folder-cloud-line mr-1"></i>{personalStorage.instance}
             {#if !connectionWritable}
-              <br><span class="has-text-danger is-size-7">{t('library.personalFolder.readOnlyWarning')}</span>
+              <br><span class="has-text-danger">{t('library.personalFolder.readOnlyWarning')}</span>
             {/if}
           </span>
           <div class="buttons mb-0 library-actions">
-            <button class="button is-small" on:click={() => { personalBrowsing = true }}>
+            <button class="button" on:click={() => { personalBrowsing = true }}>
               <i class="ri-folder-open-line"></i>&nbsp;{t('library.common.browse')}
             </button>
-            <button class="button is-small" title={t('library.personalFolder.disconnectTitle')} on:click={onDisconnectPersonalStorage}>
+            <button class="button" title={t('library.personalFolder.disconnectTitle')} on:click={onDisconnectPersonalStorage}>
               <i class="ri-logout-box-line"></i>&nbsp;{t('library.personalFolder.disconnectButton')}
             </button>
-            <button class="button is-small is-danger is-outlined" title={t('library.personalFolder.forgetButton')} on:click={() => { void onForgetPersonalStorage() }}>
+            <button class="button is-danger is-outlined" title={t('library.personalFolder.forgetButton')} on:click={() => { void onForgetPersonalStorage() }}>
               <i class="ri-delete-bin-line"></i>
             </button>
           </div>
@@ -367,7 +367,7 @@
 
         <div class="box">
           <p class="mb-2 has-text-weight-semibold">{t('library.backup.title')}</p>
-          <p class="mb-2 is-size-7 has-text-grey">
+          <p class="mb-2 has-text-grey">
             {#if rootBackupFiles.has(GROUPS_BACKUP_FILE)}
               <i class="ri-checkbox-circle-line has-text-success"></i> {t('library.backup.groupsPresent')}
             {:else}
@@ -381,16 +381,16 @@
             {/if}
           </p>
           <div class="buttons mb-0">
-            <button class="button is-small" disabled={backupBusy} on:click={() => { void onSaveGroups() }}>
+            <button class="button" disabled={backupBusy} on:click={() => { void onSaveGroups() }}>
               <i class="ri-upload-cloud-2-line"></i>&nbsp;{t('library.backup.saveGroups')}
             </button>
-            <button class="button is-small" disabled={backupBusy} on:click={() => { void onRestoreGroups() }}>
+            <button class="button" disabled={backupBusy} on:click={() => { void onRestoreGroups() }}>
               <i class="ri-download-cloud-2-line"></i>&nbsp;{t('library.backup.restoreGroups')}
             </button>
-            <button class="button is-small" disabled={backupBusy} on:click={() => { void onSaveSessions() }}>
+            <button class="button" disabled={backupBusy} on:click={() => { void onSaveSessions() }}>
               <i class="ri-upload-cloud-2-line"></i>&nbsp;{t('library.backup.saveStats')}
             </button>
-            <button class="button is-small" disabled={backupBusy} on:click={() => { void onRestoreSessions() }}>
+            <button class="button" disabled={backupBusy} on:click={() => { void onRestoreSessions() }}>
               <i class="ri-download-cloud-2-line"></i>&nbsp;{t('library.backup.restoreStats')}
             </button>
           </div>
@@ -416,18 +416,18 @@
                 <span class="has-text-grey is-size-7">({library.instance})</span>
               </span>
               <div class="buttons mb-0 library-actions">
-                <button class="button is-small" on:click={() => { selectedLibrary = library }}>
+                <button class="button" on:click={() => { selectedLibrary = library }}>
                   <i class="ri-folder-open-line"></i>&nbsp;{t('library.common.browse')}
                 </button>
                 <button
-                  class="button is-small"
+                  class="button"
                   title={t('library.shared.renameTitle')}
                   on:click={() => { void onRenameLibrary(library) }}
                 >
                   <i class="ri-edit-line"></i>&nbsp;{t('library.shared.renameButton')}
                 </button>
                 <button
-                  class="button is-small is-danger is-outlined"
+                  class="button is-danger is-outlined"
                   title={t('library.shared.removeTitle')}
                   on:click={() => { void onRemoveLibrary(library) }}
                 >
