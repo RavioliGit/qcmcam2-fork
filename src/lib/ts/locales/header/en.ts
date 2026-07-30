@@ -10,6 +10,7 @@ export default {
   'header.nav.settings': 'Settings',
   'header.nav.doc': 'Documentation',
   'header.nav.about': 'About',
+  'header.nav.legal': 'Legal notices',
 
   'home.hero.title': 'Have fun!',
   'home.hero.text': "Liven up your lessons with this web app that lets you quickly poll a class using a webcam or a smartphone and cards handed out to your students!",
@@ -20,6 +21,7 @@ export default {
   'home.groups.text': "Create your working groups easily by importing them from tools you already use, such as your school's student register. Hand out cards and you're ready.",
   'home.stats.title': 'Analyse the results',
   'home.stats.text': 'Retrieve poll results to assess your students. QCMCam can suggest a grade by combining several quizzes.',
+  'home.forge.title': 'Source code on the Forge des communs numériques éducatifs',
 
   'about.intro1': "<b class=\"is-size-3\">QCM<span style=\"color: #FF7214;\">Cam</span></b> is a standalone web application (it runs from a web browser) released under a free licence. It lets you create multiple-choice, multiple-answer and TRUE/FALSE quizzes, answered by students using paper markers read by a camera.",
   'about.intro2': 'Quizzes can include images, maths formulas, sound and video. This kind of playful activity boosts students\' interest in coming to class and improves their attention.',

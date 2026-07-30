@@ -10,6 +10,7 @@ export default {
   'header.nav.settings': 'Ajustes',
   'header.nav.doc': 'Documentación',
   'header.nav.about': 'Acerca de',
+  'header.nav.legal': 'Información legal',
 
   'home.hero.title': '¡Diviértete!',
   'home.hero.text': "¡Anime sus clases con esta aplicación web que le permite sondear rápidamente a una clase con una webcam o un smartphone y tarjetas repartidas a sus alumnos!",
@@ -20,6 +21,7 @@ export default {
   'home.groups.text': 'Cree sus grupos de trabajo fácilmente importándolos desde sus herramientas habituales, como el listado de alumnos. Reparta las tarjetas y todo estará listo.',
   'home.stats.title': 'Analice los resultados',
   'home.stats.text': 'Recupere los resultados de las encuestas para evaluar a sus alumnos. QCMCam puede proponer una nota combinando varios cuestionarios.',
+  'home.forge.title': 'Código fuente en la Forge des communs numériques éducatifs',
 
   'about.intro1': "<b class=\"is-size-3\">QCM<span style=\"color: #FF7214;\">Cam</span></b> es una aplicación web autónoma (funciona desde un navegador de internet) distribuida bajo licencia libre. Permite crear cuestionarios de opción múltiple, de respuesta múltiple y de VERDADERO/FALSO, a los que los alumnos responden mediante marcadores de papel analizados por una cámara.",
   'about.intro2': 'Los cuestionarios pueden incluir imágenes, fórmulas matemáticas, sonido y vídeo. Este tipo de actividad lúdica aumenta el interés de los alumnos por asistir a clase y mejora su atención.',

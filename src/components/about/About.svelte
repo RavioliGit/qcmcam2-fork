@@ -3,6 +3,7 @@
   import slider from '../../lib/ts/services/slider'
   import utils from '../../lib/ts/services/utils'
   import { t, currentLocale } from '../../lib/ts/services/i18n'
+  import { goToView } from '../../lib/ts/services/navigation'
 
   onMount(() => {
     slider.checkUsageButtons()
@@ -30,9 +31,14 @@
         </h2>
         <!-- eslint-disable-next-line svelte/no-at-html-tags -->
         <p>{@html t('about.license.text')}</p>
+        <p class="block">
+          <a href="?view=legal" on:click={(e) => goToView(e, 'legal')}>
+            <i class="ri-scales-3-line qm-rel-top1"></i> {t('header.nav.legal')}
+          </a>
+        </p>
     </div>
   </div>
-  <div class="columns" style="margin: 6em;">
+  <div class="columns" style="margin: 3em 6em;">
     <div class="column">
       <h2 class="title">
         <i class="ri-spy-line qm-rel-top1"></i> {t('about.author.title')}
@@ -44,7 +50,7 @@
       <img src="images/undraw_teaching_re_g7e3.svg" alt="open source" style="max-width: 100%;">
     </div>
   </div>
-  <div class="columns" style="margin: 6em;">
+  <div class="columns" style="margin: 3em 6em;">
     <div class="column is-one-quarter">
       <img src="images/undraw_open_source_-1-qxw.svg" alt="open source" style="max-width: 100%;">
     </div>
@@ -60,7 +66,7 @@
       <p class="block">{@html t('about.sources.text3')}</p>
     </div>
   </div>
-  <div class="columns" style="margin: 6em;">
+  <div class="columns" style="margin: 3em 6em;">
     <div class="column">
       <h2 class="title">
         <i class="ri-translate-2 qm-rel-top1"></i> {t('about.translation.title')}
@@ -70,7 +76,7 @@
       <p class="block">{@html t('about.translation.text2')}</p>
     </div>
   </div>
-  <div class="content columns" style="margin: 6em;">
+  <div class="content columns" style="margin: 3em 6em;">
     <div class="column">
       <div class="">
         <div class="">

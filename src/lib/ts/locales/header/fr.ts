@@ -12,6 +12,9 @@ export default {
   'header.nav.settings': 'Réglages',
   'header.nav.doc': 'Documentation',
   'header.nav.about': 'À propos',
+  // Le contenu de la vue ?view=legal reste en français (Legal.svelte explique
+  // pourquoi) ; seul le libellé du lien est traduit.
+  'header.nav.legal': 'Informations légales',
 
   // Home.svelte
   'home.hero.title': 'Amusez-vous !',
@@ -23,6 +26,7 @@ export default {
   'home.groups.text': "Créez vos groupes de travail facilement en les important depuis vos outils de travail comme votre logiciel de vie scolaire. Distribuez leur des cartes et c'est prêt.",
   'home.stats.title': 'Analysez les résultats',
   'home.stats.text': 'Récupérez les résultats des sondages pour évaluer vos élèves. QCMCam peut vous proposer une note en regroupant plusieurs QCM.',
+  'home.forge.title': 'Code source sur la Forge des communs numériques éducatifs',
 
   // About.svelte
   'about.intro1': "<b class=\"is-size-3\">QCM<span style=\"color: #FF7214;\">Cam</span></b> est une web application (elle fonctionne depuis un navigateur internet) autonome sous licence libre. Elle permet de créer des questionnaires à choix multiple, des questionnaires à réponse multiple, des VRAI/FAUX, auxquels répondent les élèves à l'aide de marqueurs papier analysés par une caméra.",

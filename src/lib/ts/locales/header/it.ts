@@ -10,6 +10,7 @@ export default {
   'header.nav.settings': 'Impostazioni',
   'header.nav.doc': 'Documentazione',
   'header.nav.about': 'Informazioni',
+  'header.nav.legal': 'Note legali',
 
   'home.hero.title': 'Divertitevi!',
   'home.hero.text': "Rendete più vivaci le vostre lezioni con questa applicazione web che vi permette di sondare rapidamente una classe con una webcam o uno smartphone e delle carte distribuite ai vostri studenti!",
@@ -20,6 +21,7 @@ export default {
   'home.groups.text': "Create facilmente i vostri gruppi di lavoro importandoli dai vostri strumenti abituali, come il registro degli studenti. Distribuite le carte ed è tutto pronto.",
   'home.stats.title': 'Analizzate i risultati',
   'home.stats.text': 'Recuperate i risultati dei sondaggi per valutare i vostri studenti. QCMCam può proporre un voto combinando più quiz.',
+  'home.forge.title': 'Codice sorgente sulla Forge des communs numériques éducatifs',
 
   'about.intro1': "<b class=\"is-size-3\">QCM<span style=\"color: #FF7214;\">Cam</span></b> è un'applicazione web autonoma (funziona da un browser internet) distribuita con licenza libera. Permette di creare quiz a scelta multipla, a risposta multipla, VERO/FALSO, a cui gli studenti rispondono utilizzando marcatori di carta analizzati da una fotocamera.",
   'about.intro2': "I quiz possono includere immagini, formule matematiche, audio e video. Questo tipo di attività ludica aumenta l'interesse degli studenti a venire in classe e migliora la loro attenzione.",

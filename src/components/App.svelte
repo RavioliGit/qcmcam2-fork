@@ -13,6 +13,7 @@
   import Show from './show/Show.svelte'
   import Library from './library/Library.svelte'
   import Scan from './scan/Scan.svelte'
+  import Legal from './legal/Legal.svelte'
   import storage, { type StoreData, type StoreQcms, type SerializableGroup } from '../lib/ts/services/storage'
   import Group from '../lib/ts/models/group'
   import QcmsList, { type entry } from '../lib/ts/models/qcmsList.js'
@@ -176,6 +177,8 @@
     <About />
   {:else if $currentView === 'library'}
     <Library />
+  {:else if $currentView === 'legal'}
+    <Legal />
   {:else}
     <Home />
   {/if}

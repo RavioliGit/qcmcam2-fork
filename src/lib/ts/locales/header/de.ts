@@ -10,6 +10,7 @@ export default {
   'header.nav.settings': 'Einstellungen',
   'header.nav.doc': 'Dokumentation',
   'header.nav.about': 'Über',
+  'header.nav.legal': 'Rechtliche Hinweise',
 
   'home.hero.title': 'Viel Spaß!',
   'home.hero.text': "Beleben Sie Ihren Unterricht mit dieser Webanwendung, mit der Sie eine Klasse schnell per Webcam oder Smartphone und an Ihre Schüler verteilten Karten befragen können!",
@@ -20,6 +21,7 @@ export default {
   'home.groups.text': 'Erstellen Sie Ihre Arbeitsgruppen ganz einfach, indem Sie sie aus Ihren gewohnten Werkzeugen (z. B. Ihrer Schülerliste) importieren. Verteilen Sie die Karten, und schon kann es losgehen.',
   'home.stats.title': 'Werten Sie die Ergebnisse aus',
   'home.stats.text': 'Rufen Sie die Umfrageergebnisse ab, um Ihre Schüler zu bewerten. QCMCam kann durch Kombination mehrerer Quiz eine Note vorschlagen.',
+  'home.forge.title': 'Quellcode auf der Forge des communs numériques éducatifs',
 
   'about.intro1': "<b class=\"is-size-3\">QCM<span style=\"color: #FF7214;\">Cam</span></b> ist eine eigenständige Webanwendung (sie läuft im Internetbrowser) unter freier Lizenz. Sie ermöglicht die Erstellung von Multiple-Choice-, Mehrfachantwort- und WAHR/FALSCH-Fragebögen, die von Schülern mithilfe von Papiermarkern beantwortet werden, die von einer Kamera erkannt werden.",
   'about.intro2': 'Die Fragebögen können Bilder, mathematische Formeln, Ton und Video enthalten. Diese spielerische Aktivität steigert das Interesse der Schüler am Unterricht und verbessert ihre Aufmerksamkeit.',
