@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Gabarit de l'image Open Graph — QCMCam</title>
+<!--
+  Gabarit de la vignette Open Graph (public/images/og-image.png).
+  Rendu en 1200x630 par scripts/build-og-image.sh (Chromium headless).
+
+  À savoir avant de modifier :
+  - la taille du viewport est imposée par le script, pas par ce fichier ;
+    html/body sont figés à 1200x630 pour que rien ne déborde ;
+  - les chemins d'images sont relatifs à ce fichier (Chromium les charge
+    directement depuis le disque, aucune étape d'inlining n'est nécessaire) ;
+  - les polices doivent être installées sur la machine qui fait le rendu
+    (le script prévient si Montserrat manque) : pas de webfont, le rendu
+    doit marcher hors ligne ;
+  - toute retouche du texte se vérifie en vignette ~320px de large, taille
+    réelle d'affichage dans un fil social : le titre et l'URL doivent rester
+    lisibles, le paragraphe non.
+-->
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { width: 1200px; height: 630px; }
+  body {
+    font-family: "Open Sans", "Noto Sans", sans-serif;
+    background: #ffffff;
+    overflow: hidden;
+    position: relative;
+  }
+
+  /* Accent bicolore en bas : bande franche, lisible même en vignette 200px */
+  .bar {
+    position: absolute; left: 0; right: 0; bottom: 0; height: 14px;
+    background: linear-gradient(90deg, #FF6600 0%, #FF6600 62%, #A0CF40 62%, #A0CF40 100%);
+  }
+  /* Halo diffus derrière les cartes, pour décoller le noir du fond blanc */
+  .glow {
+    position: absolute; right: -160px; top: -120px;
+    width: 720px; height: 720px; border-radius: 50%;
+    background: radial-gradient(circle, rgba(255,102,0,0.13) 0%, rgba(255,102,0,0.04) 55%, rgba(255,102,0,0) 72%);
+  }
+
+  .wrap { position: relative; height: 100%; display: flex; align-items: center; }
+
+  .left { width: 660px; padding: 0 0 14px 76px; }
+  .logo { width: 430px; display: block; margin-bottom: 40px; }
+
+  h1 {
+    font-family: Montserrat, "Open Sans", sans-serif;
+    font-weight: 800;
+    font-size: 55px;
+    line-height: 1.06;
+    letter-spacing: -1.2px;
+    color: #16181d;
+  }
+  h1 em { font-style: normal; color: #FF6600; }
+
+  p {
+    margin-top: 26px;
+    font-size: 25px;
+    line-height: 1.42;
+    color: #4a5058;
+    max-width: 560px;
+  }
+
+  .url {
+    margin-top: 42px;
+    display: flex; align-items: center; gap: 12px;
+    font-family: Montserrat, sans-serif;
+    font-weight: 700; font-size: 23px; letter-spacing: 0.2px;
+    color: #16181d;
+  }
+  .url .tick {
+    width: 30px; height: 30px; border-radius: 8px;
+    background: #A0CF40;
+    display: flex; align-items: center; justify-content: center;
+    color: #fff; font-size: 19px; font-weight: 800;
+  }
+
+  .right { flex: 1; display: flex; align-items: center; justify-content: center; }
+  /* L'ombre portée sur un PNG à fond transparent donne l'illusion de vraies
+     cartes en papier posées les unes sur les autres. */
+  .cards {
+    width: 460px;
+    transform: rotate(-7deg);
+    filter: drop-shadow(0 22px 34px rgba(22,24,29,0.22));
+  }
+</style>
+</head>
+<body>
+  <div class="glow"></div>
+  <div class="wrap">
+    <div class="left">
+      <img class="logo" src="../public/images/QCMCam-logoverybig.png" alt="">
+      <h1>QCM et sondages<br><em>en classe</em></h1>
+      <p>Les élèves lèvent une carte, la webcam lit toutes les réponses en direct. Sans compte, sans installation.</p>
+      <div class="url"><span class="tick">&#10003;</span>q2.qcmcam.net</div>
+    </div>
+    <div class="right">
+      <img class="cards" src="../public/images/markers.png" alt="">
+    </div>
+  </div>
+  <div class="bar"></div>
+</body>
+</html>
