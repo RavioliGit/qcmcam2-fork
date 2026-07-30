@@ -24,6 +24,9 @@
   import { hostSession, type HostSession, type ScanLink, type LinkStatus } from '../../lib/ts/services/scanConnection'
   import { generateSessionCode } from '../../lib/ts/services/scanProtocol'
   import { t } from '../../lib/ts/services/i18n'
+  // Rendu du markup de question fabriqué par services/qcm.ts ; feuille partagée
+  // car plusieurs vues affichent la même structure (cf. son en-tête).
+  import '../../styles/question.css'
 
   onDestroy(() => {
     $tictoc.forEach((t) => {

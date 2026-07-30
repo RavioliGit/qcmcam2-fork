@@ -15,6 +15,9 @@
   import { saveSettings } from '../../../lib/ts/services/settings'
   import { loadPersonalStorage, loadPassword, fetchBackupPresence, slugifyFolderName, slugifyFilename } from '../../../lib/ts/services/nextcloudUserStorage'
   import { t, currentLocale } from '../../../lib/ts/services/i18n'
+  // Rendu du markup de question fabriqué par services/qcm.ts ; feuille partagée
+  // car plusieurs vues affichent la même structure (cf. son en-tête).
+  import '../../../styles/question.css'
 
   export let selectedQcmId: number
 

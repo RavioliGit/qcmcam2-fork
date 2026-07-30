@@ -9,6 +9,9 @@
   import Question from '../../lib/ts/models/question'
   import { goToView } from '../../lib/ts/services/navigation'
   import { t, currentLocale } from '../../lib/ts/services/i18n'
+  // Rendu du markup de question fabriqué par services/qcm.ts ; feuille partagée
+  // car plusieurs vues affichent la même structure (cf. son en-tête).
+  import '../../styles/question.css'
 
   // quand le plugin math sera implémenté pour un usage compatible import du package
   // sans erreur Uncaught CKEditorError: ckeditor-duplicated-modules

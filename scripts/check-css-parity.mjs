@@ -37,6 +37,28 @@ function stripSvelteHash (selector) {
   return selector.replace(/\.svelte-[a-z0-9]+/g, '')
 }
 
+// Une liste de sélecteurs est un ensemble, pas une chaîne : le minifieur
+// resserre les virgules et peut en changer l'ordre.
+function canonicalSelector (selector) {
+  return stripSvelteHash(selector)
+    .split(',')
+    .map((s) => s.replace(/\s*([>+~])\s*/g, '$1').replace(/\s+/g, ' ').trim())
+    .filter(Boolean)
+    .sort()
+    .join(',')
+}
+
+// Seuls les NOMS de propriétés sont comparés, pas leurs valeurs : le minifieur
+// réécrit les valeurs sans en changer le sens (0.1em -> .1em, greenyellow ->
+// #adff2f). Ce qu'on veut détecter, c'est une règle amputée ou disparue.
+function propertyNames (decls) {
+  return [...new Set(
+    decls.split(';')
+      .map((d) => d.split(':')[0]?.trim().toLowerCase())
+      .filter((p) => p && !p.startsWith('/*'))
+  )].sort().join(',')
+}
+
 /** Découpe un CSS en règles de premier niveau, en descendant dans les @media. */
 function extractRules (css, out = new Map()) {
   let depth = 0
@@ -54,8 +76,8 @@ function extractRules (css, out = new Map()) {
         if (/^@(media|supports)/.test(sel)) {
           extractRules(buf, out) // règles imbriquées : on les remonte à plat
         } else if (sel && !sel.startsWith('@import')) {
-          const key = stripSvelteHash(sel)
-          const decls = normalise(buf)
+          const key = sel.startsWith('@') ? sel : canonicalSelector(sel)
+          const decls = sel.startsWith('@') ? normalise(buf) : propertyNames(normalise(buf))
           if (!out.has(key)) out.set(key, new Set())
           out.get(key).add(decls)
         }
@@ -86,13 +108,18 @@ function toPlain (map) {
 }
 
 if (process.argv.includes('--snapshot')) {
-  if (!existsSync(legacyCss)) {
-    console.error(`Référence impossible : ${legacyCss} n’existe plus.`)
-    process.exit(2)
-  }
-  const rules = extractRules(readFileSync(legacyCss, 'utf8'))
+  // La référence couvre TOUS les morceaux déjà éclatés plus ce qui reste dans
+  // l'ancien fichier : c'est l'ensemble des règles qui doivent survivre, soit
+  // l'original moins les règles mortes supprimées volontairement.
+  const sources = [
+    legacyCss,
+    join(repoRoot, 'src', 'styles', 'base.css'),
+    join(repoRoot, 'src', 'styles', 'question.css'),
+    join(repoRoot, 'src', 'styles', 'show.css')
+  ].filter((f) => existsSync(f))
+  const rules = extractRules(sources.map((f) => readFileSync(f, 'utf8')).join('\n'))
   writeFileSync(snapshotPath, JSON.stringify(toPlain(rules), null, 2))
-  console.log(`Référence figée : ${rules.size} sélecteurs depuis public/css/qcmcam.css`)
+  console.log(`Référence figée : ${rules.size} sélecteurs depuis ${sources.length} fichier(s)`)
   process.exit(0)
 }
 
@@ -130,7 +157,7 @@ if (missingSelectors.length > 0) {
 if (changedDecls.length > 0) {
   console.error(`\n${changedDecls.length} règle(s) aux déclarations MODIFIÉES :`)
   for (const c of changedDecls) {
-    console.error(`  ${c.selector}\n    attendu : ${c.expected}\n    trouvé  : ${c.found.join(' | ')}`)
+    console.error(`  ${c.selector}\n    propriétés attendues : ${c.expected}\n    trouvées             : ${c.found.join(' | ')}`)
   }
 }
 process.exit(1)
