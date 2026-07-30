@@ -2,6 +2,14 @@ QCMCam 2 est un projet de réécriture de https://qcmcam.net
 
 QCMCam est un outil de sondage par QCM et carton de vote : les élèves répondent en montrant un carton imprimé (marqueur ArUco) orienté selon la réponse A/B/C/D, et la webcam de l'enseignant lit les votes en direct.
 
+## Auteurs
+- Sébastien COGEZ (développeur principal)
+- Guillaume VALMONT (passage à Vite.js et conseil sur l'architecture)
+
+Pour les bibliothèques de qcm partagés par défaut sur NextCloud, merci à :
+- Laurent Crochet du site qcmweb.fr (QCM de physique et chimie en lycée)
+- Olivier Fourrier et Catherine Lavie du site histographie.net (QCM d'histoire géo)
+
 ## Pourquoi une deuxième version ?
 QCMCam en se voulant efficace n'est pas tout à fait ergonomique : toutes les commandes d'édition et d'utilisation sont visibles à l'usage et il est parfois compliqué de s'y retrouver dans les différents boutons.
 Nous avons travaillé à scinder les usages en vues dédiées :
