@@ -27,6 +27,9 @@
   // Rendu du markup de question fabriqué par services/qcm.ts ; feuille partagée
   // car plusieurs vues affichent la même structure (cf. son en-tête).
   import '../../styles/question.css'
+  // Grille de l'écran de projection, partagée par les composants show/
+  // (les sélecteurs traversent leurs frontières, cf. l'en-tête du fichier).
+  import '../../styles/show.css'
 
   onDestroy(() => {
     $tictoc.forEach((t) => {

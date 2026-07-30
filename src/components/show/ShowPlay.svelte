@@ -1,5 +1,8 @@
 <script lang="ts">
   import { t, currentLocale } from '../../lib/ts/services/i18n'
+  // Grille de l'écran de projection, partagée par les composants show/
+  // (les sélecteurs traversent leurs frontières, cf. l'en-tête du fichier).
+  import '../../styles/show.css'
   export let showNamesOfStudents: (id?: string) => void
   export let showGoodAnswersOfStudents: (id?: string) => void
   export let showAnswersOfStudents: (id?: string) => void

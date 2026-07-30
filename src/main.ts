@@ -8,6 +8,7 @@
 // lisible depuis le composant ; Vite dédoublonne.
 import './styles/base.css'
 import './styles/question.css'
+import './styles/show.css'
 // Tailwind en dernier : il arrivait déjà après qcmcam.css dans l'ancien
 // index.html, le bundle Vite étant chargé après les feuilles statiques.
 import './app.css'

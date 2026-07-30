@@ -11,6 +11,9 @@
   import { showModal } from '../../../lib/ts/services/modal'
   import type Student from '../../../lib/ts/models/student'
   import { t, currentLocale } from '../../../lib/ts/services/i18n'
+  // Grille de l'écran de projection, partagée par les composants show/
+  // (les sélecteurs traversent leurs frontières, cf. l'en-tête du fichier).
+  import '../../../styles/show.css'
 
   export let startQCM: (groups: Group[], rollCallIsOver?: boolean) => Promise<void>
   export let cancelShow: () => Promise<void>
