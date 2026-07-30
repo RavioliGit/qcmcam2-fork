@@ -281,7 +281,7 @@ disposition: classic imageAbove imageAside imagesInAnswers answerWithoutContent
     padding: 1em;
   }
   /* la carte de question elle-même (.question/.answers/.answer/.is-correct) est
-     stylée par public/css/qcmcam.css - ce sont des classes globales, non
+     stylée par src/styles/question.css - ce sont des classes globales, non
      scopées à Show.svelte, réutilisées ici volontairement pour que l'aperçu
      corresponde exactement à ce qui sera affiché en direct (cf le commentaire
      de renderMarkdownPreview dans markdownQcm.ts). Seuls les éléments propres

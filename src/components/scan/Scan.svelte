@@ -535,7 +535,7 @@
      arrondis, pas de couleur saturée qui tranche) plutôt qu'un gros bouton
      plein vert : juste plus grand puisque c'est l'action principale de cet
      écran, et bordé de l'accent teal déjà utilisé ailleurs dans l'appli pour
-     signaler un état/une action active (cf .button.is-toggled-on, qcmcam.css). */
+     signaler un état/une action active (cf .button.is-toggled-on, styles/base.css). */
   .scan-start-btn {
     display: flex;
     flex-direction: column;

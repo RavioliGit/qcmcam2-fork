@@ -159,4 +159,18 @@
     flex-direction: row;
     align-items: center;
   }
+
+  /* Reprise de l'ancien public/css/qcmcam.css : palette de couleurs par défaut.
+     :global() car la règle d'origine visait aussi #defaultColorsEditor, la même
+     palette rendue par QCMEdition, où elle vit désormais en double. */
+  :global(#defaultColors input) {
+    width: 3em;
+  }
+
+  :global(#defaultColors label) {
+    margin-left: 0.5em;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
 </style>

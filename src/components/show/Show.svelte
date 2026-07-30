@@ -1223,7 +1223,7 @@ function setPlayButtonState (second: string, running: boolean, disabled = false)
       questionContainer.classList.add(question.displayMode)
       // Diapo d'info (aucune réponse, cf CLAUDE.md/markdownQcm.ts) : masque la
       // liste de réponses vide (sinon un bloc flex vide reste visible sous le
-      // texte, cf qcmcam.css) plutôt que de la retirer du DOM — les boutons
+      // texte, cf styles/question.css) plutôt que de la retirer du DOM — les boutons
       // "bonne réponse"/"stats" du diaporama restent inoffensifs (ils ciblent un
       // .answers vide, sans effet visible) sans code supplémentaire pour les
       // désactiver spécifiquement sur cette diapo.
@@ -1947,5 +1947,36 @@ function detectionInterval (thisQuestion: Question, second: string, timeZero: nu
     flex-direction: column;
     gap: 0.5em;
     align-items: flex-end;
+  }
+
+  /* Reprise de l'ancien public/css/qcmcam.css : barre de résultats superposée à
+     chaque réponse pendant le vote. Créée en JS plus haut dans ce fichier
+     (statsBar.className = 'statsbar'), d'où :global(). Vit ici et non dans
+     styles/show.css : c'est Show.svelte seul qui la produit et l'anime. */
+  :global(.statsbar) {
+    width: 100%;
+    height: 7px;
+    background-color: transparent;
+    position: absolute;
+    bottom: 0.1em;
+  }
+
+  :global(.percentbar) {
+    background-color: #3e95cd;
+    height: 100%;
+  }
+
+  /* nombre de votes, flottant à côté de la partie colorée de la barre (position
+     "left" fixée en JS au même pourcentage que .percentbar) : n'affecte pas la
+     mise en forme du qcm (statsbar est déjà position:absolute) */
+  :global(.statscount) {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    margin-left: 0.4em;
+    font-size: 0.8em;
+    font-weight: bold;
+    white-space: nowrap;
+    color: rgb(62, 149, 205);
   }
 </style>

@@ -91,7 +91,7 @@ function sanitizePreviewHtml (html: string): string {
  * structure/les mêmes classes que renderMarkdownPreview() (markdownQcm.ts) et
  * slidePopulate() (Show.svelte) : `.question.<displayMode> > header.question-
  * content > div` + `ol.answers > li.answer.is-correct`, des classes globales
- * définies dans public/css/qcmcam.css, pour un rendu identique à ce que la
+ * définies dans src/styles/question.css, pour un rendu identique à ce que la
  * classe verra en diaporama une fois le QCM importé. Le contenu texte
  * (`question.content`/`answer.content`) est d'origine distante et non
  * fiable : passé par sanitizePreviewHtml() avant concaténation, voir

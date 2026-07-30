@@ -754,3 +754,120 @@
   </div>
 {/if}
 {/key}
+
+<style>
+  /* Ces règles viennent de l'ancien public/css/qcmcam.css. Elles restent en
+     :global() parce que la quasi-totalité de ce tableau est fabriquée en JS
+     (utils.DOM.create) plus bas dans ce fichier : Svelte ne voit pas ce markup
+     au moment de compiler, et scoperait les sélecteurs sur du vide. */
+  :global(.btn-close) {
+    display: inline-block;
+    border-radius: 0.8em;
+    width: 1.6em;
+    height: 1.6em;
+    font-size: 0.8em;
+    background-color: dimgray;
+    text-align: center;
+    color: whitesmoke;
+    font-weight: bold;
+    margin-left: 1em;
+  }
+
+  :global(.btn-export) {
+    border: #8BD7D2 1px solid;
+    padding: 0 0.3em;
+    margin-left: 1em;
+  }
+
+  :global(.btn-export:hover) {
+    background-color: #8BD7D2;
+    /* ombre */
+    box-shadow: 0 0 10px #8BD7D2, 0 0 20px #8BD7D2, 0 0 40px #8BD7D2;
+  }
+
+  /* Statistiques */
+  :global(#scores-container table td),
+  :global(#scores-container table th) {
+    border: 1px solid black;
+    text-align: center;
+  }
+
+  :global(#scores-container table td.good) {
+    background-color: greenyellow;
+  }
+
+  :global(#scores-container table tr:nth-child(even)) {
+    background-color: #f2f2f2;
+  }
+
+  :global(#stats-container .is-active) {
+    background-color: rgb(171, 230, 188);
+  }
+
+  :global(.stats-filter) {
+    margin-bottom: 1em;
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.75em;
+  }
+
+  :global(.stats-toolbar) {
+    display: flex;
+    gap: 0.5em;
+    margin-left: auto;
+  }
+
+  :global(.stats-session-list) {
+    width: 100%;
+    border: 1px solid black;
+    border-bottom: none;
+  }
+
+  /* spécificité (2 classes) volontairement supérieure à la classe utilitaire
+     Tailwind .list-item (display: list-item) déjà utilisée sur ces lignes pour
+     le repérage/surbrillance de la ligne sélectionnée (unActiveResultList) */
+  :global(.stats-session-list .stats-session-row) {
+    display: grid;
+    /* case à cocher, N°, Date, Groupe, Section, QCM, actions */
+    grid-template-columns: 4% 5% 15% 13% 9% 41% 13%;
+  }
+
+  :global(.stats-session-row > div) {
+    border-bottom: 1px solid black;
+    border-right: 1px solid black;
+    text-align: center;
+    padding: 0.3em 0.5em;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  :global(.stats-session-row > div:last-child) {
+    border-right: none;
+  }
+
+  /* colonne QCM (6e : case à cocher, N°, Date, Groupe, Section, QCM) : titre
+     affiché en entier, donc pas de troncature ni de ligne unique forcée */
+  :global(.stats-session-row > div:nth-child(6)) {
+    text-align: left;
+    overflow: visible;
+    text-overflow: clip;
+    white-space: normal;
+  }
+
+  :global(.stats-session-header) {
+    font-weight: bold;
+  }
+
+  :global(.stats-session-row.list-item:nth-child(even)) {
+    background-color: #f2f2f2;
+  }
+
+  :global(.stats-session-actions) {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: visible !important;
+  }
+</style>

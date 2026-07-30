@@ -90,7 +90,7 @@ function renderInline (text: string): string {
  * ligne de titre ("## Énoncé", 1re ligne) est enveloppée dans un <h3>, comme
  * le fait par défaut l'éditeur classique (QCMSelection.svelte : addQcm()
  * crée toute nouvelle question avec `<h3>Question 1</h3>`) - .question
- * header h3 a sa propre taille dans qcmcam.css, donc s'en écarter rendrait
+ * header h3 a sa propre taille dans styles/question.css, donc s'en écarter rendrait
  * les questions Markdown visuellement différentes des questions classiques
  * sans raison. Les lignes de contenu suivantes (question multi-lignes,
  * rare mais permis par la syntaxe) restent du markdown normal, en dehors du h3.
@@ -279,7 +279,7 @@ export function compileMarkdownQcm (source: string): ParsedQcm {
  * exactement la même structure/les mêmes classes que `slidePopulate()` dans
  * Show.svelte (`.question.<displayMode> > header.question-content > div` +
  * `ol.answers > li.answer.is-correct`) : ce sont des classes CSS globales,
- * non scopées au composant Show (qcmcam.css les définit sans ancêtre
+ * non scopées au composant Show (styles/question.css les définit sans ancêtre
  * `.qcm-container` obligatoire - la même base sert déjà aux cartes de
  * `#questions-list` dans l'éditeur classique), donc les réutiliser ici donne
  * gratuitement le même rendu visuel que ce que la classe verra en direct

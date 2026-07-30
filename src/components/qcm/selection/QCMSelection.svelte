@@ -357,4 +357,16 @@
   .qcm-section-title .button.is-small {
     padding: 0 0.4rem;
   }
+
+  /* Reprise de l'ancien public/css/qcmcam.css : vignettes de la liste de QCM,
+     fabriquées en JS, d'où :global(). */
+  :global(#qcms-list section>article) {
+    width: 260px;
+    display: inline-block;
+    vertical-align: top;
+  }
+
+  :global(#qcms-list .media-content p) {
+    font-size: 1em;
+  }
 </style>

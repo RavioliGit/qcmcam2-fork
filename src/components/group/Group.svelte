@@ -646,3 +646,49 @@
 <ModalGroupMaker
   displaySubgroups={displaySubgroupCards}
 />
+
+<style>
+  /* Reprise de l'ancien public/css/qcmcam.css. :global() obligatoire : la liste
+     d'élèves est fabriquée en JS (utils.DOM.create) dans ce fichier. */
+  :global(#students-list .student) {
+    width: 100%;
+  }
+
+  :global(#students-list > .grid) {
+    align-items: center;
+  }
+
+  :global(#students-list > .grid > div),
+  :global(#students-list > .grid > header) {
+    line-height: 2.5em;
+  }
+
+  :global(#students-list-commands) {
+    float: right;
+    padding-top: 0.75rem;
+  }
+
+  :global(#students-list-commands button) {
+    margin-right: 0.3em;
+  }
+
+  :global(.columns.student:hover) {
+    background-color: rgb(209, 209, 209);
+  }
+
+  :global(.modal-select-student-groups) {
+    position: absolute;
+    margin-left: -50%;
+    z-index: 5;
+    padding: 1em;
+    background-color: aliceblue;
+    border: 1px solid rgb(176, 176, 176);
+    border-radius: 0.5em;
+  }
+
+  /* nom de groupe en cours de renommage (classe posée/retirée en JS) */
+  :global(.editable) {
+    color: darkblue;
+    border: 1px solid cornflowerblue;
+  }
+</style>

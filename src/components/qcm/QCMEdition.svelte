@@ -824,3 +824,103 @@
   </div>
 </div>
 {/key}
+
+<style>
+  /* Reprise de l'ancien public/css/qcmcam.css. :global() obligatoire : la liste
+     de questions et ses boutons sont fabriqués en JS (utils.DOM.create) dans ce
+     fichier et par services/qcm.ts, donc invisibles du compilateur Svelte. */
+  :global(.is-vertical-aligned) {
+    vertical-align: middle;
+  }
+
+  :global(#qcm-name-commands) {
+    float: right;
+    padding-top: 0.75rem;
+  }
+
+  :global(.qcm-title-row) {
+    display: flex;
+    align-items: center;
+    gap: 0.5em;
+  }
+
+  :global(#defaultColorsEditor input) {
+    width: 3em;
+  }
+
+  :global(#defaultColorsEditor label) {
+    margin-left: 0.5em;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  :global(#defaultColorEditor0 span) {
+    width: 1em;
+    height: 100%;
+  }
+
+  /* boutons de suppression et coche bonne réponse */
+  :global(.absolute-left) {
+    position: absolute;
+    left: -1em;
+    z-index: 10;
+  }
+
+  :global(.answer-destroy) {
+    color: rgb(167, 167, 167);
+    transform: translateY(-70%);
+  }
+
+  :global(.answer-is-good) {
+    color: rgb(167, 167, 167);
+    transform: translateY(-130%);
+  }
+
+  :global(.classic .answer-destroy),
+  :global(.imageAbove .answer-destroy) {
+    transform: translateY(30%);
+  }
+
+  :global(.classic .answer-is-good),
+  :global(.imageAbove .answer-is-good) {
+    transform: translateY(-30%);
+  }
+
+  :global(.imageAbove .absolute-left),
+  :global(.imagesInAnswers .absolute-left) {
+    left: 0;
+  }
+
+  :global(#questions-list .is-correct .answer-is-good) {
+    color: rgb(5, 192, 5);
+  }
+
+  :global(#questions-list.showCorrectAnswers .is-correct) {
+    background-color: rgb(233, 253, 213) !important;
+  }
+
+  :global(#questions-list .question-commands) {
+    font-size: 1rem;
+  }
+
+  :global(#questions-list.copy-mode .paste-btn) {
+    display: initial !important;
+  }
+
+  :global(#questions-list.copy-mode .copy-btn) {
+    display: none;
+  }
+
+  /* états copier/couper : posés sur .question, dont la mise en forme de base
+     vit dans styles/question.css (partagée avec le diaporama), mais que seul
+     l'éditeur sait produire */
+  :global(.question.copied) {
+    border: 3px rgb(168, 168, 168) dashed;
+  }
+
+  :global(.question.cutted) {
+    border: 3px rgb(168, 168, 168) dashed;
+    filter: opacity(0.5);
+  }
+</style>

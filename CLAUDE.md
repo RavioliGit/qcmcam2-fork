@@ -24,6 +24,7 @@
 * **State :** Stores Svelte (`src/lib/ts/services/store.ts`). Mutate array => `$store = $store`.
 * **DB :** Dexie IndexedDB `db_qcmcam2` (`src/lib/ts/services/storage.ts`).
 * **Dexie Rule :** Raw object interdit. Réhydrater via `Model.remake(raw)`.
+* **CSS :** Défaut = `<style>` du composant. `src/styles/` réservé au partagé : `base.css` (surcharges Bulma + contenu CKEditor, importé par `main.ts`), `question.css` (rendu d'une question, 5 vues), `show.css` (grille du diaporama, dossier `show/`). Ordre figé dans `main.ts`. DOM créé en JS (`utils.DOM.create`) => `:global()` obligatoire.
 
 ## Models (`src/lib/ts/models/`)
 
@@ -48,6 +49,7 @@ src/
       models/            (Classes & Dexie)
       services/          (Stores, storage, camera, markerdetection, nav, MD, WebRTC, Nextcloud)
     js/                  (aruco, chartjs, ckeditor5, katex, quill)
+  styles/                (CSS global : base.css, question.css, show.css)
 public/
 proxy/nextcloud.php      (Relais WebDAV)
 proxy/scanrelay.php      (Repli polling HTTP votes poste/scan — seul transport OK sur o2switch)
