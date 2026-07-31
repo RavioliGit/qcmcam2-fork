@@ -2,12 +2,13 @@
   import { createEventDispatcher } from 'svelte'
   import { t } from '../../lib/ts/services/i18n'
   import type { EleveAttempt } from '../../lib/ts/services/eleveStorage'
+  import { deleteAttemptsForQcm } from '../../lib/ts/services/eleveStorage'
   import { reminderDisplay, type ReminderDisplay } from '../../lib/ts/services/eleveReminder'
   import EleveStars from './EleveStars.svelte'
 
   export let attempts: EleveAttempt[]
 
-  const dispatch = createEventDispatcher<{ retry: EleveAttempt, back: void }>()
+  const dispatch = createEventDispatcher<{ retry: EleveAttempt, back: void, deleted: void }>()
 
   interface HistoryGroup {
     qcmKey: string
@@ -54,6 +55,12 @@
     expandedKeys = next
   }
 
+  async function onDelete (group: HistoryGroup): Promise<void> {
+    if (!confirm(t('eleve.history.delete.confirm', { name: group.qcmName }))) return
+    await deleteAttemptsForQcm(group.qcmKey)
+    dispatch('deleted')
+  }
+
   $: groups = buildGroups(attempts)
 </script>
 
@@ -83,11 +90,21 @@
             </div>
             <div class="eleve-history-actions">
               {#if group.all.length > 1}
-                <button class="button is-small" on:click={() => toggle(group.qcmKey)}>
-                  {expandedKeys.has(group.qcmKey) ? t('eleve.history.collapse') : t('eleve.history.expand', { count: group.all.length })}
+                <button
+                  class="button is-small"
+                  title={expandedKeys.has(group.qcmKey) ? t('eleve.history.collapse') : t('eleve.history.expand', { count: group.all.length })}
+                  aria-label={expandedKeys.has(group.qcmKey) ? t('eleve.history.collapse') : t('eleve.history.expand', { count: group.all.length })}
+                  on:click={() => toggle(group.qcmKey)}
+                >
+                  <i class={expandedKeys.has(group.qcmKey) ? 'ri-arrow-up-s-line' : 'ri-arrow-down-s-line'}></i>{group.all.length}
                 </button>
               {/if}
-              <button class="button is-small is-link" on:click={() => dispatch('retry', group.best)}>{t('eleve.history.retry')}</button>
+              <button class="button is-small is-link" title={t('eleve.history.retry')} aria-label={t('eleve.history.retry')} on:click={() => dispatch('retry', group.best)}>
+                <i class="ri-refresh-line"></i>
+              </button>
+              <button class="button is-small is-danger" title={t('eleve.history.delete')} aria-label={t('eleve.history.delete')} on:click={() => onDelete(group)}>
+                <i class="ri-delete-bin-line"></i>
+              </button>
             </div>
           </div>
           {#if expandedKeys.has(group.qcmKey)}

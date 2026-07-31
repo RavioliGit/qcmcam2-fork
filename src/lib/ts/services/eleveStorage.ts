@@ -46,3 +46,11 @@ export async function listAttempts (): Promise<EleveAttempt[]> {
 export async function latestAttemptFor (qcmKey: string): Promise<EleveAttempt | undefined> {
   return await db.attempts.where('qcmKey').equals(qcmKey).last()
 }
+
+export async function deleteAttemptsForQcm (qcmKey: string): Promise<void> {
+  await db.attempts.where('qcmKey').equals(qcmKey).delete()
+}
+
+export async function clearAllAttempts (): Promise<void> {
+  await db.attempts.clear()
+}

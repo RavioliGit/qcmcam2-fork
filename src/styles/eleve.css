@@ -42,6 +42,19 @@ body {
     align-self: center;
 }
 
+.eleve-tab-icon {
+    padding: 0.6em 0.7em;
+}
+
+.eleve-settings {
+    padding: 1em 0;
+}
+
+.eleve-settings-cleared {
+    margin-top: 1em;
+    color: #257942;
+}
+
 .eleve-landing,
 .eleve-result,
 .eleve-error {
@@ -55,6 +68,11 @@ body {
 }
 
 .eleve-result-score {
+    font-size: 1.4em;
+    margin-bottom: 0.3em;
+}
+
+.eleve-result-stars {
     font-size: 1.4em;
     margin-bottom: 1.5em;
 }

@@ -9,8 +9,9 @@
   import EleveQuiz from './EleveQuiz.svelte'
   import EleveResult from './EleveResult.svelte'
   import EleveHistory from './EleveHistory.svelte'
+  import EleveSettings from './EleveSettings.svelte'
 
-  type Tab = 'qcm' | 'history'
+  type Tab = 'qcm' | 'history' | 'settings'
   type QcmPhase = 'landing' | 'loading' | 'quiz' | 'result' | 'error'
 
   let tab: Tab = 'qcm'
@@ -140,6 +141,14 @@
   function onHistoryBack (): void {
     tab = 'qcm'
   }
+
+  function onHistoryDeleted (): void {
+    void refreshAttempts()
+  }
+
+  function onSettingsCleared (): void {
+    void refreshAttempts()
+  }
 </script>
 
 {#key $currentLocale}
@@ -152,6 +161,9 @@
     <nav class="eleve-tabs">
       <button class="eleve-tab {tab === 'qcm' ? 'is-active' : ''}" on:click={() => { tab = 'qcm' }}>{t('eleve.landing.startTab')}</button>
       <button class="eleve-tab {tab === 'history' ? 'is-active' : ''}" on:click={onShowHistory}>{t('eleve.landing.historyTab')}</button>
+      <button class="eleve-tab eleve-tab-icon {tab === 'settings' ? 'is-active' : ''}" title={t('eleve.settings.tab')} aria-label={t('eleve.settings.tab')} on:click={() => { tab = 'settings' }}>
+        <i class="ri-settings-3-line"></i>
+      </button>
       <div class="eleve-lang select">
         <select value={$currentLocale} on:change={handleLanguageChange} aria-label={t('eleve.language.label')}>
           {#each LOCALES as locale (locale.code)}
@@ -161,7 +173,9 @@
       </div>
     </nav>
     {#if tab === 'history'}
-      <EleveHistory {attempts} on:retry={onHistoryRetry} on:back={onHistoryBack} />
+      <EleveHistory {attempts} on:retry={onHistoryRetry} on:back={onHistoryBack} on:deleted={onHistoryDeleted} />
+    {:else if tab === 'settings'}
+      <EleveSettings on:cleared={onSettingsCleared} />
     {:else if phase === 'landing'}
       <EleveLanding {qcmName} on:start={onStart} />
     {:else if phase === 'loading'}
