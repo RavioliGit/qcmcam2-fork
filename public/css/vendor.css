@@ -9,7 +9,7 @@
  * src/styles/ et dans les <style> des composants, bundlés par Vite.
  */
 
-/* ===== bulma.css — élagué : 712.7 Ko -> 133.1 Ko ===== */
+/* ===== bulma.css — élagué : 712.7 Ko -> 134.3 Ko ===== */
 @charset "UTF-8";
 /*! bulma.io v1.0.0 | MIT License | github.com/jgthms/bulma */
 /* Bulma Utilities */
@@ -1247,10 +1247,10 @@ a.box:active {
 .buttons.has-addons .button:hover {
   z-index: 2;
 }
-.buttons.has-addons .button:focus, .buttons.has-addons .button:active, .buttons.has-addons .button.is-active {
+.buttons.has-addons .button:focus, .buttons.has-addons .button:active, .buttons.has-addons .button.is-active, .buttons.has-addons .button.is-selected {
   z-index: 3;
 }
-.buttons.has-addons .button:focus:hover, .buttons.has-addons .button:active:hover, .buttons.has-addons .button.is-active:hover {
+.buttons.has-addons .button:focus:hover, .buttons.has-addons .button:active:hover, .buttons.has-addons .button.is-active:hover, .buttons.has-addons .button.is-selected:hover {
   z-index: 4;
 }
 .buttons.has-addons .button.is-expanded {
@@ -1742,6 +1742,8 @@ a.box:active {
   --bulma-table-head-cell-color: var(--bulma-text-strong);
   --bulma-table-head-background-color: transparent;
   --bulma-table-body-background-color: transparent;
+  --bulma-table-row-active-background-color: var(--bulma-primary);
+  --bulma-table-row-active-color: var(--bulma-primary-invert);
   --bulma-table-striped-row-even-background-color: var(--bulma-scheme-main-bis);
 }
 
@@ -1815,6 +1817,17 @@ a.box:active {
   --bulma-table-cell-background-color: var(--bulma-danger);
   --bulma-table-cell-border-color: var(--bulma-danger);
 }
+.table td.is-selected,
+.table th.is-selected {
+  background-color: var(--bulma-table-row-active-background-color);
+  color: var(--bulma-table-row-active-color);
+}
+.table td.is-selected a,
+.table td.is-selected strong,
+.table th.is-selected a,
+.table th.is-selected strong {
+  color: currentColor;
+}
 .table td.is-vcentered,
 .table th.is-vcentered {
   vertical-align: middle;
@@ -1824,6 +1837,19 @@ a.box:active {
 }
 .table th:not([align]) {
   text-align: var(--bulma-table-cell-text-align);
+}
+.table tr.is-selected {
+  background-color: var(--bulma-table-row-active-background-color);
+  color: var(--bulma-table-row-active-color);
+}
+.table tr.is-selected a,
+.table tr.is-selected strong {
+  color: currentColor;
+}
+.table tr.is-selected td,
+.table tr.is-selected th {
+  border-color: var(--bulma-table-row-active-color);
+  color: currentColor;
 }
 .table tr.is-white {
   --bulma-table-color: var(--bulma-white-invert);
@@ -1951,6 +1977,9 @@ a.box:active {
 .title.is-3 {
   font-size: 2rem;
 }
+.title.is-4 {
+  font-size: 1.5rem;
+}
 .title.is-5 {
   font-size: 1.25rem;
 }
@@ -1973,6 +2002,9 @@ a.box:active {
 }
 .subtitle.is-3 {
   font-size: 2rem;
+}
+.subtitle.is-4 {
+  font-size: 1.5rem;
 }
 .subtitle.is-5 {
   font-size: 1.25rem;
@@ -2931,8 +2963,9 @@ a.dropdown-item:active,
 button.dropdown-item:active {
   --bulma-dropdown-item-background-l-delta: var(--bulma-dropdown-item-active-background-l-delta);
 }
-a.dropdown-item.is-active,
-button.dropdown-item.is-active {
+a.dropdown-item.is-active, a.dropdown-item.is-selected,
+button.dropdown-item.is-active,
+button.dropdown-item.is-selected {
   --bulma-dropdown-item-h: var(--bulma-dropdown-item-selected-h);
   --bulma-dropdown-item-s: var(--bulma-dropdown-item-selected-s);
   --bulma-dropdown-item-background-l: var(--bulma-dropdown-item-selected-background-l);
@@ -2994,8 +3027,9 @@ button.dropdown-item.is-active {
 .menu-list button:active {
   --bulma-menu-item-background-l-delta: var(--bulma-menu-item-active-background-l-delta);
 }
-.menu-list a.is-active,
-.menu-list button.is-active {
+.menu-list a.is-active, .menu-list a.is-selected,
+.menu-list button.is-active,
+.menu-list button.is-selected {
   --bulma-menu-item-h: var(--bulma-menu-item-selected-h);
   --bulma-menu-item-s: var(--bulma-menu-item-selected-s);
   --bulma-menu-item-background-l: var(--bulma-menu-item-selected-background-l);
@@ -3358,7 +3392,7 @@ a.navbar-item:active {
   --bulma-navbar-item-background-l-delta: var(--bulma-navbar-item-active-background-l-delta);
   --bulma-navbar-item-background-a: 1;
 }
-a.navbar-item.is-active {
+a.navbar-item.is-active, a.navbar-item.is-selected {
   --bulma-navbar-h: var(--bulma-navbar-item-selected-h);
   --bulma-navbar-s: var(--bulma-navbar-item-selected-s);
   --bulma-navbar-item-background-l: var(--bulma-navbar-item-selected-background-l);
@@ -3543,6 +3577,10 @@ a.navbar-item.is-active {
   .column.is-3 {
     flex: none;
     width: calc(25% - var(--bulma-column-gap) / 2);
+  }
+  .column.is-4 {
+    flex: none;
+    width: calc(33.3333333333% - var(--bulma-column-gap) / 2);
   }
   .column.is-5 {
     flex: none;
@@ -5374,7 +5412,7 @@ body {
   counter-reset: katexEqnNo mmlEqnNo;
 }
 
-/* ===== remixicon.css — élagué : 135.5 Ko -> 4.7 Ko ===== */
+/* ===== remixicon.css — élagué : 135.5 Ko -> 4.8 Ko ===== */
 /*
 * Remix Icon v4.2.0
 * https://remixicon.com
@@ -5462,8 +5500,12 @@ body {
 .ri-scales-3-line:before { content: "\f0b7"; }
 .ri-scissors-line:before { content: "\f0c3"; }
 .ri-settings-3-line:before { content: "\f0e6"; }
+.ri-share-forward-line:before { content: "\f0fd"; }
 .ri-smartphone-line:before { content: "\f15a"; }
 .ri-spy-line:before { content: "\f17f"; }
+.ri-star-fill:before { content: "\f186"; }
+.ri-star-half-fill:before { content: "\f187"; }
+.ri-star-line:before { content: "\f18b"; }
 .ri-timer-line:before { content: "\f215"; }
 .ri-translate-2:before { content: "\f226"; }
 .ri-trophy-fill:before { content: "\f22e"; }

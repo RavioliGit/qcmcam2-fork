@@ -1,0 +1,173 @@
+/*
+ * Lecteur QCM autonome (élève) — eleve.html/main-eleve.ts. Complète
+ * question.css (classes .question/.answers/.answer partagées) avec la mise
+ * en page propre à ce bundle (onglets, sélection interactive, écrans
+ * accueil/score/historique).
+ */
+
+body {
+    margin: 0;
+    font-family: Verdana, Geneva, Tahoma, sans-serif;
+}
+
+.eleve-app {
+    max-width: 700px;
+    margin: 0 auto;
+    padding: 1em;
+}
+
+.eleve-tabs {
+    display: flex;
+    gap: 0.5em;
+    margin-bottom: 1em;
+    border-bottom: 1px solid #ddd;
+}
+
+.eleve-tab {
+    background: none;
+    border: none;
+    padding: 0.6em 1em;
+    cursor: pointer;
+    font-size: 1em;
+    border-bottom: 3px solid transparent;
+}
+
+.eleve-tab.is-active {
+    border-bottom-color: #3273dc;
+    font-weight: bold;
+}
+
+.eleve-landing,
+.eleve-result,
+.eleve-error {
+    text-align: center;
+    padding: 2em 1em;
+}
+
+.eleve-landing-subtitle {
+    margin-bottom: 1.5em;
+    color: #555;
+}
+
+.eleve-result-score {
+    font-size: 1.4em;
+    margin-bottom: 1.5em;
+}
+
+.eleve-result-actions {
+    display: flex;
+    gap: 0.8em;
+    justify-content: center;
+    flex-wrap: wrap;
+}
+
+.eleve-quiz-header {
+    text-align: center;
+    margin-bottom: 0.5em;
+    display: flex;
+    flex-wrap: wrap;
+    align-content: center;
+    align-items: stretch;
+}
+
+.eleve-quiz-header > p {
+    flex-grow: 1;
+    align-self: center;
+}
+
+.eleve-quiz-counter {
+    color: #555;
+    margin: 0;
+}
+
+.eleve-quiz-score-so-far {
+    font-weight: bold;
+    margin: 0.2em 0 0;
+}
+
+.eleve-quiz-actions {
+    display: flex;
+    justify-content: center;
+    margin-top: 1em;
+}
+
+.eleve-answer {
+    cursor: pointer;
+    border-radius: 0.4em;
+    transition: background-color 0.15s ease;
+}
+
+.eleve-answer:hover:not(.is-locked) {
+    background-color: #f0f4ff;
+}
+
+.eleve-answer.is-selected {
+    background-color: #dbe6ff !important;
+    box-shadow: inset 0 0 0 2px #3273dc;
+}
+
+.eleve-answer.is-locked {
+    cursor: default;
+}
+
+.eleve-offline-warning {
+    background-color: #fff3cd;
+    color: #664d03;
+    padding: 0.6em 1em;
+    border-radius: 0.4em;
+    margin-bottom: 1em;
+}
+
+.eleve-history-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+
+.eleve-history-item {
+    padding: 0.8em 0;
+    border-bottom: 1px solid #eee;
+}
+
+.eleve-history-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1em;
+}
+
+.eleve-history-info {
+    display: flex;
+    flex-direction: column;
+    gap: 0.2em;
+}
+
+.eleve-history-name {
+    font-weight: bold;
+}
+
+.eleve-history-actions {
+    display: flex;
+    gap: 0.5em;
+    flex-shrink: 0;
+}
+
+.eleve-history-date {
+    color: #555;
+    font-size: 0.9em;
+}
+
+.eleve-history-sublist {
+    list-style: none;
+    padding: 0;
+    margin: 0.6em 0 0;
+}
+
+.eleve-history-subitem {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1em;
+    padding: 0.4em 0 0.4em 1em;
+    border-left: 2px solid #eee;
+}

@@ -39,10 +39,16 @@ import library_de from './library/de'
 import library_it from './library/it'
 import library_es from './library/es'
 
+import eleve_fr from './eleve/fr'
+import eleve_en from './eleve/en'
+import eleve_de from './eleve/de'
+import eleve_it from './eleve/it'
+import eleve_es from './eleve/es'
+
 export const dictionaries: Record<Locale, Dictionary> = {
-  fr: { ...header_fr, ...qcm_fr, ...group_fr, ...show_fr, ...stats_fr, ...library_fr },
-  en: { ...header_en, ...qcm_en, ...group_en, ...show_en, ...stats_en, ...library_en },
-  de: { ...header_de, ...qcm_de, ...group_de, ...show_de, ...stats_de, ...library_de },
-  it: { ...header_it, ...qcm_it, ...group_it, ...show_it, ...stats_it, ...library_it },
-  es: { ...header_es, ...qcm_es, ...group_es, ...show_es, ...stats_es, ...library_es }
+  fr: { ...header_fr, ...qcm_fr, ...group_fr, ...show_fr, ...stats_fr, ...library_fr, ...eleve_fr },
+  en: { ...header_en, ...qcm_en, ...group_en, ...show_en, ...stats_en, ...library_en, ...eleve_en },
+  de: { ...header_de, ...qcm_de, ...group_de, ...show_de, ...stats_de, ...library_de, ...eleve_de },
+  it: { ...header_it, ...qcm_it, ...group_it, ...show_it, ...stats_it, ...library_it, ...eleve_it },
+  es: { ...header_es, ...qcm_es, ...group_es, ...show_es, ...stats_es, ...library_es, ...eleve_es }
 }

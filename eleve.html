@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="fr" data-theme="light">
+  <head>
+    <meta charset="UTF-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <!-- Voir index.html : même feuille tierce élaguée/concaténée, régénérée
+         par « npm run css:vendor ». -->
+    <link rel="stylesheet" href="css/vendor.css">
+    <link rel="icon" href="/images/favicon.ico" type="image/x-icon">
+    <meta name="theme-color" content="#000000">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="QCMCam Élève">
+    <meta name="description" content="Répondez à un QCM déposé par votre enseignant, sans compte ni installation.">
+    <!-- Pas de balises Open Graph : cette page n'a pas vocation à être
+         partagée sur les réseaux sociaux, seulement suivie via un lien
+         direct/QR donné par l'enseignant (cf index.html pour le cas contraire). -->
+    <title>QCMCam — Lecteur QCM élève</title>
+  </head>
+  <body>
+    <div id="app-eleve"></div>
+    <script type="module" src="/src/main-eleve.ts"></script>
+  </body>
+</html>

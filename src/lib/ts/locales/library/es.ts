@@ -88,5 +88,11 @@ export default {
 
   'library.alert.qcmImported': 'Cuestionario "{name}" importado a su biblioteca.',
   'library.error.importQcmFailed': 'No se ha podido importar este cuestionario.',
-  'library.preview.addButton': 'Añadir a mi biblioteca'
+  'library.preview.addButton': 'Añadir a mi biblioteca',
+
+  // Lector de cuestionarios autónomo para alumnos (eleve.html) — ver CLAUDE.md.
+  'library.preview.generateEleveLinkButton': 'Generar un enlace para alumnos',
+  'library.preview.eleveLinkTitle': 'Enlace para tus alumnos',
+  'library.preview.eleveLinkCopy': 'Copiar enlace',
+  'library.preview.eleveLinkCopied': '¡Enlace copiado!'
 }

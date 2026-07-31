@@ -88,5 +88,11 @@ export default {
 
   'library.alert.qcmImported': 'Quiz „{name}” in Ihre Bibliothek importiert.',
   'library.error.importQcmFailed': 'Dieses Quiz konnte nicht importiert werden.',
-  'library.preview.addButton': 'Zu meiner Bibliothek hinzufügen'
+  'library.preview.addButton': 'Zu meiner Bibliothek hinzufügen',
+
+  // Eigenständiger Schüler-Quiz-Player (eleve.html) — siehe CLAUDE.md.
+  'library.preview.generateEleveLinkButton': 'Schülerlink erstellen',
+  'library.preview.eleveLinkTitle': 'Link für Ihre Schüler',
+  'library.preview.eleveLinkCopy': 'Link kopieren',
+  'library.preview.eleveLinkCopied': 'Link kopiert!'
 }

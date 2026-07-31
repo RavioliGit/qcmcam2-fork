@@ -96,5 +96,11 @@ export default {
   // LibraryPreview.svelte
   'library.alert.qcmImported': 'QCM « {name} » importé dans votre bibliothèque.',
   'library.error.importQcmFailed': "Impossible d'importer ce QCM.",
-  'library.preview.addButton': 'Ajouter à ma bibliothèque'
+  'library.preview.addButton': 'Ajouter à ma bibliothèque',
+
+  // Lecteur QCM autonome élève (eleve.html) — voir CLAUDE.md.
+  'library.preview.generateEleveLinkButton': 'Générer un lien élève',
+  'library.preview.eleveLinkTitle': 'Lien à donner à vos élèves',
+  'library.preview.eleveLinkCopy': 'Copier le lien',
+  'library.preview.eleveLinkCopied': 'Lien copié !'
 }

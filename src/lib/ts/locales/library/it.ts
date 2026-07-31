@@ -88,5 +88,11 @@ export default {
 
   'library.alert.qcmImported': 'Quiz «{name}» importato nella tua libreria.',
   'library.error.importQcmFailed': 'Impossibile importare questo quiz.',
-  'library.preview.addButton': 'Aggiungi alla mia libreria'
+  'library.preview.addButton': 'Aggiungi alla mia libreria',
+
+  // Lettore quiz autonomo per studenti (eleve.html) — vedi CLAUDE.md.
+  'library.preview.generateEleveLinkButton': 'Genera un link per gli studenti',
+  'library.preview.eleveLinkTitle': 'Link da dare ai tuoi studenti',
+  'library.preview.eleveLinkCopy': 'Copia link',
+  'library.preview.eleveLinkCopied': 'Link copiato!'
 }

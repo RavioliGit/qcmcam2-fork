@@ -1,0 +1,29 @@
+export default {
+  'eleve.loading': 'Cargando el cuestionario…',
+  'eleve.error.invalidLink': 'Enlace no válido o incompleto — comprueba que copiaste correctamente el enlace de tu profesor.',
+
+  'eleve.landing.start': 'Empezar',
+  'eleve.landing.historyTab': 'Historial',
+  'eleve.landing.startTab': 'Cuestionario',
+  'eleve.landing.subtitle': 'Responde a las preguntas; tu puntuación se mostrará al final.',
+
+  'eleve.quiz.questionCounter': 'Pregunta {current} / {total}',
+  'eleve.quiz.scoreSoFar': 'Puntuación: {score} / {answered}',
+  'eleve.quiz.validate': 'Validar',
+  'eleve.quiz.next': 'Siguiente pregunta',
+  'eleve.quiz.continue': 'Continuar',
+  'eleve.quiz.finish': 'Ver mi puntuación',
+
+  'eleve.result.title': 'Resultado',
+  'eleve.result.score': 'Puntuación: {score} / {total}',
+  'eleve.result.retry': 'Repetir este cuestionario',
+  'eleve.result.history': 'Ver historial',
+
+  'eleve.history.title': 'Intentos anteriores',
+  'eleve.history.empty': 'Ningún intento registrado en este dispositivo.',
+  'eleve.history.retry': 'Repetir',
+  'eleve.history.expand': 'Ver todo ({count})',
+  'eleve.history.collapse': 'Reducir',
+  'eleve.history.back': 'Volver',
+  'eleve.history.offlineFallback': 'Este cuestionario ya no está disponible en línea — se retoma la versión guardada en tu último intento.'
+}

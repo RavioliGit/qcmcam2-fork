@@ -71,7 +71,12 @@ export class NextcloudError extends Error {
 // brute des champs privés de Question/Answer, pas encore de vraies
 // instances de classe — cf CLAUDE.md, note sur remake().
 export interface RawAnswer { _content: string, _isCorrect: boolean }
-export interface RawQuestion { _content: string, _displayMode: string, _answers: RawAnswer[] }
+// _shuffleMode/_multipleAnswerMode existent réellement sur le JSON produit
+// (Question a bien ces champs privés, question.ts:21-22, sérialisés tels
+// quels) mais restaient non déclarés ici tant que rien ne les consommait —
+// facultatifs pour ne pas exiger leur présence sur d'éventuels très vieux
+// exports, voir eleveQcm.ts#toEleveQuestions qui en a besoin.
+export interface RawQuestion { _content: string, _displayMode: string, _answers: RawAnswer[], _shuffleMode?: boolean, _multipleAnswerMode?: boolean }
 export interface RawQcmExport { qcm: { _name: string }, questions: RawQuestion[] }
 
 // Format v1 (ancienne version de QCMCam, voir Qcm.import()/

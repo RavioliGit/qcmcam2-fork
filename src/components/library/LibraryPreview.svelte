@@ -1,9 +1,11 @@
 <script lang="ts">
   import { createEventDispatcher, onMount, tick } from 'svelte'
+  import QRCode from 'qrcode'
   import type { Library } from '../../lib/ts/services/nextcloudLibraries'
   import { getFile, validateQcmContent, NextcloudError, type NextcloudEntry } from '../../lib/ts/services/nextcloudClient'
   import { renderQuestionsPreview, parseQcmV1ToPreview, type PreviewQuestion } from '../../lib/ts/services/qcm'
   import { renderLatex } from '../../lib/ts/services/katex'
+  import { buildEleveLinkUrl } from '../../lib/ts/models/eleveLink'
   import { qcms } from '../../lib/ts/services/store'
   import { goToView } from '../../lib/ts/services/navigation'
   import { t, currentLocale } from '../../lib/ts/services/i18n'
@@ -26,6 +28,9 @@
   let previewQuestions: PreviewQuestion[] = []
   let previewHtml = ''
   let rawText = ''
+  let eleveLinkUrl = ''
+  let eleveQrDataUrl = ''
+  let eleveLinkCopied = false
 
   onMount(() => { void load() })
 
@@ -66,6 +71,28 @@
     }
   }
 
+  // Lien élève : seulement depuis une bibliothèque partagée (password
+  // undefined), jamais depuis le Dossier personnel protégé — voir la
+  // condition d'affichage du bouton dans le template. Verrou structurel en
+  // plus de l'absence de champ password dans EleveLink lui-même (aucun lien
+  // élève ne peut donc jamais viser un partage protégé).
+  async function onGenerateEleveLink (): Promise<void> {
+    const eleveBase = window.location.origin + window.location.pathname.replace(/index\.html$/, '') + 'eleve.html'
+    eleveLinkUrl = buildEleveLinkUrl(eleveBase, {
+      instance: library.instance,
+      token: library.token,
+      path: file.path,
+      name: qcmName
+    })
+    eleveLinkCopied = false
+    eleveQrDataUrl = await QRCode.toDataURL(eleveLinkUrl)
+  }
+
+  async function onCopyEleveLink (): Promise<void> {
+    await navigator.clipboard.writeText(eleveLinkUrl)
+    eleveLinkCopied = true
+  }
+
   async function onImport (event: MouseEvent): Promise<void> {
     importing = true
     importError = ''
@@ -100,12 +127,35 @@
   {:else}
     <div class="is-flex is-align-items-center is-justify-content-space-between mb-3">
       <h3 class="title is-5">{qcmName}</h3>
-      <button class="button is-link" disabled={importing} on:click={onImport}>
-        <i class="ri-download-2-line"></i>&nbsp;{t('library.preview.addButton')}
-      </button>
+      <div class="is-flex" style="gap: 0.5em;">
+        {#if password === undefined}
+          <button class="button" on:click={onGenerateEleveLink}>
+            <i class="ri-share-forward-line"></i>&nbsp;{t('library.preview.generateEleveLinkButton')}
+          </button>
+        {/if}
+        <button class="button is-link" disabled={importing} on:click={onImport}>
+          <i class="ri-download-2-line"></i>&nbsp;{t('library.preview.addButton')}
+        </button>
+      </div>
     </div>
     {#if importError !== ''}
       <p class="has-text-danger mb-3">{importError}</p>
+    {/if}
+    {#if eleveLinkUrl !== ''}
+      <div class="eleve-link-box mb-3">
+        <p class="eleve-link-title">{t('library.preview.eleveLinkTitle')}</p>
+        <div class="eleve-link-row">
+          {#if eleveQrDataUrl !== ''}
+            <img src={eleveQrDataUrl} alt="QR code" class="eleve-link-qr" />
+          {/if}
+          <div class="eleve-link-copy-area">
+            <input class="input" type="text" readonly value={eleveLinkUrl} />
+            <button class="button" on:click={onCopyEleveLink}>
+              {eleveLinkCopied ? t('library.preview.eleveLinkCopied') : t('library.preview.eleveLinkCopy')}
+            </button>
+          </div>
+        </div>
+      </div>
     {/if}
     <div id={PREVIEW_ID} class="library-preview-questions">
       {@html previewHtml}
@@ -122,5 +172,40 @@
     font-weight: bold;
     color: #555;
     margin-bottom: 0.3em;
+  }
+
+  .eleve-link-box {
+    border: 1px solid #ddd;
+    border-radius: 0.4em;
+    padding: 1em;
+    background-color: #fafafa;
+  }
+
+  .eleve-link-title {
+    font-weight: bold;
+    margin-bottom: 0.5em;
+  }
+
+  .eleve-link-row {
+    display: flex;
+    align-items: center;
+    gap: 1em;
+    flex-wrap: wrap;
+  }
+
+  .eleve-link-qr {
+    width: 120px;
+    height: 120px;
+  }
+
+  .eleve-link-copy-area {
+    display: flex;
+    gap: 0.5em;
+    flex: 1;
+    min-width: 220px;
+  }
+
+  .eleve-link-copy-area .input {
+    flex: 1;
   }
 </style>
