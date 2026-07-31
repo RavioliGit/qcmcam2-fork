@@ -30,5 +30,13 @@ export default {
   'eleve.history.expand': 'Voir tout ({count})',
   'eleve.history.collapse': 'Réduire',
   'eleve.history.back': 'Retour',
-  'eleve.history.offlineFallback': "Ce QCM n'est plus accessible en ligne — reprise à partir de la version enregistrée lors de votre dernier passage."
+  'eleve.history.offlineFallback': "Ce QCM n'est plus accessible en ligne — reprise à partir de la version enregistrée lors de votre dernier passage.",
+
+  'eleve.history.reminder.overdue': '{stage} : tu devrais le refaire',
+  'eleve.history.reminder.stage.0': 'J+1',
+  'eleve.history.reminder.stage.1': 'J+7',
+  'eleve.history.reminder.stage.2': 'J+1 mois',
+  'eleve.history.reminder.stage.3': 'J+6 mois',
+  'eleve.history.reminder.dueIn': 'à refaire dans {days} jours',
+  'eleve.history.reminder.dueInOne': 'à refaire dans 1 jour'
 }

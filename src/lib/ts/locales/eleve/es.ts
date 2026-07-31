@@ -26,5 +26,13 @@ export default {
   'eleve.history.expand': 'Ver todo ({count})',
   'eleve.history.collapse': 'Reducir',
   'eleve.history.back': 'Volver',
-  'eleve.history.offlineFallback': 'Este cuestionario ya no está disponible en línea — se retoma la versión guardada en tu último intento.'
+  'eleve.history.offlineFallback': 'Este cuestionario ya no está disponible en línea — se retoma la versión guardada en tu último intento.',
+
+  'eleve.history.reminder.overdue': '{stage}: deberías repetirlo',
+  'eleve.history.reminder.stage.0': 'D+1',
+  'eleve.history.reminder.stage.1': 'D+7',
+  'eleve.history.reminder.stage.2': 'D+1 mes',
+  'eleve.history.reminder.stage.3': 'D+6 meses',
+  'eleve.history.reminder.dueIn': 'repetir en {days} días',
+  'eleve.history.reminder.dueInOne': 'repetir en 1 día'
 }

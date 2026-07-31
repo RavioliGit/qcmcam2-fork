@@ -151,6 +151,16 @@ body {
     font-weight: bold;
 }
 
+.eleve-history-reminder {
+    font-size: 0.85em;
+    color: #555;
+}
+
+.eleve-history-reminder.is-due {
+    color: #c0392b;
+    font-weight: bold;
+}
+
 .eleve-history-actions {
     display: flex;
     gap: 0.5em;

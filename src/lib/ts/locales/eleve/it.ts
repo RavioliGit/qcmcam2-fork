@@ -26,5 +26,13 @@ export default {
   'eleve.history.expand': 'Vedi tutto ({count})',
   'eleve.history.collapse': 'Riduci',
   'eleve.history.back': 'Indietro',
-  'eleve.history.offlineFallback': 'Questo quiz non è più disponibile online — ripresa dalla versione salvata durante il tuo ultimo tentativo.'
+  'eleve.history.offlineFallback': 'Questo quiz non è più disponibile online — ripresa dalla versione salvata durante il tuo ultimo tentativo.',
+
+  'eleve.history.reminder.overdue': '{stage}: dovresti rifarlo',
+  'eleve.history.reminder.stage.0': 'G+1',
+  'eleve.history.reminder.stage.1': 'G+7',
+  'eleve.history.reminder.stage.2': 'G+1 mese',
+  'eleve.history.reminder.stage.3': 'G+6 mesi',
+  'eleve.history.reminder.dueIn': 'da rifare tra {days} giorni',
+  'eleve.history.reminder.dueInOne': 'da rifare tra 1 giorno'
 }
