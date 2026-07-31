@@ -52,3 +52,74 @@ Pour le déploiement :
 - uploader les fichiers du dossier `dist/` sur le serveur de production
 - uploader également le dossier `proxy/` (relais PHP requis par la fonctionnalité Bibliothèques, non généré par `npm run build` — voir `CLAUDE.md`)
 - pour le scan par smartphone : déployer séparément le broker `peer-server/` (application Node.js autonome, voir `peer-server/README.md`)
+
+### Todo list
+
+# Généralités
+~~- [ ] Schémas explicatifs~~
+- [ ] ~~Base de données (qui permet d'avoir accès aux QCM de tout le monde, ou pas ?)~~
+~~- [ ] Interface de connexion - pas dans un avenir proche~~
+~~- [ ] Interface de création de compte - pas dans un avenir proche~~
+- [x] Internationalisation en 5 langues (français, anglais, espagnol, allemand, italien)
+- [ ] Toutes les anciennes fonctionnalités (voir plus bas)
+- [x] Documentation
+- [ ] Vidéos tuto et présentation (gros chantier)
+
+# Anciennes fonctionnalités
+- [x] Éditeur de question
+- [x] Éditeur de groupes
+- [x] Import/export de groupes
+- [x] Import/export de QCM
+- [x] Scan avec une webcam
+- [ ] Scan avec un smartphone (implémenté, voir section "Scan des cartes par smartphone" — bloqué en attente de la résolution du souci WebSocket o2switch pour le broker auto-hébergé, utilise `0.peerjs.com` en attendant)
+- [x] Réponse multiple possible
+- [x] Cacher la question pour discuter
+- [x] Afficher la bonne réponse
+- [x] Afficher les statistiques de réponses
+- [x] Afficher qui a bon ou pas
+- [x] Alterner noms des participants / numéros de cartes
+- [x] Faire l'appel
+- [x] Arrêt automatique du scan (après le dernier vote)
+- [x] Minutage des questions
+- [ ] outil de création de groupes hétérogènes ou homogènes suite au QCM
+- [x] Interroger au hasard un participant
+- [ ] Pouvoir indiquer la réponse a posteriori (utile ?)
+- [x] Historique des QCM
+- [x] ouverture de QCM hébergé à distance
+- [x] Afficher les réponses des participants
+- [x] Affichage des scores au QCM
+- [x] Générateur de cartes de vote
+- [x] Export des scores
+- [x] Bibliothèque générale tous les QCM partagés sur nextcloud (lecture seule)
+
+# Nouveaux développements
+- [x] Affichage des QCM sous forme de vignettes représentant la première question
+- [x] Import des QCM v1
+- [ ] ~~Import des QCM v1 en mémoire (dans localstorage de qcmcam.net)~~ impossible tant que pas même domaine.
+- [x] Possibilité de copier/couper/coller des questions entre les QCM
+- [x] Import des anciens groupes
+- [x] Colorer les réponses
+- [x] Proposer plusieurs mise en forme de QCM
+- [x] Mise en page unique quelque soit la résolution de l'écran, format 4:3
+- [x] Configuration de la possibilité de changer de vote ou pas
+- [x] Éditeur Markdown
+- [x] Référencer des QCM non stockés sur QCMCam (bibliothèque Nextcloud en lecture seule, voir section "Bibliothèque Nextcloud")
+- [x] Proposer un extrait de questions d'un ou plusieurs QCM
+- [x] Proposer un affichage de deux QCM en parallèle
+- [x] Proposer un mode duel (fonctionnement décrit plus bas) - modes "en équipe" et "en relais"
+- [x] Historique des scores
+- [x] Pouvoir classer les QCM dans des dossiers
+- [x] Filtrer l'historique des sessions par groupe
+- [x] Mélange des réponses
+- [x] Possibilité de mixer plusieurs QCM
+- [x] Lecteur de QCM pour entrainement en autonomie rendu possible avec nextcloud.
+- [x] Stockage des données sur nuage.apps.education.fr ~~(instance nextcloud, utiliser un proxy de l'incubateur education pour y accéder)~~ via le proxy de qcmcam.net (voir `proxy/` dans le dépôt) 
+
+## Mode duel :
+Le(s) mode(s) duel serviront par exemple à :
+- émuler la classe :
+   - deux groupes sont créés (au hasard ou pas) parmi les présents (qui ont leur carte de vote), tout le monde répond en même temps et les plus rapides font gagner plus de point à leur équipe.
+   - deux groupes sont créés (au hasard ou pas) parmi les présents. Une question est affichée et un numéro est affiché indiquant qui doit répondre
+- différencier ou éviter la triche :
+   - deux QCM sont affichés en parallèle, les questions et les réponses sont mélangées, l'un pour le groupe de gauche, l'autre pour le groupe de droite.
+   - deux QCM complètement différents sont affichés, l'un sur un sujet, l'autre sur un autre. Tout le monde répond au rythme de son QCM.
