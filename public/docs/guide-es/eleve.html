@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Alumnos — Guía de QCMCam 2</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="guide-header">
+  <div class="brand">QCM<span class="cam">Cam</span> — Guía</div>
+  <nav>
+    <a href="index.html">Resumen</a>
+    <a href="qcm.html">Cuestionarios</a>
+    <a href="groupes-marqueurs.html">Grupos y tarjetas</a>
+    <a href="diaporama.html">Presentación</a>
+    <a href="statistiques.html">Estadísticas</a>
+    <a href="bibliotheque.html">Bibliotecas</a>
+    <a href="eleve.html" class="current">Alumnos</a>
+    <a href="reglages.html">Ajustes</a>
+    <a href="../../?view=home">↩ Volver a la aplicación</a>
+  </nav>
+</header>
+<main>
+  <h1>Alumnos</h1>
+  <p class="lead">El <strong>lector de cuestionarios autónomo</strong> permite a sus alumnos repetir un cuestionario ya compartido en una biblioteca, a su propio ritmo y en su propio dispositivo (ordenador, tableta, smartphone) — sin cuenta, sin instalación, y sin que se envíe a un servidor ningún dato que les concierna.</p>
+
+  <div class="callout">
+    <strong>Para repasar, no para evaluar</strong>
+    Este lector está pensado para la práctica autónoma (en casa, como deberes). No sustituye a una sesión de votación en directo (véase la página «Presentación»): los resultados de los alumnos permanecen únicamente en su propio dispositivo, usted no tiene acceso a ellos.
+  </div>
+
+  <h2>Generar un enlace para sus alumnos</h2>
+  <p>Desde la página <a href="bibliotheque.html">Bibliotecas</a>, abra «Explorar» en una biblioteca <strong>compartida</strong> (no su carpeta de copia de seguridad personal, que permanece privada) y haga clic en un cuestionario para abrir su vista previa. El botón <strong>«Generar un enlace para el alumno»</strong>, junto a «Añadir a mi biblioteca», muestra un enlace único y su código QR, para dar a sus alumnos — por ejemplo proyectándolo, pegándolo en una agenda digital de deberes, o dejando que lo escaneen directamente.</p>
+  <figure>
+    <img src="images/20-eleve-lien-generation.png" alt="Botón «Generar un enlace para el alumno» y recuadro con código QR y enlace copiable, en la vista previa de un cuestionario de biblioteca">
+    <figcaption>El botón «Generar un enlace para el alumno» y el recuadro para compartir (código QR + enlace copiable) en la vista previa de un cuestionario.</figcaption>
+  </figure>
+  <p>Este enlace apunta exactamente a este archivo, en esta biblioteca; sigue funcionando mientras exista el enlace de Nextcloud de origen. Cada alumno que lo abre obtiene el contenido del cuestionario directamente desde Nextcloud, sin pasar nunca por una cuenta de QCMCam (no existe tal cosa).</p>
+
+  <h2>Lo que ve el alumno</h2>
+  <p>Al abrir el enlace, el alumno llega a una página de inicio con el nombre del cuestionario y un botón para empezar.</p>
+  <figure>
+    <img src="images/21-eleve-accueil.png" alt="Página de inicio del lector del alumno, con el nombre del cuestionario y el botón Empezar">
+    <figcaption>Página de inicio del lector del alumno: nombre del cuestionario y botón «Empezar».</figcaption>
+  </figure>
+  <p>El cuestionario se desarrolla después pregunta por pregunta: el alumno elige una o varias respuestas, valida, ve inmediatamente la respuesta correcta resaltada, y pasa a la siguiente pregunta.</p>
+  <figure>
+    <img src="images/22-eleve-question.png" alt="Pantalla de una pregunta en curso, con las respuestas propuestas y el botón Validar">
+    <figcaption>Una pregunta en curso, con el contador de progreso y la puntuación provisional.</figcaption>
+  </figure>
+  <p>Al final, una pantalla de resultado muestra la puntuación obtenida, con dos acciones: repetir inmediatamente el mismo cuestionario, o consultar el historial.</p>
+  <figure>
+    <img src="images/23-eleve-resultat.png" alt="Pantalla de resultado final, con la puntuación y los botones Repetir este cuestionario / Ver historial">
+    <figcaption>Pantalla de resultado: puntuación final, y acciones «Repetir este cuestionario» / «Ver historial».</figcaption>
+  </figure>
+
+  <h2>Historial y recordatorios de repaso</h2>
+  <p>Una pestaña <strong>Historial</strong>, propia de este dispositivo, lista todos los cuestionarios ya realizados mediante un enlace para el alumno, con la mejor puntuación obtenida (mostrada en estrellas, sobre 3). Tres botones de icono acompañan a cada cuestionario: <strong>▾</strong> (con el número de intentos) despliega cada intento individual con su fecha, <strong>↻</strong> relanza el cuestionario inmediatamente — incluso si el enlace de origen ya no está disponible, se reutiliza la última versión guardada localmente — y <strong>🗑</strong> elimina todo el historial de este cuestionario en este dispositivo, previa confirmación.</p>
+  <p>Cada cuestionario del historial muestra también un <strong>recordatorio de repaso</strong>, basado en la curva del olvido: D+1, D+7, D+1 mes, y luego D+6 meses. Una puntuación inferior a 2 estrellas de 3 reinicia el recordatorio a su primer paso (D+1). Un repaso hecho dentro de un pequeño margen de tolerancia tras la fecha límite hace avanzar un paso; un repaso hecho demasiado tarde también vuelve a empezar en D+1. Los cuestionarios que toca repasar (fecha límite alcanzada o superada) suben automáticamente a la parte superior de la lista.</p>
+  <figure>
+    <img src="images/24-eleve-historique.png" alt="Pestaña Historial con varios cuestionarios, sus estrellas, su recordatorio de repaso (uno «a repetir», otro «repetir en N días») y los botones de icono desplegar/repetir/eliminar">
+    <figcaption>Historial de intentos: puntuación en estrellas, recordatorio de repaso y botones de icono (desplegar, repetir, eliminar) para cada cuestionario.</figcaption>
+  </figure>
+
+  <h2>Borrar sus datos</h2>
+  <p>Una pestaña <strong>⚙️</strong>, junto a «Cuestionario» e «Historial», permite borrar de una vez todo el historial de cuestionarios guardado en este dispositivo (puntuaciones, intentos, recordatorios de repaso) — útil, por ejemplo, antes de prestar o revender el dispositivo. Se pide una doble confirmación antes de borrar nada; la acción no se puede deshacer.</p>
+  <figure>
+    <img src="images/25-eleve-reglages.png" alt="Pestaña Ajustes del lector del alumno, con el botón Borrar todos los datos">
+    <figcaption>Pestaña ⚙️: borrar de una vez todo el historial de cuestionarios de este dispositivo.</figcaption>
+  </figure>
+
+  <h2>Idioma</h2>
+  <p>El lector del alumno detecta automáticamente el idioma del navegador del alumno entre los 5 idiomas de la aplicación; un selector, junto a las pestañas, permite elegir otro en cualquier momento. Esta elección se guarda en el dispositivo del alumno, independientemente del idioma que use el profesor.</p>
+
+  <h2>Privacidad</h2>
+  <p>El lector del alumno no pide ni nombre ni identificador: nada permite vincular un intento a un alumno en particular. El historial y los recordatorios de repaso se guardan únicamente en el navegador del dispositivo utilizado, en un espacio de almacenamiento totalmente separado del de la aplicación del profesor — usted no puede acceder a él, y no se envía ningún dato a un servidor de QCMCam.</p>
+
+  <div class="page-nav">
+    <a href="bibliotheque.html">← Bibliotecas</a>
+    <a href="reglages.html">Ajustes →</a>
+  </div>
+</main>
+</body>
+</html>

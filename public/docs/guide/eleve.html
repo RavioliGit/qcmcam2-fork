@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Élèves — Guide QCMCam 2</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="guide-header">
+  <div class="brand">QCM<span class="cam">Cam</span> — Guide</div>
+  <nav>
+    <a href="index.html">Vue d'ensemble</a>
+    <a href="qcm.html">QCM</a>
+    <a href="groupes-marqueurs.html">Groupes &amp; cartes</a>
+    <a href="diaporama.html">Diaporama</a>
+    <a href="statistiques.html">Statistiques</a>
+    <a href="bibliotheque.html">Bibliothèques</a>
+    <a href="eleve.html" class="current">Élèves</a>
+    <a href="reglages.html">Réglages</a>
+    <a href="../../?view=home">↩ Retour à l'application</a>
+  </nav>
+</header>
+<main>
+  <h1>Élèves</h1>
+  <p class="lead">Le <strong>lecteur QCM autonome</strong> permet à vos élèves de repasser un QCM déjà partagé sur une bibliothèque, à leur rythme et sur leur propre appareil (ordinateur, tablette, smartphone) — sans compte, sans installation, et sans qu'aucune donnée les concernant ne soit envoyée à un serveur.</p>
+
+  <div class="callout">
+    <strong>Pour réviser, pas pour évaluer</strong>
+    Ce lecteur est pensé pour l'entraînement en autonomie (à la maison, en devoirs). Il ne remplace pas une session de vote en direct (page « Diaporama ») : les résultats des élèves restent uniquement sur leur propre appareil, vous n'y avez pas accès.
+  </div>
+
+  <h2>Générer un lien pour vos élèves</h2>
+  <p>Depuis la page <a href="bibliotheque.html">Bibliothèques</a>, ouvrez « Parcourir » sur une bibliothèque <strong>partagée</strong> (pas votre dossier de sauvegarde personnel, qui reste privé) et cliquez sur un QCM pour l'ouvrir en aperçu. Le bouton <strong>« Générer un lien élève »</strong>, à côté de « Ajouter à ma bibliothèque », affiche un lien unique et son QR code, à donner à vos élèves — par exemple en le projetant, en le collant dans un cahier de texte numérique, ou en le laissant scanner directement.</p>
+  <figure>
+    <img src="images/20-eleve-lien-generation.png" alt="Bouton « Générer un lien élève » et encart avec QR code et lien copiable, dans l'aperçu d'un QCM de bibliothèque">
+    <figcaption>Le bouton « Générer un lien élève » et l'encart de partage (QR code + lien copiable) dans l'aperçu d'un QCM.</figcaption>
+  </figure>
+  <p>Ce lien cible précisément ce fichier, sur cette bibliothèque ; il continue de fonctionner tant que le partage Nextcloud d'origine existe. Chaque élève qui l'ouvre récupère le contenu du QCM directement depuis Nextcloud, sans jamais passer par un compte QCMCam (il n'y en a pas).</p>
+
+  <h2>Ce que voit l'élève</h2>
+  <p>En ouvrant le lien, l'élève arrive sur une page d'accueil avec le nom du QCM et un bouton pour commencer.</p>
+  <figure>
+    <img src="images/21-eleve-accueil.png" alt="Page d'accueil du lecteur élève, avec le nom du QCM et le bouton Commencer">
+    <figcaption>Page d'accueil du lecteur élève : nom du QCM et bouton « Commencer ».</figcaption>
+  </figure>
+  <p>Le QCM se déroule ensuite question par question : l'élève sélectionne une ou plusieurs réponses, valide, voit immédiatement la bonne réponse mise en évidence, puis passe à la question suivante.</p>
+  <figure>
+    <img src="images/22-eleve-question.png" alt="Écran de passage d'une question, avec les réponses proposées et le bouton Valider">
+    <figcaption>Une question en cours de passage, avec le compteur de progression et le score provisoire.</figcaption>
+  </figure>
+  <p>À la fin, un écran de résultat affiche le score obtenu, avec deux actions : refaire immédiatement le même QCM, ou consulter l'historique.</p>
+  <figure>
+    <img src="images/23-eleve-resultat.png" alt="Écran de résultat final, avec le score et les boutons Refaire ce QCM / Voir l'historique">
+    <figcaption>Écran de résultat : score final, et actions « Refaire ce QCM » / « Voir l'historique ».</figcaption>
+  </figure>
+
+  <h2>Historique et rappels de révision</h2>
+  <p>Un onglet <strong>Historique</strong>, propre à cet appareil, liste tous les QCM déjà passés grâce à un lien élève, avec le meilleur score obtenu (affiché en étoiles, sur 3). Trois boutons icône accompagnent chaque QCM : <strong>▾</strong> (avec le nombre de tentatives) déroule le détail de chaque passage avec sa date, <strong>↻</strong> relance immédiatement le QCM — même si le partage d'origine n'est plus disponible, la dernière version enregistrée localement est réutilisée — et <strong>🗑</strong> supprime tout l'historique de ce QCM sur cet appareil, après confirmation.</p>
+  <p>Chaque QCM de l'historique affiche aussi un <strong>rappel de révision</strong>, basé sur la courbe de l'oubli : J+1, J+7, J+1 mois, puis J+6 mois. Une note de moins de 2 étoiles sur 3 remet le rappel à son premier palier (J+1). Une révision faite dans un petit délai de tolérance après l'échéance fait avancer d'un palier ; une révision trop tardive repart, elle aussi, de J+1. Les QCM à réviser (échéance atteinte ou dépassée) remontent automatiquement en haut de la liste.</p>
+  <figure>
+    <img src="images/24-eleve-historique.png" alt="Onglet Historique avec plusieurs QCM, leurs étoiles, leur rappel de révision (un « à refaire », un « à refaire dans N jours ») et les boutons icône déplier/refaire/supprimer">
+    <figcaption>Historique des passages : score en étoiles, rappel de révision et boutons icône (déplier, refaire, supprimer) pour chaque QCM.</figcaption>
+  </figure>
+
+  <h2>Effacer ses données</h2>
+  <p>Un onglet <strong>⚙️</strong>, à côté de « QCM » et « Historique », permet d'effacer d'un coup tout l'historique de QCM enregistré sur cet appareil (scores, tentatives, rappels de révision) — utile par exemple avant de prêter ou de revendre l'appareil. Une double confirmation est demandée avant d'effacer quoi que ce soit ; l'action est irréversible.</p>
+  <figure>
+    <img src="images/25-eleve-reglages.png" alt="Onglet Réglages du lecteur élève, avec le bouton Effacer toutes les données">
+    <figcaption>Onglet ⚙️ : effacer en une fois tout l'historique de QCM de cet appareil.</figcaption>
+  </figure>
+
+  <h2>Langue</h2>
+  <p>Le lecteur élève détecte automatiquement la langue du navigateur de l'élève parmi les 5 langues de l'application ; un sélecteur, à côté des onglets, permet à tout moment d'en choisir une autre. Ce choix est mémorisé sur l'appareil de l'élève, indépendamment de la langue utilisée par l'enseignant.</p>
+
+  <h2>Confidentialité</h2>
+  <p>Le lecteur élève ne demande ni nom ni identifiant : rien ne permet de relier un passage à un élève en particulier. L'historique et les rappels de révision sont stockés uniquement dans le navigateur de l'appareil utilisé, dans un espace de stockage entièrement séparé de celui de l'application enseignant — vous ne pouvez pas y accéder, et aucune donnée n'est envoyée à un serveur QCMCam.</p>
+
+  <div class="page-nav">
+    <a href="bibliotheque.html">← Bibliothèques</a>
+    <a href="reglages.html">Réglages →</a>
+  </div>
+</main>
+</body>
+</html>

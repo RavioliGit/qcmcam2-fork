@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Students — QCMCam 2 Guide</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="guide-header">
+  <div class="brand">QCM<span class="cam">Cam</span> — Guide</div>
+  <nav>
+    <a href="index.html">Overview</a>
+    <a href="qcm.html">Quizzes</a>
+    <a href="groupes-marqueurs.html">Groups &amp; cards</a>
+    <a href="diaporama.html">Slideshow</a>
+    <a href="statistiques.html">Statistics</a>
+    <a href="bibliotheque.html">Libraries</a>
+    <a href="eleve.html" class="current">Students</a>
+    <a href="reglages.html">Settings</a>
+    <a href="../../?view=home">↩ Back to the app</a>
+  </nav>
+</header>
+<main>
+  <h1>Students</h1>
+  <p class="lead">The <strong>standalone quiz player</strong> lets your students retake a quiz already shared on a library, at their own pace and on their own device (computer, tablet, smartphone) — no account, no install, and nothing about them is ever sent to a server.</p>
+
+  <div class="callout">
+    <strong>For revision, not for grading</strong>
+    This player is meant for self-paced practice (at home, for homework). It does not replace a live voting session (see the "Slideshow" page): students' results stay only on their own device — you have no access to them.
+  </div>
+
+  <h2>Generating a link for your students</h2>
+  <p>From the <a href="bibliotheque.html">Libraries</a> page, open "Browse" on a <strong>shared</strong> library (not your personal backup folder, which stays private) and click a quiz to open its preview. The <strong>"Generate a student link"</strong> button, next to "Add to my library", shows a unique link and its QR code to give to your students — for example by projecting it, pasting it into a digital homework diary, or letting them scan it directly.</p>
+  <figure>
+    <img src="images/20-eleve-lien-generation.png" alt="'Generate a student link' button and box with QR code and copyable link, in a library quiz preview">
+    <figcaption>The "Generate a student link" button and the sharing box (QR code + copyable link) in a quiz preview.</figcaption>
+  </figure>
+  <p>This link targets exactly this file, on this library; it keeps working as long as the original Nextcloud share exists. Each student who opens it fetches the quiz content directly from Nextcloud, never going through a QCMCam account (there isn't one).</p>
+
+  <h2>What the student sees</h2>
+  <p>Opening the link takes the student to a landing page with the quiz name and a button to start.</p>
+  <figure>
+    <img src="images/21-eleve-accueil.png" alt="Student player landing page, with the quiz name and the Start button">
+    <figcaption>Student player landing page: quiz name and "Start" button.</figcaption>
+  </figure>
+  <p>The quiz then runs question by question: the student picks one or several answers, submits, immediately sees the correct answer highlighted, then moves on to the next question.</p>
+  <figure>
+    <img src="images/22-eleve-question.png" alt="Question screen, with the proposed answers and the Submit button">
+    <figcaption>A question in progress, with the progress counter and running score.</figcaption>
+  </figure>
+  <p>At the end, a result screen shows the score obtained, with two actions: immediately retake the same quiz, or check the history.</p>
+  <figure>
+    <img src="images/23-eleve-resultat.png" alt="Final result screen, with the score and the Retake this quiz / See history buttons">
+    <figcaption>Result screen: final score, and "Retake this quiz" / "See history" actions.</figcaption>
+  </figure>
+
+  <h2>History and revision reminders</h2>
+  <p>A <strong>History</strong> tab, specific to this device, lists every quiz already taken through a student link, with the best score obtained (shown as stars, out of 3). Three icon buttons come with each quiz: <strong>▾</strong> (with the attempt count) expands every individual attempt with its date, <strong>↻</strong> immediately relaunches the quiz — even if the original share is no longer reachable, the last version saved locally is reused — and <strong>🗑</strong> deletes this quiz's whole history on this device, after confirmation.</p>
+  <p>Each quiz in the history also shows a <strong>revision reminder</strong>, based on the forgetting curve: D+1, D+7, D+1 month, then D+6 months. A score under 2 stars out of 3 resets the reminder to its first stage (D+1). A revision done within a small grace period after the due date moves it up one stage; a revision done too late also restarts at D+1. Quizzes due for revision (due date reached or passed) automatically move to the top of the list.</p>
+  <figure>
+    <img src="images/24-eleve-historique.png" alt="History tab with several quizzes, their star scores, their revision reminder (one 'redo it', one 'redo in N days'), and the expand/retake/delete icon buttons">
+    <figcaption>Attempt history: star score, revision reminder, and icon buttons (expand, retake, delete) for each quiz.</figcaption>
+  </figure>
+
+  <h2>Erasing your data</h2>
+  <p>A <strong>⚙️</strong> tab, next to "Quizzes" and "History", lets you erase the whole quiz history stored on this device in one go (scores, attempts, revision reminders) — useful for example before lending or reselling the device. A double confirmation is required before anything is erased; the action cannot be undone.</p>
+  <figure>
+    <img src="images/25-eleve-reglages.png" alt="Settings tab of the student player, with the Erase all data button">
+    <figcaption>⚙️ tab: erase this device's whole quiz history in one go.</figcaption>
+  </figure>
+
+  <h2>Language</h2>
+  <p>The student player automatically detects the student's browser language among the app's 5 languages; a selector, next to the tabs, lets them pick another one at any time. This choice is remembered on the student's device, independently of the language the teacher uses.</p>
+
+  <h2>Privacy</h2>
+  <p>The student player asks for neither name nor login: nothing links an attempt to a specific student. History and revision reminders are stored only in the browser of the device used, in a storage space entirely separate from the teacher app's — you cannot access it, and no data is sent to a QCMCam server.</p>
+
+  <div class="page-nav">
+    <a href="bibliotheque.html">← Libraries</a>
+    <a href="reglages.html">Settings →</a>
+  </div>
+</main>
+</body>
+</html>
