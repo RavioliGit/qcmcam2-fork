@@ -6,7 +6,7 @@
   import { renderQuestionsPreview, parseQcmV1ToPreview, type PreviewQuestion } from '../../lib/ts/services/qcm'
   import { renderLatex } from '../../lib/ts/services/katex'
   import { buildEleveLinkUrl } from '../../lib/ts/models/eleveLink'
-  import { qcms } from '../../lib/ts/services/store'
+  import { qcms, config } from '../../lib/ts/services/store'
   import { goToView } from '../../lib/ts/services/navigation'
   import { t, currentLocale } from '../../lib/ts/services/i18n'
   // Rendu du markup de question fabriqué par services/qcm.ts ; feuille partagée
@@ -63,7 +63,7 @@
       // spans math-tex restaient tels quels, jamais rendus par KaTeX).
       loading = false
       await tick()
-      renderLatex(PREVIEW_ID)
+      renderLatex(PREVIEW_ID, { sansSerif: $config.katexSansSerif })
     } catch (e) {
       previewQuestions = []
       errorMessage = e instanceof NextcloudError ? e.message : t('library.error.network')

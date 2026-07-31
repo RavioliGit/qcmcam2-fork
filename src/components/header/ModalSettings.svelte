@@ -1,13 +1,29 @@
 <script lang="ts">
+  import { afterUpdate } from 'svelte'
   import { CONFIG_DEFAULT_COLORS } from '../../lib/ts/models/config'
   import { updateColors } from '../../lib/ts/services/colors'
   import { hideModal } from '../../lib/ts/services/modal'
   import { saveSettings } from '../../lib/ts/services/settings'
   import { config } from '../../lib/ts/services/store'
   import storage from '../../lib/ts/services/storage'
+  import { renderLatex } from '../../lib/ts/services/katex'
   import { t, currentLocale, setLocale, LOCALES, type Locale } from '../../lib/ts/services/i18n'
 
   let modal: HTMLElement
+
+  // Exemples de rendu à côté des deux options — toujours l'un en défaut,
+  // l'autre en sans serif, indépendamment du réglage courant (comparaison
+  // visuelle) : chaque exemple a son propre conteneur id pour cibler
+  // renderLatex() avec l'option qui lui est propre, pas celle de $config.
+  // afterUpdate (comme EleveQuiz.svelte) plutôt que onMount seul : la racine
+  // du gabarit est enveloppée dans {#key $currentLocale} (i18n.ts) qui
+  // recrée le DOM à chaque changement de langue, sans refaire tourner
+  // onMount — renderLatex() est idempotent, le rappeler à chaque mise à
+  // jour est sans coût notable pour ces deux formules statiques.
+  afterUpdate(() => {
+    renderLatex('katex-example-default', { sansSerif: false })
+    renderLatex('katex-example-sansserif', { sansSerif: true })
+  })
 
   function handleColorChange (index: number, event: Event) {
     const target = event.target
@@ -42,6 +58,10 @@
   }
   function changeAutoStopOption (autoStopOption: string) {
     $config.scanAutoStop = autoStopOption === 'yes'
+    saveSettings()
+  }
+  function changeKatexStyle (styleOption: string) {
+    $config.katexSansSerif = styleOption === 'sansSerif'
     saveSettings()
   }
 
@@ -109,6 +129,17 @@
         <!-- eslint-disable-next-line svelte/no-at-html-tags -->
         <label for="stopscanno">{@html t('settings.scanStop.no')}</label>
       </div>
+      <div class="is-title">{t('settings.katexStyle.title')}</div>
+      <div class="katex-style-option">
+        <input type="radio" name="katexstyle" id="katexstyledefault" class="is-checkradio" value="default" checked={!$config.katexSansSerif} on:click={() => { changeKatexStyle('default') }}>
+        <label for="katexstyledefault">{t('settings.katexStyle.default')}</label>
+        <span id="katex-example-default" class="katex-example"><span class="math-tex">f(x)=x^2+5x-2</span></span>
+      </div>
+      <div class="katex-style-option">
+        <input type="radio" name="katexstyle" id="katexstylesansserif" class="is-checkradio" value="sansSerif" checked={$config.katexSansSerif} on:click={() => { changeKatexStyle('sansSerif') }}>
+        <label for="katexstylesansserif">{t('settings.katexStyle.sansSerif')}</label>
+        <span id="katex-example-sansserif" class="katex-example"><span class="math-tex">f(x)=x^2+5x-2</span></span>
+      </div>
       <br>
       <div class="field is-horizontal">
         <div class="is-normal">
@@ -158,6 +189,16 @@
     display: flex;
     flex-direction: row;
     align-items: center;
+  }
+
+  .katex-style-option {
+    display: flex;
+    align-items: center;
+    gap: 0.6em;
+  }
+
+  .katex-example {
+    color: #555;
   }
 
   /* Reprise de l'ancien public/css/qcmcam.css : palette de couleurs par défaut.

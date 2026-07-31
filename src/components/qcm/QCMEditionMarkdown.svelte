@@ -67,7 +67,7 @@ disposition: classic imageAbove imageAside imagesInAnswers answerWithoutContent
     coloredAnswers = compileMarkdownQcm(source).coloredAnswers
     previewHtml = renderMarkdownPreview(source)
     await tick()
-    renderLatex(PREVIEW_ID)
+    renderLatex(PREVIEW_ID, { sansSerif: $config.katexSansSerif })
   }
 
   function onInput (): void {

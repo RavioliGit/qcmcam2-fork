@@ -139,7 +139,7 @@
         $qcms = $qcms
         // todo: optimiser le chargement de la liste des qcms qui ne doit
         // se produire qu'une fois que les miniatures se sont chargées
-        setTimeout(() => {renderLatex('qcms-list')},250)
+        setTimeout(() => {renderLatex('qcms-list', { sansSerif: $config.katexSansSerif })},250)
         // attend que Svelte ait posé les cartes dans le DOM (les cartes changeant
         // de section sont détruites/recréées) avant de mesurer/appliquer la taille de police
         await tick()

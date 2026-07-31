@@ -1256,7 +1256,7 @@ function setPlayButtonState (second: string, running: boolean, disabled = false)
       questionContainer.appendChild(answersContainer)
       qcmContainer?.appendChild(questionContainer)
     }
-    renderLatex('qcm-container' + second)
+    renderLatex('qcm-container' + second, { sansSerif: $config.katexSansSerif })
     const fin = utils.DOM.create('div', { id: 'slideEnd' + second, class: 'question fin minus100' })
     const finLabel = utils.DOM.create('div', { text: t('show.slideEnd') })
     fin.appendChild(finLabel)

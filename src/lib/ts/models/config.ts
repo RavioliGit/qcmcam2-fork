@@ -11,6 +11,7 @@ export interface Config {
   defaultColors: string[]
   isCardList: boolean
   isAlphabeticallySorted: boolean
+  katexSansSerif: boolean
 }
 export function isConfig (obj: unknown): obj is Config {
   if (obj == null || typeof obj !== 'object') return false
@@ -21,7 +22,8 @@ export function isConfig (obj: unknown): obj is Config {
     'language' in obj && typeof obj.language === 'string' &&
     'defaultColors' in obj && isStrings(obj.defaultColors) &&
     'isCardList' in obj && typeof obj.isCardList === 'boolean' &&
-    'isAlphabeticallySorted' in obj && typeof obj.isAlphabeticallySorted === 'boolean'
+    'isAlphabeticallySorted' in obj && typeof obj.isAlphabeticallySorted === 'boolean' &&
+    'katexSansSerif' in obj && typeof obj.katexSansSerif === 'boolean'
 }
 export function isConfigs (obj: unknown): obj is Config[] {
   if (obj == null || !Array.isArray(obj)) return false
@@ -35,5 +37,6 @@ export const emptyConfig: Config = {
   defaultSlideTime: 15,
   defaultColors: [...CONFIG_DEFAULT_COLORS],
   isCardList: true,
-  isAlphabeticallySorted: false
+  isAlphabeticallySorted: false,
+  katexSansSerif: false
 }

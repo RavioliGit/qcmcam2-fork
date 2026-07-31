@@ -112,6 +112,9 @@
       $config.defaultColors = settings.defaultColors
       updateColors()
     }
+    if (settings.katexSansSerif !== undefined) {
+      $config.katexSansSerif = settings.katexSansSerif
+    }
   }
 
   // Détection conservatrice d'un téléphone (pointeur tactile primaire + écran
