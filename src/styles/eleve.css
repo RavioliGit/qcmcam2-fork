@@ -37,6 +37,11 @@ body {
     font-weight: bold;
 }
 
+.eleve-lang {
+    margin-left: auto;
+    align-self: center;
+}
+
 .eleve-landing,
 .eleve-result,
 .eleve-error {

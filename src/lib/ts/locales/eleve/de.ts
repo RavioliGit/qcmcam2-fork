@@ -2,6 +2,7 @@ export default {
   'eleve.loading': 'Quiz wird geladen…',
   'eleve.error.invalidLink': 'Ungültiger oder unvollständiger Link — prüfen Sie, ob Sie den von Ihrer Lehrkraft erhaltenen Link richtig kopiert haben.',
 
+  'eleve.language.label': 'Sprache',
   'eleve.landing.start': 'Starten',
   'eleve.landing.historyTab': 'Verlauf',
   'eleve.landing.startTab': 'Quiz',

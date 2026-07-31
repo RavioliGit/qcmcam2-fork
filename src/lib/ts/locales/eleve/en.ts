@@ -2,6 +2,7 @@ export default {
   'eleve.loading': 'Loading the quiz…',
   'eleve.error.invalidLink': 'Invalid or incomplete link — check that you copied the link given by your teacher correctly.',
 
+  'eleve.language.label': 'Language',
   'eleve.landing.start': 'Start',
   'eleve.landing.historyTab': 'History',
   'eleve.landing.startTab': 'Quiz',

@@ -2,6 +2,7 @@ export default {
   'eleve.loading': 'Cargando el cuestionario…',
   'eleve.error.invalidLink': 'Enlace no válido o incompleto — comprueba que copiaste correctamente el enlace de tu profesor.',
 
+  'eleve.language.label': 'Idioma',
   'eleve.landing.start': 'Empezar',
   'eleve.landing.historyTab': 'Historial',
   'eleve.landing.startTab': 'Cuestionario',

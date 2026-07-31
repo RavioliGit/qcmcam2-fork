@@ -2,6 +2,7 @@ export default {
   'eleve.loading': 'Caricamento del quiz…',
   'eleve.error.invalidLink': 'Link non valido o incompleto — verifica di aver copiato correttamente il link fornito dal tuo insegnante.',
 
+  'eleve.language.label': 'Lingua',
   'eleve.landing.start': 'Inizia',
   'eleve.landing.historyTab': 'Cronologia',
   'eleve.landing.startTab': 'Quiz',

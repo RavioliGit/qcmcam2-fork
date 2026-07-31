@@ -6,6 +6,7 @@ export default {
   'eleve.loading': 'Chargement du QCM…',
   'eleve.error.invalidLink': 'Lien invalide ou incomplet — vérifiez que vous avez bien copié le lien donné par votre enseignant.',
 
+  'eleve.language.label': 'Langue',
   'eleve.landing.start': 'Commencer',
   'eleve.landing.historyTab': 'Historique',
   'eleve.landing.startTab': 'QCM',

@@ -4,7 +4,7 @@
   import { getFile, validateQcmContent, isAllowedInstance, NextcloudError, type QcmPreviewData } from '../../lib/ts/services/nextcloudClient'
   import { toEleveQuestions, type EleveQuestion } from '../../lib/ts/services/eleveQcm'
   import { saveAttempt, listAttempts, type EleveAttempt, type EleveQcmFormat } from '../../lib/ts/services/eleveStorage'
-  import { t, currentLocale, detectLocale, setLocale } from '../../lib/ts/services/i18n'
+  import { t, currentLocale, detectLocale, setLocale, LOCALES, type Locale } from '../../lib/ts/services/i18n'
   import EleveLanding from './EleveLanding.svelte'
   import EleveQuiz from './EleveQuiz.svelte'
   import EleveResult from './EleveResult.svelte'
@@ -27,8 +27,26 @@
   let total = 0
   let attempts: EleveAttempt[] = []
 
+  // Pas de config store côté élève (voir main-eleve.ts) : préférence de
+  // langue persistée directement en localStorage, prioritaire sur la
+  // détection navigateur.
+  const LOCALE_STORAGE_KEY = 'qcmcam2-eleve-locale'
+
+  function storedLocale (): Locale | null {
+    const raw = localStorage.getItem(LOCALE_STORAGE_KEY)
+    return LOCALES.find((l) => l.code === raw)?.code ?? null
+  }
+
+  function handleLanguageChange (event: Event): void {
+    const target = event.target
+    if (!(target instanceof HTMLSelectElement)) return
+    const locale = target.value as Locale
+    localStorage.setItem(LOCALE_STORAGE_KEY, locale)
+    setLocale(locale)
+  }
+
   onMount(() => {
-    setLocale(detectLocale())
+    setLocale(storedLocale() ?? detectLocale())
     const parsed = parseEleveLinkFromUrl(window.location.href)
     if (parsed === null) {
       invalidLink = true
@@ -134,6 +152,13 @@
     <nav class="eleve-tabs">
       <button class="eleve-tab {tab === 'qcm' ? 'is-active' : ''}" on:click={() => { tab = 'qcm' }}>{t('eleve.landing.startTab')}</button>
       <button class="eleve-tab {tab === 'history' ? 'is-active' : ''}" on:click={onShowHistory}>{t('eleve.landing.historyTab')}</button>
+      <div class="eleve-lang select">
+        <select value={$currentLocale} on:change={handleLanguageChange} aria-label={t('eleve.language.label')}>
+          {#each LOCALES as locale (locale.code)}
+            <option value={locale.code}>{locale.name}</option>
+          {/each}
+        </select>
+      </div>
     </nav>
     {#if tab === 'history'}
       <EleveHistory {attempts} on:retry={onHistoryRetry} on:back={onHistoryBack} />
