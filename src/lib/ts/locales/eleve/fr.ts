@@ -4,13 +4,13 @@
 // nextcloudClient.ts.
 export default {
   'eleve.loading': 'Chargement du QCM…',
-  'eleve.error.invalidLink': 'Lien invalide ou incomplet — vérifiez que vous avez bien copié le lien donné par votre enseignant.',
+  'eleve.error.invalidLink': 'Lien invalide ou incomplet — vérifie que tu as bien copié le lien donné par ton enseignant.',
 
   'eleve.language.label': 'Langue',
   'eleve.landing.start': 'Commencer',
   'eleve.landing.historyTab': 'Historique',
   'eleve.landing.startTab': 'QCM',
-  'eleve.landing.subtitle': 'Répondez aux questions ; votre score s\'affichera à la fin.',
+  'eleve.landing.subtitle': 'Réponds aux questions ; ton score s\'affichera à la fin.',
 
   'eleve.quiz.questionCounter': 'Question {current} / {total}',
   'eleve.quiz.scoreSoFar': 'Score : {score} / {answered}',
@@ -36,11 +36,11 @@ export default {
   'eleve.settings.title': 'Réglages',
   'eleve.settings.reset.text': "Supprime définitivement l'historique de tous les QCM passés sur cet appareil (scores, tentatives, rappels de révision). Nécessite une double validation.",
   'eleve.settings.reset.button': 'Effacer toutes les données',
-  'eleve.settings.reset.confirm1': 'Voulez-vous vraiment supprimer TOUT votre historique de QCM sur cet appareil ? Cette action est irréversible.',
+  'eleve.settings.reset.confirm1': 'Veux-tu vraiment supprimer TOUT ton historique de QCM sur cet appareil ? Cette action est irréversible.',
   'eleve.settings.reset.confirm2': 'Dernière confirmation : cet historique sera définitivement et irrémédiablement perdu. Continuer ?',
   'eleve.settings.reset.done': 'Toutes les données ont été effacées.',
 
-  'eleve.history.offlineFallback': "Ce QCM n'est plus accessible en ligne — reprise à partir de la version enregistrée lors de votre dernier passage.",
+  'eleve.history.offlineFallback': "Ce QCM n'est plus accessible en ligne — reprise à partir de la version enregistrée lors de ton dernier passage.",
 
   'eleve.history.reminder.overdue': '{stage} : tu devrais le refaire',
   'eleve.history.reminder.stage.0': 'J+1',

@@ -32,7 +32,7 @@ export default {
   'eleve.settings.title': 'Ajustes',
   'eleve.settings.reset.text': 'Elimina definitivamente el historial de todos los cuestionarios realizados en este dispositivo (puntuaciones, intentos, recordatorios de repaso). Requiere doble confirmación.',
   'eleve.settings.reset.button': 'Borrar todos los datos',
-  'eleve.settings.reset.confirm1': '¿Seguro que quiere eliminar TODO su historial de cuestionarios en este dispositivo? Esta acción no se puede deshacer.',
+  'eleve.settings.reset.confirm1': '¿Seguro que quieres eliminar TODO su historial de cuestionarios en este dispositivo? Esta acción no se puede deshacer.',
   'eleve.settings.reset.confirm2': 'Última confirmación: este historial se perderá de forma definitiva e irreversible. ¿Continuar?',
   'eleve.settings.reset.done': 'Todos los datos han sido borrados.',
 

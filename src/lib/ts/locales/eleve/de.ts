@@ -1,12 +1,12 @@
 export default {
   'eleve.loading': 'Quiz wird geladen…',
-  'eleve.error.invalidLink': 'Ungültiger oder unvollständiger Link — prüfen Sie, ob Sie den von Ihrer Lehrkraft erhaltenen Link richtig kopiert haben.',
+  'eleve.error.invalidLink': 'Ungültiger oder unvollständiger Link — prüfe, ob du den von deiner Lehrkraft erhaltenen Link richtig kopiert hast.',
 
   'eleve.language.label': 'Sprache',
   'eleve.landing.start': 'Starten',
   'eleve.landing.historyTab': 'Verlauf',
   'eleve.landing.startTab': 'Quiz',
-  'eleve.landing.subtitle': 'Beantworten Sie die Fragen; Ihr Ergebnis wird am Ende angezeigt.',
+  'eleve.landing.subtitle': 'Beantworte die Fragen; dein Ergebnis wird am Ende angezeigt.',
 
   'eleve.quiz.questionCounter': 'Frage {current} / {total}',
   'eleve.quiz.scoreSoFar': 'Ergebnis: {score} / {answered}',
@@ -32,13 +32,13 @@ export default {
   'eleve.settings.title': 'Einstellungen',
   'eleve.settings.reset.text': 'Löscht dauerhaft den Verlauf aller auf diesem Gerät absolvierten Quiz (Ergebnisse, Versuche, Wiederholungserinnerungen). Erfordert eine doppelte Bestätigung.',
   'eleve.settings.reset.button': 'Alle Daten löschen',
-  'eleve.settings.reset.confirm1': 'Möchten Sie wirklich Ihren GESAMTEN Quiz-Verlauf auf diesem Gerät löschen? Diese Aktion kann nicht rückgängig gemacht werden.',
+  'eleve.settings.reset.confirm1': 'Möchtest du wirklich deinen GESAMTEN Quiz-Verlauf auf diesem Gerät löschen? Diese Aktion kann nicht rückgängig gemacht werden.',
   'eleve.settings.reset.confirm2': 'Letzte Bestätigung: Dieser Verlauf geht endgültig und unwiderruflich verloren. Fortfahren?',
   'eleve.settings.reset.done': 'Alle Daten wurden gelöscht.',
 
   'eleve.history.offlineFallback': 'Dieses Quiz ist online nicht mehr verfügbar — Fortsetzung mit der beim letzten Versuch gespeicherten Version.',
 
-  'eleve.history.reminder.overdue': '{stage}: Sie sollten es wiederholen',
+  'eleve.history.reminder.overdue': '{stage}: Du solltest es wiederholen',
   'eleve.history.reminder.stage.0': 'T+1',
   'eleve.history.reminder.stage.1': 'T+7',
   'eleve.history.reminder.stage.2': 'T+1 Monat',
