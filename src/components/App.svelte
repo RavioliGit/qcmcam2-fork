@@ -112,8 +112,19 @@
       $config.defaultColors = settings.defaultColors
       updateColors()
     }
+    if (settings.defaultSlideTime !== undefined) {
+      $config.defaultSlideTime = settings.defaultSlideTime
+    }
     if (settings.katexSansSerif !== undefined) {
       $config.katexSansSerif = settings.katexSansSerif
+    }
+    // préférences d'affichage de la vue qcm (tri alphabétique, cartes/liste) : réglées
+    // depuis QCMSelection et non depuis ModalSettings, mais persistées dans la même config
+    if (settings.isAlphabeticallySorted !== undefined) {
+      $config.isAlphabeticallySorted = settings.isAlphabeticallySorted
+    }
+    if (settings.isCardList !== undefined) {
+      $config.isCardList = settings.isCardList
     }
   }
 

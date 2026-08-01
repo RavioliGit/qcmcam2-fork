@@ -148,7 +148,7 @@
         </div>
         <div class="field mx-2 valign-middle">
           <p class="control has-icons-left has-icons-right">
-            <input type="number" class="input has-text-right" min="0" max="200" title={t('settings.defaultTime.unlimited')} value="15" on:input={handleDefaultTimeInput}>
+            <input type="number" class="input has-text-right" min="0" max="200" title={t('settings.defaultTime.unlimited')} value={$config.defaultSlideTime} on:input={handleDefaultTimeInput}>
             <span class="icon is-left"><i class="ri-timer-line"></i></span>
             <span class="icon is-right">s.</span>
           </p>

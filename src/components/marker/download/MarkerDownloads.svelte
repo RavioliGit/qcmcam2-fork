@@ -30,7 +30,7 @@
           <div class="is-small">{t('marker.cards.a5.desc')}</div>
         </div>
         <footer class="card-footer is-justify-content-center p-2">
-          <a href="docs/Cartes aruco 4 bits 1_30 A5.pdf">
+          <a href="docs/Cartes aruco 4 bits 1_30 A5.pdf" target="_blank">
               <i class="ri-file-download-line qm-rel-top1"></i> {t('marker.cards.download')}
           </a>
         </footer>
@@ -46,7 +46,7 @@
           <div class="is-small">{t('marker.cards.a5plus.desc')}</div>
         </div>
         <footer class="card-footer is-justify-content-center p-2">
-          <a href="docs/Cartes aruco 4 bits 31_60 A5.pdf">
+          <a href="docs/Cartes aruco 4 bits 31_60 A5.pdf" target="_blank">
             <i class="ri-file-download-line qm-rel-top1"></i> {t('marker.cards.download')}
           </a>
         </footer>
@@ -62,7 +62,7 @@
           <div class="is-small">{t('marker.cards.a4pp.desc')}</div>
         </div>
         <footer class="card-footer is-justify-content-center p-2">
-          <a href="docs/Cartes aruco 4 bits 61_90 A4.pdf">
+          <a href="docs/Cartes aruco 4 bits 61_90 A4.pdf" target="_blank">
             <i class="ri-file-download-line qm-rel-top1"></i> {t('marker.cards.download')}
           </a>
         </footer>
@@ -80,7 +80,7 @@
           <div class="is-small">{t('marker.cards.a4.desc')}</div>
         </div>
         <footer class="card-footer is-justify-content-center p-2">
-          <a href="docs/Cartes aruco 4 bits 1_30 A4.pdf">
+          <a href="docs/Cartes aruco 4 bits 1_30 A4.pdf" target="_blank">
             <i class="ri-file-download-line qm-rel-top1"></i> {t('marker.cards.download')}
           </a>
         </footer>
@@ -96,7 +96,7 @@
           <div class="is-small">{t('marker.cards.a4plus.desc')}</div>
         </div>
         <footer class="card-footer is-justify-content-center p-2">
-          <a href="docs/Cartes aruco 4 bits 31_60 A4.pdf">
+          <a href="docs/Cartes aruco 4 bits 31_60 A4.pdf" target="_blank">
             <i class="ri-file-download-line qm-rel-top1"></i> {t('marker.cards.download')}
           </a>
         </footer>

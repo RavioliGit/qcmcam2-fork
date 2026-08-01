@@ -133,9 +133,25 @@
       void refreshBackupPresence()
   })
 
+  // App.svelte relit la config en base de façon asynchrone : les préférences d'affichage
+  // peuvent donc arriver après le montage de cette vue. On redessine la liste à chaque
+  // changement (chargement initial comme clic sur les boutons de tri/affichage).
+  let lastDisplayPrefs = ''
+  $: {
+    const displayPrefs = String($config.isAlphabeticallySorted) + '|' + String($config.isCardList)
+    if (displayPrefs !== lastDisplayPrefs) {
+      lastDisplayPrefs = displayPrefs
+      listQcms()
+    }
+  }
+
   function listQcms () {
     $qcms.getMiniatures()
       .then(async () => {
+        // l'ordre choisi (alphabétique ou par id) est une préférence persistée dans config :
+        // on le réapplique à chaque (re)construction de la liste, sinon il serait perdu au
+        // retour sur la vue alors que le réglage, lui, a bien été sauvegardé.
+        applySortOrder()
         $qcms = $qcms
         // todo: optimiser le chargement de la liste des qcms qui ne doit
         // se produire qu'une fois que les miniatures se sont chargées
@@ -236,19 +252,17 @@
     selectedQcmId = id
   }
 
-  function sortQcms (): void {
-    const iconSort = document.getElementById('icon-sort')
-    if (iconSort === null) return
+  function applySortOrder (): void {
     if ($config.isAlphabeticallySorted) {
       $qcms.list.sort((a, b) => a[1].localeCompare(b[1]))
-      iconSort.classList.remove('ri-sort-alphabet-asc')
-      iconSort.classList.add('ri-sort-number-asc')
     } else {
       $qcms.list.sort((a, b) => a[0] - b[0])
-      iconSort.classList.remove('ri-sort-number-asc')
-      iconSort.classList.add('ri-sort-alphabet-asc')
     }
-    listQcms()
+    const iconSort = document.getElementById('icon-sort')
+    if (iconSort === null) return
+    // l'icône annonce le tri que produirait un clic, donc l'inverse du tri courant
+    iconSort.classList.toggle('ri-sort-number-asc', $config.isAlphabeticallySorted)
+    iconSort.classList.toggle('ri-sort-alphabet-asc', !$config.isAlphabeticallySorted)
   }
   
 </script>
@@ -290,9 +304,9 @@
       <ul class="flex flex-row items-center">
         <li class="h-12 px-2 border-b border-transparent hover:border-black transition-colors duration-300 flex items-center"><button class="h-12">{t('qcm.selection.myQuestionnaires')}</button></li>
         <li class="h-12 px-2 border-b border-transparent hover:border-black transition-colors duration-300 flex items-center">
-          <button class="h-12" title={t('qcm.selection.sortTitle')} on:click={() => { $config.isAlphabeticallySorted = !$config.isAlphabeticallySorted; saveSettings(); sortQcms() }}><i id="icon-sort" class="ri-sort-alphabet-asc"></i></button>
+          <button class="h-12" title={t('qcm.selection.sortTitle')} on:click={() => { $config.isAlphabeticallySorted = !$config.isAlphabeticallySorted; saveSettings() }}><i id="icon-sort" class="ri-sort-alphabet-asc"></i></button>
         </li>
-        <li class="h-12 px-2 border-b border-transparent hover:border-black transition-colors duration-300 flex items-center"><button class="h-12" title={t('qcm.selection.displayTitle')} on:click={() => { $config.isCardList = !$config.isCardList; saveSettings(); listQcms() }}><i class="ri-list-settings-line"></i></button></li>
+        <li class="h-12 px-2 border-b border-transparent hover:border-black transition-colors duration-300 flex items-center"><button class="h-12" title={t('qcm.selection.displayTitle')} on:click={() => { $config.isCardList = !$config.isCardList; saveSettings() }}><i class="ri-list-settings-line"></i></button></li>
         <li class="h-12 px-2 border-b border-transparent hover:border-black transition-colors duration-300 flex items-center"><button class="h-12" title={t('qcm.selection.addSectionTitle')} on:click={addSection}><i class="ri-add-line"></i></button></li>
       </ul>
     </div>
