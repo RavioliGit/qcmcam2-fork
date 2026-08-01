@@ -152,7 +152,16 @@ function uniqueFilename (base: string, existingNames: Set<string>): string {
 // idempotent) avant l'envoi.
 export async function sendQcmToPersonalStorage (share: NextcloudShare, folderPath: string, qcmName: string, content: string): Promise<string> {
   const filename = slugifyFilename(qcmName)
-  if (folderPath !== '') await ensureFolder(share, folderPath)
+  // MKCOL ne crée qu'un niveau : pour un chemin de sous-section ("maths/6e/fractions"),
+  // chaque niveau est créé de la racine vers la feuille (MKCOL idempotent, 405 si présent).
+  if (folderPath !== '') {
+    const segments = folderPath.split('/').filter((segment) => segment !== '')
+    let accumulated = ''
+    for (const segment of segments) {
+      accumulated = accumulated === '' ? segment : accumulated + '/' + segment
+      await ensureFolder(share, accumulated)
+    }
+  }
   // Un PROPFIND immédiatement après un MKCOL peut renvoyer 404 sur
   // certaines instances (le dossier vient d'être créé, sa vue côté partage
   // public n'est pas toujours à jour dans la même seconde) — observé en

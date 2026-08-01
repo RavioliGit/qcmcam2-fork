@@ -126,6 +126,9 @@
     if (settings.isCardList !== undefined) {
       $config.isCardList = settings.isCardList
     }
+    if (Array.isArray(settings.collapsedSections)) {
+      $config.collapsedSections = settings.collapsedSections
+    }
   }
 
   // Détection conservatrice d'un téléphone (pointeur tactile primaire + écran

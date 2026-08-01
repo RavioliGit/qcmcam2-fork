@@ -34,7 +34,7 @@
 * `Answer` : Option (`content`, `isCorrect`, `color`).
 * `Group` / `Student` : Classes & num cartes (`links_groups_students`).
 * `QcmList` : Index mémoire sélecteur.
-* `Section` : Dossier QCM.
+* `Section` : Dossier QCM. Arborescence (`parentId`, 0 = racine) => `services/sections.ts` (aplatissement, chemin de dossiers Nextcloud, création à l'import).
 * `Session` : Stats sessions (normal/double/duel).
 * `Votes` : Agrégateur/filtrage realtime.
 * `Config` : Prefs app.

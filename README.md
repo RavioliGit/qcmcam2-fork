@@ -35,7 +35,8 @@ De plus, nous travaillons à améliorer la documentation des fichiers pour aider
 Une documentation détaillée, avec captures d'écran, est disponible dans [`public/docs/guide/`](public/docs/guide/index.html) (accessible aussi depuis l'application déployée à `/docs/guide/`).
 
 ## Licence
-QCMCam 2 est sous licence Apache 2.0
+QCMCam 2 est sous licence Apache 2.0 — texte complet dans [`LICENSE`](LICENSE).
+Copyright 2023-2026 Sébastien COGEZ.
 
 # Développement
 Pour le tester :

@@ -69,7 +69,9 @@
   <p>A quiz already present in the backup folder (under its current name, in the right place) is marked with a small <strong>cloud</strong> icon next to its title, in the quiz list. This indicator updates right away after a successful send; however, it is only recalculated when the page opens (not continuously), to limit exchanges with the cloud.</p>
 
   <h3>Filing by section</h3>
-  <p>If the sent quiz belongs to a section (see the "Quizzes" page), it is automatically filed into a subfolder of the same name on the Nextcloud side (created if needed); a quiz with no section stays at the root. This filing is computed at the moment of sending: renaming a section afterward, or moving a quiz to another section, does not move files already sent — they stay in their original subfolder until they are sent again manually.</p>
+  <p>If the sent quiz belongs to a section (see the "Quizzes" page), it is automatically filed into a subfolder of the same name on the Nextcloud side (created if needed); a quiz with no section stays at the root. A subsection simply adds one folder level: a quiz filed under "Mathematics ▸ Year 7 ▸ Fractions" lands in <code>mathematics/year-7/fractions</code>. The cloud tree therefore mirrors the one in the app.</p>
+  <p>The other way round, when you add a quiz taken from <strong>your backup folder</strong>, the folders it was in are recreated on your side as a section and subsections, and the quiz is filed there automatically. Shared libraries (read-only) never create sections on your side: their filing belongs to whoever shares them.</p>
+  <p>This filing is computed at the moment of sending: renaming a section afterward, moving a quiz to another section, or filing a section under another one, does not move files already sent — they stay in their original location until they are sent again manually.</p>
 
   <h3>Groups and statistics</h3>
   <p>In the "Your backup folder" section, once connected, a second "Groups and statistics" box offers four buttons:</p>

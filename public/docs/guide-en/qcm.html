@@ -26,7 +26,7 @@
   <p class="lead">Two ways to write a quiz: the classic editor (rich formatting, mouse-driven) or the Markdown editor (keyboard-driven, with a faithful live preview). Both produce strictly equivalent quizzes for everything that follows (slideshow, statistics, export).</p>
 
   <h2>The quiz list</h2>
-  <p>From the <strong>Quizzes</strong> menu, all your quizzes are displayed either as <strong>cards</strong> (preview of the first question) or as a <strong>list</strong> — the <em>Quiz display</em> button toggles between the two. The sort button alternates between alphabetical order and creation order.</p>
+  <p>From the <strong>Quizzes</strong> menu, all your quizzes are displayed either as <strong>cards</strong> (preview of the first question) or as a <strong>list</strong> — the <em>Quiz display</em> button toggles between the two. The sort button alternates between alphabetical order and creation order. Both choices — display and sort — are remembered: you will find them unchanged the next time you open the app.</p>
   <figure>
     <img src="images/02-qcm-liste-cartes.png" alt="Quiz list as cards, grouped by section">
     <figcaption>Card view. Quizzes are grouped by section ("French", "Mathematics"…); the <strong>Markdown</strong> icon marks quizzes written in that format.</figcaption>
@@ -38,6 +38,8 @@
 
   <h3>Sections (folders)</h3>
   <p>To organize your quizzes by subject, level or chapter, you can classify them into <strong>sections</strong>: the "+" button next to the "My quizzes" title creates a new one, and each quiz has a dropdown menu to choose its section ("No section" by default). A section can be renamed or deleted using the icons next to its name — deleting it does not delete the quizzes it contained, they simply go back to "No section". Sections are always displayed in alphabetical order.</p>
+  <p>A section can itself contain <strong>subsections</strong>, on as many levels as needed ("Mathematics" ▸ "Year 7" ▸ "Fractions"): the <strong>folder +</strong> icon next to a section name creates a subsection inside it. The dropdown menu next to that name files an existing section under another one — or brings it back to the top level. In each quiz's dropdown menu, sections appear with their full path ("Mathematics / Year 7"), which tells apart two subsections sharing the same name. Deleting a section also deletes its subsections (the app asks for confirmation, stating how many); here too no quiz is lost, they all go back to "No section".</p>
+  <p>The <strong>arrow</strong> to the left of the name collapses or expands a section: collapsing hides its quizzes and its subsections, which makes a long list far easier to read. Whether each section is collapsed or expanded is remembered from one session to the next.</p>
 
   <h3>Create, duplicate, import, export</h3>
   <p>The command bar at the top of the list offers:</p>

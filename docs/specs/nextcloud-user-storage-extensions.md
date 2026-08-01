@@ -125,13 +125,51 @@ racine.
   (`LibraryBrowser`) doivent porter sur le sous-dossier réellement ciblé,
   pas sur la racine.
 
+### Sous-sections (implémenté)
+
+Une section peut être rangée dans une autre (`Section.parentId`, 0 =
+racine), sur une profondeur libre. L'arborescence et sa traduction en
+chemin de dossiers sont centralisées dans
+`src/lib/ts/services/sections.ts` (`flattenSections()`,
+`sectionFolderPath()`, `sectionLabel()`, `descendantIds()`,
+`ensureSectionPath()`).
+
+- **Envoi** : le chemin cible est le chemin complet de la section, un
+  dossier par niveau (`maths/6e/fractions/<slug-qcm>.json`). Chaque
+  niveau est créé de la racine vers la feuille (MKCOL n'en crée qu'un à
+  la fois), dans `sendQcmToPersonalStorage()`.
+- **Réception** : à l'import d'un fichier du **stockage personnel**, les
+  dossiers parents du fichier sont retrouvés — ou recréés — comme chaîne
+  de sections/sous-sections, et le QCM importé y est rangé
+  (`ensureSectionPath()`, appelé par `LibraryPreview.svelte`). La
+  correspondance se fait sur le slug, pas sur le nom brut : c'est lui qui
+  a nommé le dossier distant, donc « Maths 6e » et `maths-6e` désignent
+  la même section et n'en créent pas deux.
+- Une **bibliothèque commune** (lecture seule) ne déclenche pas cette
+  création : ses dossiers sont le rangement de quelqu'un d'autre, on ne
+  fabrique pas de sections chez l'utilisateur à partir d'eux
+  (`mapFoldersToSections={writable}`).
+- **Affichage** : chaque section est repliable dans la vue QCM ; l'état
+  replié est une préférence persistée (`Config.collapsedSections`), au
+  même titre que le tri et le mode cartes/liste. Replier masque les QCM
+  de la section et ses sous-sections.
+- **Suppression** : supprimer une section supprime aussi ses
+  sous-sections (confirmation explicite en indiquant leur nombre) ; tous
+  les QCM concernés repassent « Sans section ». Laisser des
+  sous-sections orphelines les ferait réapparaître à la racine sans que
+  l'utilisateur l'ait demandé.
+
 ### Limite connue (v1)
 
 - Pas de synchronisation continue : renommer une section localement, ou
   déplacer un QCM d'une section à une autre, ne déplace pas les fichiers
   déjà envoyés sur le nuage (qui restent dans l'ancien sous-dossier tant
   qu'ils n'y sont pas renvoyés manuellement). À documenter dans l'aide
-  utilisateur.
+  utilisateur. Idem pour une section déplacée sous une autre : les
+  fichiers déjà envoyés restent à leur ancien chemin.
+- Les dossiers distants ne sont jamais supprimés depuis l'appli quand une
+  section locale disparaît (suppression de fichiers réservée à la
+  navigation explicite dans `LibraryBrowser`).
 
 ## Sécurité / RGPD
 

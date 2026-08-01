@@ -1,4 +1,4 @@
-import { isStrings } from '../services/types'
+import { isNumbers, isStrings } from '../services/types'
 
 export const CONFIG_DEFAULT_COLORS = ['#a8f9f9', '#f9b7d8', '#c5bcf8', '#f8f596']
 
@@ -12,6 +12,9 @@ export interface Config {
   isCardList: boolean
   isAlphabeticallySorted: boolean
   katexSansSerif: boolean
+  // id des sections repliées dans la vue QCM (voir services/sections.ts) : une préférence
+  // d'affichage, persistée comme le tri et le mode cartes/liste
+  collapsedSections: number[]
 }
 export function isConfig (obj: unknown): obj is Config {
   if (obj == null || typeof obj !== 'object') return false
@@ -23,7 +26,8 @@ export function isConfig (obj: unknown): obj is Config {
     'defaultColors' in obj && isStrings(obj.defaultColors) &&
     'isCardList' in obj && typeof obj.isCardList === 'boolean' &&
     'isAlphabeticallySorted' in obj && typeof obj.isAlphabeticallySorted === 'boolean' &&
-    'katexSansSerif' in obj && typeof obj.katexSansSerif === 'boolean'
+    'katexSansSerif' in obj && typeof obj.katexSansSerif === 'boolean' &&
+    'collapsedSections' in obj && isNumbers(obj.collapsedSections)
 }
 export function isConfigs (obj: unknown): obj is Config[] {
   if (obj == null || !Array.isArray(obj)) return false
@@ -38,5 +42,6 @@ export const emptyConfig: Config = {
   defaultColors: [...CONFIG_DEFAULT_COLORS],
   isCardList: true,
   isAlphabeticallySorted: false,
-  katexSansSerif: false
+  katexSansSerif: false,
+  collapsedSections: []
 }

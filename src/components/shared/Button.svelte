@@ -7,6 +7,7 @@
     transition-colors duration-300
     hover:bg-gray-100"
   id="{$$props.id}"
+  disabled={$$props.disabled === true}
   on:click
 >
   <slot />

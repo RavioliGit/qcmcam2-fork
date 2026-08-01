@@ -10,3 +10,8 @@ export function isStrings (obj: unknown): obj is string[] {
   if (obj == null || !Array.isArray(obj)) return false
   return obj.every(item => typeof item === 'string')
 }
+
+export function isNumbers (obj: unknown): obj is number[] {
+  if (obj == null || !Array.isArray(obj)) return false
+  return obj.every(item => typeof item === 'number')
+}

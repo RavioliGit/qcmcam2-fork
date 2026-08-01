@@ -2,7 +2,8 @@
   import { createEventDispatcher, onMount } from 'svelte'
   import type { Library } from '../../lib/ts/services/nextcloudLibraries'
   import { listFolder, looksLikeQcmFile, deleteFile, nextcloudListCacheKey, NEXTCLOUD_LIST_CACHE_TTL_MS, NextcloudError, type NextcloudEntry } from '../../lib/ts/services/nextcloudClient'
-  import { sendQcmToPersonalStorage, slugifyFolderName, GROUPS_BACKUP_FILE, SESSIONS_BACKUP_FILE } from '../../lib/ts/services/nextcloudUserStorage'
+  import { sendQcmToPersonalStorage, GROUPS_BACKUP_FILE, SESSIONS_BACKUP_FILE } from '../../lib/ts/services/nextcloudUserStorage'
+  import { sectionFolderPath, sectionLabel } from '../../lib/ts/services/sections'
   import storage from '../../lib/ts/services/storage'
   import { qcms, sections } from '../../lib/ts/services/store'
   import QcmModel from '../../lib/ts/models/qcm'
@@ -111,8 +112,10 @@
   // avoir à ouvrir chaque section pour deviner — voir
   // docs/specs/nextcloud-user-storage-extensions.md, point 3.
   function qcmOptionLabel (entry: QcmEntry): string {
-    const section = $sections.find((s) => s.id === (entry[4] ?? 0))
-    return section !== undefined ? `[${section.name}] ${entry[1]}` : entry[1]
+    // chemin complet pour une sous-section (« Maths / 6e »), qui est aussi celui des
+    // sous-dossiers où le QCM atterrira
+    const label = sectionLabel($sections, entry[4] ?? 0)
+    return label !== '' ? `[${label}] ${entry[1]}` : entry[1]
   }
 
   function invalidateCurrentCache (): void {
@@ -127,13 +130,12 @@
       const qcmId = Number(selectedQcmId)
       const qcm = await QcmModel.load(qcmId)
       const content = JSON.stringify(await qcm.export(), null, 2)
-      // Rangé dans un sous-dossier nommé comme la section du QCM (créé au
-      // besoin), racine si sans section — calculé directement, sans
-      // dépendre du dossier actuellement affiché — voir
+      // Rangé dans le dossier de la section du QCM (un sous-dossier par niveau de
+      // sous-section, créés au besoin), racine si sans section — calculé directement,
+      // sans dépendre du dossier actuellement affiché — voir
       // docs/specs/nextcloud-user-storage-extensions.md, point 3.
       const entry = $qcms.list.find((e) => e[0] === qcmId)
-      const section = entry !== undefined ? $sections.find((s) => s.id === entry[4]) : undefined
-      const folderPath = section !== undefined ? slugifyFolderName(section.name) : ''
+      const folderPath = entry !== undefined ? sectionFolderPath($sections, entry[4] ?? 0) : ''
       await sendQcmToPersonalStorage(share, folderPath, qcm.name, content)
       sessionStorage.removeItem(cacheKey(folderPath))
       if (currentPath === folderPath) await load(currentPath, true)
@@ -243,7 +245,11 @@
   <div class="library-browser-preview">
     {#if selectedFile !== null}
       {#key selectedFile.path}
-        <LibraryPreview {library} file={selectedFile} {password} />
+        <!-- Seul le stockage personnel (writable) a une arborescence de dossiers qui est le
+             reflet des sections locales : c'est là que l'import doit recréer les sections
+             correspondantes. Les dossiers d'une bibliothèque commune sont le rangement de
+             quelqu'un d'autre, on n'en fabrique pas de sections chez l'utilisateur. -->
+        <LibraryPreview {library} file={selectedFile} {password} mapFoldersToSections={writable} />
       {/key}
     {:else}
       <p class="has-text-grey py-6 has-text-centered">

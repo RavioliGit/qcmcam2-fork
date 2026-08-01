@@ -6,7 +6,8 @@
   import { renderQuestionsPreview, parseQcmV1ToPreview, type PreviewQuestion } from '../../lib/ts/services/qcm'
   import { renderLatex } from '../../lib/ts/services/katex'
   import { buildEleveLinkUrl } from '../../lib/ts/models/eleveLink'
-  import { qcms, config } from '../../lib/ts/services/store'
+  import { qcms, config, sections } from '../../lib/ts/services/store'
+  import { ensureSectionPath } from '../../lib/ts/services/sections'
   import { goToView } from '../../lib/ts/services/navigation'
   import { t, currentLocale } from '../../lib/ts/services/i18n'
   // Rendu du markup de question fabriqué par services/qcm.ts ; feuille partagée
@@ -16,6 +17,10 @@
   export let library: Library
   export let file: NextcloudEntry
   export let password: string | undefined = undefined
+  // Recrée localement, à l'import, les sections correspondant aux dossiers du fichier
+  // distant (voir onImport) — activé pour le stockage personnel uniquement, cf. son
+  // instanciation dans LibraryBrowser.svelte.
+  export let mapFoldersToSections = false
 
   const dispatch = createEventDispatcher<{ imported: void }>()
   const PREVIEW_ID = 'library-preview-questions'
@@ -97,7 +102,19 @@
     importing = true
     importError = ''
     try {
-      await $qcms.importQcm(rawText, qcmName)
+      const imported = await $qcms.importQcm(rawText, qcmName)
+      // Le QCM retrouve la section correspondant à son emplacement distant : les dossiers
+      // parents du fichier (créés à l'envoi d'après l'arborescence des sections, cf.
+      // services/sections.ts) redeviennent une chaîne de section/sous-sections, créée ici
+      // si elle n'existe pas encore localement.
+      if (mapFoldersToSections && imported !== undefined) {
+        const folderNames = file.path.split('/').slice(0, -1).filter((segment) => segment !== '')
+        if (folderNames.length > 0) {
+          const { sectionId, sections: updatedSections } = await ensureSectionPath($sections, folderNames)
+          $sections = updatedSections
+          await $qcms.moveQcmToSection(imported.id, sectionId)
+        }
+      }
       // getMiniatures() régénère les vignettes/le tri interne avant de
       // notifier les abonnés — même convention que QCMSelection.svelte
       // après un import classique.

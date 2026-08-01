@@ -5412,7 +5412,7 @@ body {
   counter-reset: katexEqnNo mmlEqnNo;
 }
 
-/* ===== remixicon.css — élagué : 135.5 Ko -> 4.8 Ko ===== */
+/* ===== remixicon.css — élagué : 135.5 Ko -> 4.9 Ko ===== */
 /*
 * Remix Icon v4.2.0
 * https://remixicon.com
@@ -5441,6 +5441,7 @@ body {
 .ri-arrow-down-s-line:before { content: "\ea4e"; }
 .ri-arrow-left-line:before { content: "\ea60"; }
 .ri-arrow-left-s-line:before { content: "\ea64"; }
+.ri-arrow-right-s-line:before { content: "\ea6e"; }
 .ri-arrow-up-down-line:before { content: "\ea74"; }
 .ri-arrow-up-s-line:before { content: "\ea78"; }
 .ri-article-line:before { content: "\ea7e"; }

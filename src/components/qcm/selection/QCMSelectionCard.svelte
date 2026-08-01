@@ -5,7 +5,8 @@
   import type Answer from '../../../lib/ts/models/answer'
   import type Question from '../../../lib/ts/models/question'
   import type Section from '../../../lib/ts/models/section'
-  import { loadPersonalStorage, loadPassword, sendQcmToPersonalStorage, slugifyFolderName } from '../../../lib/ts/services/nextcloudUserStorage'
+  import { loadPersonalStorage, loadPassword, sendQcmToPersonalStorage } from '../../../lib/ts/services/nextcloudUserStorage'
+  import { sectionFolderPath } from '../../../lib/ts/services/sections'
   import { NextcloudError } from '../../../lib/ts/services/nextcloudClient'
   import { t, currentLocale } from '../../../lib/ts/services/i18n'
 
@@ -15,6 +16,9 @@
   export let updateSelectedQcmId: (id: number) => void
   export let displayQcmEditor: () => void
   export let sections: Section[] = []
+  // sections proposées au déplacement, dans l'ordre de l'arborescence et libellées par leur
+  // chemin complet (calculé une fois par QCMSelection.svelte plutôt qu'une fois par carte)
+  export let sectionOptions: Array<{ id: number, label: string }> = []
   export let moveQcmToSection: (qcmId: number, sectionId: number) => Promise<void> = async () => {}
   export let backedUp = false
   export let markBackedUp: (qcmId: number) => void = () => {}
@@ -97,11 +101,11 @@
       const qcm = await Qcm.load(id)
       const content = JSON.stringify(await qcm.export(), null, 2)
       const share = { instance: personalStorage.instance, token: personalStorage.token, password }
-      // Rangé dans un sous-dossier nommé comme la section du QCM (créé au
-      // besoin), racine si sans section — voir
+      // Rangé dans le dossier de la section du QCM (créés au besoin), racine si sans
+      // section : une sous-section donne un sous-dossier, l'arborescence distante reflète
+      // donc celle de la vue QCM — voir
       // docs/specs/nextcloud-user-storage-extensions.md, point 3.
-      const section = sections.find((s) => s.id === sectionId)
-      const folderPath = section !== undefined ? slugifyFolderName(section.name) : ''
+      const folderPath = sectionFolderPath(sections, sectionId)
       const filename = await sendQcmToPersonalStorage(share, folderPath, qcm.name, content)
       markBackedUp(id)
       alert(t('qcm.selection.backupSent', { name: qcm.name, filename }))
@@ -183,8 +187,8 @@
       on:change={(e) => { if (e.target instanceof HTMLSelectElement) moveQcmToSection(id, Number(e.target.value)) }}
     >
       <option value={0}>{t('qcm.selection.noSection')}</option>
-      {#each sections as section}
-        <option value={section.id}>{section.name}</option>
+      {#each sectionOptions as option (option.id)}
+        <option value={option.id}>{option.label}</option>
       {/each}
     </select>
   </div>

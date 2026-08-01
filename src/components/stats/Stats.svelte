@@ -9,6 +9,7 @@
   import type Student from '../../lib/ts/models/student'
   import type Question from '../../lib/ts/models/question'
   import { groups, pendingStatsSessionId } from '../../lib/ts/services/store'
+  import { sectionLabel } from '../../lib/ts/services/sections'
   import { get } from 'svelte/store'
   import { t, currentLocale } from '../../lib/ts/services/i18n'
 
@@ -88,8 +89,9 @@
       const qcm = await Qcm.load(Number(qcmId))
       names.push(qcm.name)
       if (index === 0) {
-        const section = sections.find(s => s.id === qcm.sectionId)
-        sectionName = section !== undefined ? section.name : t('stats.qcm.noSection')
+        // chemin complet pour une sous-section (« Maths / 6e »), comme dans la vue QCM
+        const label = sectionLabel(sections, qcm.sectionId)
+        sectionName = label !== '' ? label : t('stats.qcm.noSection')
       }
     }
     return { names: names.join(', '), sectionName }

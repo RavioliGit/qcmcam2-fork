@@ -1,13 +1,18 @@
 import storage from '../services/storage.js'
 
-// une section permet de ranger les qcm par thème/matière/niveau pour les retrouver plus facilement
+// une section permet de ranger les qcm par thème/matière/niveau pour les retrouver plus facilement.
+// Une section peut être rangée dans une autre (sous-section) via _parentId ; 0 = section racine.
+// L'arborescence est manipulée par services/sections.ts, qui est aussi le seul endroit à savoir
+// la traduire en chemin de dossiers pour le stockage Nextcloud.
 export default class Section {
   private _id: number
   private _name: string
+  private _parentId: number
 
-  constructor (name: string, id?: number) {
+  constructor (name: string, id?: number, parentId?: number) {
     this._id = id ?? 0
     this._name = name
+    this._parentId = parentId ?? 0
   }
 
   async init (): Promise<number> {
@@ -44,7 +49,8 @@ export default class Section {
   }
 
   static remake (section: Section, uid?: number): Section {
-    return new Section(section._name, uid ?? section._id)
+    // _parentId absent des sections créées avant les sous-sections : racine par défaut
+    return new Section(section._name, uid ?? section._id, section._parentId ?? 0)
   }
 
   get id (): number {
@@ -57,5 +63,13 @@ export default class Section {
 
   set name (name: string) {
     this._name = name
+  }
+
+  get parentId (): number {
+    return this._parentId
+  }
+
+  set parentId (parentId: number) {
+    this._parentId = parentId
   }
 }
