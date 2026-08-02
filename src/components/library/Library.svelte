@@ -352,7 +352,7 @@
               <br><span class="has-text-danger">{t('library.personalFolder.readOnlyWarning')}</span>
             {/if}
           </span>
-          <div class="buttons mb-0 library-actions">
+          <div class="buttons mb-0">
             <button class="button" on:click={() => { personalBrowsing = true }}>
               <i class="ri-folder-open-line"></i>&nbsp;{t('library.common.browse')}
             </button>
@@ -407,7 +407,14 @@
       {#if libraries.length === 0}
         <p class="has-text-grey mb-4">{t('library.shared.empty')}</p>
       {:else}
-        <ul class="menu-list mb-4 library-list">
+        <!-- Pas de .menu-list ici : Bulma y écrase l'apparence de TOUT
+             <button> descendant (reset `border: none; background: none;
+             padding: 0`, puis `padding: 0.5em 0.75em; width: 100%`), ce qui
+             rendait les boutons d'action Parcourir/Renommer/Supprimer plus
+             petits et sans bordure que ceux du dossier de sauvegarde. La
+             liste n'avait besoin d'aucun style de menu : un <ul> nu suffit
+             (`ul { list-style: none }` est déjà global). -->
+        <ul class="mb-4">
           {#each libraries as library (library.id)}
             <li class="is-flex is-align-items-center is-justify-content-space-between mb-2">
               <span>
@@ -415,7 +422,7 @@
                 {library.name}
                 <span class="has-text-grey is-size-7">({library.instance})</span>
               </span>
-              <div class="buttons mb-0 library-actions">
+              <div class="buttons mb-0">
                 <button class="button" on:click={() => { selectedLibrary = library }}>
                   <i class="ri-folder-open-line"></i>&nbsp;{t('library.common.browse')}
                 </button>
@@ -478,24 +485,3 @@
   {/if}
 </div>
 {/key}
-
-<style>
-  /* Bulma applique `.menu-list button { display: block; width: 100% }`
-     (pensé pour des entrées de menu cliquables sur toute la ligne) à TOUT
-     <button> descendant d'un .menu-list, y compris les boutons d'action
-     Parcourir/Renommer/Supprimer ici — spécificité (0,1,1) qui l'emporte
-     sur celle du .button de Bulma lui-même (0,1,0), les empilant donc en
-     pleine largeur au lieu de les garder côte à côte. Un sélecteur plus
-     spécifique (0,3,1) rétablit l'affichage normal des boutons, sans
-     toucher au reste de .menu-list. Le gap explicite (plutôt que
-     .has-addons, qui les colle bord à bord) donne un espacement visible
-     entre chaque bouton.
-  */
-  :global(ul.library-list .buttons.library-actions) {
-    gap: 0.5em;
-  }
-  :global(ul.library-list .buttons .button) {
-    display: inline-flex;
-    width: auto;
-  }
-</style>
