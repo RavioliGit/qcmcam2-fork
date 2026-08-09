@@ -16,6 +16,7 @@
   import { t, currentLocale, setLocale, LOCALES, type Locale } from '../../lib/ts/services/i18n'
   import { config } from '../../lib/ts/services/store'
   import { saveSettings } from '../../lib/ts/services/settings'
+  import { isLaunchedFromHomeScreen, shortcutInstructions } from '../../lib/ts/services/homeScreenShortcut'
 
   // 'scanning-qr' : page ouverte sans code de session dans le hash (raccourci
   // d'écran d'accueil pointant vers ?view=scan tout court, ou lien générique) — on
@@ -28,12 +29,11 @@
   let validatedCount = 0
   let missingIds: number[] = []
   let wakeLockActive = false
-  // Bandeau "Astuce : ajoutez cette page à votre écran d'accueil" — pas de manifeste
-  // PWA (retiré, jugé peu utile pour une appli entièrement dépendante du réseau) :
-  // juste une invitation au mécanisme natif iOS/Android (Partager > Sur l'écran
-  // d'accueil / menu ⋮ > Ajouter à l'écran d'accueil), qui ne nécessite ni manifeste
-  // ni service worker. Masqué d'emblée si déjà lancé depuis un tel raccourci
-  // (display-mode standalone / navigator.standalone sur iOS) ou déjà fermé une fois
+  // Bandeau "Astuce : ajoutez cette page à votre écran d'accueil" — mécanisme
+  // partagé avec la page smartphone du sondage anonyme, cf.
+  // services/homeScreenShortcut.ts pour le pourquoi (pas de manifeste PWA, donc
+  // pas de bouton "installer" programmable). Masqué d'emblée si déjà lancé
+  // depuis un tel raccourci ou déjà fermé une fois
   // par cet appareil (sessionStorage aurait redemandé à chaque nouvelle connexion
   // téléphone/appairage - localStorage pour ne vraiment plus jamais le remontrer).
   let showShortcutHint = false
@@ -85,10 +85,8 @@
 
   onMount(() => {
     sessionCode = window.location.hash.replace('#', '').trim().toUpperCase()
-    const alreadyStandalone = window.matchMedia('(display-mode: standalone)').matches ||
-      (navigator as unknown as { standalone?: boolean }).standalone === true
     const dismissed = localStorage.getItem(SHORTCUT_HINT_DISMISSED_KEY) === '1'
-    showShortcutHint = !alreadyStandalone && !dismissed
+    showShortcutHint = !isLaunchedFromHomeScreen() && !dismissed
     void start()
   })
 
@@ -108,20 +106,6 @@
     $config.language = locale
     setLocale(locale)
     saveSettings()
-  }
-
-  // Instructions différentes selon la plateforme (pas de bouton "installer"
-  // programmable sans manifeste/beforeinstallprompt, cf plus haut) — juste le bon
-  // chemin de menu à suivre pour chacune des deux plateformes réellement visées.
-  function shortcutInstructions (): string {
-    const ua = navigator.userAgent
-    if (/iPhone|iPad|iPod/.test(ua)) {
-      return t('scan.shortcut.ios')
-    }
-    if (/Android/.test(ua)) {
-      return t('scan.shortcut.android')
-    }
-    return t('scan.shortcut.generic')
   }
 
   // Relance la lecture si le navigateur l'a mise en pause de son propre chef (écran
