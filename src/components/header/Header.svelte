@@ -41,6 +41,16 @@
       <i class="ri-cloud-line"></i>
       {t('header.nav.library')}
     </HeaderItem>
+    <!-- Page à part (bundle séparé, cf. vite.config.ts), donc un <a> et non un
+         HeaderItem : ce n'est pas une vue ?view= de l'appli enseignant. -->
+    <a
+      class="flex flex-grow items-center shrink-0 px-4 h-10 transition-colors duration-300 hover:bg-gray-100"
+      href="anonyme.html"
+      title={t('header.nav.anonyme')}
+      aria-label={t('header.nav.anonyme')}
+    >
+      <i class="ri-spy-line"></i>
+    </a>
     <HeaderItem view="home" title={t('header.nav.settings')} callback={() => showModal('qm-settings')}>
       <i class="ri-settings-3-line"></i>
     </HeaderItem>

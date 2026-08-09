@@ -21,6 +21,11 @@
 ## Arch & Rules
 
 * **Nav :** Pas de routeur. Params URL `?view=`, `?action=`. Entry `App.svelte`. Nav obligatoire via `goToView()` (`src/lib/ts/services/navigation.ts`).
+* **Pages secondaires :** entrées Vite séparées (`vite.config.ts`, `rollupOptions.input`), 1 `X.html` racine + 1 `src/main-X.ts`. Pas de `store.ts`/`storage.ts`/`navigation.ts` dans ces bundles. Ajouter le `.html` au tableau `content` de `scripts/build-vendor-css.mjs`.
+  * `eleve.html` : lecteur QCM autonome élève.
+  * `anonyme.html` : sondage anonyme, poste (`components/anonyme/`). Réglages en localStorage `qcmcam2-anonyme-*` (`services/anonymeSettings.ts`), résultats volatils (`services/anonymeResults.ts`, **pas** `models/votes.ts` : exigerait `Question` donc Dexie), caméra persistée par deviceId (`services/anonymeCamera.ts`).
+  * `anonyme-scan.html` : scan smartphone du sondage anonyme (`components/anonyme/scan/`), modes connecté (PeerJS inchangé) et autonome. **Seule page à manifeste PWA** (`public/manifest-anonyme-scan.webmanifest`, `start_url` fixe = pas de code de pairage figé dans un raccourci) : le mode autonome ne dépend d'aucun réseau. Ailleurs (`index.html`), raccourci d'écran d'accueil par les seules balises `apple-*` + astuce UI (`services/homeScreenShortcut.ts`, partagé avec `Scan.svelte`).
+  * **Hauteur plein écran (pages téléphone) :** `100dvh` (repli `100vh` juste avant), sinon la barre d'outils du navigateur masque le bas de page — rien ne défile, elle ne se rétracte donc jamais.
 * **State :** Stores Svelte (`src/lib/ts/services/store.ts`). Mutate array => `$store = $store`.
 * **DB :** Dexie IndexedDB `db_qcmcam2` (`src/lib/ts/services/storage.ts`).
 * **Dexie Rule :** Raw object interdit. Réhydrater via `Model.remake(raw)`.
@@ -64,7 +69,7 @@ ws-relay/                (Relais WebSocket de secours — inexploitable sur o2sw
 ## Feats
 1. **MD Syntax :** `# Titre`, `## Q {timer=30 shuffle=false}`, `- [x] Vrai`, `- [ ] Faux`[cite: 4].
 2. **Imports :** Auto-detect `qcmcam2`, `qcmcam1`, `Markdown`, `Aiken`[cite: 4].
-3. **ArUco :** `camera.ts` (res max), `markerdetection.ts` (scan realtime, mode Duel)[cite: 4].
+3. **ArUco :** `camera.ts` (res max), `markerdetection.ts` (scan realtime, mode Duel). `detection.showMarkerIds = false` masque les numéros dessinés sur l'image (mode anonyme)[cite: 4].
 4. **Scan Phone :** `Scan.svelte` (WebRTC / PeerJS + QR Code)[cite: 4].
 5. **Nextcloud :** Import distant WebDAV via `proxy/nextcloud.php`[cite: 4].
 

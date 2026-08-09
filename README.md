@@ -21,7 +21,7 @@ Nous avons travaillé à scinder les usages en vues dédiées :
 
 Nous avons également travaillé à permettre aux usagers d'enregistrer plus facilement leurs QCM (rangement par sections/dossiers, import/export, un second éditeur au format Markdown) et à ajouter des outils de gestion et de gamification de classe (mode duel entre deux groupes, en équipe ou en relais).
 
-De plus, nous travaillons à améliorer la documentation des fichiers pour aider les éventuels co-auteurs de cet outil (voir `CLAUDE.md` à la racine du dépôt pour la documentation technique/architecture).
+De plus, nous travaillons à améliorer la documentation des fichiers pour aider les éventuels co-auteurs de cet outil.
 
 ## Fonctionnalités
 
@@ -31,6 +31,8 @@ De plus, nous travaillons à améliorer la documentation des fichiers pour aider
 - **Passation (diaporama)** : détection par webcam en direct, mode normal, **mode double** (deux QCM/deux groupes en parallèle) et **mode duel** (deux groupes sur le même QCM, en équipe ou en relais avec podium final), appel, sélection aléatoire d'un participant, affichage des bonnes réponses/statistiques en direct, réglage de la résolution/fréquence d'image de la caméra, **scan par smartphone en complément de la webcam** (appairage par QR code, WebRTC — en cours de test, voir `CLAUDE.md`).
 - **Statistiques** : historique des sessions jouées, filtre par groupe, export des scores, actions groupées (export/suppression combinés), création de notes adaptées sur plusieurs sessions, accès direct aux scores depuis la diapo de fin de QCM.
 - **Bibliothèques** : parcours en lecture seule de QCM partagés sur des dossiers Nextcloud publics (par exemple le « nuage » Apps Éducation), prévisualisation fidèle avant import, ajout direct à la bibliothèque personnelle.
+- **Lecteur de QCM** : pour s'entrainer en autonomie, avec affichage des réponses et statistiques, sur un QCM partagé depuis une bibliothèque Nextcloud.
+- **Sondage anonyme** ([`anonyme.html`](anonyme.html), page à part) : passation seule, sans QCM à préparer ni liste d'élèves. La question est posée à l'oral, la classe lève les cartes, la page affiche les votes reçus et la répartition A/B/C/D. Vote anonyme (les numéros de cartes ne sont affichés nulle part, pas même sur l'image projetée) ou nominatif, arrêt automatique du scan une fois tous les votes reçus, enchaînement de questions avec retour en arrière. Lecture par webcam ou par smartphone ([`anonyme-scan.html`](anonyme-scan.html)), ce dernier pouvant aussi fonctionner seul, avec ses statistiques en surimpression et sa propre navigation dans les questions déjà posées ; il s'installe en raccourci sur l'écran d'accueil du téléphone, où il s'ouvre alors plein écran. Aucun compte, aucun historique, aucun résultat enregistré : seuls les réglages sont conservés sur l'appareil.
 
 Une documentation détaillée, avec captures d'écran, est disponible dans [`public/docs/guide/`](public/docs/guide/index.html) (accessible aussi depuis l'application déployée à `/docs/guide/`).
 

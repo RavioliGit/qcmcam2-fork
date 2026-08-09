@@ -100,6 +100,15 @@ const detection = {
   /** Nombre de points de vote requis pour valider une réponse (configurable) */
   minVotes: 3,
 
+  /**
+   * false : drawMarkers() n'écrit pas le numéro imprimé sur l'image. Utilisé par
+   * le sondage anonyme (anonyme.html), où l'image de la caméra est projetée :
+   * sans cela, les numéros dessinés sur les marqueurs trahiraient qui a répondu
+   * quoi, ce que le mode anonyme doit justement empêcher. true partout ailleurs
+   * (diaporama, scan smartphone) : comportement inchangé.
+   */
+  showMarkerIds: true,
+
   /** Votes de la session courante, par id de marqueur */
   _votes: new Map<number, MarkerVotes>(),
   /** Ids attendus pour cette session (vide = pas de liste d'attendus) */
@@ -266,12 +275,14 @@ const detection = {
       context.fill()
       // id du marqueur (taille de police plancher à 14px pour rester lisible
       // sur les petits marqueurs du fond de salle)
-      context.fillStyle = 'white'
-      context.lineWidth = 1
-      context.font = String(Math.max((ymax - y) / 2, 14)) + 'px Arial'
-      // L'id affiché est augmenté de 1 pour correspondre au numéro imprimé
-      // sur le marqueur distribué (décalage de 1).
-      context.fillText(String(marker.id + 1), (x + xmax) / 2, (y + ymax) / 2)
+      if (this.showMarkerIds) {
+        context.fillStyle = 'white'
+        context.lineWidth = 1
+        context.font = String(Math.max((ymax - y) / 2, 14)) + 'px Arial'
+        // L'id affiché est augmenté de 1 pour correspondre au numéro imprimé
+        // sur le marqueur distribué (décalage de 1).
+        context.fillText(String(marker.id + 1), (x + xmax) / 2, (y + ymax) / 2)
+      }
     }
   },
 

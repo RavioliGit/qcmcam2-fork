@@ -9,6 +9,7 @@ export default {
   'header.nav.start': 'Démarrer',
   'header.nav.markers': 'Cartes',
   'header.nav.library': 'Bibliothèques',
+  'header.nav.anonyme': 'Sondage anonyme',
   'header.nav.settings': 'Réglages',
   'header.nav.doc': 'Documentation',
   'header.nav.about': 'À propos',

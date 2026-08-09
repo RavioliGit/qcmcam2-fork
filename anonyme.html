@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="fr" data-theme="light">
+  <head>
+    <meta charset="UTF-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <!-- Voir index.html : même feuille tierce élaguée/concaténée, régénérée
+         par « npm run css:vendor ». -->
+    <link rel="stylesheet" href="css/vendor.css">
+    <link rel="icon" href="/images/favicon.ico" type="image/x-icon">
+    <meta name="theme-color" content="#000000">
+    <meta name="description" content="Sondage anonyme en classe : les participants répondent avec des cartes imprimées, lues en direct par webcam. Aucun compte, aucun QCM à préparer.">
+    <!-- Pas de balises Open Graph : page outil, atteinte depuis l'appli ou un
+         marque-page, pas destinée à être partagée sur les réseaux sociaux
+         (cf index.html pour le cas contraire). -->
+    <title>QCMCam anonyme</title>
+  </head>
+  <body>
+    <div id="app-anonyme"></div>
+    <script type="module" src="/src/main-anonyme.ts"></script>
+  </body>
+</html>

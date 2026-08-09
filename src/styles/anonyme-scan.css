@@ -1,0 +1,59 @@
+/*
+ * Sondage anonyme, page smartphone (anonyme-scan.html) — mise en page plein
+ * écran partagée par les composants de src/components/anonyme/scan/ :
+ * l'image occupe tout l'écran, tout le reste est en surimpression.
+ *
+ * Tout ce qui ne concerne qu'un seul composant reste dans son <style>
+ * (cf. CLAUDE.md, src/styles/ est réservé au partagé).
+ */
+
+body {
+  margin: 0;
+  background: black;
+  /* Pas de « tirer pour rafraîchir » ni de rebond élastique : la page ne défile
+     pas, et un tel geste en pleine séance rechargerait la page (session de scan
+     et résultats en mémoire perdus). */
+  overscroll-behavior: none;
+}
+
+.anon-scan-page {
+  position: relative;
+  width: 100%;
+  /* 100vh vaut la hauteur « large » du viewport, barres du navigateur
+     RÉTRACTÉES : sur mobile, la barre d'outils masquait donc le bas de la page
+     (les boutons), et comme rien ne défile ici, l'utilisateur n'avait aucun
+     moyen simple de la faire disparaître. 100dvh suit la hauteur réellement
+     visible à l'instant t. 100vh reste en repli pour les navigateurs qui ne
+     connaissent pas l'unité (elle est simplement ignorée). */
+  height: 100vh;
+  height: 100dvh;
+  overflow: hidden;
+  background: black;
+  color: white;
+}
+
+/* Le canvas est toujours monté (markerdetection.ts le cherche par son id et
+   une frame peut être en vol) : masqué en CSS, jamais démonté. */
+.anon-scan-canvas {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.anon-scan-video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* Bandeau d'information en haut, barre de boutons en bas : même famille
+   visuelle que la page de scan du diaporama (Scan.svelte). */
+.anon-scan-banner {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  padding: 0.75em 1em;
+  background: rgba(0, 0, 0, 0.55);
+  text-align: center;
+}

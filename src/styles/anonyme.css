@@ -1,0 +1,80 @@
+/*
+ * Sondage anonyme, poste enseignant (anonyme.html) — mise en page et éléments
+ * partagés par les composants de src/components/anonyme/ : la grille des trois
+ * zones vit ici parce que ses cellules sont rendues par trois composants
+ * différents, et .anon-panel est utilisé par chacun d'eux.
+ *
+ * Tout ce qui ne concerne qu'un seul composant reste dans son <style>
+ * (cf. CLAUDE.md, src/styles/ est réservé au partagé).
+ */
+
+body {
+  margin: 0;
+  background: #f5f7f8;
+}
+
+.anon-page {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+}
+
+/* Sur grand écran (zones côte à côte, cf. .anon-zones), la page tient
+   exactement dans la fenêtre : la barre de commande du bas doit rester visible
+   sans défiler, y compris quand le panneau d'appairage du téléphone s'ajoute en
+   haut. C'est .anon-zones qui absorbe la différence (flex: 1 + min-height: 0),
+   et ses panneaux défilent au besoin.
+   Réservé à cette largeur : en dessous, les zones s'empilent et la page est
+   forcément plus haute que la fenêtre, elle doit alors défiler normalement. */
+@media (min-width: 1024px) {
+  .anon-page {
+    height: 100dvh;
+  }
+}
+
+/* Deux colonnes sur grand écran, empilées en dessous : la caméra aux deux
+   tiers, c'est elle qui doit rester lisible depuis le fond de la salle, et les
+   deux autres zones l'une SOUS l'autre dans la colonne de droite (cf.
+   .anon-side dans AnonymeApp.svelte) — les réponses se lisent juste après les
+   votes reçus, sur la même verticale. */
+.anon-zones {
+  flex: 1;
+  display: grid;
+  grid-template-columns: 2fr 1fr;
+  gap: 0.75em;
+  padding: 0 0.75em 0.75em;
+  min-height: 0;
+}
+
+@media (max-width: 1023px) {
+  .anon-zones {
+    grid-template-columns: 1fr;
+  }
+}
+
+.anon-panel {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  background: white;
+  border: 1px solid #e2e6e8;
+  border-radius: 8px;
+  padding: 0.6em 0.75em;
+}
+
+.anon-panel-title {
+  display: flex;
+  align-items: center;
+  gap: 0.4em;
+  margin-bottom: 0.4em;
+  font-size: 0.8em;
+  font-weight: bold;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: #6b7a80;
+}
+
+.anon-panel-body {
+  flex: 1;
+  min-height: 0;
+}

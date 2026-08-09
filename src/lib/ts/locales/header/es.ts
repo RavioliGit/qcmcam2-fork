@@ -7,6 +7,7 @@ export default {
   'header.nav.start': 'Iniciar',
   'header.nav.markers': 'Tarjetas',
   'header.nav.library': 'Bibliotecas',
+  'header.nav.anonyme': 'Encuesta anónima',
   'header.nav.settings': 'Ajustes',
   'header.nav.doc': 'Documentación',
   'header.nav.about': 'Acerca de',

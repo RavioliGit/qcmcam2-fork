@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="fr" data-theme="light">
+  <head>
+    <meta charset="UTF-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <!-- Voir index.html : même feuille tierce élaguée/concaténée, régénérée
+         par « npm run css:vendor ». -->
+    <link rel="stylesheet" href="css/vendor.css">
+    <link rel="icon" href="/images/favicon.ico" type="image/x-icon">
+    <!-- Manifeste PWA, contrairement à index.html (où il a été retiré, l'appli
+         enseignant ne servant à rien hors réseau) : le mode autonome de cette
+         page ne parle à personne — caméra, détection et statistiques sont
+         locales, seul le chargement initial demande le réseau. Il apporte trois
+         choses que les balises apple-* ci-dessous ne donnent pas :
+           - Android/Chrome ignore les balises apple-* : sans manifeste, le
+             raccourci n'est qu'un marque-page rouvrant le navigateur avec sa
+             barre d'URL, au lieu d'un lancement plein écran en portrait ;
+           - start_url fixe : un raccourci créé pendant une session appairée ne
+             peut pas figer le code de pairage du hash (session morte au
+             lancement suivant) ;
+           - la bonne icône, distincte de celle du scan du diaporama.
+         Les balises apple-* restent nécessaires : Safari < 16.4 ne lit pas le
+         manifeste. Toujours pas de service worker : la page reste à charger en
+         ligne (ce serait la seule façon de la rendre utilisable hors réseau). -->
+    <link rel="manifest" href="manifest-anonyme-scan.webmanifest">
+    <link rel="apple-touch-icon" href="images/pwa/anonym-icon-192.png">
+    <meta name="theme-color" content="#000000">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="QCMCam anonyme">
+    <meta name="description" content="Scan des cartes-réponses avec un smartphone, relié à un ordinateur ou en autonomie complète.">
+    <title>QCMCam anonyme — scan</title>
+  </head>
+  <body>
+    <div id="app-anonyme-scan"></div>
+    <script type="module" src="/src/main-anonyme-scan.ts"></script>
+  </body>
+</html>

@@ -47,6 +47,9 @@ const sheets = [
 // des fragments HTML avec des attributs class), et la page hôte.
 const content = [
   join(repoRoot, 'index.html'),
+  join(repoRoot, 'eleve.html'),
+  join(repoRoot, 'anonyme.html'),
+  join(repoRoot, 'anonyme-scan.html'),
   join(repoRoot, 'src/**/*.svelte'),
   join(repoRoot, 'src/**/*.ts')
 ]
