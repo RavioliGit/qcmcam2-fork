@@ -416,13 +416,23 @@
 </div>
 
 <style>
+  /* Pas d'overscroll-behavior ici, contrairement à anonyme-scan.css : les
+     <style> de composants sont concaténés dans la CSS du bundle, jamais montés
+     ni démontés avec la vue — un :global(body) posé ici s'appliquerait à TOUTES
+     les vues de l'appli enseignant, pas seulement à ?view=scan. */
   :global(body) {
     margin: 0;
   }
   .scan-page {
     position: relative;
-    width: 100vw;
+    width: 100%;
+    /* 100vh vaut la hauteur du viewport barres du navigateur RÉTRACTÉES : la
+       barre d'outils masquait donc le bas de la page (les boutons), sans moyen
+       simple de la faire disparaître puisque rien ne défile ici. 100dvh suit la
+       hauteur réellement visible ; 100vh reste en repli pour les navigateurs qui
+       ignorent l'unité (même correctif que src/styles/anonyme-scan.css). */
     height: 100vh;
+    height: 100dvh;
     background: black;
     overflow: hidden;
   }
