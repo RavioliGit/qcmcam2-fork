@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Anonimo — Guida QCMCam 2</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="guide-header">
+  <div class="brand">QCM<span class="cam">Cam</span> — Guide</div>
+  <nav>
+    <a href="index.html">Panoramica</a>
+    <a href="qcm.html">Quiz</a>
+    <a href="groupes-marqueurs.html">Gruppi e carte</a>
+    <a href="diaporama.html">Presentazione</a>
+    <a href="statistiques.html">Statistiche</a>
+    <a href="bibliotheque.html">Librerie</a>
+    <a href="eleve.html">Studenti</a>
+    <a href="anonyme.html" class="current">Anonimo</a>
+    <a href="reglages.html">Impostazioni</a>
+    <a href="../../?view=home">↩ Torna all'applicazione</a>
+  </nav>
+</header>
+<main>
+  <h1>Sondaggio anonimo</h1>
+  <p class="lead">Il <strong>sondaggio anonimo</strong> è una versione essenziale di QCMCam: nessun quiz da preparare, nessun elenco di studenti, nulla che venga conservato. Ponete la domanda a voce, la classe alza le carte, voi vedete la distribuzione delle risposte. Tutto qui.</p>
+
+  <div class="callout">
+    <strong>Quando usarlo?</strong>
+    Per un sondaggio improvvisato nel mezzo di una lezione, un voto per alzata di mano che si vuole discreto, una verifica rapida prima o dopo un argomento. Per un questionario preparato in anticipo di cui volete conservare i risultati studente per studente, usate piuttosto la <a href="diaporama.html">presentazione</a>.
+  </div>
+
+  <h2>Aprire la pagina</h2>
+  <p>Il pulsante <strong>🕶 Anonimo</strong> del menu principale apre la pagina <code>anonyme.html</code>. È del tutto indipendente dal resto dell'applicazione: non legge né i vostri quiz, né i gruppi, né le statistiche, e non scrive nulla nel loro database. Potete aggiungerla ai preferiti e andarci direttamente.</p>
+  <p>Un collegamento <a href="../../?view=marker"><strong>Carte di voto</strong></a>, nell'intestazione, apre in una nuova scheda la pagina che genera e stampa le carte-risposta: così preparate il materiale senza tornare all'applicazione. La pagina del telefono porta lo stesso collegamento nella sua schermata iniziale.</p>
+
+  <h2>Una sola pagina, tre zone</h2>
+  <figure>
+    <img src="images/26-anonyme-vue-ensemble.png" alt="Pagina del sondaggio anonimo: barra delle impostazioni in alto, a sinistra l'immagine della fotocamera con i marcatori rilevati, a destra i voti ricevuti e sotto l'istogramma delle risposte A/B/C/D, in basso la barra dei comandi">
+    <figcaption>La pagina completa durante una scansione: immagine della fotocamera, voti ricevuti, distribuzione delle risposte.</figcaption>
+  </figure>
+  <p>L'immagine della fotocamera occupa i due terzi sinistri della pagina; a destra, i voti ricevuti e sotto le risposte, leggibili con un solo sguardo. Su uno schermo stretto le tre zone si impilano.</p>
+  <ul>
+    <li><strong>Fotocamera</strong> — l'immagine in diretta, con una cornice attorno a ogni carta letta: rossa finché la lettura non è confermata, verde una volta convalidata la risposta.</li>
+    <li><strong>Voti ricevuti</strong> — una casella per partecipante, che si accende in blu non appena la sua risposta viene conteggiata.</li>
+    <li><strong>Risposte</strong> — l'istogramma delle lettere A, B, C, D, nei colori consueti dell'applicazione.</li>
+  </ul>
+
+  <h2>Impostazioni sempre visibili</h2>
+  <p>Tutte le impostazioni sono nella barra in alto, senza passare da una finestra di configurazione, e <strong>tutte vengono memorizzate</strong> da un'apertura all'altra su questo computer.</p>
+  <ul>
+    <li><strong>Voto anonimo</strong> — nasconde i numeri delle carte (vedi sotto).</li>
+    <li><strong>Partecipanti</strong> — il numero di carte distribuite, 30 per impostazione predefinita. Determina la dimensione della griglia e il momento in cui la scansione si ferma da sola.</li>
+    <li><strong>Domande</strong> — il numero di domande previste, 1 per impostazione predefinita. A <strong>0</strong> i risultati vengono dimenticati ogni volta e il pulsante diventa «Nuova domanda»: ideale per concatenare sondaggi senza conservare nulla.</li>
+    <li><strong>Fotocamera</strong> e <strong>Risoluzione</strong> — la scelta è memorizzata per dispositivo e non per posizione nell'elenco: collegare o scollegare una webcam non la altera.</li>
+  </ul>
+
+  <h2>Avviare e fermare una scansione</h2>
+  <p>Tutti i comandi della sessione sono riuniti nella <strong>barra in basso</strong>, quattro pulsanti della stessa dimensione, in questo ordine: <strong>Domanda precedente</strong>, <strong>Avvia</strong>/<strong>Ferma</strong>, <strong>Statistiche</strong>, <strong>Domanda successiva</strong>.</p>
+  <p>Il pulsante <strong>Avvia</strong> apre la fotocamera e comincia a leggere le carte. La scansione <strong>si ferma automaticamente cinque secondi dopo l'arrivo di tutte le risposte attese</strong> — questo breve intervallo lascia il tempo di cambiare idea all'ultimo secondo. Se una carta viene tolta durante l'attesa, il conto alla rovescia si annulla e la scansione prosegue. Il pulsante <strong>Ferma</strong> interrompe in qualsiasi momento.</p>
+  <p>L'ultima immagine letta resta visibile, attenuata, una volta fermata la scansione.</p>
+
+  <h2>Voto anonimo</h2>
+  <p>Con l'opzione <strong>Voto anonimo</strong> selezionata, nessun numero appare più: né nella griglia, né disegnato sull'immagine della fotocamera — il che conta, perché quell'immagine è spesso proiettata. La griglia diventa un semplice indicatore di avanzamento, che si riempie da sinistra a destra e dall'alto in basso: sapete quante persone hanno votato, mai quali.</p>
+  <figure>
+    <img src="images/27-anonyme-mode-anonyme.png" alt="La stessa pagina con l'opzione Voto anonimo selezionata: i numeri sono spariti dall'immagine della fotocamera e la griglia è diventata un indicatore di caselle senza numero">
+    <figcaption>Con il voto anonimo: i numeri spariscono dall'immagine e dalla griglia, che diventa un indicatore.</figcaption>
+  </figure>
+  <p>L'opzione si cambia in qualsiasi momento, anche in piena scansione: l'effetto è immediato.</p>
+
+  <h2>Statistiche e domande successive</h2>
+  <p>Il pulsante <strong>Statistiche</strong> della barra in basso mostra o nasconde l'istogramma — comodo per far votare senza influenzare la classe e poi svelare il risultato in un colpo solo.</p>
+  <p>L'ultimo pulsante concatena le domande. La sua etichetta dipende dall'impostazione «Domande»:</p>
+  <ul>
+    <li><strong>Domanda successiva</strong> (1 domanda o più): i risultati della domanda in corso restano in memoria e parte una nuova scansione. Il pulsante <strong>Domanda precedente</strong>, all'altro capo della barra, torna a una domanda già posta per rimostrarne l'istogramma.</li>
+    <li><strong>Nuova domanda</strong> (0 domande): i risultati vengono cancellati e parte subito una nuova scansione.</li>
+  </ul>
+  <p>Nulla vi vincola al numero annunciato: il pulsante resta disponibile per una domanda in più. Questi risultati vivono solo quanto la pagina — ricaricarla o chiuderla li cancella definitivamente.</p>
+
+  <h2>Scansionare con uno smartphone</h2>
+  <p>Se la webcam del computer non vede tutta l'aula, un telefono può leggere le carte al suo posto. Il pulsante <strong>Scansione con smartphone</strong> mostra un codice QR e un codice di sei caratteri.</p>
+  <figure>
+    <img src="images/28-anonyme-qrcode.png" alt="Il codice QR di associazione e il suo codice di sei caratteri, in alto a destra nella pagina">
+    <figcaption>Il codice QR di associazione e il suo codice, da inquadrare con il telefono.</figcaption>
+  </figure>
+  <p>Una volta collegato il telefono, è lui a leggere le carte: il computer non mostra più la propria immagine e si limita a visualizzare voti e statistiche. Il telefono può anche telecomandare il computer: avviare, mostrare le statistiche, passare alla domanda successiva o tornare alla precedente.</p>
+  <p>Quando il computer ferma la scansione, il telefono conserva la sua barra di pulsanti e mostra un grande pulsante di avvio al centro dello schermo: quanto basta per riprendere una lettura senza tornare al computer. «Domanda successiva» riavvia comunque la scansione da sé.</p>
+
+  <h2>Il telefono, solo o collegato</h2>
+  <p>La pagina del telefono (<code>anonyme-scan.html</code>) si apre inquadrando il codice QR oppure direttamente. All'apertura propone di autorizzare la fotocamera se non è già stato fatto, di inquadrare un codice QR per raggiungere un computer, oppure di avviare un sondaggio <strong>completamente autonomo</strong> con le proprie impostazioni.</p>
+  <figure>
+    <img src="images/29-anonyme-scan-accueil.png" alt="Schermata iniziale della pagina smartphone: pulsante per inquadrare un codice QR, campi Partecipanti e Domande, pulsante Avvia, collegamento Carte di voto, suggerimento per aggiungere la pagina alla schermata iniziale, selettore della lingua">
+    <figcaption>Schermata iniziale del telefono: raggiungere un computer, o partire da solo.</figcaption>
+  </figure>
+  <p>In modalità autonoma non serve alcun computer: sopra l'immagine, il telefono mostra in diretta quali carte mancano ancora e come si distribuiscono le risposte, una barra per lettera. Finché ne mancano molte indica solo un numero; <strong>appena ne restano meno di sei, ne elenca i numeri</strong> — quanto basta per sollecitare gli alunni giusti alla fine di una domanda.</p>
+  <figure>
+    <img src="images/30-anonyme-scan-autonome.png" alt="Il telefono in modalità autonoma: una fascia indica i numeri delle carte ancora mancanti, poi quattro barre orizzontali A, B, C, D con i rispettivi valori, sopra l'immagine della fotocamera; in basso i pulsanti indietro, domanda precedente e domanda successiva">
+    <figcaption>Modalità autonoma: statistiche in diretta in sovrimpressione, numeri delle carte mancanti e navigazione tra le domande.</figcaption>
+  </figure>
+  <p>I pulsanti in basso sono solo icone, leggibili in tutte le lingue: ritorno alle impostazioni, domanda precedente, statistiche (in modalità collegata), domanda successiva. Il pulsante <strong>domanda precedente</strong> compare solo oltre la prima domanda, e mai con l'impostazione «0 domande», che non conserva nulla. In modalità autonoma mette la scansione in pausa (la fascia passa dal verde al giallo) e rimostra le statistiche della domanda scelta; «domanda successiva» avanza allora di domanda in domanda <strong>senza riavviare la scansione</strong>, fino a incontrarne una ancora vergine — inutile far rialzare le carte per una domanda già spogliata. In modalità collegata, comanda semplicemente il pulsante corrispondente del computer.</p>
+
+  <h2>Nella schermata iniziale del telefono</h2>
+  <p>La pagina del telefono si aggiunge alla schermata iniziale come un'applicazione: si apre allora <strong>a schermo intero</strong>, senza barra degli indirizzi, e la sua icona si distingue da quella della scansione della presentazione. Una fascia nella sua schermata iniziale ricorda il percorso da seguire — <em>Condividi &gt; Aggiungi a Home</em> su iPhone, menu <em>⋮</em> del browser su Android — e scompare definitivamente appena la si chiude.</p>
+  <p>Il collegamento apre sempre la schermata iniziale del sondaggio, mai una sessione di accoppiamento scaduta: createlo quando volete, anche in pieno svolgimento della lezione.</p>
+
+  <h2>Riservatezza</h2>
+  <p>Nulla viene registrato. I risultati vivono unicamente nella memoria della pagina e spariscono appena la si chiude; solo le vostre impostazioni (numero di partecipanti, scelta della fotocamera, lingua…) restano sul dispositivo. Non viene mai chiesto alcun nome e, con il voto anonimo, nessun numero di carta è mostrato o disegnato sull'immagine proiettata. Il collegamento con il telefono trasporta solo lettere di risposta — mai una domanda, mai un'identità.</p>
+
+  <div class="page-nav">
+    <a href="eleve.html">← Studenti</a>
+    <a href="reglages.html">Impostazioni →</a>
+  </div>
+</main>
+</body>
+</html>

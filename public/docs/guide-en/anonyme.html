@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Anonymous — QCMCam 2 Guide</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="guide-header">
+  <div class="brand">QCM<span class="cam">Cam</span> — Guide</div>
+  <nav>
+    <a href="index.html">Overview</a>
+    <a href="qcm.html">Quizzes</a>
+    <a href="groupes-marqueurs.html">Groups &amp; cards</a>
+    <a href="diaporama.html">Slideshow</a>
+    <a href="statistiques.html">Statistics</a>
+    <a href="bibliotheque.html">Libraries</a>
+    <a href="eleve.html">Students</a>
+    <a href="anonyme.html" class="current">Anonymous</a>
+    <a href="reglages.html">Settings</a>
+    <a href="../../?view=home">↩ Back to the app</a>
+  </nav>
+</header>
+<main>
+  <h1>Anonymous poll</h1>
+  <p class="lead">The <strong>anonymous poll</strong> is a stripped-down version of QCMCam: no quiz to prepare, no student list, nothing kept. You ask your question out loud, the class holds up their cards, you see how the answers break down. That's all.</p>
+
+  <div class="callout">
+    <strong>When to use it</strong>
+    For an improvised poll in the middle of a lesson, a show of hands you'd rather keep discreet, a quick check before or after a topic. For a questionnaire prepared in advance whose per-student results you want to keep, use the <a href="diaporama.html">slideshow</a> instead.
+  </div>
+
+  <h2>Opening the page</h2>
+  <p>The <strong>🕶 Anonymous</strong> button in the main menu opens the <code>anonyme.html</code> page. It is entirely independent from the rest of the application: it reads neither your quizzes, nor your groups, nor your statistics, and writes nothing to their database. Feel free to bookmark it and go straight there.</p>
+  <p>A <a href="../../?view=marker"><strong>Voting cards</strong></a> link in the header opens, in a new tab, the page that generates and prints the answer cards: enough to get the material ready without going back through the application. The phone page carries the same link on its home screen.</p>
+
+  <h2>One page, three areas</h2>
+  <figure>
+    <img src="images/26-anonyme-vue-ensemble.png" alt="The anonymous poll page: settings bar at the top, the camera image with detected markers on the left, votes received then the A/B/C/D answer histogram on the right, and the command bar at the bottom">
+    <figcaption>The full page during a scan: camera image, votes received, answer breakdown.</figcaption>
+  </figure>
+  <p>The camera image takes up the left two thirds of the page; on the right, votes received then answers, one below the other, so both read in a single glance. On a narrow screen the three areas stack up.</p>
+  <ul>
+    <li><strong>Camera</strong> — the live image, with a frame around each card being read: red until the reading is confirmed, green once the answer is validated.</li>
+    <li><strong>Votes received</strong> — one cell per participant, lighting up in blue as soon as their answer is counted.</li>
+    <li><strong>Answers</strong> — the histogram of letters A, B, C, D, in the application's usual colours.</li>
+  </ul>
+
+  <h2>Settings, always visible</h2>
+  <p>Every setting sits in the top bar, with no configuration window to open, and <strong>all of them are remembered</strong> between visits on this computer.</p>
+  <ul>
+    <li><strong>Anonymous vote</strong> — hides card numbers (see below).</li>
+    <li><strong>Participants</strong> — the number of cards handed out, 30 by default. It sets the size of the grid and decides when the scan stops on its own.</li>
+    <li><strong>Questions</strong> — how many questions you plan to ask, 1 by default. At <strong>0</strong>, results are discarded every time and the button becomes “New question”: ideal for running one poll after another without keeping anything.</li>
+    <li><strong>Camera</strong> and <strong>Resolution</strong> — the choice is remembered per device rather than by position in the list, so plugging or unplugging a webcam doesn't upset it.</li>
+  </ul>
+
+  <h2>Starting and stopping a scan</h2>
+  <p>Every command for the session sits in the <strong>bottom bar</strong>, four buttons of equal size, in this order: <strong>Previous question</strong>, <strong>Start</strong>/<strong>Stop</strong>, <strong>Statistics</strong>, <strong>Next question</strong>.</p>
+  <p>The <strong>Start</strong> button opens the camera and begins reading the cards. The scan <strong>stops automatically five seconds after every expected answer has arrived</strong> — that short delay leaves room for a last-second change of mind. If a card is taken away during the delay, the countdown is cancelled and the scan carries on. The <strong>Stop</strong> button interrupts at any time.</p>
+  <p>The last frame stays on screen, dimmed, once the scan has stopped.</p>
+
+  <h2>Anonymous vote</h2>
+  <p>With <strong>Anonymous vote</strong> ticked, no number appears anywhere: not in the grid, and not drawn on the camera image — which matters, since that image is often projected. The grid becomes a plain progress gauge, filling from left to right and top to bottom: you know how many people have voted, never which ones.</p>
+  <figure>
+    <img src="images/27-anonyme-mode-anonyme.png" alt="The same page with Anonymous vote ticked: numbers have vanished from the camera image and the grid has become a gauge of unnumbered cells">
+    <figcaption>Anonymous vote: numbers disappear from both the image and the grid, which turns into a gauge.</figcaption>
+  </figure>
+  <p>The option can be changed at any time, even mid-scan: it takes effect immediately.</p>
+
+  <h2>Statistics and successive questions</h2>
+  <p>The <strong>Statistics</strong> button in the bottom bar shows or hides the histogram — handy to let people vote without swaying the class, then reveal the result all at once.</p>
+  <p>The last button moves through questions. Its label depends on the “Questions” setting:</p>
+  <ul>
+    <li><strong>Next question</strong> (1 question or more): the current results stay in memory and a new scan starts. The <strong>Previous question</strong> button, at the other end of the bar, goes back to a question already asked to show its histogram again.</li>
+    <li><strong>New question</strong> (0 questions): results are cleared and a new scan starts right away.</li>
+  </ul>
+  <p>Nothing ties you to the announced number: the button stays available for one more question. These results live only as long as the page — reloading or closing it erases them for good.</p>
+
+  <h2>Scanning with a smartphone</h2>
+  <p>If the computer's webcam can't see the whole room, a phone can read the cards instead. The <strong>Scan with a smartphone</strong> button shows a QR code and a six-character code.</p>
+  <figure>
+    <img src="images/28-anonyme-qrcode.png" alt="The pairing QR code and its six-character code, shown at the top right of the page">
+    <figcaption>The pairing QR code and its code, to scan with the phone.</figcaption>
+  </figure>
+  <p>Once the phone is connected, it is the one reading the cards: the computer stops showing its own image and simply displays votes and statistics. The phone can also act as a remote control: start, show statistics, move to the next question or back to the previous one.</p>
+  <p>When the computer stops scanning, the phone keeps its button bar and shows a large start button in the middle of the screen: enough to start another reading without going back to the computer. “Next question” starts the scan again by itself anyway.</p>
+
+  <h2>The phone, alone or connected</h2>
+  <p>The phone page (<code>anonyme-scan.html</code>) opens either by scanning the QR code or directly. On opening it offers to allow the camera if that hasn't been done yet, to scan a QR code to join a computer, or to start a <strong>fully standalone</strong> poll with its own settings.</p>
+  <figure>
+    <img src="images/29-anonyme-scan-accueil.png" alt="Home screen of the phone page: button to scan a QR code, Participants and Questions fields, Start button, Voting cards link, tip about adding the page to the home screen, language selector">
+    <figcaption>The phone's home screen: join a computer, or start on its own.</figcaption>
+  </figure>
+  <p>In standalone mode no computer is needed: over the image, the phone shows live which cards are still missing and how the answers break down, one bar per letter. While many are missing it shows a count only; <strong>as soon as fewer than six are left, it lists their numbers</strong> — enough to chase up the right students at the end of a question.</p>
+  <figure>
+    <img src="images/30-anonyme-scan-autonome.png" alt="The phone in standalone mode: a banner listing the numbers of the cards still missing, then four horizontal bars A, B, C, D with their counts, over the camera image; at the bottom, the back, previous question and next question buttons">
+    <figcaption>Standalone mode: live statistics overlaid on the image, numbers of the missing cards, and navigation between questions.</figcaption>
+  </figure>
+  <p>The bottom buttons are icons only, readable in every language: back to settings, previous question, statistics (when connected), next question. The <strong>previous question</strong> button only appears beyond the first question, and never with the “0 questions” setting, which keeps nothing. In standalone mode it pauses the scan (the banner turns from green to amber) and shows the statistics of the chosen question again; “next question” then walks forward question by question <strong>without starting a new scan</strong>, until it lands on one not yet answered — no need to have the cards held up again for a question already counted. When connected, it simply drives the matching button on the computer.</p>
+
+  <h2>On the phone's home screen</h2>
+  <p>The phone page can be added to the home screen like an app: it then opens <strong>full screen</strong>, with no address bar, and its icon is distinct from the slideshow scan one. A banner on its home screen recalls the path to follow — <em>Share &gt; Add to Home Screen</em> on iPhone, the browser's <em>⋮</em> menu on Android — and disappears for good once dismissed.</p>
+  <p>The shortcut always opens the poll's home screen, never a stale pairing session: create it whenever you like, even mid-lesson.</p>
+
+  <h2>Privacy</h2>
+  <p>Nothing is recorded. Results live only in the page's memory and vanish as soon as it is closed; only your settings (number of participants, camera choice, language…) are kept on the device. No name is ever asked for, and in anonymous voting no card number is displayed or drawn on the projected image. The link to the phone carries answer letters only — never a question, never an identity.</p>
+
+  <div class="page-nav">
+    <a href="eleve.html">← Students</a>
+    <a href="reglages.html">Settings →</a>
+  </div>
+</main>
+</body>
+</html>

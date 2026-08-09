@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Anonym — QCMCam 2 Handbuch</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="guide-header">
+  <div class="brand">QCM<span class="cam">Cam</span> — Guide</div>
+  <nav>
+    <a href="index.html">Übersicht</a>
+    <a href="qcm.html">Quiz</a>
+    <a href="groupes-marqueurs.html">Gruppen &amp; Karten</a>
+    <a href="diaporama.html">Diashow</a>
+    <a href="statistiques.html">Statistiken</a>
+    <a href="bibliotheque.html">Bibliotheken</a>
+    <a href="eleve.html">Schüler</a>
+    <a href="anonyme.html" class="current">Anonym</a>
+    <a href="reglages.html">Einstellungen</a>
+    <a href="../../?view=home">↩ Zurück zur Anwendung</a>
+  </nav>
+</header>
+<main>
+  <h1>Anonyme Umfrage</h1>
+  <p class="lead">Die <strong>anonyme Umfrage</strong> ist eine abgespeckte Fassung von QCMCam: kein Quiz vorzubereiten, keine Schülerliste, nichts wird aufbewahrt. Sie stellen Ihre Frage mündlich, die Klasse hält die Karten hoch, Sie sehen die Verteilung der Antworten. Mehr nicht.</p>
+
+  <div class="callout">
+    <strong>Wann einsetzen?</strong>
+    Für eine spontane Umfrage mitten im Unterricht, eine Abstimmung, die diskret bleiben soll, oder eine schnelle Standortbestimmung vor oder nach einem Thema. Für einen vorbereiteten Fragebogen, dessen Ergebnisse Sie schülergenau behalten möchten, nehmen Sie besser die <a href="diaporama.html">Diashow</a>.
+  </div>
+
+  <h2>Die Seite öffnen</h2>
+  <p>Die Schaltfläche <strong>🕶 Anonym</strong> im Hauptmenü öffnet die Seite <code>anonyme.html</code>. Sie ist völlig unabhängig vom Rest der Anwendung: Sie liest weder Ihre Quiz noch Ihre Gruppen oder Statistiken und schreibt nichts in deren Datenbank. Sie können sie als Lesezeichen speichern und direkt aufrufen.</p>
+  <p>Ein Link <a href="../../?view=marker"><strong>Stimmkarten</strong></a> in der Kopfzeile öffnet in einem neuen Tab die Seite, die die Antwortkarten erzeugt und druckt: So bereiten Sie das Material vor, ohne den Umweg über die Anwendung. Die Telefonseite trägt denselben Link auf ihrem Startbildschirm.</p>
+
+  <h2>Eine Seite, drei Bereiche</h2>
+  <figure>
+    <img src="images/26-anonyme-vue-ensemble.png" alt="Seite der anonymen Umfrage: Einstellungsleiste oben, links das Kamerabild mit erkannten Markern, rechts die eingegangenen Stimmen und darunter das Histogramm der Antworten A/B/C/D, unten die Befehlsleiste">
+    <figcaption>Die gesamte Seite während eines Scans: Kamerabild, eingegangene Stimmen, Verteilung der Antworten.</figcaption>
+  </figure>
+  <p>Das Kamerabild nimmt die linken zwei Drittel der Seite ein; rechts stehen die eingegangenen Stimmen und darunter die Antworten, beide mit einem Blick erfassbar. Auf einem schmalen Bildschirm stapeln sich die drei Bereiche.</p>
+  <ul>
+    <li><strong>Kamera</strong> — das Live-Bild mit einem Rahmen um jede gelesene Karte: rot, solange die Lesung nicht bestätigt ist, grün, sobald die Antwort gültig ist.</li>
+    <li><strong>Eingegangene Stimmen</strong> — ein Feld je Teilnehmer, das blau aufleuchtet, sobald die Antwort gezählt wurde.</li>
+    <li><strong>Antworten</strong> — das Histogramm der Buchstaben A, B, C, D in den gewohnten Farben der Anwendung.</li>
+  </ul>
+
+  <h2>Einstellungen, immer sichtbar</h2>
+  <p>Alle Einstellungen liegen in der oberen Leiste, ohne Konfigurationsfenster, und <strong>alle werden gespeichert</strong> — von einem Aufruf zum nächsten auf diesem Rechner.</p>
+  <ul>
+    <li><strong>Anonyme Abstimmung</strong> — blendet die Kartennummern aus (siehe unten).</li>
+    <li><strong>Teilnehmende</strong> — die Anzahl ausgeteilter Karten, standardmäßig 30. Sie bestimmt die Größe des Rasters und den Moment, in dem der Scan von selbst endet.</li>
+    <li><strong>Fragen</strong> — die geplante Anzahl Fragen, standardmäßig 1. Bei <strong>0</strong> werden die Ergebnisse jedes Mal verworfen und die Schaltfläche heißt „Neue Frage“: ideal, um Umfragen aneinanderzureihen, ohne etwas zu behalten.</li>
+    <li><strong>Kamera</strong> und <strong>Auflösung</strong> — die Wahl wird pro Gerät gespeichert, nicht nach Position in der Liste: Eine Webcam an- oder abzustecken bringt sie nicht durcheinander.</li>
+  </ul>
+
+  <h2>Einen Scan starten und beenden</h2>
+  <p>Alle Befehle der Sitzung sind in der <strong>unteren Leiste</strong> vereint, vier Schaltflächen gleicher Größe, in dieser Reihenfolge: <strong>Vorherige Frage</strong>, <strong>Starten</strong>/<strong>Stoppen</strong>, <strong>Statistik</strong>, <strong>Nächste Frage</strong>.</p>
+  <p>Die Schaltfläche <strong>Starten</strong> öffnet die Kamera und beginnt, die Karten zu lesen. Der Scan <strong>endet automatisch fünf Sekunden, nachdem alle erwarteten Antworten eingegangen sind</strong> — diese kurze Frist lässt Raum für einen Sinneswandel in letzter Sekunde. Wird während der Frist eine Karte weggenommen, bricht der Countdown ab und der Scan läuft weiter. Die Schaltfläche <strong>Stoppen</strong> unterbricht jederzeit.</p>
+  <p>Das letzte gelesene Bild bleibt nach dem Ende des Scans abgedunkelt stehen.</p>
+
+  <h2>Anonyme Abstimmung</h2>
+  <p>Ist <strong>Anonyme Abstimmung</strong> angehakt, erscheint nirgends mehr eine Nummer: weder im Raster noch auf dem Kamerabild — was zählt, denn dieses Bild wird oft projiziert. Das Raster wird zu einer reinen Fortschrittsanzeige, die sich von links nach rechts und von oben nach unten füllt: Sie wissen, wie viele abgestimmt haben, nie wer.</p>
+  <figure>
+    <img src="images/27-anonyme-mode-anonyme.png" alt="Dieselbe Seite mit angehakter anonymer Abstimmung: Die Nummern sind vom Kamerabild verschwunden und das Raster ist zu einer Anzeige aus Feldern ohne Nummer geworden">
+    <figcaption>Anonyme Abstimmung: Die Nummern verschwinden aus Bild und Raster, das zur Fortschrittsanzeige wird.</figcaption>
+  </figure>
+  <p>Die Option lässt sich jederzeit umschalten, auch mitten im Scan: Sie wirkt sofort.</p>
+
+  <h2>Statistik und aufeinanderfolgende Fragen</h2>
+  <p>Die Schaltfläche <strong>Statistik</strong> in der unteren Leiste zeigt oder verbirgt das Histogramm — praktisch, um abstimmen zu lassen, ohne die Klasse zu beeinflussen, und das Ergebnis dann auf einen Schlag zu enthüllen.</p>
+  <p>Die letzte Schaltfläche schaltet die Fragen weiter. Ihre Beschriftung hängt von der Einstellung „Fragen“ ab:</p>
+  <ul>
+    <li><strong>Nächste Frage</strong> (1 Frage oder mehr): Die Ergebnisse der laufenden Frage bleiben im Speicher und ein neuer Scan startet. Die Schaltfläche <strong>Vorherige Frage</strong> am anderen Ende der Leiste kehrt zu einer bereits gestellten Frage zurück, um ihr Histogramm erneut zu zeigen.</li>
+    <li><strong>Neue Frage</strong> (0 Fragen): Die Ergebnisse werden gelöscht und ein neuer Scan startet sofort.</li>
+  </ul>
+  <p>Nichts bindet Sie an die angekündigte Anzahl: Die Schaltfläche bleibt für eine weitere Frage verfügbar. Diese Ergebnisse leben nur so lange wie die Seite — Neuladen oder Schließen löscht sie endgültig.</p>
+
+  <h2>Mit einem Smartphone scannen</h2>
+  <p>Sieht die Webcam des Rechners nicht den ganzen Raum, kann ein Telefon die Karten an seiner Stelle lesen. Die Schaltfläche <strong>Scannen per Smartphone</strong> zeigt einen QR-Code und einen sechsstelligen Code.</p>
+  <figure>
+    <img src="images/28-anonyme-qrcode.png" alt="Der QR-Code zur Kopplung und sein sechsstelliger Code, oben rechts auf der Seite">
+    <figcaption>Der QR-Code zur Kopplung und sein Code, mit dem Telefon zu scannen.</figcaption>
+  </figure>
+  <p>Sobald das Telefon verbunden ist, liest es die Karten: Der Rechner zeigt sein eigenes Bild nicht mehr und beschränkt sich auf Stimmen und Statistik. Das Telefon kann den Rechner außerdem fernsteuern: starten, Statistik anzeigen, zur nächsten Frage wechseln oder zur vorherigen zurückkehren.</p>
+  <p>Hält der Rechner seinen Scan an, behält das Telefon seine Schaltflächenleiste und zeigt mittig eine große Start-Schaltfläche: So lässt sich eine neue Lesung starten, ohne zum Rechner zurückzugehen. „Nächste Frage“ startet den Scan ohnehin von selbst.</p>
+
+  <h2>Das Telefon, allein oder verbunden</h2>
+  <p>Die Telefonseite (<code>anonyme-scan.html</code>) öffnet sich entweder durch Scannen des QR-Codes oder direkt. Beim Öffnen bietet sie an, die Kamera zu erlauben, falls noch nicht geschehen, einen QR-Code zu scannen, um einem Rechner beizutreten, oder eine <strong>vollständig eigenständige</strong> Umfrage mit eigenen Einstellungen zu starten.</p>
+  <figure>
+    <img src="images/29-anonyme-scan-accueil.png" alt="Startbildschirm der Telefonseite: Schaltfläche zum Scannen eines QR-Codes, Felder Teilnehmende und Fragen, Schaltfläche Starten, Link Stimmkarten, Hinweis zum Hinzufügen der Seite zum Startbildschirm, Sprachauswahl">
+    <figcaption>Startbildschirm des Telefons: einem Rechner beitreten oder allein starten.</figcaption>
+  </figure>
+  <p>Im eigenständigen Modus ist kein Rechner nötig: Über dem Bild zeigt das Telefon live, welche Karten noch fehlen und wie sich die Antworten verteilen, ein Balken je Buchstabe. Solange viele fehlen, nennt es nur eine Anzahl; <strong>sobald weniger als sechs übrig sind, nennt es deren Nummern</strong> — genug, um am Ende einer Frage die richtigen Schüler zu erinnern.</p>
+  <figure>
+    <img src="images/30-anonyme-scan-autonome.png" alt="Das Telefon im eigenständigen Modus: ein Banner nennt die Nummern der noch fehlenden Karten, darunter vier waagerechte Balken A, B, C, D mit ihren Zahlen über dem Kamerabild; unten die Schaltflächen zurück, vorherige Frage und nächste Frage">
+    <figcaption>Eigenständiger Modus: Live-Statistik über dem Bild, Nummern der fehlenden Karten und Navigation zwischen den Fragen.</figcaption>
+  </figure>
+  <p>Die Schaltflächen unten sind reine Symbole, in jeder Sprache lesbar: zurück zu den Einstellungen, vorherige Frage, Statistik (im verbundenen Modus), nächste Frage. Die Schaltfläche <strong>vorherige Frage</strong> erscheint nur jenseits der ersten Frage und nie mit der Einstellung „0 Fragen“, die nichts aufbewahrt. Im eigenständigen Modus hält sie den Scan an (das Banner wechselt von Grün zu Gelb) und zeigt die Statistik der gewählten Frage erneut; „nächste Frage“ geht dann Frage um Frage vorwärts, <strong>ohne einen neuen Scan zu starten</strong>, bis eine noch unbeantwortete Frage erreicht ist — niemand muss seine Karte für eine bereits ausgezählte Frage erneut hochhalten. Im verbundenen Modus steuert sie einfach die entsprechende Schaltfläche des Rechners.</p>
+
+  <h2>Auf dem Startbildschirm des Telefons</h2>
+  <p>Die Telefonseite lässt sich wie eine App zum Startbildschirm hinzufügen: Sie öffnet sich dann <strong>im Vollbild</strong>, ohne Adressleiste, und ihr Symbol unterscheidet sich von dem des Diashow-Scans. Ein Banner auf ihrem Startbildschirm nennt den Weg — <em>Teilen &gt; Zum Home-Bildschirm</em> auf dem iPhone, das Menü <em>⋮</em> des Browsers unter Android — und verschwindet endgültig, sobald man es schließt.</p>
+  <p>Die Verknüpfung öffnet immer den Startbildschirm der Umfrage, nie eine veraltete Kopplungssitzung: Legen Sie sie an, wann Sie wollen, auch mitten in der Stunde.</p>
+
+  <h2>Datenschutz</h2>
+  <p>Nichts wird gespeichert. Die Ergebnisse leben nur im Speicher der Seite und verschwinden, sobald sie geschlossen wird; nur Ihre Einstellungen (Teilnehmerzahl, Kamerawahl, Sprache…) bleiben auf dem Gerät. Es wird nie nach einem Namen gefragt, und bei anonymer Abstimmung wird keine Kartennummer angezeigt oder auf das projizierte Bild gezeichnet. Die Verbindung zum Telefon überträgt ausschließlich Antwortbuchstaben — nie eine Frage, nie eine Identität.</p>
+
+  <div class="page-nav">
+    <a href="eleve.html">← Schüler</a>
+    <a href="reglages.html">Einstellungen →</a>
+  </div>
+</main>
+</body>
+</html>
