@@ -26,7 +26,19 @@
   let questionToCopy = 0
   let questionToCut = { question: 0, QCMfrom: 0, index: 0 }
   let inlineEditor: InlineEditor
+  let nameEditor: InlineEditor
   let isQCMColored: boolean = false
+
+  function saveQcmName () {
+    if (nameEditor === undefined || qcm === undefined) return
+    const text = utils.text.extractTextFromTags(nameEditor.getData())
+    if (qcm.name !== text) {
+      qcm.name = text
+      qcm.save()
+      $qcms.list[selectedQcmId][1] = text
+      $qcms.updateQcm(qcm)
+    }
+  }
 
   onMount(async () => {
     const module = await import('../../lib/js/ckeditor5/build/ckeditor')
@@ -49,16 +61,8 @@
         }).then(
           (editor: InlineEditor) => {
             $inlineEditors.push(editor)
-            editor.editing.view.document.on('blur', () => {
-              const text = utils.text.extractTextFromTags(editor.getData())
-              if (qcm.name !== text) {
-                qcm.name = text
-                qcm.save()
-                $qcms.list[selectedQcmId][1] = text
-                // $qcms.save()
-                $qcms.updateQcm(qcm)
-              }
-            })
+            nameEditor = editor
+            editor.editing.view.document.on('blur', () => { saveQcmName() })
           }
         ).catch((error: unknown) => { console.error('Pb création éditeur', error) })
       }
@@ -766,7 +770,7 @@
         <button class="button is-danger" on:click={() => QCMDelete($qcms)}><i class="ri-delete-bin-line"></i></button>
       </div>
       <div class="qcm-title-row">
-        <button class="button" on:click={(mouseEvent) => { goToView(mouseEvent, 'qcm') }}>
+        <button class="button" on:click={(mouseEvent) => { saveQcmName(); goToView(mouseEvent, 'qcm') }}>
           <i class="ri-arrow-left-line mr-2"></i>{t('qcm.edition.backToList')}
         </button>
         <h4 id="question-list-name" class="title p-3 mb-0">{t('qcm.edition.selectQcmPlaceholder')}</h4>

@@ -75,14 +75,19 @@ export default class QcmList {
   }
 
   async getMiniatures (): Promise<void> {
-    this._miniatures = []
+    // Tableau local (pas this._miniatures) : deux appels concurrents (ex. double
+    // déclenchement de listQcms() au montage) sinon se marchent dessus, l'un
+    // resetant le tableau partagé pendant que l'autre y pousse encore -> vignettes
+    // mélangées/doublées tant qu'un rechargement complet ne repart pas à zéro.
+    const miniatures: Question[] = []
     for (const datas of this._list) {
-      await Question.load(datas[2]).then(question => { this._miniatures.push(question) }).catch(err => {
+      await Question.load(datas[2]).then(question => { miniatures.push(question) }).catch(err => {
         console.error('Erreur de récupération de vignette', err)
         // correction de l'erreur par suppression de la référence.
         // this._list.splice(index, 1)
       })
     }
+    this._miniatures = miniatures
   }
 
   updateQcm (qcm: Qcm): void {
