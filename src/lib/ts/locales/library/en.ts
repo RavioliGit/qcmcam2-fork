@@ -4,6 +4,7 @@ export default {
   'library.error.unreadableResponse': 'The share returned an unreadable response.',
   'library.error.libraryNotFound': 'This library is no longer accessible.',
   'library.error.instanceNotAllowed': 'This Nextcloud instance is not allowed.',
+  'library.error.pathTraversal': 'Invalid file path.',
   'library.error.fileNotFound': 'This file is no longer accessible.',
   'library.error.wrongPassword': 'Incorrect password.',
   'library.error.writeNotAllowed': 'This share does not allow uploads.',

@@ -48,7 +48,7 @@
       backedUpQcmIds = new Set()
       return
     }
-    const share = { instance: personalStorage.instance, token: personalStorage.token, password }
+    const share = { mode: 'share' as const, instance: personalStorage.instance, token: personalStorage.token, password }
     const folderPaths = $qcms.list.map(entry => qcmFolderPath(entry[4] ?? 0))
     const present = await fetchBackupPresence(share, folderPaths)
     const result = new Set<number>()
@@ -325,7 +325,7 @@
     }
     // envoi vers un service externe, potentiellement long : on annonce le nombre exact
     if (!confirm(t('qcm.selection.confirmSendToBackup', { count: String(ids.length) }))) return
-    const share = { instance: personalStorage.instance, token: personalStorage.token, password }
+    const share = { mode: 'share' as const, instance: personalStorage.instance, token: personalStorage.token, password }
     sendingAllToBackup = true
     sentToBackupCount = 0
     sendToBackupTotal = ids.length

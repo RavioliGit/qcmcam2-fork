@@ -77,7 +77,7 @@
     errorMessage = ''
     offlineFallbackMessage = ''
     try {
-      const text = await getFile({ instance: currentLink.instance, token: currentLink.token }, currentLink.path)
+      const text = await getFile({ mode: 'share', instance: currentLink.instance, token: currentLink.token }, currentLink.path)
       startQuiz(currentLink, text, validateQcmContent(text, basename(currentLink.path)))
     } catch (e) {
       if (fallback !== undefined) {

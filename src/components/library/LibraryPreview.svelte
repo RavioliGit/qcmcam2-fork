@@ -43,7 +43,7 @@
     loading = true
     errorMessage = ''
     try {
-      rawText = await getFile({ instance: library.instance, token: library.token, password }, file.path)
+      rawText = await getFile({ mode: 'share', instance: library.instance, token: library.token, password }, file.path)
       const parsedContent = validateQcmContent(rawText, file.name)
       qcmName = parsedContent.name
       if (parsedContent.format === 'qcmcam2') {

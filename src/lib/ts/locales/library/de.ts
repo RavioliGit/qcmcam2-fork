@@ -4,6 +4,7 @@ export default {
   'library.error.unreadableResponse': 'Die Antwort der Freigabe konnte nicht gelesen werden.',
   'library.error.libraryNotFound': 'Diese Bibliothek ist nicht mehr erreichbar.',
   'library.error.instanceNotAllowed': 'Diese Nextcloud-Instanz ist nicht zugelassen.',
+  'library.error.pathTraversal': 'Ungültiger Dateipfad.',
   'library.error.fileNotFound': 'Diese Datei ist nicht mehr erreichbar.',
   'library.error.wrongPassword': 'Falsches Passwort.',
   'library.error.writeNotAllowed': 'Diese Freigabe erlaubt kein Hochladen.',

@@ -6,9 +6,16 @@ import type { StoreSessions } from './storage'
 import {
   parseShareLink, isAllowedInstance, listFolder, getFile, putFile, deleteFile, ensureFolder,
   nextcloudListCacheKey, NEXTCLOUD_LIST_CACHE_TTL_MS, NextcloudError,
-  type NextcloudShare, type NextcloudEntry
+  type NextcloudEntry
 } from './nextcloudClient'
+import type { WebdavAccess } from './library/types'
 import { t } from './i18n'
+
+// Le stockage personnel n'exploite aujourd'hui que le mode partage de
+// WebdavAccess ; le mode 'account' (tâche 9) n'est pas encore câblé côté
+// proxy. Restreint ici pour garder accès direct à instance/token (cache,
+// message d'erreur 401) sans discrimination de mode à chaque appel.
+type PersonalShareAccess = Extract<WebdavAccess, { mode: 'share' }>
 
 const CONFIG_KEY = 'QCMCamNextcloudUserStorage'
 const PASSWORD_KEY = 'QCMCamNextcloudUserStoragePassword'
@@ -92,7 +99,7 @@ export type ConnectionTestResult =
 // PROPFIND racine pour valider lien + mot de passe, puis PUT/DELETE d'un
 // fichier témoin pour détecter un partage en lecture seule — cf. parcours
 // de test de connexion de la spec.
-export async function testConnection (share: NextcloudShare): Promise<ConnectionTestResult> {
+export async function testConnection (share: PersonalShareAccess): Promise<ConnectionTestResult> {
   try {
     await listFolder(share, '')
   } catch (e) {
@@ -150,7 +157,7 @@ function uniqueFilename (base: string, existingNames: Set<string>): string {
 // voir docs/specs/nextcloud-user-storage-extensions.md. folderPath vide =
 // racine du dossier de sauvegarde ; sinon créé à la volée (MKCOL,
 // idempotent) avant l'envoi.
-export async function sendQcmToPersonalStorage (share: NextcloudShare, folderPath: string, qcmName: string, content: string): Promise<string> {
+export async function sendQcmToPersonalStorage (share: PersonalShareAccess, folderPath: string, qcmName: string, content: string): Promise<string> {
   const filename = slugifyFilename(qcmName)
   // MKCOL ne crée qu'un niveau : pour un chemin de sous-section ("maths/6e/fractions"),
   // chaque niveau est créé de la racine vers la feuille (MKCOL idempotent, 405 si présent).
@@ -191,7 +198,7 @@ export async function sendQcmToPersonalStorage (share: NextcloudShare, folderPat
   return target
 }
 
-async function listFolderCached (share: NextcloudShare, path: string): Promise<NextcloudEntry[]> {
+async function listFolderCached (share: PersonalShareAccess, path: string): Promise<NextcloudEntry[]> {
   const key = nextcloudListCacheKey(share, path)
   const cached = storage.session.get(key)
   if (cached !== undefined) {
@@ -218,7 +225,7 @@ async function listFolderCached (share: NextcloudShare, path: string): Promise<N
 // envoyé (404) ou une erreur proxy ponctuelle laisse simplement les QCM de
 // ce dossier non marqués plutôt que de faire échouer tout l'indicateur.
 // Retourne, par dossier demandé, l'ensemble des noms de fichiers présents.
-export async function fetchBackupPresence (share: NextcloudShare, folderPaths: string[]): Promise<Map<string, Set<string>>> {
+export async function fetchBackupPresence (share: PersonalShareAccess, folderPaths: string[]): Promise<Map<string, Set<string>>> {
   const distinctFolders = [...new Set(folderPaths)]
   const present = new Map<string, Set<string>>()
   for (const folderPath of distinctFolders) {
@@ -249,11 +256,11 @@ const SESSIONS_BACKUP_FORMAT = 'QCMCamSessions'
 // Group.svelte#downloadGroups() — la restauration réutilise Group.import(),
 // qui sait déjà lire ce format (choix remplacer/fusionner/annuler via son
 // propre dialogue).
-export async function sendGroupsBackup (share: NextcloudShare, groupsJson: string): Promise<void> {
+export async function sendGroupsBackup (share: PersonalShareAccess, groupsJson: string): Promise<void> {
   await putFile(share, GROUPS_BACKUP_FILE, groupsJson)
 }
 
-export async function fetchGroupsBackup (share: NextcloudShare): Promise<string> {
+export async function fetchGroupsBackup (share: PersonalShareAccess): Promise<string> {
   return await getFile(share, GROUPS_BACKUP_FILE)
 }
 
@@ -263,7 +270,7 @@ export async function fetchGroupsBackup (share: NextcloudShare): Promise<string>
 // concernés n'ont pas changé depuis — limite connue si les groupes ont
 // entre-temps été réimportés (nouveaux id, cf. Group.import()), documentée
 // dans la spec comme question ouverte plutôt que résolue ici.
-export async function sendSessionsBackup (share: NextcloudShare): Promise<void> {
+export async function sendSessionsBackup (share: PersonalShareAccess): Promise<void> {
   const rows = await storage.db.store_sessions.toArray()
   const content = JSON.stringify({ uid: SESSIONS_BACKUP_FORMAT, sessions: rows }, null, 2)
   await putFile(share, SESSIONS_BACKUP_FILE, content)
@@ -271,7 +278,7 @@ export async function sendSessionsBackup (share: NextcloudShare): Promise<void> 
 
 // Remplace entièrement l'historique local (pas de fusion en v1) — l'appelant
 // doit avoir obtenu confirmation explicite avant d'appeler cette fonction.
-export async function restoreSessionsBackup (share: NextcloudShare): Promise<number> {
+export async function restoreSessionsBackup (share: PersonalShareAccess): Promise<number> {
   const text = await getFile(share, SESSIONS_BACKUP_FILE)
   let parsed: { uid?: string, sessions?: StoreSessions[] }
   try {

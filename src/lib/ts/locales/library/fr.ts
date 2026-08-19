@@ -7,6 +7,7 @@ export default {
   'library.error.unreadableResponse': 'Réponse du partage illisible.',
   'library.error.libraryNotFound': "Cette bibliothèque n'est plus accessible.",
   'library.error.instanceNotAllowed': "Cette instance Nextcloud n'est pas autorisée.",
+  'library.error.pathTraversal': 'Chemin de fichier invalide.',
   'library.error.fileNotFound': "Ce fichier n'est plus accessible.",
   'library.error.wrongPassword': 'Mot de passe incorrect.',
   'library.error.writeNotAllowed': "Ce partage n'autorise pas l'écriture.",

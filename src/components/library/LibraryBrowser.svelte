@@ -32,7 +32,7 @@
   let sendError = ''
   let deletingPath = ''
 
-  $: share = { instance: library.instance, token: library.token, password }
+  $: share = { mode: 'share' as const, instance: library.instance, token: library.token, password }
 
   $: crumbs = breadcrumbSegments(currentPath)
 

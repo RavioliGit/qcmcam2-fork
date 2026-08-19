@@ -4,6 +4,7 @@ export default {
   'library.error.unreadableResponse': 'Risposta della condivisione illeggibile.',
   'library.error.libraryNotFound': 'Questa biblioteca non è più accessibile.',
   'library.error.instanceNotAllowed': 'Questa istanza Nextcloud non è autorizzata.',
+  'library.error.pathTraversal': 'Percorso del file non valido.',
   'library.error.fileNotFound': 'Questo file non è più accessibile.',
   'library.error.wrongPassword': 'Password errata.',
   'library.error.writeNotAllowed': 'Questa condivisione non consente il caricamento di file.',

@@ -79,7 +79,7 @@
     testingConnection = true
     try {
       const config = await savePersonalStorage(personalUrlInput.trim())
-      const result = await testConnection({ instance: config.instance, token: config.token, password: personalPasswordInput })
+      const result = await testConnection({ mode: 'share', instance: config.instance, token: config.token, password: personalPasswordInput })
       if (!result.ok) {
         personalError = reasonToMessage(result.reason)
         testingConnection = false
@@ -103,7 +103,7 @@
     personalError = ''
     testingConnection = true
     try {
-      const result = await testConnection({ instance: personalStorage.instance, token: personalStorage.token, password: personalPasswordInput })
+      const result = await testConnection({ mode: 'share', instance: personalStorage.instance, token: personalStorage.token, password: personalPasswordInput })
       if (!result.ok) {
         personalError = reasonToMessage(result.reason)
         testingConnection = false
@@ -141,9 +141,9 @@
 
   let backupBusy = false
 
-  function personalShare (): { instance: string, token: string, password: string } | null {
+  function personalShare (): { mode: 'share', instance: string, token: string, password: string } | null {
     if (personalStorage === null || cachedPassword === '') return null
-    return { instance: personalStorage.instance, token: personalStorage.token, password: cachedPassword }
+    return { mode: 'share', instance: personalStorage.instance, token: personalStorage.token, password: cachedPassword }
   }
 
   // Sauvegarde/restauration des groupes et des stats à la racine du

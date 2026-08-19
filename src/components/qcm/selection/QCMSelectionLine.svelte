@@ -95,7 +95,7 @@
     try {
       const qcm = await Qcm.load(id)
       const content = JSON.stringify(await qcm.export(), null, 2)
-      const share = { instance: personalStorage.instance, token: personalStorage.token, password }
+      const share = { mode: 'share' as const, instance: personalStorage.instance, token: personalStorage.token, password }
       // Rangé dans le dossier de la section du QCM (créés au besoin), racine si sans
       // section : une sous-section donne un sous-dossier, l'arborescence distante reflète
       // donc celle de la vue QCM — voir
