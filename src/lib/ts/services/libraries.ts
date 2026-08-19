@@ -5,6 +5,7 @@
 // couple instance/token à plat.
 import storage from './storage'
 import { detectSource, sourceId } from './library/registry'
+import { encodeGitPathSegments } from './library/git'
 import type { LibrarySource } from './library/types'
 import { t } from './i18n'
 import preconfiguredLibrariesData from '../data/nextcloud-libraries.json'
@@ -180,16 +181,53 @@ export async function renameLibrary (id: string, newName: string): Promise<void>
   await saveNameOverrides(overrides)
 }
 
+// Lit `default_branch` dans la réponse JSON de `GET /repos/{repo}` de l'API
+// GitHub. Extraite en fonction pure (comme classifyGitStatus dans git.ts)
+// pour être testée sans mock de fetch.
+export function extractDefaultBranch (json: unknown): string {
+  if (json === null || typeof json !== 'object') return ''
+  const brut = json as { default_branch?: unknown }
+  return typeof brut.default_branch === 'string' ? brut.default_branch : ''
+}
+
+// Une URL GitHub sans `/tree/` ni `/blob/` (dépôt collé tel quel depuis la
+// page d'accueil du dépôt) donne un `ref` vide — voir parseGitUrl(). Résolu
+// une seule fois, à l'ajout de la bibliothèque, et figé dans la source
+// enregistrée : la bibliothèque ne dépend ainsi pas d'un renommage ultérieur
+// de la branche par défaut, et la navigation (githubProvider.list/get) ne
+// redemande pas cette information à chaque dossier parcouru.
+// GitLab n'est pas concerné : ses URL portent toujours une référence
+// explicite (voir parseGitUrl(), marqueur `/-/tree/` ou `/-/blob/`).
+// Sur échec (dépôt inexistant, quota GitHub atteint, réseau coupé), on
+// renvoie une chaîne vide plutôt que de faire échouer l'ajout de la
+// bibliothèque : le fournisseur github sait déjà fonctionner avec un `ref`
+// vide (l'API prend alors la branche par défaut à chaque requête) — l'échec
+// de cette résolution ne coûte que le figeage, jamais la fonctionnalité.
+async function resolveGithubDefaultBranch (repo: string): Promise<string> {
+  try {
+    const reponse = await fetch(`https://api.github.com/repos/${encodeGitPathSegments(repo)}`, {
+      headers: { Accept: 'application/json' }
+    })
+    if (!reponse.ok) return ''
+    return extractDefaultBranch(await reponse.json())
+  } catch (e) {
+    return ''
+  }
+}
+
 export async function addLibraryByLink (shareUrl: string, displayName: string): Promise<Library> {
   // detectSource() remplace parseShareLink()+isAllowedInstance() : la
   // vérification de liste blanche d'instance ne concernait que le
   // fournisseur nextcloud historique (proxy o2switch) — un fournisseur
   // webdav générique accepte désormais n'importe quelle instance tierce,
   // c'est tout l'objet de l'ouverture multi-fournisseurs.
-  const source = detectSource(shareUrl)
-  if (source === null) {
+  const parsedSource = detectSource(shareUrl)
+  if (parsedSource === null) {
     throw new Error(t('library.error.invalidShareLink'))
   }
+  const source: LibrarySource = parsedSource.provider === 'github' && parsedSource.ref === ''
+    ? { ...parsedSource, ref: await resolveGithubDefaultBranch(parsedSource.repo) }
+    : parsedSource
   const id = sourceId(source)
   const userLibraries = await loadUserLibraries()
   const name = displayName.trim() !== ''

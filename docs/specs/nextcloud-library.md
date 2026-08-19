@@ -1,5 +1,12 @@
 # Spec — Bibliothèque commune de QCM sur Nextcloud (lecture seule)
 
+> **Historique.** Cette spec décrit la version d'origine, limitée à Nextcloud.
+> L'ouverture à tout serveur WebDAV autorisé et aux dépôts publics
+> GitHub/GitLab (module `src/lib/ts/services/library/`, proxy PHP inchangé
+> mais liste blanche étendue via `proxy/webdavhosts.php`) est documentée dans
+> `docs/superpowers/specs/2026-08-19-bibliotheques-multi-fournisseurs-design.md`,
+> la spec de conception à jour.
+
 ## Objectif
 
 Permettre au professeur de parcourir une ou plusieurs bibliothèques de QCM

@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { remakeLibraryEntry } from './libraries'
+import { remakeLibraryEntry, extractDefaultBranch } from './libraries'
 
 describe('remakeLibraryEntry', () => {
   it('remonte une entrée ancienne (sans provider) en source nextcloud', () => {
@@ -45,5 +45,22 @@ describe('remakeLibraryEntry', () => {
       source,
       builtin: false
     })
+  })
+})
+
+describe('extractDefaultBranch', () => {
+  it('lit default_branch dans la réponse de l’API GitHub', () => {
+    expect(extractDefaultBranch({ default_branch: 'main', name: 'qcm' })).toBe('main')
+  })
+
+  it('renvoie une chaîne vide si le champ est absent ou d’un autre type', () => {
+    expect(extractDefaultBranch({ name: 'qcm' })).toBe('')
+    expect(extractDefaultBranch({ default_branch: 42 })).toBe('')
+  })
+
+  it('renvoie une chaîne vide sur une réponse non exploitable', () => {
+    expect(extractDefaultBranch(null)).toBe('')
+    expect(extractDefaultBranch('erreur')).toBe('')
+    expect(extractDefaultBranch(undefined)).toBe('')
   })
 })
