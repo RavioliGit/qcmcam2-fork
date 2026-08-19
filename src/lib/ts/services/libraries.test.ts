@@ -26,4 +26,24 @@ describe('remakeLibraryEntry', () => {
     expect(remakeLibraryEntry({ name: 'Cassée' })).toBeNull()
     expect(remakeLibraryEntry(null)).toBeNull()
   })
+
+  it('rejette une source au nouveau format mais de fournisseur inconnu', () => {
+    expect(remakeLibraryEntry({ name: 'X', source: { provider: 'dropbox', foo: 'bar' } })).toBeNull()
+  })
+
+  it('rejette une source de fournisseur connu à qui il manque un champ requis', () => {
+    expect(remakeLibraryEntry({ name: 'X', source: { provider: 'nextcloud' } })).toBeNull()
+    expect(remakeLibraryEntry({ name: 'X', source: { provider: 'nextcloud', instance: 'foo' } })).toBeNull()
+    expect(remakeLibraryEntry({ name: 'X', source: { provider: 'github', host: 'github.com', repo: 'r' } })).toBeNull()
+  })
+
+  it('continue de relire une source valide au nouveau format (cas nominal)', () => {
+    const source = { provider: 'nextcloud', instance: 'nuage.apps.education.fr', token: 'AbCd' }
+    expect(remakeLibraryEntry({ name: 'Maths', source })).toEqual({
+      id: 'AbCd',
+      name: 'Maths',
+      source,
+      builtin: false
+    })
+  })
 })

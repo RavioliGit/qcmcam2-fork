@@ -37,6 +37,33 @@ interface PreconfiguredLibraryRaw {
   token: string
 }
 
+// Une entrée déjà au nouveau format (`{ name, source }`) n'est pas pour
+// autant sûre : donnée éditée à la main dans les DevTools, ancienne version
+// de l'app ayant écrit un fournisseur depuis retiré, ou schéma tronqué par
+// un crash pendant l'écriture. sourceId() (registry.ts) suppose en entrée
+// une LibrarySource déjà valide — ce n'est pas son rôle de re-vérifier une
+// donnée qui vient du disque — donc c'est ici, à la frontière avec le
+// stockage, que chaque champ requis par le fournisseur annoncé doit être
+// vérifié avant de faire confiance au cast. Un `provider` inconnu, ou connu
+// mais avec un champ manquant, doit être rejeté plutôt que de produire une
+// Library à moitié construite (id: undefined via le switch exhaustif de
+// sourceId(), qui ne matche aucun cas et retombe silencieusement).
+function isValidSource (raw: unknown): raw is LibrarySource {
+  if (raw === null || typeof raw !== 'object') return false
+  const brut = raw as Record<string, unknown>
+  switch (brut.provider) {
+    case 'nextcloud':
+    case 'webdav':
+      return typeof brut.instance === 'string' && typeof brut.token === 'string'
+    case 'github':
+    case 'gitlab':
+      return typeof brut.host === 'string' && typeof brut.repo === 'string' &&
+        typeof brut.ref === 'string' && typeof brut.basePath === 'string'
+    default:
+      return false
+  }
+}
+
 // Une entrée stockée avant l'ouverture multi-fournisseurs n'a pas de champ
 // `source` mais un couple instance/token à plat. Elle est remontée en source
 // WebDAV ; l'instance décide entre 'nextcloud' et 'webdav', exactement comme
@@ -47,7 +74,8 @@ export function remakeLibraryEntry (raw: unknown): Library | null {
   const brut = raw as { name?: unknown, source?: unknown, instance?: unknown, token?: unknown }
   if (typeof brut.name !== 'string') return null
   if (brut.source !== null && typeof brut.source === 'object') {
-    const source = brut.source as LibrarySource
+    const source = brut.source
+    if (!isValidSource(source)) return null
     return { id: sourceId(source), name: brut.name, source, builtin: false }
   }
   if (typeof brut.instance !== 'string' || typeof brut.token !== 'string') return null
