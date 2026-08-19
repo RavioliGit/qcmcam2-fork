@@ -1,0 +1,16 @@
+{
+  // Programme TS séparé pour les fichiers de test (voir l'exclusion dans
+  // tsconfig.json). Isolé du reste de l'appli pour que la directive
+  // `/// <reference types="node" />` tirée par `import ... from 'vitest'`
+  // (via vite/dist/node/index.d.ts) ne contamine que ce programme, où elle est
+  // sans conséquence : aucun fichier ici n'utilise setInterval/setTimeout avec
+  // le typage navigateur attendu ailleurs.
+  "extends": "@tsconfig/svelte/tsconfig.json",
+  "compilerOptions": {
+    "target": "ESNext",
+    "module": "ESNext",
+    "moduleDetection": "force",
+    "noEmit": true
+  },
+  "include": ["src/**/*.test.ts"]
+}

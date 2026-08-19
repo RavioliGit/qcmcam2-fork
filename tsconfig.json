@@ -34,5 +34,16 @@
     "types": []
   },
   "include": ["src/**/*.ts", "src/**/*.svelte"],
+  // Fichiers de test exclus de ce programme : `import ... from 'vitest'` charge
+  // transitivement vite/dist/node/index.d.ts, qui contient
+  // `/// <reference types="node" />` — une directive triple-slash s'applique à
+  // tout le programme et n'est PAS filtrée par `"types": []` ci-dessus (qui ne
+  // bloque que l'inclusion *automatique* du dossier node_modules/@types). Sans
+  // cette exclusion, importer vitest dans un seul fichier .test.ts suffit à
+  // réintroduire les ~8 erreurs `NodeJS.Timeout` documentées plus haut dans tout
+  // le reste de l'appli. Les fichiers de test sont typés à part par
+  // tsconfig.test.json (voir npm run check), qui n'a pas ce problème puisqu'il
+  // ne contient justement que des fichiers qui importent vitest.
+  "exclude": ["src/**/*.test.ts"],
   "references": [{ "path": "./tsconfig.node.json" }]
 }
