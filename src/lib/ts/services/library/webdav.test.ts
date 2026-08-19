@@ -43,3 +43,25 @@ describe('normalizeDavPath', () => {
     expect(() => normalizeDavPath('../secrets')).toThrow(LibraryError)
   })
 })
+
+// Séparation chemin sortant / chemin entrant (voir commentaires de
+// normalizeDavPath et normalizePath dans webdav.ts) : normalizeDavPath ne
+// s'applique qu'au chemin SORTANT (celui que fetchFromProxy envoie au
+// proxy) ; parsePropfindXml/extractPathAfterWebdavRoot, qui lisent les
+// hrefs renvoyés par le serveur (chemin ENTRANT), passent par
+// normalizePath — une fonction interne non exportée, au comportement
+// permissif (aucune validation, jamais d'exception), pour qu'un href
+// serveur inattendu ne puisse jamais faire échouer tout le listing d'un
+// dossier. Cette voie entrante n'est pas testée ici : parsePropfindXml
+// dépend de DOMParser, absent de l'environnement 'node' de ces tests
+// (voir vitest.config.ts) — et normalizePath n'est délibérément pas
+// exportée seulement pour les besoins d'un test (ça alourdirait l'API
+// publique du module). Le test ci-dessous verrouille seulement l'autre
+// moitié de la séparation : normalizeDavPath ne touche pas à un chemin
+// sortant qui ne comporte aucune remontée, au-delà du nettoyage des
+// barres obliques déjà couvert plus haut.
+describe('normalizeDavPath (chemin sortant uniquement, cf. normalizePath pour le chemin entrant)', () => {
+  it('laisse intact un chemin sortant sans segment de remontée', () => {
+    expect(normalizeDavPath('Dossier/Sous-dossier/fichier.json')).toBe('Dossier/Sous-dossier/fichier.json')
+  })
+})

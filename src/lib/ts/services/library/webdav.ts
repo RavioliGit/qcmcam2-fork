@@ -27,8 +27,10 @@ export function parseShareUrl (url: string): { instance: string, token: string }
   return { instance: parsed.hostname, token: match[1] }
 }
 
-// Normalise un chemin relatif au dossier racine du partage ou du compte.
-// Le refus des segments « .. » est une vraie protection, pas un confort : en
+// Normalise un chemin SORTANT (celui que l'appelant demande, saisi ou
+// navigué) avant de l'envoyer au proxy — jamais un chemin lu dans une
+// réponse du serveur (voir normalizePath ci-dessous pour ce cas). Le
+// refus des segments « .. » est une vraie protection, pas un confort : en
 // mode compte le chemin est concaténé à une URL de base, et une remontée
 // sortirait du dossier que l'utilisateur a choisi d'exposer. Le proxy PHP
 // refait ce contrôle de son côté — c'est celui-là qui compte réellement,
@@ -39,6 +41,18 @@ export function normalizeDavPath (path: string): string {
     throw new LibraryError('forbidden', t('library.error.pathTraversal'))
   }
   return nettoye
+}
+
+// Normalise un chemin ENTRANT, lu dans un href renvoyé par le serveur WebDAV
+// (extractPathAfterWebdavRoot/parsePropfindXml) : simple retrait des barres
+// obliques de tête et de fin, sans validation ni levée d'exception — à la
+// différence de normalizeDavPath ci-dessus, qui protège un chemin sortant
+// construit à partir de la saisie/navigation de l'utilisateur. Un href
+// serveur n'a pas à être « refusé » : une entrée inattendue ne doit jamais
+// faire échouer tout le listing d'un dossier, elle doit simplement être
+// affichée telle quelle (comportement historique, conservé à l'identique).
+function normalizePath (path: string): string {
+  return path.replace(/^\/+/, '').replace(/\/+$/, '')
 }
 
 // Construit l'accès en mode partage à partir d'une source de bibliothèque.
@@ -55,7 +69,7 @@ function extractPathAfterWebdavRoot (href: string): string {
   const marker = '/webdav/'
   const index = href.indexOf(marker)
   const relative = index === -1 ? href : href.slice(index + marker.length)
-  return normalizeDavPath(decodeURIComponent(relative))
+  return normalizePath(decodeURIComponent(relative))
 }
 
 type DavMethod = 'PROPFIND' | 'GET' | 'PUT' | 'DELETE' | 'MKCOL'
@@ -92,13 +106,13 @@ function parsePropfindXml (xml: string, requestedPath: string): LibraryEntry[] {
   if (doc.getElementsByTagName('parsererror').length > 0) {
     throw new LibraryError('network', t('library.error.unreadableResponse'))
   }
-  const normalizedRequested = normalizeDavPath(requestedPath)
+  const normalizedRequested = normalizePath(requestedPath)
   const entries: LibraryEntry[] = []
   for (const responseEl of Array.from(doc.getElementsByTagNameNS('DAV:', 'response'))) {
     const hrefEl = responseEl.getElementsByTagNameNS('DAV:', 'href')[0]
     if (hrefEl?.textContent === null || hrefEl?.textContent === undefined) continue
     const entryPath = extractPathAfterWebdavRoot(hrefEl.textContent)
-    if (normalizeDavPath(entryPath) === normalizedRequested) continue // le dossier interrogé s'inclut lui-même (Depth: 1)
+    if (normalizePath(entryPath) === normalizedRequested) continue // le dossier interrogé s'inclut lui-même (Depth: 1)
     const propEl = responseEl.getElementsByTagNameNS('DAV:', 'prop')[0]
     const resourceTypeEl = propEl?.getElementsByTagNameNS('DAV:', 'resourcetype')[0]
     const isFolder = resourceTypeEl !== undefined && resourceTypeEl.getElementsByTagNameNS('DAV:', 'collection').length > 0
