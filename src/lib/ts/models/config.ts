@@ -15,6 +15,24 @@ export interface Config {
   // id des sections repliées dans la vue QCM (voir services/sections.ts) : une préférence
   // d'affichage, persistée comme le tri et le mode cartes/liste
   collapsedSections: number[]
+  // Réglages de l'écran de démarrage du diaporama (ShowSettings.svelte) : mémorisés
+  // pour que l'enseignant n'ait pas à tout reconfigurer à chaque rechargement.
+  showMode: 'normal' | 'double' | 'duel'
+  showStartMode: 'slider' | 'hidden' | 'appel'
+  showCameraMode: 'webcam' | 'smartphone' | 'both'
+  showCameraDeviceId: string
+  showCameraResolution: string
+  showSlidesMode: 'all' | 'extract'
+  showSlidesNumber: number
+  showOrderQuestions: 'ordered' | 'random'
+  showOrderAnswers: 'ordered' | 'random'
+  // mode double : réglages du 2e QCM (colonne de droite)
+  showSlidesMode2: 'all' | 'extract'
+  showSlidesNumber2: number
+  showOrderQuestions2: 'ordered' | 'random'
+  showOrderAnswers2: 'ordered' | 'random'
+  showDuelMode: 'team' | 'relay'
+  showDuelRelayDelay: number
 }
 export function isConfig (obj: unknown): obj is Config {
   if (obj == null || typeof obj !== 'object') return false
@@ -27,7 +45,22 @@ export function isConfig (obj: unknown): obj is Config {
     'isCardList' in obj && typeof obj.isCardList === 'boolean' &&
     'isAlphabeticallySorted' in obj && typeof obj.isAlphabeticallySorted === 'boolean' &&
     'katexSansSerif' in obj && typeof obj.katexSansSerif === 'boolean' &&
-    'collapsedSections' in obj && isNumbers(obj.collapsedSections)
+    'collapsedSections' in obj && isNumbers(obj.collapsedSections) &&
+    'showMode' in obj && typeof obj.showMode === 'string' &&
+    'showStartMode' in obj && typeof obj.showStartMode === 'string' &&
+    'showCameraMode' in obj && typeof obj.showCameraMode === 'string' &&
+    'showCameraDeviceId' in obj && typeof obj.showCameraDeviceId === 'string' &&
+    'showCameraResolution' in obj && typeof obj.showCameraResolution === 'string' &&
+    'showSlidesMode' in obj && typeof obj.showSlidesMode === 'string' &&
+    'showSlidesNumber' in obj && typeof obj.showSlidesNumber === 'number' &&
+    'showOrderQuestions' in obj && typeof obj.showOrderQuestions === 'string' &&
+    'showOrderAnswers' in obj && typeof obj.showOrderAnswers === 'string' &&
+    'showSlidesMode2' in obj && typeof obj.showSlidesMode2 === 'string' &&
+    'showSlidesNumber2' in obj && typeof obj.showSlidesNumber2 === 'number' &&
+    'showOrderQuestions2' in obj && typeof obj.showOrderQuestions2 === 'string' &&
+    'showOrderAnswers2' in obj && typeof obj.showOrderAnswers2 === 'string' &&
+    'showDuelMode' in obj && typeof obj.showDuelMode === 'string' &&
+    'showDuelRelayDelay' in obj && typeof obj.showDuelRelayDelay === 'number'
 }
 export function isConfigs (obj: unknown): obj is Config[] {
   if (obj == null || !Array.isArray(obj)) return false
@@ -43,5 +76,20 @@ export const emptyConfig: Config = {
   isCardList: true,
   isAlphabeticallySorted: false,
   katexSansSerif: false,
-  collapsedSections: []
+  collapsedSections: [],
+  showMode: 'normal',
+  showStartMode: 'slider',
+  showCameraMode: 'webcam',
+  showCameraDeviceId: '',
+  showCameraResolution: 'max',
+  showSlidesMode: 'all',
+  showSlidesNumber: 3,
+  showOrderQuestions: 'ordered',
+  showOrderAnswers: 'ordered',
+  showSlidesMode2: 'all',
+  showSlidesNumber2: 3,
+  showOrderQuestions2: 'ordered',
+  showOrderAnswers2: 'ordered',
+  showDuelMode: 'team',
+  showDuelRelayDelay: 3
 }

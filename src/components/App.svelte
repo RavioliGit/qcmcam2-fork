@@ -2,7 +2,7 @@
   import { onDestroy, onMount } from 'svelte'
   import { DEFAULT_VIEW, isAction, isView, type Action, type View } from '../lib/ts/models/navigation'
   import '../lib/js/katex/katex.min.css'
-  import { config, currentAction, currentView, groups, qcms, sections } from '../lib/ts/services/store'
+  import { config, currentAction, currentView, groups, qcms, sections, settingsLoaded } from '../lib/ts/services/store'
   import Header from './header/Header.svelte'
   import Home from './home/Home.svelte'
   import QCM from './qcm/QCM.svelte'
@@ -67,7 +67,11 @@
       storage.db.store_qcms.each((item: StoreQcms) => {
         // create qcm ids list from qcms.list
         const data = item.data as unknown as RawQcmData
-        lesqcms.push([data._id, data._name, data._questionsList[0], data._questionsList.length, data._sectionId ?? 0, data._type ?? 'qcmcam2'])
+        // la clé Dexie (uid) fait foi, pas data._id : les enregistrements créés avant la
+        // correction de Qcm.save() portent _id = 0 (add() clone avant l'attribution de l'id).
+        // Prendre data._id y rendait les QCM insupprimables (delete(0) ne visait rien) : ils
+        // disparaissaient de la liste puis réapparaissaient au rechargement.
+        lesqcms.push([item.uid ?? data._id, data._name, data._questionsList[0], data._questionsList.length, data._sectionId ?? 0, data._type ?? 'qcmcam2'])
       }).then(() => {
         $qcms.list = lesqcms
       })
@@ -91,6 +95,13 @@
         .catch(() => {
           console.log('Pas de config dans la base')
         })
+        .finally(() => {
+          // $config ne bougera plus : les composants qui restaurent des réglages
+          // dans le DOM peuvent le faire (cf. store.ts, settingsLoaded)
+          $settingsLoaded = true
+        })
+    } else {
+      $settingsLoaded = true
     }
   }
 
@@ -129,6 +140,22 @@
     if (Array.isArray(settings.collapsedSections)) {
       $config.collapsedSections = settings.collapsedSections
     }
+    // Réglages de l'écran de démarrage du diaporama (ShowSettings.svelte)
+    if (settings.showMode !== undefined) $config.showMode = settings.showMode
+    if (settings.showStartMode !== undefined) $config.showStartMode = settings.showStartMode
+    if (settings.showCameraMode !== undefined) $config.showCameraMode = settings.showCameraMode
+    if (settings.showCameraDeviceId !== undefined) $config.showCameraDeviceId = settings.showCameraDeviceId
+    if (settings.showCameraResolution !== undefined) $config.showCameraResolution = settings.showCameraResolution
+    if (settings.showSlidesMode !== undefined) $config.showSlidesMode = settings.showSlidesMode
+    if (settings.showSlidesNumber !== undefined) $config.showSlidesNumber = settings.showSlidesNumber
+    if (settings.showOrderQuestions !== undefined) $config.showOrderQuestions = settings.showOrderQuestions
+    if (settings.showOrderAnswers !== undefined) $config.showOrderAnswers = settings.showOrderAnswers
+    if (settings.showSlidesMode2 !== undefined) $config.showSlidesMode2 = settings.showSlidesMode2
+    if (settings.showSlidesNumber2 !== undefined) $config.showSlidesNumber2 = settings.showSlidesNumber2
+    if (settings.showOrderQuestions2 !== undefined) $config.showOrderQuestions2 = settings.showOrderQuestions2
+    if (settings.showOrderAnswers2 !== undefined) $config.showOrderAnswers2 = settings.showOrderAnswers2
+    if (settings.showDuelMode !== undefined) $config.showDuelMode = settings.showDuelMode
+    if (settings.showDuelRelayDelay !== undefined) $config.showDuelRelayDelay = settings.showDuelRelayDelay
   }
 
   // Détection conservatrice d'un téléphone (pointeur tactile primaire + écran

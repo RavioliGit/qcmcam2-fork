@@ -1,14 +1,15 @@
 <script lang="ts">
   import ModalCallRoll from './ModalCallRoll.svelte'
   import ModalGroupMaker from './ModalGroupMaker.svelte'
-  import { onMount, onDestroy } from 'svelte'
-  import { currentGroup, groups, qcms, config, sections } from '../../../lib/ts/services/store'
+  import { onMount, onDestroy, tick } from 'svelte'
+  import { currentGroup, groups, qcms, config, sections, settingsLoaded } from '../../../lib/ts/services/store'
   import Group from '../../../lib/ts/models/group'
   import type QcmList from '../../../lib/ts/models/qcmsList'
   import storage from '../../../lib/ts/services/storage'
   import utils from '../../../lib/ts/services/utils'
   import camera, { RESOLUTION_PRESETS } from '../../../lib/ts/services/camera'
   import { showModal } from '../../../lib/ts/services/modal'
+  import { saveSettings } from '../../../lib/ts/services/settings'
   import type Student from '../../../lib/ts/models/student'
   import { t, currentLocale } from '../../../lib/ts/services/i18n'
   // Grille de l'écran de projection, partagée par les composants show/
@@ -34,10 +35,82 @@
   let cameraMode: 'webcam' | 'smartphone' | 'both' = 'webcam'
   $: if (mode === 'duel' && cameraMode !== 'webcam') cameraMode = 'webcam'
   $: onCameraModeChange(cameraMode, mode)
+  // Caméras détectées à la dernière construction du <select id="selectCameraChoice">
+  // (deviceId, libellé, index) : conservé pour retrouver le deviceId d'une caméra
+  // choisie par index (cf. anonymeCamera.ts, même besoin côté sondage anonyme).
+  let cameraDevices: Array<[string, string, number]> = []
 
+  let mounted = false
   onMount(() => {
     QCMCamOptions($groups, $qcms)
+    mounted = true
   })
+
+  // La restauration ne peut pas se faire une seule fois au montage :
+  //  - App.svelte lit la config en base (Dexie) de façon asynchrone, donc $config
+  //    ne vaut encore que emptyConfig quand onMount s'exécute ($settingsLoaded) ;
+  //  - {#key $currentLocale} reconstruit tout le DOM de ce composant à chaque
+  //    changement de langue, ce qui remet les champs à leurs valeurs du markup.
+  // On (ré)applique donc après chaque flush concerné. restoreShowSettings() est
+  // idempotent, la relancer ne coûte rien. $config n'est volontairement pas
+  // référencé ici (uniquement dans la fonction appelée) pour ne pas re-déclencher
+  // la restauration à chaque clic de l'utilisateur, qui écrit dans $config.
+  $: if (mounted && $settingsLoaded && $currentLocale !== undefined) {
+    tick().then(restoreShowSettings).catch((err: unknown) => { console.error(err) })
+  }
+
+  // Réglages non pilotés par une variable Svelte réactive (pas besoin d'affichage
+  // conditionnel) : réappliqués directement sur le DOM, comme le reste
+  // de ce composant (cf. QCMCamOptions/setQcmGroupSelect, déjà très impératif).
+  function restoreShowSettings (): void {
+    mode = $config.showMode
+    cameraMode = $config.showCameraMode
+    duelRelay = $config.showDuelMode === 'relay'
+    // le mode est lu dans le DOM au démarrage du diaporama
+    // (Show.svelte, getRadioValue('qcm-mode-choice')) : la variable `mode` ne
+    // suffit pas, il faut cocher le radio correspondant.
+    checkRadio('qcm-mode-choice0', $config.showMode === 'normal')
+    checkRadio('qcm-mode-choice1', $config.showMode === 'double')
+    checkRadio('qcm-mode-choice2', $config.showMode === 'duel')
+    if (mode === 'double') setQcmGroupSelect()
+    checkRadio('qcm-start-choice0', $config.showStartMode === 'slider')
+    checkRadio('qcm-start-choice1', $config.showStartMode === 'hidden')
+    checkRadio('qcm-start-choice2', $config.showStartMode === 'appel')
+    checkRadio('qcm-slides-choice0', $config.showSlidesMode === 'all')
+    checkRadio('qcm-slides-choice1', $config.showSlidesMode === 'extract')
+    utils.forms.setValue('qcm-slides-number', String($config.showSlidesNumber))
+    checkRadio('qcm-order-questions-choice0', $config.showOrderQuestions === 'ordered')
+    checkRadio('qcm-order-questions-choice1', $config.showOrderQuestions === 'random')
+    checkRadio('qcm-order-answers-choice0', $config.showOrderAnswers === 'ordered')
+    checkRadio('qcm-order-answers-choice1', $config.showOrderAnswers === 'random')
+    checkRadio('qcm-slides-choice00', $config.showSlidesMode2 === 'all')
+    checkRadio('qcm-slides-choice10', $config.showSlidesMode2 === 'extract')
+    utils.forms.setValue('qcm-slides-number0', String($config.showSlidesNumber2))
+    checkRadio('qcm-order-questions-choice00', $config.showOrderQuestions2 === 'ordered')
+    checkRadio('qcm-order-questions-choice01', $config.showOrderQuestions2 === 'random')
+    checkRadio('qcm-order-answers-choice00', $config.showOrderAnswers2 === 'ordered')
+    checkRadio('qcm-order-answers-choice01', $config.showOrderAnswers2 === 'random')
+    checkRadio('qcm-duel-mode-choice0', $config.showDuelMode === 'team')
+    checkRadio('qcm-duel-mode-choice1', $config.showDuelMode === 'relay')
+    utils.forms.setValue('qcm-duel-relay-delay', String($config.showDuelRelayDelay))
+    // Caméra : le <select> est peuplé de façon asynchrone (enumerateDevices) et
+    // vidé par la reconstruction du DOM au changement de langue. On le rebâtit
+    // s'il est vide (refreshCamerasList réapplique la caméra mémorisée en fin de
+    // construction), sinon on se contente de resélectionner celle qui est mémorisée.
+    const $selectCameraChoice = document.getElementById('selectCameraChoice') as HTMLSelectElement | null
+    if ($selectCameraChoice !== null) {
+      if ($selectCameraChoice.childNodes.length < 1) {
+        refreshCamerasList($selectCameraChoice).catch((err: unknown) => { console.error(err) })
+      } else {
+        applySavedCamera($selectCameraChoice)
+      }
+    }
+  }
+  function checkRadio (id: string, checkIt: boolean): void {
+    if (!checkIt) return
+    const el = utils.DOM.getById(id) as HTMLInputElement | null
+    if (el !== null) el.checked = true
+  }
 
   // quitte la vue show (navigation vers un autre onglet) sans repasser par
   // cancelShow : sans ça la webcam (aperçu ou détection) continuait de
@@ -169,13 +242,20 @@
     })
   }
 
+  // Construction de la liste des caméras en cours : QCMCamOptions (montage) et
+  // restoreShowSettings (arrivée de la config, changement de langue) peuvent tous
+  // deux la demander, sans quoi enumerateDevices/camera.start tourneraient en double.
+  let camerasListPending = false
   async function refreshCamerasList (container?: HTMLSelectElement): Promise<void> {
     if (container === undefined) {
       container = utils.DOM.getById('selectCameraChoice') as HTMLSelectElement
     }
+    if (camerasListPending) return
+    camerasListPending = true
     await camera.detect().then((data) => {
       if (container !== null) {
         container.innerHTML = '<option value="-1">' + t('show.settings.camera.noCamera') + '</option>'
+        cameraDevices = typeof data !== 'string' ? data : []
         if (typeof data !== 'string') {
           data.forEach(element => {
             const option = utils.DOM.createOption({ text: element[1], value: String(element[2]) })
@@ -184,24 +264,45 @@
         } else {
           alert(data)
         }
-        container.onchange = () => {
-          camera.useMaxResolution()
-          camera.setSource(Number(container.value))
-          const $cameraVideo = document.getElementById('videotest') as HTMLVideoElement
-          utils.DOM.text('camera-stream-info', '')
-          if ($cameraVideo !== null) {
-            camera.start($cameraVideo)
-              .then(async () => {
-                updateCameraStreamInfo()
-                await camera.testResolutions($cameraVideo)
-                updateCameraStreamInfo()
-                populateResolutionChoices()
-              })
-              .catch((err: unknown) => { console.error(err) })
-          }
-        }
+        container.onchange = () => { selectCameraByIndex(Number(container.value)) }
+        applySavedCamera(container)
       }
-    })
+    }).finally(() => { camerasListPending = false })
+  }
+
+  // Rétablit la caméra mémorisée (par deviceId, robuste au réordonnancement de
+  // enumerateDevices() contrairement à l'index, cf. anonymeCamera.ts) si elle est
+  // toujours branchée. Ne fait rien si elle est déjà sélectionnée : sans ce garde,
+  // chaque restauration relancerait inutilement le flux vidéo.
+  function applySavedCamera (container: HTMLSelectElement): void {
+    if ($config.showCameraDeviceId === '') return
+    const saved = cameraDevices.find(([id]) => id === $config.showCameraDeviceId)
+    if (saved === undefined || container.value === String(saved[2])) return
+    container.value = String(saved[2])
+    selectCameraByIndex(saved[2])
+  }
+
+  function selectCameraByIndex (index: number): void {
+    camera.useMaxResolution()
+    camera.setSource(index)
+    $config.showCameraDeviceId = cameraDevices.find(([, , i]) => i === index)?.[0] ?? ''
+    saveSettings()
+    if ($config.showCameraResolution !== 'max') {
+      const [width, height] = $config.showCameraResolution.split('x').map(Number)
+      if (Number.isFinite(width) && Number.isFinite(height)) camera.setPreferredResolution(width, height)
+    }
+    const $cameraVideo = document.getElementById('videotest') as HTMLVideoElement
+    utils.DOM.text('camera-stream-info', '')
+    if ($cameraVideo !== null) {
+      camera.start($cameraVideo)
+        .then(async () => {
+          updateCameraStreamInfo()
+          await camera.testResolutions($cameraVideo)
+          updateCameraStreamInfo()
+          populateResolutionChoices()
+        })
+        .catch((err: unknown) => { console.error(err) })
+    }
   }
   // résolution/fps réellement obtenus, affichés à côté de l'aperçu caméra une
   // fois le flux ouvert (camera.streamInfo n'est renseigné qu'une fois
@@ -272,6 +373,8 @@
       const [width, height] = select.value.split('x').map(Number)
       camera.setPreferredResolution(width, height)
     }
+    $config.showCameraResolution = select.value
+    saveSettings()
     camera.start($cameraVideo)
       .then(() => { updateCameraStreamInfo() })
       .catch((err: unknown) => { console.error(err) })
@@ -494,7 +597,7 @@
         <input type="radio" class="is-checkradio is-success" value="normal" name="qcm-mode-choice"
           id="qcm-mode-choice0"
           checked={true}
-          on:click={() => { mode = 'normal' }}
+          on:click={() => { mode = 'normal'; $config.showMode = mode; saveSettings() }}
         >
           <label for="qcm-mode-choice0">{t('show.settings.mode.normal')}</label>
           <p class="help">{t('show.settings.mode.normalHelp')}</p>
@@ -502,7 +605,7 @@
       <div class="column">
         <input type="radio" class="is-checkradio is-success" value="double" name="qcm-mode-choice"
           id="qcm-mode-choice1"
-          on:click={() => { mode = 'double';   setQcmGroupSelect(); }}
+          on:click={() => { mode = 'double';   setQcmGroupSelect(); $config.showMode = mode; saveSettings() }}
         >
           <label for="qcm-mode-choice1">{t('show.settings.mode.double')}</label>
           <p class="help">{t('show.settings.mode.doubleHelp')}</p>
@@ -510,7 +613,7 @@
       <div class="column">
         <input type="radio" class="is-checkradio is-success" value="duel" name="qcm-mode-choice"
           id="qcm-mode-choice2"
-          on:click={() => { mode = 'duel' }}
+          on:click={() => { mode = 'duel'; $config.showMode = mode; saveSettings() }}
         >
         <label for="qcm-mode-choice2">{t('show.settings.mode.duel')}</label>
         <p class="help">{t('show.settings.mode.duelHelp')}</p>
@@ -584,11 +687,14 @@
         <b>{t('show.settings.start.label')}</b>
         <div class="field">
           &nbsp;<input type="radio" class="is-checkradio is-info" value="slider" name="qcm-start"
-            id="qcm-start-choice0" checked={true}>
+            id="qcm-start-choice0" checked={true}
+            on:click={() => { $config.showStartMode = 'slider'; saveSettings() }}>
           <label for="qcm-start-choice0">{t('show.settings.start.atStart')}</label><br>
-          <input type="radio" class="is-checkradio is-info" value="hidden" name="qcm-start" id="qcm-start-choice1">
+          <input type="radio" class="is-checkradio is-info" value="hidden" name="qcm-start" id="qcm-start-choice1"
+            on:click={() => { $config.showStartMode = 'hidden'; saveSettings() }}>
           <label for="qcm-start-choice1">{t('show.settings.start.hidden')}</label><br>
-          <input type="radio" class="is-checkradio is-info" name="qcm-start" id="qcm-start-choice2" value="appel">
+          <input type="radio" class="is-checkradio is-info" name="qcm-start" id="qcm-start-choice2" value="appel"
+            on:click={() => { $config.showStartMode = 'appel'; saveSettings() }}>
           <label for="qcm-start-choice2">{t('show.settings.start.rollCall')}</label>
         </div>
       </div>
@@ -597,23 +703,26 @@
         <div class="field">
           <p>{t('show.settings.questions.label')}</p>
           &nbsp;<input type="radio" class="is-checkradio is-info" value="0" name="qcm-slides"
-            id="qcm-slides-choice0" checked={true}>
+            id="qcm-slides-choice0" checked={true}
+            on:click={() => { $config.showSlidesMode = 'all'; saveSettings() }}>
           <label for="qcm-slides-choice0">{t('show.settings.questions.all')} <span id="qcm-nb-slides">(0)</span></label><br>
           <input type="radio" class="is-checkradio is-info" value="extract" name="qcm-slides"
-            id="qcm-slides-choice1">
+            id="qcm-slides-choice1"
+            on:click={() => { $config.showSlidesMode = 'extract'; saveSettings() }}>
           <label for="qcm-slides-choice1">{t('show.settings.questions.extract')}</label>
-          <input type="number" name="qcm-slides-number" id="qcm-slides-number" size="4" min="1" max="20" value="3">
+          <input type="number" name="qcm-slides-number" id="qcm-slides-number" size="4" min="1" max="20" value="3"
+            on:change={(e) => { $config.showSlidesNumber = Number(e.currentTarget.value); saveSettings() }}>
           {t('show.settings.questions.suffix')}
         </div>
         <div class="field">
           <p>{t('show.settings.questionsOrder.label')}</p>
-          &nbsp;<input type="radio" class="is-checkradio is-info" name="qcm-order-questions" id="qcm-order-questions-choice0" checked={true} value="ordered"><label for="qcm-order-questions-choice0">{t('show.settings.order.asIs')}</label>
-          <input type="radio" class="is-checkradio is-info" name="qcm-order-questions" id="qcm-order-questions-choice1" value="random"><label for="qcm-order-questions-choice1" title={t('show.settings.order.titleIfAllowed')}>{t('show.settings.order.random')}</label>
+          &nbsp;<input type="radio" class="is-checkradio is-info" name="qcm-order-questions" id="qcm-order-questions-choice0" checked={true} value="ordered" on:click={() => { $config.showOrderQuestions = 'ordered'; saveSettings() }}><label for="qcm-order-questions-choice0">{t('show.settings.order.asIs')}</label>
+          <input type="radio" class="is-checkradio is-info" name="qcm-order-questions" id="qcm-order-questions-choice1" value="random" on:click={() => { $config.showOrderQuestions = 'random'; saveSettings() }}><label for="qcm-order-questions-choice1" title={t('show.settings.order.titleIfAllowed')}>{t('show.settings.order.random')}</label>
         </div>
         <div class="field">
           <p>{t('show.settings.answersOrder.label')}</p>
-          &nbsp;<input type="radio" class="is-checkradio is-info" name="qcm-order-answers" id="qcm-order-answers-choice0" checked={true} value="ordered"><label for="qcm-order-answers-choice0">{t('show.settings.order.asIs')}</label>
-          <input type="radio" class="is-checkradio is-info" name="qcm-order-answers" id="qcm-order-answers-choice1" value="random"><label for="qcm-order-answers-choice1" title={t('show.settings.order.titleIfAllowed')}>{t('show.settings.order.randomIfAllowed')}</label>
+          &nbsp;<input type="radio" class="is-checkradio is-info" name="qcm-order-answers" id="qcm-order-answers-choice0" checked={true} value="ordered" on:click={() => { $config.showOrderAnswers = 'ordered'; saveSettings() }}><label for="qcm-order-answers-choice0">{t('show.settings.order.asIs')}</label>
+          <input type="radio" class="is-checkradio is-info" name="qcm-order-answers" id="qcm-order-answers-choice1" value="random" on:click={() => { $config.showOrderAnswers = 'random'; saveSettings() }}><label for="qcm-order-answers-choice1" title={t('show.settings.order.titleIfAllowed')}>{t('show.settings.order.randomIfAllowed')}</label>
         </div>
       </div>
       <div class="column {mode === 'double' ? '' : 'is-hidden'}" id="qcm-questions-choice2">
@@ -621,42 +730,46 @@
         <div class="field">
           <p>{t('show.settings.questions.label')}</p>
           &nbsp;<input type="radio" class="is-checkradio is-info" value="0" name="qcm-slides0"
-            id="qcm-slides-choice00" checked={true}>
+            id="qcm-slides-choice00" checked={true}
+            on:click={() => { $config.showSlidesMode2 = 'all'; saveSettings() }}>
           <label for="qcm-slides-choice00">{t('show.settings.questions.all')} <span id="qcm-nb-slides0">(0)</span></label><br>
           <input type="radio" class="is-checkradio is-info" value="extract" name="qcm-slides0"
-            id="qcm-slides-choice10">
+            id="qcm-slides-choice10"
+            on:click={() => { $config.showSlidesMode2 = 'extract'; saveSettings() }}>
           <label for="qcm-slides-choice10">{t('show.settings.questions.extract')}</label>
-          <input type="number" name="qcm-slides-number0" id="qcm-slides-number0" size="4" min="1" max="20" value="3">
+          <input type="number" name="qcm-slides-number0" id="qcm-slides-number0" size="4" min="1" max="20" value="3"
+            on:change={(e) => { $config.showSlidesNumber2 = Number(e.currentTarget.value); saveSettings() }}>
           {t('show.settings.questions.suffix')}
         </div>
         <div class="field">
           <p>{t('show.settings.questionsOrder.label')}</p>
           &nbsp;<input type="radio" class="is-checkradio is-info" name="qcm-order-questions0"
-            id="qcm-order-questions-choice00" checked={true} value="ordered"><label for="qcm-order-questions-choice00">{t('show.settings.order.asIs')}</label>
+            id="qcm-order-questions-choice00" checked={true} value="ordered" on:click={() => { $config.showOrderQuestions2 = 'ordered'; saveSettings() }}><label for="qcm-order-questions-choice00">{t('show.settings.order.asIs')}</label>
           <input type="radio" class="is-checkradio is-info" name="qcm-order-questions0"
-            id="qcm-order-questions-choice01" value="random"><label for="qcm-order-questions-choice01" title={t('show.settings.order.titleIfAllowed')}>{t('show.settings.order.random')}</label>
+            id="qcm-order-questions-choice01" value="random" on:click={() => { $config.showOrderQuestions2 = 'random'; saveSettings() }}><label for="qcm-order-questions-choice01" title={t('show.settings.order.titleIfAllowed')}>{t('show.settings.order.random')}</label>
         </div>
         <div class="field">
           <p>{t('show.settings.answersOrder.label')}</p>
           &nbsp;<input type="radio" class="is-checkradio is-info" name="qcm-order-answers0"
-            id="qcm-order-answers-choice00" checked={true} value="ordered"><label for="qcm-order-answers-choice00">{t('show.settings.order.asIs')}</label>
+            id="qcm-order-answers-choice00" checked={true} value="ordered" on:click={() => { $config.showOrderAnswers2 = 'ordered'; saveSettings() }}><label for="qcm-order-answers-choice00">{t('show.settings.order.asIs')}</label>
           <input type="radio" class="is-checkradio is-info" name="qcm-order-answers0"
-            id="qcm-order-answers-choice01" value="random"><label for="qcm-order-answers-choice01" title={t('show.settings.order.titleIfAllowed')}>{t('show.settings.order.random')}</label>
+            id="qcm-order-answers-choice01" value="random" on:click={() => { $config.showOrderAnswers2 = 'random'; saveSettings() }}><label for="qcm-order-answers-choice01" title={t('show.settings.order.titleIfAllowed')}>{t('show.settings.order.random')}</label>
         </div>
       </div>
       <div class="column {mode === 'duel' ? '' : 'is-hidden'}" id="qcm-duel-choice">
         <b>{t('show.settings.duel.label')}</b>
         <div class="field">
-          &nbsp;<input type="radio" class="is-checkradio is-info" name="qcm-duel-mode" id="qcm-duel-mode-choice0" value="team" checked={true} on:click={() => { duelRelay = false }}>
+          &nbsp;<input type="radio" class="is-checkradio is-info" name="qcm-duel-mode" id="qcm-duel-mode-choice0" value="team" checked={true} on:click={() => { duelRelay = false; $config.showDuelMode = 'team'; saveSettings() }}>
           <label for="qcm-duel-mode-choice0">{t('show.settings.duel.team')}</label>
           <p class="help">{t('show.settings.duel.teamHelp')}</p>
-          <input type="radio" class="is-checkradio is-info" name="qcm-duel-mode" id="qcm-duel-mode-choice1" value="relay" on:click={() => { duelRelay = true }}>
+          <input type="radio" class="is-checkradio is-info" name="qcm-duel-mode" id="qcm-duel-mode-choice1" value="relay" on:click={() => { duelRelay = true; $config.showDuelMode = 'relay'; saveSettings() }}>
           <label for="qcm-duel-mode-choice1">{t('show.settings.duel.relay')}</label>
           <p class="help">{t('show.settings.duel.relayHelp')}</p>
         </div>
         <div class="field {duelRelay ? '' : 'is-hidden'}" id="qcm-duel-relay-options">
           <label for="qcm-duel-relay-delay">{t('show.settings.duel.relayDelay')}</label>
-          <input type="number" name="qcm-duel-relay-delay" id="qcm-duel-relay-delay" size="4" min="0" max="30" value="3">
+          <input type="number" name="qcm-duel-relay-delay" id="qcm-duel-relay-delay" size="4" min="0" max="30" value="3"
+            on:change={(e) => { $config.showDuelRelayDelay = Number(e.currentTarget.value); saveSettings() }}>
         </div>
       </div>
     </div>
@@ -667,15 +780,15 @@
         <b>{t('show.settings.camera.label')}</b>
         <div class="field">
           &nbsp;<input type="radio" class="is-checkradio" value="webcam" name="camera-mode-choice"
-            id="camera-mode-choice0" checked={cameraMode === 'webcam'} on:click={() => { cameraMode = 'webcam' }}>
+            id="camera-mode-choice0" checked={cameraMode === 'webcam'} on:click={() => { cameraMode = 'webcam'; $config.showCameraMode = cameraMode; saveSettings() }}>
           <label for="camera-mode-choice0">{t('show.settings.camera.webcam')}</label>
           <p class="help">{t('show.settings.camera.webcamHelp')}</p>
           <input type="radio" class="is-checkradio" value="smartphone" name="camera-mode-choice"
-            id="camera-mode-choice1" checked={cameraMode === 'smartphone'} disabled={mode === 'duel'} on:click={() => { cameraMode = 'smartphone' }}>
+            id="camera-mode-choice1" checked={cameraMode === 'smartphone'} disabled={mode === 'duel'} on:click={() => { cameraMode = 'smartphone'; $config.showCameraMode = cameraMode; saveSettings() }}>
           <label for="camera-mode-choice1">{t('show.settings.camera.smartphone')}</label>
           <p class="help">{t('show.settings.camera.smartphoneHelp')}</p>
           <input type="radio" class="is-checkradio" value="both" name="camera-mode-choice"
-            id="camera-mode-choice2" checked={cameraMode === 'both'} disabled={mode === 'duel'} on:click={() => { cameraMode = 'both' }}>
+            id="camera-mode-choice2" checked={cameraMode === 'both'} disabled={mode === 'duel'} on:click={() => { cameraMode = 'both'; $config.showCameraMode = cameraMode; saveSettings() }}>
           <label for="camera-mode-choice2">{t('show.settings.camera.both')}</label>
           <p class="help">{t('show.settings.camera.bothHelp')}{mode === 'duel' ? t('show.settings.camera.bothHelpDuelSuffix') : ''}</p>
         </div>

@@ -1,5 +1,9 @@
 # CLAUDE.md
 
+## Langue
+
+Répondre toujours en français.
+
 ## Aperçu
 
 **QCMCam 2** est un outil de sondage/QCM en classe (réécriture de qcmcam.net). L'enseignant projette les questions et les élèves répondent à l'aide de cartes physiques (marqueurs ArUco imprimés) orientées (A/B/C/D), lues en direct par webcam ou smartphone.

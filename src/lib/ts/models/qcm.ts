@@ -117,7 +117,12 @@ export default class Qcm {
   async save (): Promise<number> {
     if (storage.isAvailable()) {
       if (this._id === 0) {
+        // add() clone l'objet AVANT que l'id auto-incrémenté ne soit connu : l'enregistrement
+        // stocké garde donc _id = 0 alors que sa clé (uid) vaut N. Sans ce second écrit, tout
+        // code lisant data._id (liste des QCM au démarrage) manipule l'id 0 et la suppression
+        // porte à côté -> le QCM réapparaît au rechargement.
         this._id = Number(await storage.db.store_qcms.add({ data: this }))
+        await storage.db.store_qcms.put({ data: this, uid: this._id })
       } else {
         await storage.db.store_qcms.put({ data: this, uid: this._id })
       }

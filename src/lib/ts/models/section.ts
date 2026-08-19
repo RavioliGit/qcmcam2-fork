@@ -23,7 +23,9 @@ export default class Section {
   async save (): Promise<number> {
     if (storage.isAvailable()) {
       if (this._id === 0) {
+        // cf. Qcm.save() : add() fige _id = 0 dans l'enregistrement, il faut le réécrire
         this._id = Number(await storage.db.store_sections.add({ data: this }))
+        await storage.db.store_sections.put({ data: this, uid: this._id })
       } else {
         await storage.db.store_sections.put({ data: this, uid: this._id })
       }
