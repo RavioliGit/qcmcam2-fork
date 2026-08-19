@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest'
-import { validateQcmContent, NextcloudError } from './nextcloudClient'
+import { validateQcmContent } from './qcmContent'
+import { LibraryError } from './types'
 
 describe('validateQcmContent', () => {
   it('reconnaît un export qcmcam2', () => {
@@ -15,7 +16,7 @@ describe('validateQcmContent', () => {
 
   it('refuse un qcmcam2 annoncé mais sans questions exploitables', () => {
     const contenu = JSON.stringify({ type: 'qcmcam2', qcm: { _name: 'X' }, questions: [{ pasUneQuestion: true }] })
-    expect(() => validateQcmContent(contenu)).toThrow(NextcloudError)
+    expect(() => validateQcmContent(contenu)).toThrow(LibraryError)
   })
 
   it('reconnaît le format v1 (objet à clés numériques) et prend le nom du fichier', () => {
@@ -32,6 +33,6 @@ describe('validateQcmContent', () => {
   })
 
   it('rejette un contenu qui ne ressemble à aucun format', () => {
-    expect(() => validateQcmContent('bonjour')).toThrow(NextcloudError)
+    expect(() => validateQcmContent('bonjour')).toThrow(LibraryError)
   })
 })
