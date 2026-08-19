@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { parseGitUrl, decodeBase64Utf8, entriesFromGithubContents, entriesFromGitlabTree, encodeGitPathSegments, githubContentsUrl, classifyGitStatus } from './git'
+import { parseGitUrl, decodeBase64Utf8, entriesFromGithubContents, entriesFromGitlabTree, encodeGitPathSegments, githubContentsUrl, classifyGitStatus, listPath } from './git'
 
 describe('parseGitUrl', () => {
   it('reconnaît un dépôt GitHub sans branche', () => {
@@ -160,6 +160,60 @@ describe('githubContentsUrl', () => {
   it('encode un signe plus dans un nom de fichier', () => {
     expect(githubContentsUrl('sebc/qcm', 'main', 'QCM 1+1'))
       .toBe('https://api.github.com/repos/sebc/qcm/contents/QCM%201%2B1?ref=main')
+  })
+})
+
+// list() calcule le chemin interrogé via listPath(source.basePath, path) —
+// path venant toujours de entry.path (LibraryBrowser.svelte, onEntryClick),
+// un chemin ABSOLU déjà préfixé par basePath, sauf à la racine (path === '')
+// où aucune entrée n'existe encore pour le fournir. Ces tests couvrent le
+// trou qui avait laissé passer le bug : aucun test n'exerçait avant cela un
+// basePath non vide combiné à une descente de plusieurs niveaux.
+describe('listPath', () => {
+  it('racine d’une bibliothèque ajoutée à la racine du dépôt (basePath vide)', () => {
+    expect(listPath('', '')).toBe('')
+  })
+
+  it('racine d’une bibliothèque ajoutée sur un sous-dossier (basePath non vide)', () => {
+    expect(listPath('qcm', '')).toBe('qcm')
+  })
+
+  it('descend d’un niveau : le chemin absolu de l’entrée est utilisé tel quel, jamais recollé à basePath', () => {
+    expect(listPath('qcm', 'qcm/quatrieme')).toBe('qcm/quatrieme')
+  })
+
+  it('descend de deux niveaux : pas de duplication de basePath', () => {
+    expect(listPath('qcm', 'qcm/quatrieme/vecteurs')).toBe('qcm/quatrieme/vecteurs')
+  })
+})
+
+describe('list() GitHub — chemin final interrogé (régression du re-préfixage)', () => {
+  it('construit l’URL sans dupliquer basePath à deux niveaux de profondeur', () => {
+    const source = { basePath: 'qcm', path: 'qcm/quatrieme/vecteurs' }
+    const url = githubContentsUrl('sebc/depot', 'main', listPath(source.basePath, source.path))
+    expect(url).toBe('https://api.github.com/repos/sebc/depot/contents/qcm/quatrieme/vecteurs?ref=main')
+  })
+})
+
+describe('list() GitLab — chemin final interrogé (régression du re-préfixage)', () => {
+  it('construit l’URL sans dupliquer basePath à deux niveaux de profondeur', () => {
+    const chemin = encodeURIComponent(listPath('qcm', 'qcm/quatrieme/vecteurs'))
+    const url = `https://gitlab.com/api/v4/projects/${encodeURIComponent('sebc/depot')}/repository/tree?path=${chemin}&ref=${encodeURIComponent('main')}&per_page=100`
+    expect(url).toBe('https://gitlab.com/api/v4/projects/sebc%2Fdepot/repository/tree?path=qcm%2Fquatrieme%2Fvecteurs&ref=main&per_page=100')
+  })
+})
+
+describe('get() — lecture d’un fichier dans un sous-dossier (path déjà absolu, jamais re-préfixé)', () => {
+  it('githubContentsUrl reçoit le chemin de fichier tel quel, cohérent avec listPath', () => {
+    // get(source, path) n'appelle jamais listPath ni basePath : path est déjà
+    // le chemin absolu du fichier (entry.path), exactement comme pour list()
+    // après correction. Les deux doivent produire la même URL pour le même
+    // chemin.
+    const cheminFichier = 'qcm/quatrieme/vecteurs.md'
+    expect(githubContentsUrl('sebc/depot', 'main', cheminFichier))
+      .toBe('https://api.github.com/repos/sebc/depot/contents/qcm/quatrieme/vecteurs.md?ref=main')
+    expect(githubContentsUrl('sebc/depot', 'main', listPath('qcm', cheminFichier)))
+      .toBe(githubContentsUrl('sebc/depot', 'main', cheminFichier))
   })
 })
 

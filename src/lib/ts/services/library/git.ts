@@ -134,10 +134,16 @@ async function fetchGit (url: string): Promise<Response> {
   return reponse
 }
 
-// Chemin réellement interrogé : le dossier racine choisi à l'ajout de la
-// bibliothèque, suivi du chemin de navigation courant.
-function cheminComplet (basePath: string, path: string): string {
-  return [basePath, path].filter((segment) => segment !== '').join('/')
+// Chemin réellement interrogé par list(). `path` vient toujours de
+// entry.path (LibraryBrowser.svelte, onEntryClick → load(entry.path)) : un
+// chemin ABSOLU renvoyé par l'API GitHub/GitLab, déjà préfixé par basePath —
+// jamais un chemin relatif à basePath qu'il faudrait lui recoller. Seule la
+// racine de la bibliothèque (path === '') n'a par construction aucun chemin
+// absolu à fournir, d'où le repli sur basePath. Extraite en fonction pure
+// pour être testée sans mock de fetch ; get() applique déjà cette même règle
+// (path utilisé tel quel, sans re-préfixage).
+export function listPath (basePath: string, path: string): string {
+  return path !== '' ? path : basePath
 }
 
 // Encode chaque segment d'un chemin indépendamment, en préservant les « / »
@@ -168,7 +174,7 @@ export const githubProvider: LibraryProvider = {
   defaultName: (source) => source.provider === 'github' ? source.repo : '',
   async list (source, path) {
     if (source.provider !== 'github') return []
-    const chemin = cheminComplet(source.basePath, path)
+    const chemin = listPath(source.basePath, path)
     // ref vide = dépôt ajouté sans branche explicite : l'API prend alors la
     // branche par défaut. La tâche 14 la résout une fois pour toutes à l'ajout.
     const reponse = await fetchGit(githubContentsUrl(source.repo, source.ref, chemin))
@@ -201,7 +207,7 @@ export const gitlabProvider: LibraryProvider = {
   async list (source, path) {
     if (source.provider !== 'gitlab') return []
     const projet = encodeURIComponent(source.repo)
-    const chemin = encodeURIComponent(cheminComplet(source.basePath, path))
+    const chemin = encodeURIComponent(listPath(source.basePath, path))
     const reponse = await fetchGit(`https://${source.host}/api/v4/projects/${projet}/repository/tree?path=${chemin}&ref=${encodeURIComponent(source.ref)}&per_page=100`)
     return entriesFromGitlabTree(await reponse.json())
   },

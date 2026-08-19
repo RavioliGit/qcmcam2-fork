@@ -9,6 +9,7 @@
     type PersonalStorageConfig
   } from '../../lib/ts/services/personalStorage'
   import { listFolder } from '../../lib/ts/services/library/webdav'
+  import { providerFor } from '../../lib/ts/services/library/registry'
   import { LibraryError, type WebdavAccess } from '../../lib/ts/services/library/types'
   import GroupModel from '../../lib/ts/models/group'
   import { groups } from '../../lib/ts/services/store'
@@ -266,11 +267,14 @@
     await refreshLibraries()
   }
 
-  // Étiquette d'instance affichée à côté du nom de la bibliothèque. WebDAV/
-  // Nextcloud seulement pour l'instant (source.instance) : les fournisseurs
-  // git (tâche 12) n'ont pas ce champ, repli sur l'id du fournisseur.
+  // Étiquette d'instance affichée à côté du nom de la bibliothèque : l'hôte
+  // pour WebDAV/Nextcloud (source.instance), le dépôt (« user/repo ») pour
+  // les fournisseurs git — chacun via son defaultName(), seul capable de
+  // distinguer deux bibliothèques du même fournisseur.
   function sourceLabel (source: Library['source']): string {
-    return source.provider === 'nextcloud' || source.provider === 'webdav' ? source.instance : source.provider
+    return source.provider === 'nextcloud' || source.provider === 'webdav'
+      ? source.instance
+      : providerFor(source).defaultName(source)
   }
 </script>
 

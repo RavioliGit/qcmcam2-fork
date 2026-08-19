@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { detectSource, sourceId, libraryCacheKey } from './registry'
+import { detectSource, sourceId, libraryCacheKey, providerFor } from './registry'
 
 describe('detectSource', () => {
   it('reconnaît un partage Apps Éducation comme nextcloud', () => {
@@ -20,6 +20,20 @@ describe('detectSource', () => {
 describe('sourceId', () => {
   it('garde le jeton comme identifiant WebDAV, pour ne pas invalider l’existant', () => {
     expect(sourceId({ provider: 'nextcloud', instance: 'nuage.apps.education.fr', token: 'AbCd' })).toBe('AbCd')
+  })
+})
+
+describe('providerFor', () => {
+  // Régression : addLibraryByLink() (libraries.ts) et sourceLabel()
+  // (Library.svelte) doivent appeler providerFor(source).defaultName(source)
+  // plutôt qu'un repli inline valant littéralement "github"/"gitlab" — sinon
+  // deux bibliothèques GitHub ajoutées sans nom explicite portent toutes les
+  // deux le nom « github », indistinguables dans la liste.
+  it('defaultName() d’une bibliothèque GitHub ajoutée sans nom explicite vaut « user/repo »', () => {
+    const source = detectSource('https://github.com/sebc/qcm')
+    expect(source).not.toBeNull()
+    if (source === null) return
+    expect(providerFor(source).defaultName(source)).toBe('sebc/qcm')
   })
 })
 

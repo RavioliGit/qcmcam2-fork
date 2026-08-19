@@ -4,7 +4,7 @@
 // porte désormais une `source` typée (nextcloud/webdav/...) au lieu d'un
 // couple instance/token à plat.
 import storage from './storage'
-import { detectSource, sourceId } from './library/registry'
+import { detectSource, providerFor, sourceId } from './library/registry'
 import { encodeGitPathSegments } from './library/git'
 import type { LibrarySource } from './library/types'
 import { t } from './i18n'
@@ -230,9 +230,7 @@ export async function addLibraryByLink (shareUrl: string, displayName: string): 
     : parsedSource
   const id = sourceId(source)
   const userLibraries = await loadUserLibraries()
-  const name = displayName.trim() !== ''
-    ? displayName.trim()
-    : (source.provider === 'nextcloud' || source.provider === 'webdav' ? source.instance : source.provider)
+  const name = displayName.trim() !== '' ? displayName.trim() : providerFor(source).defaultName(source)
   const library: Library = { id, name, source, builtin: false }
   const withoutDuplicate = userLibraries.filter((lib) => lib.id !== id)
   await saveUserLibraries([...withoutDuplicate, library])
