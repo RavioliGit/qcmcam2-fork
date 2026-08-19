@@ -324,8 +324,6 @@
                 >
               </div>
               <p class="help">{t('library.personal.accountUrlHint')}</p>
-            {/if}
-            {#if personalMode !== null}
               <p class="help is-warning">{t('library.personal.appPasswordWarning')}</p>
             {/if}
             <div class="field">
