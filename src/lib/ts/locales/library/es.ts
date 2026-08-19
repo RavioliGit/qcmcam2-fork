@@ -4,6 +4,8 @@ export default {
   'library.error.unreadableResponse': 'Respuesta del recurso compartido ilegible.',
   'library.error.libraryNotFound': 'Esta biblioteca ya no está disponible.',
   'library.error.instanceNotAllowed': 'Esta instancia de Nextcloud no está autorizada.',
+  'library.error.instanceNotAllowedAsk': 'Este servidor aún no está autorizado por QCMCam. Solicite que se añada indicando su dirección.',
+  'library.error.pathTraversal': 'Ruta de archivo no válida.',
   'library.error.fileNotFound': 'Este archivo ya no está disponible.',
   'library.error.wrongPassword': 'Contraseña incorrecta.',
   'library.error.writeNotAllowed': 'Este recurso compartido no permite subir archivos.',
@@ -16,8 +18,12 @@ export default {
   'library.error.incompatibleFile': 'Este archivo no es un cuestionario compatible.',
   'library.defaultImportedName': 'Cuestionario importado',
 
+  // library/git.ts (proveedores GitHub/GitLab)
+  'library.error.rateLimited': 'Demasiadas solicitudes a este servidor. Inténtelo de nuevo en unos minutos.',
+  'library.error.repoNotFound': 'Repositorio o carpeta no encontrados. Compruebe que el repositorio sea público.',
+  'library.error.folderTooLarge': 'Esta carpeta contiene demasiados archivos para mostrarse completa. Organice los QCM en subcarpetas.',
+
   'library.error.invalidShareLink': 'Enlace de recurso compartido de Nextcloud no válido (formato esperado: https://<instancia>/s/<token>).',
-  'library.error.instanceNotAllowedProxy': 'Esta instancia de Nextcloud no está autorizada por este proxy.',
   'library.confirm.fileExists': 'Ya existe un archivo llamado "{filename}" en su carpeta de copia de seguridad.\n\nAceptar para reemplazarlo, Cancelar para guardarlo con un nuevo nombre.',
   'library.error.sessionsBackupUnreadable': 'Archivo de copia de seguridad de las estadísticas ilegible.',
   'library.error.sessionsBackupInvalid': 'Este archivo no es una copia de seguridad de estadísticas de QCMCam válida.',
@@ -28,6 +34,9 @@ export default {
   'library.form.shareLinkLabel': 'Enlace de recurso compartido de Nextcloud',
   'library.form.shareLinkPlaceholder': 'https://<instancia>/s/<token>',
   'library.form.sharePasswordLabel': 'Contraseña del recurso compartido',
+  'library.personal.username': 'Identificador',
+  'library.personal.appPasswordWarning': 'Utilice una contraseña de aplicación, nunca la contraseña principal de su cuenta: puede revocarse en cualquier momento sin afectar a sus otros accesos.',
+  'library.personal.accountUrlHint': 'Dirección WebDAV de su proveedor, preferiblemente una subcarpeta dedicada a QCMCam.',
   'library.form.rememberPassword': 'Recordar la contraseña en este dispositivo (no recomendado en un ordenador compartido)',
   'library.form.connecting': 'Conectando…',
   'library.form.connect': 'Conectar',

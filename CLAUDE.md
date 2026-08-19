@@ -16,11 +16,13 @@ Répondre toujours en français.
 * `npm run preview` — Preview prod local
 * `npm run check` — Typecheck TS (`svelte-check` + `tsc`). **0 err req.**
 * `npx eslint` — Lint JS/TS
+* `npm test` — Suite Vitest (services purs, sans DOM)
 
 ## TS Traps
 
 * Vendored (`katex.mjs`, `aruco.js`, `cv.js`) : `// @ts-nocheck` req.
 * `tsconfig.json` : `"types": []` (fix type `setInterval`/`setTimeout` DOM).
+* **`import ... from 'vitest'` dans un fichier sous `src/` casse le typage DOM de toute l'appli si on ne l'isole pas.** `vitest` tire transitivement `vite/dist/node/index.d.ts`, qui contient `/// <reference types="node" />` : une directive triple-slash s'applique à **tout le programme TypeScript**, pas seulement au fichier qui la déclenche — et `"types": []` ci-dessus ne la filtre pas, puisqu'il ne bloque que l'inclusion *automatique* de `node_modules/@types/*`, pas une référence explicite tirée par un import. Sans précaution : `setInterval`/`setTimeout` retypés en `NodeJS.Timeout` partout, une dizaine de composants Svelte cassés alors qu'ils n'ont pas changé. Parade : `tsconfig.json` exclut `src/**/*.test.ts`, un `tsconfig.test.json` dédié type ces fichiers à part (où la directive ne fait pas de dégât), et `npm run check` enchaîne trois passes (`svelte-check`, puis les deux `tsc -p`).
 
 ## Arch & Rules
 
@@ -57,7 +59,7 @@ src/
   lib/
     ts/
       models/            (Classes & Dexie)
-      services/          (Stores, storage, camera, markerdetection, nav, MD, WebRTC, Nextcloud)
+      services/          (Stores, storage, camera, markerdetection, nav, MD, WebRTC, bibliothèques)
     js/                  (aruco, chartjs, ckeditor5, katex, quill)
   styles/                (CSS global : base.css, question.css, show.css)
 public/
@@ -75,6 +77,6 @@ ws-relay/                (Relais WebSocket de secours — inexploitable sur o2sw
 2. **Imports :** Auto-detect `qcmcam2`, `qcmcam1`, `Markdown`, `Aiken`[cite: 4].
 3. **ArUco :** `camera.ts` (res max), `markerdetection.ts` (scan realtime, mode Duel). `detection.showMarkerIds = false` masque les numéros dessinés sur l'image (mode anonyme)[cite: 4].
 4. **Scan Phone :** `Scan.svelte` (WebRTC / PeerJS + QR Code)[cite: 4].
-5. **Nextcloud :** Import distant WebDAV via `proxy/nextcloud.php`[cite: 4].
+5. **Bibliothèques distantes :** trois familles de fournisseurs interchangeables, voir `src/lib/ts/services/library/` — WebDAV (Nextcloud/Apps Éducation et tout autre serveur autorisé, partage ou compte) via le proxy `proxy/nextcloud.php`, dont la liste blanche d'hôtes se complète dans `proxy/webdavhosts.php` (non versionné, modèle : `proxy/webdavhosts.php.exemple`) ; dépôts publics GitHub et GitLab (dont `forge.apps.education.fr`) en appel direct depuis le navigateur, sans passer par le proxy[cite: 4].
 
 ```

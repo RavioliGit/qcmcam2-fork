@@ -1,12 +1,14 @@
 // Bibliothèques Nextcloud partagées + dossier de sauvegarde personnel —
 // voir docs/specs/i18n.md. Langue de référence (source complète).
 export default {
-  // nextcloudClient.ts (erreurs communes lecture/écriture Nextcloud,
-  // réutilisées par nextcloudUserStorage.ts et les composants library/*)
+  // library/webdav.ts (erreurs communes lecture/écriture Nextcloud,
+  // réutilisées par personalStorage.ts et les composants library/*)
   'library.error.network': 'Le proxy est injoignable, réessayez plus tard.',
   'library.error.unreadableResponse': 'Réponse du partage illisible.',
   'library.error.libraryNotFound': "Cette bibliothèque n'est plus accessible.",
   'library.error.instanceNotAllowed': "Cette instance Nextcloud n'est pas autorisée.",
+  'library.error.instanceNotAllowedAsk': "Cet hébergeur n'est pas encore autorisé par QCMCam. Demandez son ajout en indiquant son adresse.",
+  'library.error.pathTraversal': 'Chemin de fichier invalide.',
   'library.error.fileNotFound': "Ce fichier n'est plus accessible.",
   'library.error.wrongPassword': 'Mot de passe incorrect.',
   'library.error.writeNotAllowed': "Ce partage n'autorise pas l'écriture.",
@@ -19,10 +21,16 @@ export default {
   'library.error.incompatibleFile': "Ce fichier n'est pas un QCM compatible.",
   'library.defaultImportedName': 'QCM importé',
 
-  // nextcloudUserStorage.ts (nextcloudLibraries.ts réutilise
-  // invalidShareLink/instanceNotAllowedProxy — mêmes messages)
+  // library/git.ts (fournisseurs GitHub/GitLab)
+  'library.error.rateLimited': 'Trop de requêtes vers cet hébergeur. Réessayez dans quelques minutes.',
+  'library.error.repoNotFound': 'Dépôt ou dossier introuvable. Vérifiez que le dépôt est public.',
+  'library.error.folderTooLarge': 'Ce dossier contient trop de fichiers pour être affiché en entier. Rangez les QCM en sous-dossiers.',
+
+  // personalStorage.ts (libraries.ts réutilise invalidShareLink — même
+  // message). Le refus d'hébergeur (instance-not-allowed) n'est plus
+  // filtré localement : il vient du proxy, seul juge, et affiche
+  // instanceNotAllowedAsk ci-dessus, quel que soit le mode d'accès.
   'library.error.invalidShareLink': 'Lien de partage Nextcloud invalide (format attendu : https://<instance>/s/<jeton>).',
-  'library.error.instanceNotAllowedProxy': "Cette instance Nextcloud n'est pas autorisée par ce proxy.",
   'library.confirm.fileExists': 'Un fichier « {filename} » existe déjà dans votre dossier de sauvegarde.\n\nOK pour le remplacer, Annuler pour l\'enregistrer sous un nouveau nom.',
   'library.error.sessionsBackupUnreadable': 'Fichier de sauvegarde des statistiques illisible.',
   'library.error.sessionsBackupInvalid': "Ce fichier n'est pas une sauvegarde de statistiques QCMCam valide.",
@@ -34,6 +42,9 @@ export default {
   'library.form.shareLinkLabel': 'Lien de partage Nextcloud',
   'library.form.shareLinkPlaceholder': 'https://<instance>/s/<jeton>',
   'library.form.sharePasswordLabel': 'Mot de passe du partage',
+  'library.personal.username': 'Identifiant',
+  'library.personal.appPasswordWarning': "Utilisez un mot de passe d'application, jamais le mot de passe principal de votre compte : il peut être révoqué à tout moment sans changer vos autres accès.",
+  'library.personal.accountUrlHint': 'Adresse WebDAV de votre hébergeur, de préférence celle d’un sous-dossier dédié à QCMCam.',
   'library.form.rememberPassword': 'Retenir le mot de passe sur cet appareil (déconseillé sur un poste partagé)',
   'library.form.connecting': 'Connexion…',
   'library.form.connect': 'Se connecter',

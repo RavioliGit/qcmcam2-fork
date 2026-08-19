@@ -8,7 +8,7 @@
 // un cycle éventuel est coupé — sans quoi une section deviendrait invisible dans la vue
 // ou ferait boucler l'affichage.
 import Section from '../models/section'
-import { slugify } from './nextcloudUserStorage'
+import { slugify } from './personalStorage'
 
 export const NO_SECTION = 0
 // Garde-fou de profondeur : borne les parcours ascendants/descendants même si les

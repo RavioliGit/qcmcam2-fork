@@ -27,6 +27,14 @@ Vitest (nouveau).
   `@types/node` de redéfinir `setInterval`/`setTimeout` ; ajouter
   `"vitest/globals"` rouvrirait ce bug. Chaque test importe donc explicitement :
   `import { describe, it, expect } from 'vitest'`.
+* **Les fichiers `*.test.ts` vivent dans leur propre programme TypeScript**
+  (`tsconfig.test.json`), et `tsconfig.json` les exclut. Raison, découverte à la
+  tâche 1 : importer `vitest` tire transitivement `vite/dist/node/index.d.ts`,
+  qui porte un `/// <reference types="node" />` s'appliquant à **tout** le
+  programme TS — ce que `"types": []` ne bloque pas. Sans cette séparation, huit
+  erreurs `Timeout n'est pas assignable à number` apparaissent dans des
+  composants Svelte sans rapport. Ne pas défaire cette isolation ; `npm run check`
+  enchaîne les trois passes.
 * **Environnement de test `node`**, sans DOM. Ne pas écrire de test sur
   `parsePropfindXml()`, qui dépend de `DOMParser` : cette fonction reste
   vérifiée à la main. Tout le reste du code ajouté doit être testable sans DOM.
@@ -300,6 +308,7 @@ git commit -m "refactor: extrait les types et la validation de contenu vers libr
 // src/lib/ts/services/library/webdav.test.ts
 import { describe, it, expect } from 'vitest'
 import { parseShareUrl, normalizeDavPath } from './webdav'
+import { LibraryError } from './types'
 
 describe('parseShareUrl', () => {
   it('extrait instance et jeton d’un lien de partage', () => {
@@ -335,11 +344,11 @@ describe('normalizeDavPath', () => {
   })
 
   it('refuse tout segment de remontée', () => {
-    expect(() => normalizeDavPath('a/../../etc/passwd')).toThrow(/remontée/)
+    expect(() => normalizeDavPath('a/../../etc/passwd')).toThrow(LibraryError)
   })
 
   it('refuse une remontée en tout début de chemin', () => {
-    expect(() => normalizeDavPath('../secrets')).toThrow(/remontée/)
+    expect(() => normalizeDavPath('../secrets')).toThrow(LibraryError)
   })
 })
 ```
@@ -551,6 +560,7 @@ function creerProvider (id: 'nextcloud' | 'webdav'): LibraryProvider {
 }
 
 export const nextcloudProvider = creerProvider('nextcloud')
+// (ajouter `type LibraryProvider` à l'import de './types' en tête de fichier)
 export const webdavProvider = creerProvider('webdav')
 ```
 
@@ -787,9 +797,12 @@ Attendu : `OK`. Sinon, migrer les imports affichés.
 
 - [ ] **Étape 4 : vérifier**
 
-Commandes : `npm test`, `npm run check`, `npx eslint src`
-Attendu : 23 tests, 0 erreur de type, aucune **nouvelle** erreur eslint (le
-dépôt en compte 7 préexistantes, vérifiables avec `git stash`).
+Commandes : `npm test`, `npm run check`, puis `npx eslint` **sur les seuls
+fichiers modifiés par cette tâche** (les listant explicitement).
+Attendu : 23 tests, 0 erreur de type, aucune nouvelle erreur eslint.
+Ne jamais lancer `npx eslint src` ni `npx eslint .` : aucun `.eslintignore` ne
+protège les bibliothèques vendorisées de `src/lib/js/`, ce qui produit plus de
+570 000 problèmes sans rapport avec le travail.
 
 - [ ] **Étape 5 : test manuel**
 
@@ -1533,6 +1546,7 @@ export function entriesFromGitlabTree (json: unknown): LibraryEntry[] {
   }))
 }
 
+// (git.ts importe désormais LibraryError et LibraryEntry de './types', et t de '../i18n')
 async function fetchGit (url: string): Promise<Response> {
   let reponse: Response
   try {
@@ -1666,7 +1680,7 @@ git commit -m "feat: bibliothèques hébergées sur GitHub et GitLab"
 ### Tâche 14 : Intégration et vérification de bout en bout
 
 **Fichiers :**
-- Modifier : `src/components/library/Library.svelte`
+- Modifier : `src/lib/ts/services/libraries.ts` (`addLibraryByLink`)
 - Modifier : `CLAUDE.md`
 - Modifier : `docs/specs/nextcloud-library.md`
 
@@ -1685,7 +1699,8 @@ cette information à chaque dossier.
 
 - [ ] **Étape 2 : vérifier l'ensemble**
 
-Commandes : `npm test`, `npm run check`, `npx eslint src`
+Commandes : `npm test`, `npm run check`, puis `npx eslint` sur les seuls
+fichiers modifiés par cette tâche (cf. tâche 6 : ne jamais linter `src` entier).
 Attendu : 41 tests, 0 erreur de type, aucune nouvelle erreur eslint.
 
 - [ ] **Étape 3 : parcours manuel complet**
@@ -1722,7 +1737,7 @@ git commit -m "docs: documente les bibliothèques multi-fournisseurs"
 
 - [ ] `npm test` — 41 tests passent
 - [ ] `npm run check` — 0 erreur
-- [ ] `npx eslint src` — 7 erreurs préexistantes, aucune nouvelle
+- [ ] `npx eslint` sur les fichiers ajoutés ou modifiés par le chantier — aucune erreur
 - [ ] `npm run build` — build réussi, `dist/` produit ses quatre entrées
 - [ ] Aucune occurrence de `nextcloudClient`, `nextcloudLibraries` ou
       `nextcloudUserStorage` : `grep -rn "nextcloudClient\|nextcloudLibraries\|nextcloudUserStorage" src`

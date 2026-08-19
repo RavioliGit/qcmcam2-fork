@@ -1,24 +1,38 @@
 <?php
 /**
  * Proxy WebDAV pour les bibliothèques de QCM Nextcloud (commune en lecture
- * seule + stockage personnel en lecture/écriture).
+ * seule + stockage personnel en lecture/écriture) et pour un compte WebDAV
+ * quelconque (kDrive, Synology, Infomaniak…) utilisé comme espace personnel.
  *
- * Relaie des requêtes PROPFIND (profondeur 1), GET, PUT, DELETE et MKCOL
- * vers https://<instance>/public.php/webdav/<chemin> d'un partage public
- * Nextcloud, avec l'authentification Basic (jeton de partage en nom
- * d'utilisateur, mot de passe du partage — vide pour un partage public
- * sans mot de passe) reconstruite ici.
+ * Deux modes, distingués par le champ JSON "mode" :
+ * - "share" (défaut, rétrocompatible avec les bundles déployés avant
+ *   l'introduction du mode compte) : relaie vers
+ *   https://<instance>/public.php/webdav/<chemin> d'un partage public
+ *   Nextcloud, avec l'authentification Basic (jeton de partage en nom
+ *   d'utilisateur, mot de passe du partage — vide pour un partage public
+ *   sans mot de passe) reconstruite ici.
+ * - "account" : relaie vers <baseUrl>/<chemin>, une racine WebDAV
+ *   entièrement fournie par le client, avec l'authentification Basic de
+ *   l'identifiant/mot de passe (d'application) du compte. Plus dangereux que
+ *   le mode partage puisque l'URL amont vient entièrement du client : voir
+ *   buildAccountUrl() pour les contrôles appliqués avant toute
+ *   concaténation.
  *
- * Aucun log du contenu, des jetons ou du mot de passe, aucune donnée
- * stockée : passage strict. Voir docs/specs/nextcloud-library.md et
+ * Aucun log du contenu, des jetons/identifiants ou des mots de passe, aucune
+ * donnée stockée : passage strict. Voir docs/specs/nextcloud-library.md et
  * docs/specs/nextcloud-user-storage.md.
  *
- * API : POST avec corps JSON { "method": "PROPFIND"|"GET"|"PUT"|"DELETE"|
- * "MKCOL", "instance": "...", "token": "...", "password": "...",
- * "path": "...", "content": "..." (PUT uniquement) }.
+ * API : POST avec corps JSON.
+ * Mode partage (mode absent ou "share") : { "method": "PROPFIND"|"GET"|
+ * "PUT"|"DELETE"|"MKCOL", "instance": "...", "token": "...",
+ * "password": "...", "path": "...", "content": "..." (PUT uniquement) }.
+ * Mode compte ("mode": "account") : { "method": …, "mode": "account",
+ * "baseUrl": "...", "username": "...", "password": "...", "path": "...",
+ * "content": "..." (PUT uniquement) }.
  * Le POST (plutôt que des paramètres en query string ou des en-têtes
- * HTTP dédiés) garde le jeton ET le mot de passe hors des logs d'accès
- * du serveur (qui ne journalisent que la méthode/l'URL, jamais le corps).
+ * HTTP dédiés) garde les identifiants ET le mot de passe hors des logs
+ * d'accès du serveur (qui ne journalisent que la méthode/l'URL, jamais le
+ * corps).
  *
  * Anti-abus : toute requête doit porter l'en-tête X-Requested-With
  * (valeur libre). Un site tiers ne peut pas ajouter cet en-tête sans
@@ -34,11 +48,135 @@
  */
 
 // Liste blanche des instances Nextcloud autorisées, pour ne pas devenir
-// un proxy ouvert : uniquement les instances Apps Éducation. Doit rester
-// synchronisée avec ALLOWED_INSTANCE_PATTERN dans nextcloudClient.ts
-// (validation côté client, confort d'UX uniquement — celle-ci reste la
-// seule qui compte).
+// un proxy ouvert : le socle Apps Éducation, complété le cas échéant par
+// les hôtes exacts de webdavhosts.php (cf. isAllowedHost ci-dessous). Ce
+// proxy est désormais seul juge : la validation côté client n'est qu'un
+// confort d'UX (message immédiat), voir isAllowedInstance dans
+// src/lib/ts/services/library/webdav.ts, qui rappelle explicitement que
+// c'est ce contrôle-ci qui compte réellement.
 const ALLOWED_INSTANCE_PATTERN = '/^([a-z0-9-]+\.)*apps\.education\.fr$/i';
+
+/**
+ * Hôtes autorisés : le motif Apps Éducation en socle, plus les hôtes exacts
+ * listés dans webdavhosts.php s'il existe. Fichier absent = comportement
+ * strictement identique à l'existant, donc rien à déployer pour que les
+ * bibliothèques actuelles continuent de fonctionner. Un contenu de
+ * configuration invalide (pas un tableau) ne laisse passer aucun hôte
+ * additionnel : on retombe silencieusement sur le seul socle Apps Éducation.
+ */
+function isAllowedHost(string $host): bool
+{
+    if (preg_match(ALLOWED_INSTANCE_PATTERN, $host) === 1) {
+        return true;
+    }
+    $configPath = __DIR__ . '/webdavhosts.php';
+    if (!is_file($configPath)) {
+        return false;
+    }
+    $hosts = require $configPath;
+    if (!is_array($hosts)) {
+        return false;
+    }
+    // Ne suffit pas de vérifier que $hosts est un tableau : PHP coerce
+    // silencieusement les valeurs non-chaînes passées à strtolower() (true
+    // devient "1", 123 devient "123", null devient "") au lieu de lever une
+    // erreur. Un fichier de configuration écrit à la main peut contenir de
+    // telles valeurs par accident (virgule oubliée, copier-coller malheureux)
+    // ; sans ce filtre, une instance nommée "1" ou "123" franchirait la
+    // liste blanche sans qu'aucun hôte de ce nom n'y ait jamais été inscrit.
+    $hosts = array_filter($hosts, 'is_string');
+    return in_array(strtolower($host), array_map('strtolower', $hosts), true);
+}
+
+/**
+ * Vrai si la chaîne, brute OU décodée en %XX, contient un octet de contrôle
+ * (0x00-0x1F ou 0x7F — \r, \n, \0 compris). Un octet de contrôle littéral
+ * est déjà détectable sur la forme brute ; un octet percent-encodé (%0d,
+ * %00…) ne redevient un vrai octet de contrôle qu'après décodage — les
+ * deux formes doivent être couvertes. Ce contrôle est fait explicitement
+ * par ce script plutôt que de compter sur le fait que le wrapper HTTP de
+ * PHP neutralise déjà ces octets en interne : ce dernier point est un
+ * comportement d'implémentation vérifié par exécution (voir le rapport de
+ * tâche), pas une garantie que ce code doit continuer d'emprunter sans la
+ * documenter lui-même — un relais public déployé sur un hébergement
+ * mutualisé ne doit jamais dépendre d'un filet de sécurité qu'il ne pose
+ * pas lui-même.
+ */
+function containsControlCharacter(string $value): bool
+{
+    foreach ([$value, rawurldecode($value)] as $candidate) {
+        if (preg_match('/[\x00-\x1f\x7f]/', $candidate) === 1) {
+            return true;
+        }
+    }
+    return false;
+}
+
+/**
+ * Mode compte : l'URL amont est la racine WebDAV fournie par l'utilisateur,
+ * suivie du chemin demandé, avec l'authentification Basic de son compte
+ * (identifiant/mot de passe d'application — voir la spec).
+ *
+ * Contrôles indispensables AVANT toute concaténation : aucun caractère de
+ * contrôle dans baseUrl (voir containsControlCharacter), schéma https, port
+ * 443, hôte en liste blanche (les mêmes règles que le mode partage, via
+ * isAllowedHost). Le chemin est ensuite vérifié segment par segment (sur
+ * "/" uniquement : un "\" ne délimite jamais un segment ici, voir plus
+ * bas) :
+ * - aucun caractère de contrôle, brut ou percent-encodé ;
+ * - aucun "\" littéral ou percent-encodé (%5c) : le découpage ne se fait
+ *   que sur "/", donc un segment tel que "a\..\get" (aucun "/") passerait
+ *   inaperçu du test d'égalité à ".." ci-dessous ; certains WebDAV cibles
+ *   (Synology, kDrive…) traitent "\" comme un séparateur alors qu'un
+ *   partage Nextcloud/Unix ne le fait pas — plutôt que de deviner le
+ *   comportement du serveur amont, tout "\" est purement et simplement
+ *   refusé (voir le rapport de tâche pour la justification de ce choix
+ *   plutôt qu'une normalisation "\" -> "/") ;
+ * - aucun segment ne vaut ".." — y compris percent-encodé (ex. "%2e%2e",
+ *   que le serveur WebDAV amont décoderait lui-même en ".." au moment de
+ *   traiter la requête).
+ * Sans ces trois contrôles, une remontée sortirait du dossier que
+ * l'utilisateur a choisi d'exposer. Chaque segment restant est réencodé
+ * individuellement (comme en mode partage) avant d'être inséré dans l'URL,
+ * pour ne jamais faire dépendre la sécurité de la requête HTTP finale d'un
+ * fragment de chemin non maîtrisé.
+ */
+function buildAccountUrl(string $baseUrl, string $path): string
+{
+    if (containsControlCharacter($baseUrl)) {
+        fail(400, 'control-character-not-allowed', 'Caractère de contrôle non autorisé.');
+    }
+    $parts = parse_url($baseUrl);
+    if ($parts === false || ($parts['scheme'] ?? '') !== 'https' || !isset($parts['host']) || $parts['host'] === '') {
+        fail(400, 'invalid-base-url', 'Adresse WebDAV invalide.');
+    }
+    if (isset($parts['port']) && $parts['port'] !== 443) {
+        fail(403, 'port-not-allowed', 'Seul le port 443 est autorisé.');
+    }
+    if (!isAllowedHost($parts['host'])) {
+        fail(403, 'instance-not-allowed', "Cet hébergeur n'est pas autorisé par ce proxy.");
+    }
+    $segments = array_filter(explode('/', $path), static fn ($s) => $s !== '' && $s !== '.');
+    foreach ($segments as $segment) {
+        if (containsControlCharacter($segment)) {
+            fail(400, 'control-character-not-allowed', 'Caractère de contrôle non autorisé.');
+        }
+        // rawurldecode et non urldecode : le WebDAV amont décode le chemin
+        // d'une requête HTTP selon les règles d'URI (%XX), pas selon celles
+        // d'un corps de formulaire (qui traiterait aussi "+" comme un
+        // espace) — comparer après le même décodage que fera le serveur
+        // amont est ce qui rend ce contrôle fiable.
+        $decoded = rawurldecode($segment);
+        if (strpos($decoded, '\\') !== false) {
+            fail(400, 'invalid-path', 'Chemin de fichier invalide.');
+        }
+        if ($decoded === '..') {
+            fail(400, 'invalid-path', 'Chemin de fichier invalide.');
+        }
+    }
+    $encodedPath = implode('/', array_map('rawurlencode', $segments));
+    return rtrim($baseUrl, '/') . '/' . $encodedPath;
+}
 
 // Origines autorisées en contexte cross-origin. Ce fichier est déployé
 // tel quel en production : n'y ajouter que des origines de production.
@@ -125,9 +263,9 @@ if (!is_array($params)) {
 }
 
 $davMethod = strtoupper((string) ($params['method'] ?? ''));
-$instance = (string) ($params['instance'] ?? '');
-$token = (string) ($params['token'] ?? '');
-$password = (string) ($params['password'] ?? '');
+// Champ absent = bundles déployés avant l'introduction du mode compte :
+// le comportement doit rester rigoureusement celui du mode partage.
+$mode = (string) ($params['mode'] ?? 'share');
 $path = (string) ($params['path'] ?? '');
 $content = (string) ($params['content'] ?? '');
 
@@ -135,31 +273,56 @@ if (!in_array($davMethod, ALLOWED_METHODS, true)) {
     fail(400, 'dav_method_not_allowed', 'Méthode WebDAV non autorisée.');
 }
 
-if ($instance === '' || preg_match(ALLOWED_INSTANCE_PATTERN, $instance) !== 1) {
-    fail(403, 'instance_not_allowed', 'Instance non autorisée.');
-}
-
-if ($token === '' || preg_match('/^[A-Za-z0-9]+$/', $token) !== 1) {
-    fail(400, 'invalid_token', 'Jeton de partage invalide.');
-}
-
 if ($davMethod === 'PUT' && strlen($content) > MAX_UPLOAD_BYTES) {
     fail(413, 'upload_too_large', 'Fichier trop volumineux (2 Mo maximum).');
 }
 
-// Empêche toute traversée de chemin ; chaque segment est réencodé
-// individuellement pour former une URL sûre.
-$segments = array_filter(explode('/', $path), static fn ($s) => $s !== '' && $s !== '.' && $s !== '..');
-$encodedPath = implode('/', array_map('rawurlencode', $segments));
+if ($mode === 'account') {
+    $baseUrl = (string) ($params['baseUrl'] ?? '');
+    $username = (string) ($params['username'] ?? '');
+    $password = (string) ($params['password'] ?? '');
+    if ($username === '') {
+        fail(400, 'missing-username', 'Identifiant manquant.');
+    }
+    // buildAccountUrl() applique tous les contrôles (schéma, port, hôte,
+    // chemin) avant de renvoyer une URL ; elle appelle fail() elle-même en
+    // cas de refus.
+    $targetUrl = buildAccountUrl($baseUrl, $path);
+    $authUser = $username;
+    $authPassword = $password;
+} else {
+    $instance = (string) ($params['instance'] ?? '');
+    $token = (string) ($params['token'] ?? '');
+    $password = (string) ($params['password'] ?? '');
 
-$targetUrl = 'https://' . $instance . '/public.php/webdav/' . $encodedPath;
+    if ($instance === '') {
+        fail(400, 'invalid_instance', 'Instance manquante.');
+    }
+
+    if (!isAllowedHost($instance)) {
+        fail(403, 'instance-not-allowed', "Cette instance n'est pas autorisée par ce proxy.");
+    }
+
+    if ($token === '' || preg_match('/^[A-Za-z0-9]+$/', $token) !== 1) {
+        fail(400, 'invalid_token', 'Jeton de partage invalide.');
+    }
+
+    // Empêche toute traversée de chemin ; chaque segment est réencodé
+    // individuellement pour former une URL sûre.
+    $segments = array_filter(explode('/', $path), static fn ($s) => $s !== '' && $s !== '.' && $s !== '..');
+    $encodedPath = implode('/', array_map('rawurlencode', $segments));
+
+    $targetUrl = 'https://' . $instance . '/public.php/webdav/' . $encodedPath;
+    $authUser = $token;
+    $authPassword = $password;
+}
 
 $headers = [
     // Mot de passe vide (partage public sans mot de passe, cas de la
-    // bibliothèque commune) ou mot de passe du partage (stockage
+    // bibliothèque commune) ou mot de passe du partage/compte (stockage
     // personnel) — jamais journalisé, reçu uniquement via le corps JSON
     // POST ci-dessus.
-    'Authorization: Basic ' . base64_encode($token . ':' . $password),
+    'Authorization: Basic ' . base64_encode($authUser . ':' . $authPassword),
     'User-Agent: QCMCam2-NextcloudProxy/1.0',
     // Sans Connection: close, les flux HTTP/1.1 de PHP peuvent rester
     // suspendus jusqu'au timeout en attendant la fermeture keep-alive.

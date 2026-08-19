@@ -39,7 +39,7 @@ const STUN_SERVERS: RTCIceServer[] = [
 // détourné. Un endpoint PHP les émet donc à la demande, valables une heure, à partir
 // d'un secret qui ne quitte jamais le serveur (voir proxy/turncredentials.php).
 //
-// Adresse absolue, comme PROXY_ENDPOINT dans nextcloudClient.ts et pour la même raison :
+// Adresse absolue, comme PROXY_ENDPOINT dans library/webdav.ts et pour la même raison :
 // l'application est aussi servie depuis la forge Apps Éducation (GitLab Pages), où aucun
 // PHP n'est disponible — c'est toujours l'endpoint réel de q2.qcmcam.net qui répond,
 // quelle que soit l'origine depuis laquelle l'application tourne.

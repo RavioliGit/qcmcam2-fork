@@ -4,6 +4,8 @@ export default {
   'library.error.unreadableResponse': 'Risposta della condivisione illeggibile.',
   'library.error.libraryNotFound': 'Questa biblioteca non è più accessibile.',
   'library.error.instanceNotAllowed': 'Questa istanza Nextcloud non è autorizzata.',
+  'library.error.instanceNotAllowedAsk': "Questo host non è ancora autorizzato da QCMCam. Chiedine l'aggiunta indicando il suo indirizzo.",
+  'library.error.pathTraversal': 'Percorso del file non valido.',
   'library.error.fileNotFound': 'Questo file non è più accessibile.',
   'library.error.wrongPassword': 'Password errata.',
   'library.error.writeNotAllowed': 'Questa condivisione non consente il caricamento di file.',
@@ -16,8 +18,12 @@ export default {
   'library.error.incompatibleFile': 'Questo file non è un quiz compatibile.',
   'library.defaultImportedName': 'Quiz importato',
 
+  // library/git.ts (fornitori GitHub/GitLab)
+  'library.error.rateLimited': 'Troppe richieste verso questo host. Riprova tra qualche minuto.',
+  'library.error.repoNotFound': 'Repository o cartella non trovati. Verifica che il repository sia pubblico.',
+  'library.error.folderTooLarge': 'Questa cartella contiene troppi file per essere mostrata per intero. Organizza i QCM in sottocartelle.',
+
   'library.error.invalidShareLink': 'Link di condivisione Nextcloud non valido (formato atteso: https://<istanza>/s/<token>).',
-  'library.error.instanceNotAllowedProxy': 'Questa istanza Nextcloud non è autorizzata da questo proxy.',
   'library.confirm.fileExists': 'Un file denominato «{filename}» esiste già nella tua cartella di backup.\n\nOK per sostituirlo, Annulla per salvarlo con un nuovo nome.',
   'library.error.sessionsBackupUnreadable': 'File di backup delle statistiche illeggibile.',
   'library.error.sessionsBackupInvalid': 'Questo file non è un backup di statistiche QCMCam valido.',
@@ -28,6 +34,9 @@ export default {
   'library.form.shareLinkLabel': 'Link di condivisione Nextcloud',
   'library.form.shareLinkPlaceholder': 'https://<istanza>/s/<token>',
   'library.form.sharePasswordLabel': 'Password della condivisione',
+  'library.personal.username': 'Nome utente',
+  'library.personal.appPasswordWarning': 'Usa una password per applicazioni, mai la password principale del tuo account: può essere revocata in qualsiasi momento senza modificare gli altri accessi.',
+  'library.personal.accountUrlHint': 'Indirizzo WebDAV del tuo fornitore, preferibilmente una sottocartella dedicata a QCMCam.',
   'library.form.rememberPassword': 'Ricorda la password su questo dispositivo (sconsigliato su un computer condiviso)',
   'library.form.connecting': 'Connessione…',
   'library.form.connect': 'Connetti',

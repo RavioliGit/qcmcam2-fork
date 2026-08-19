@@ -4,6 +4,8 @@ export default {
   'library.error.unreadableResponse': 'Die Antwort der Freigabe konnte nicht gelesen werden.',
   'library.error.libraryNotFound': 'Diese Bibliothek ist nicht mehr erreichbar.',
   'library.error.instanceNotAllowed': 'Diese Nextcloud-Instanz ist nicht zugelassen.',
+  'library.error.instanceNotAllowedAsk': 'Dieser Anbieter ist von QCMCam noch nicht zugelassen. Bitten Sie um Aufnahme und nennen Sie seine Adresse.',
+  'library.error.pathTraversal': 'Ungültiger Dateipfad.',
   'library.error.fileNotFound': 'Diese Datei ist nicht mehr erreichbar.',
   'library.error.wrongPassword': 'Falsches Passwort.',
   'library.error.writeNotAllowed': 'Diese Freigabe erlaubt kein Hochladen.',
@@ -16,8 +18,12 @@ export default {
   'library.error.incompatibleFile': 'Diese Datei ist kein kompatibles Quiz.',
   'library.defaultImportedName': 'Importiertes Quiz',
 
+  // library/git.ts (GitHub-/GitLab-Anbieter)
+  'library.error.rateLimited': 'Zu viele Anfragen an diesen Anbieter. Versuchen Sie es in einigen Minuten erneut.',
+  'library.error.repoNotFound': 'Repository oder Ordner nicht gefunden. Prüfen Sie, ob das Repository öffentlich ist.',
+  'library.error.folderTooLarge': 'Dieser Ordner enthält zu viele Dateien für eine vollständige Anzeige. Ordnen Sie die QCM in Unterordner.',
+
   'library.error.invalidShareLink': 'Ungültiger Nextcloud-Freigabelink (erwartetes Format: https://<Instanz>/s/<Token>).',
-  'library.error.instanceNotAllowedProxy': 'Diese Nextcloud-Instanz ist von diesem Proxy nicht zugelassen.',
   'library.confirm.fileExists': 'Eine Datei namens „{filename}” existiert bereits in Ihrem Sicherungsordner.\n\nOK zum Ersetzen, Abbrechen zum Speichern unter einem neuen Namen.',
   'library.error.sessionsBackupUnreadable': 'Die Sicherungsdatei der Statistiken ist unlesbar.',
   'library.error.sessionsBackupInvalid': 'Diese Datei ist keine gültige QCMCam-Statistiksicherung.',
@@ -28,6 +34,9 @@ export default {
   'library.form.shareLinkLabel': 'Nextcloud-Freigabelink',
   'library.form.shareLinkPlaceholder': 'https://<Instanz>/s/<Token>',
   'library.form.sharePasswordLabel': 'Passwort der Freigabe',
+  'library.personal.username': 'Benutzername',
+  'library.personal.appPasswordWarning': 'Verwenden Sie ein App-Passwort, niemals das Hauptpasswort Ihres Kontos: Es kann jederzeit widerrufen werden, ohne Ihre anderen Zugänge zu ändern.',
+  'library.personal.accountUrlHint': 'WebDAV-Adresse Ihres Anbieters, am besten ein eigener Unterordner für QCMCam.',
   'library.form.rememberPassword': 'Passwort auf diesem Gerät speichern (auf einem gemeinsam genutzten Computer nicht empfohlen)',
   'library.form.connecting': 'Verbindung wird hergestellt…',
   'library.form.connect': 'Verbinden',

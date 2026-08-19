@@ -26,7 +26,7 @@ function escapeHtml (str: string): string {
 }
 
 // Détecte un contenu Aiken avant de tenter de le compiler — utilisé par
-// Qcm.import()/nextcloudClient.ts une fois le Markdown et le JSON écartés. La
+// Qcm.import()/library/qcmContent.ts une fois le Markdown et le JSON écartés. La
 // présence conjointe d'au moins une ligne d'option ("A. ...") et d'une ligne
 // "ANSWER: <lettre>" suffit à distinguer ce format sans ambiguïté avec les autres
 // formats déjà pris en charge (aucun ne produit ces deux motifs ensemble).

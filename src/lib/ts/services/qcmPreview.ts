@@ -8,7 +8,7 @@
 // par construction) ne traîne pas tout store.ts avec lui via une simple
 // importation de sanitizePreviewHtml()/parseQcmV1ToPreview().
 import DOMPurify from 'dompurify'
-import type { RawQcmV1Question } from './nextcloudClient'
+import type { RawQcmV1Question } from './library/qcmContent'
 
 export interface PreviewAnswer {
   content: string
@@ -25,7 +25,7 @@ const V1_ANSWER_LETTER_INDEX: Record<string, number> = { A: 0, B: 1, C: 2, D: 3 
 
 /**
  * Convertit le format v1 de QCMCam (voir RawQcmV1Question dans
- * nextcloudClient.ts) vers la forme générique de prévisualisation, sans
+ * library/qcmContent.ts) vers la forme générique de prévisualisation, sans
  * rien persister — mêmes règles d'extraction que Question.importQcmV1()
  * (question.ts) : les réponses sont les `<li>` du HTML de `question`
  * (retiré du contenu affiché une fois extraites), les bonnes réponses

@@ -3,9 +3,9 @@
   import Qcm from '../../../lib/ts/models/qcm'
   import storage from '../../../lib/ts/services/storage'
   import type Section from '../../../lib/ts/models/section'
-  import { loadPersonalStorage, loadPassword, sendQcmToPersonalStorage } from '../../../lib/ts/services/nextcloudUserStorage'
+  import { loadPersonalStorage, loadPassword, sendQcmToPersonalStorage, withPassword } from '../../../lib/ts/services/personalStorage'
   import { sectionFolderPath } from '../../../lib/ts/services/sections'
-  import { NextcloudError } from '../../../lib/ts/services/nextcloudClient'
+  import { LibraryError } from '../../../lib/ts/services/library/types'
   import { t, currentLocale } from '../../../lib/ts/services/i18n'
 
   export let qcms
@@ -95,17 +95,17 @@
     try {
       const qcm = await Qcm.load(id)
       const content = JSON.stringify(await qcm.export(), null, 2)
-      const share = { instance: personalStorage.instance, token: personalStorage.token, password }
+      const access = withPassword(personalStorage.access, password)
       // Rangé dans le dossier de la section du QCM (créés au besoin), racine si sans
       // section : une sous-section donne un sous-dossier, l'arborescence distante reflète
       // donc celle de la vue QCM — voir
       // docs/specs/nextcloud-user-storage-extensions.md, point 3.
       const folderPath = sectionFolderPath(sections, sectionId)
-      const filename = await sendQcmToPersonalStorage(share, folderPath, qcm.name, content)
+      const filename = await sendQcmToPersonalStorage(access, folderPath, qcm.name, content)
       markBackedUp(id)
       alert(t('qcm.selection.backupSent', { name: qcm.name, filename }))
     } catch (err) {
-      alert(err instanceof NextcloudError ? err.message : t('qcm.selection.errorBackupSend'))
+      alert(err instanceof LibraryError ? err.message : t('qcm.selection.errorBackupSend'))
     }
     sendingToBackup = false
   }

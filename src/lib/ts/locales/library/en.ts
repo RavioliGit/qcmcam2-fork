@@ -4,6 +4,8 @@ export default {
   'library.error.unreadableResponse': 'The share returned an unreadable response.',
   'library.error.libraryNotFound': 'This library is no longer accessible.',
   'library.error.instanceNotAllowed': 'This Nextcloud instance is not allowed.',
+  'library.error.instanceNotAllowedAsk': 'This host is not allowed by QCMCam yet. Ask for it to be added, mentioning its address.',
+  'library.error.pathTraversal': 'Invalid file path.',
   'library.error.fileNotFound': 'This file is no longer accessible.',
   'library.error.wrongPassword': 'Incorrect password.',
   'library.error.writeNotAllowed': 'This share does not allow uploads.',
@@ -16,8 +18,12 @@ export default {
   'library.error.incompatibleFile': 'This file is not a compatible quiz.',
   'library.defaultImportedName': 'Imported quiz',
 
+  // library/git.ts (GitHub/GitLab providers)
+  'library.error.rateLimited': 'Too many requests to this host. Try again in a few minutes.',
+  'library.error.repoNotFound': 'Repository or folder not found. Check that the repository is public.',
+  'library.error.folderTooLarge': 'This folder holds too many files to be listed in full. Split the QCMs into subfolders.',
+
   'library.error.invalidShareLink': 'Invalid Nextcloud share link (expected format: https://<instance>/s/<token>).',
-  'library.error.instanceNotAllowedProxy': 'This Nextcloud instance is not allowed by this proxy.',
   'library.confirm.fileExists': 'A file named "{filename}" already exists in your backup folder.\n\nOK to replace it, Cancel to save it under a new name.',
   'library.error.sessionsBackupUnreadable': 'Statistics backup file is unreadable.',
   'library.error.sessionsBackupInvalid': 'This file is not a valid QCMCam statistics backup.',
@@ -28,6 +34,9 @@ export default {
   'library.form.shareLinkLabel': 'Nextcloud share link',
   'library.form.shareLinkPlaceholder': 'https://<instance>/s/<token>',
   'library.form.sharePasswordLabel': 'Share password',
+  'library.personal.username': 'Username',
+  'library.personal.appPasswordWarning': 'Use an app password, never your account’s main password: it can be revoked at any time without affecting your other access.',
+  'library.personal.accountUrlHint': 'Your provider’s WebDAV address, preferably a subfolder dedicated to QCMCam.',
   'library.form.rememberPassword': 'Remember the password on this device (not recommended on a shared computer)',
   'library.form.connecting': 'Connecting…',
   'library.form.connect': 'Connect',

@@ -25,7 +25,7 @@ export function setLocale (locale: Locale): void {
 }
 
 // Synchrone et importable partout (composants ET modules .ts purs, ex.
-// nextcloudClient.ts/group.ts) : lit la langue courante via get() plutôt
+// library/webdav.ts/group.ts) : lit la langue courante via get() plutôt
 // que de dépendre d'un contexte de composant Svelte. Toute clé absente
 // d'une langue retombe sur le français, jamais de clé brute affichée.
 //

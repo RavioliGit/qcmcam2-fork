@@ -1,8 +1,11 @@
 <script lang="ts">
   import { createEventDispatcher, onMount } from 'svelte'
-  import type { Library } from '../../lib/ts/services/nextcloudLibraries'
-  import { listFolder, looksLikeQcmFile, deleteFile, nextcloudListCacheKey, NEXTCLOUD_LIST_CACHE_TTL_MS, NextcloudError, type NextcloudEntry } from '../../lib/ts/services/nextcloudClient'
-  import { sendQcmToPersonalStorage, GROUPS_BACKUP_FILE, SESSIONS_BACKUP_FILE } from '../../lib/ts/services/nextcloudUserStorage'
+  import type { BrowsableLibrary } from '../../lib/ts/services/libraries'
+  import { providerFor, libraryCacheKey, LIST_CACHE_TTL_MS } from '../../lib/ts/services/library/registry'
+  import { listFolder, deleteFile } from '../../lib/ts/services/library/webdav'
+  import { looksLikeQcmFile } from '../../lib/ts/services/library/qcmContent'
+  import { LibraryError, type LibraryEntry, type LibrarySource, type WebdavAccess } from '../../lib/ts/services/library/types'
+  import { sendQcmToPersonalStorage, GROUPS_BACKUP_FILE, SESSIONS_BACKUP_FILE, personalStorageCacheKey, PERSONAL_STORAGE_CACHE_TTL_MS } from '../../lib/ts/services/personalStorage'
   import { sectionFolderPath, sectionLabel } from '../../lib/ts/services/sections'
   import storage from '../../lib/ts/services/storage'
   import { qcms, sections } from '../../lib/ts/services/store'
@@ -11,35 +14,72 @@
   import { t, currentLocale } from '../../lib/ts/services/i18n'
   import LibraryPreview from './LibraryPreview.svelte'
 
-  export let library: Library
+  export let library: BrowsableLibrary
   // Mode écriture (stockage personnel uniquement) : envoi/suppression de
   // fichiers en plus de la navigation/prévisualisation en lecture seule
   // partagée avec la bibliothèque commune — voir
   // docs/specs/nextcloud-user-storage.md.
   export let writable = false
-  export let password: string | undefined = undefined
+  // Accès authentifié au dossier personnel, requis quand writable est vrai
+  // (le proxy a besoin du mot de passe pour écrire/supprimer) — absent pour
+  // une bibliothèque commune, qui passe par providerFor(library.source) et
+  // ne manipule jamais de secret.
+  export let access: WebdavAccess | undefined = undefined
 
   const dispatch = createEventDispatcher<{ back: void }>()
 
   let currentPath = ''
-  let entries: NextcloudEntry[] = []
+  let entries: LibraryEntry[] = []
   let loading = false
   let errorMessage = ''
-  let selectedFile: NextcloudEntry | null = null
+  let selectedFile: LibraryEntry | null = null
 
   let selectedQcmId = ''
   let sending = false
   let sendError = ''
   let deletingPath = ''
 
-  $: share = { instance: library.instance, token: library.token, password }
+  // Une bibliothèque (writable=false) ne fournit jamais d'access, donc
+  // personalAccess reste undefined dans ce cas — ne jamais fusionner ce
+  // chemin avec la lecture d'une bibliothèque, qui passe par providerFor()
+  // ci-dessous. sendQcmToPersonalStorage()/personalStorageCacheKey()
+  // acceptent indifféremment les deux modes de WebdavAccess (partage ou
+  // compte) depuis la tâche 10.
+  $: personalAccess = access
 
   $: crumbs = breadcrumbSegments(currentPath)
 
   onMount(() => { void load('') })
 
+  // Invariant interne : le dossier personnel fournit toujours un `access`
+  // authentifié en mode écriture (voir Library.svelte, personalAccess()),
+  // donc les deux fonctions ci-dessous ne l'appellent jamais dans ce cas —
+  // seule une bibliothèque commune (BrowsableLibrary avec `source`, voir
+  // libraries.ts) l'atteint. Erreur explicite plutôt qu'une LibrarySource
+  // WebDAV factice (jeton vide) qui aurait pu être déréférencée par erreur.
+  function requireSource (): LibrarySource {
+    if (!('source' in library)) throw new LibraryError('not-found', t('library.error.libraryNotFound'))
+    return library.source
+  }
+
   function cacheKey (path: string): string {
-    return nextcloudListCacheKey(share, path)
+    if (writable && personalAccess !== undefined) return personalStorageCacheKey(personalAccess, path)
+    return libraryCacheKey(requireSource(), path)
+  }
+
+  function cacheTtlMs (): number {
+    return (writable && personalAccess !== undefined) ? PERSONAL_STORAGE_CACHE_TTL_MS : LIST_CACHE_TTL_MS
+  }
+
+  // Pour une bibliothèque (lecture seule), on passe par le fournisseur
+  // (registre) — pour le dossier personnel (writable), l'accès authentifié
+  // transmis par Library.svelte reste nécessaire, et listFolder() est
+  // appelé directement : deux chemins distincts, jamais fusionnés (voir la
+  // documentation du prop `access` ci-dessus).
+  async function fetchEntries (path: string): Promise<LibraryEntry[]> {
+    if (writable && personalAccess !== undefined) return await listFolder(personalAccess, path)
+    const source = requireSource()
+    return await providerFor(source).list(source, path)
   }
 
   // Fichiers internes de sauvegarde groupes/stats (racine du dossier
@@ -47,7 +87,7 @@
   // « Groupes et statistiques » dans Library.svelte.
   const HIDDEN_ROOT_FILES = new Set([GROUPS_BACKUP_FILE, SESSIONS_BACKUP_FILE])
 
-  function sortEntries (list: NextcloudEntry[]): NextcloudEntry[] {
+  function sortEntries (list: LibraryEntry[]): LibraryEntry[] {
     const visible = writable ? list.filter((e) => e.isFolder || !HIDDEN_ROOT_FILES.has(e.name)) : list
     return [...visible].sort((a, b) => {
       if (a.isFolder !== b.isFolder) return a.isFolder ? -1 : 1
@@ -76,8 +116,8 @@
       const cached = storage.session.get(cacheKey(path))
       if (cached !== undefined) {
         try {
-          const parsedCache = JSON.parse(cached) as { timestamp: number, entries: NextcloudEntry[] }
-          if (Date.now() - parsedCache.timestamp < NEXTCLOUD_LIST_CACHE_TTL_MS) {
+          const parsedCache = JSON.parse(cached) as { timestamp: number, entries: LibraryEntry[] }
+          if (Date.now() - parsedCache.timestamp < cacheTtlMs()) {
             entries = sortEntries(parsedCache.entries)
             loading = false
             return
@@ -89,17 +129,17 @@
     }
 
     try {
-      const result = await listFolder(share, path)
+      const result = await fetchEntries(path)
       entries = sortEntries(result)
       storage.session.set(cacheKey(path), JSON.stringify({ timestamp: Date.now(), entries: result }))
     } catch (e) {
       entries = []
-      errorMessage = e instanceof NextcloudError ? e.message : t('library.error.network')
+      errorMessage = e instanceof LibraryError ? e.message : t('library.error.network')
     }
     loading = false
   }
 
-  function onEntryClick (entry: NextcloudEntry): void {
+  function onEntryClick (entry: LibraryEntry): void {
     if (entry.isFolder) {
       void load(entry.path)
     } else if (looksLikeQcmFile(entry.name)) {
@@ -123,7 +163,7 @@
   }
 
   async function onSendQcm (): Promise<void> {
-    if (selectedQcmId === '') return
+    if (selectedQcmId === '' || personalAccess === undefined) return
     sendError = ''
     sending = true
     try {
@@ -136,26 +176,26 @@
       // docs/specs/nextcloud-user-storage-extensions.md, point 3.
       const entry = $qcms.list.find((e) => e[0] === qcmId)
       const folderPath = entry !== undefined ? sectionFolderPath($sections, entry[4] ?? 0) : ''
-      await sendQcmToPersonalStorage(share, folderPath, qcm.name, content)
+      await sendQcmToPersonalStorage(personalAccess, folderPath, qcm.name, content)
       sessionStorage.removeItem(cacheKey(folderPath))
       if (currentPath === folderPath) await load(currentPath, true)
       selectedQcmId = ''
     } catch (e) {
-      sendError = e instanceof NextcloudError ? e.message : t('library.error.sendQcmFailed')
+      sendError = e instanceof LibraryError ? e.message : t('library.error.sendQcmFailed')
     }
     sending = false
   }
 
-  async function onDeleteEntry (entry: NextcloudEntry): Promise<void> {
-    if (!confirm(t('library.confirm.deleteFile', { name: entry.name }))) return
+  async function onDeleteEntry (entry: LibraryEntry): Promise<void> {
+    if (!confirm(t('library.confirm.deleteFile', { name: entry.name })) || personalAccess === undefined) return
     deletingPath = entry.path
     try {
-      await deleteFile(share, entry.path)
+      await deleteFile(personalAccess, entry.path)
       if (selectedFile?.path === entry.path) selectedFile = null
       invalidateCurrentCache()
       await load(currentPath, true)
     } catch (e) {
-      errorMessage = e instanceof NextcloudError ? e.message : t('library.error.deleteFailed')
+      errorMessage = e instanceof LibraryError ? e.message : t('library.error.deleteFailed')
     }
     deletingPath = ''
   }
@@ -249,7 +289,7 @@
              reflet des sections locales : c'est là que l'import doit recréer les sections
              correspondantes. Les dossiers d'une bibliothèque commune sont le rangement de
              quelqu'un d'autre, on n'en fabrique pas de sections chez l'utilisateur. -->
-        <LibraryPreview {library} file={selectedFile} {password} mapFoldersToSections={writable} />
+        <LibraryPreview {library} file={selectedFile} {access} mapFoldersToSections={writable} />
       {/key}
     {:else}
       <p class="has-text-grey py-6 has-text-centered">

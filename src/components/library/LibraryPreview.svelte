@@ -1,8 +1,11 @@
 <script lang="ts">
   import { createEventDispatcher, onMount, tick } from 'svelte'
   import QRCode from 'qrcode'
-  import type { Library } from '../../lib/ts/services/nextcloudLibraries'
-  import { getFile, validateQcmContent, NextcloudError, type NextcloudEntry } from '../../lib/ts/services/nextcloudClient'
+  import type { BrowsableLibrary } from '../../lib/ts/services/libraries'
+  import { validateQcmContent } from '../../lib/ts/services/library/qcmContent'
+  import { getFile, shareAccess } from '../../lib/ts/services/library/webdav'
+  import { providerFor } from '../../lib/ts/services/library/registry'
+  import { LibraryError, type LibraryEntry, type LibrarySource, type WebdavAccess } from '../../lib/ts/services/library/types'
   import { renderQuestionsPreview, parseQcmV1ToPreview, type PreviewQuestion } from '../../lib/ts/services/qcm'
   import { renderLatex } from '../../lib/ts/services/katex'
   import { buildEleveLinkUrl } from '../../lib/ts/models/eleveLink'
@@ -14,9 +17,13 @@
   // car plusieurs vues affichent la même structure (cf. son en-tête).
   import '../../styles/question.css'
 
-  export let library: Library
-  export let file: NextcloudEntry
-  export let password: string | undefined = undefined
+  export let library: BrowsableLibrary
+  export let file: LibraryEntry
+  // Accès authentifié au dossier personnel — requis pour lire un fichier du
+  // stockage personnel (voir LibraryBrowser.svelte) ; absent pour une
+  // bibliothèque commune, dont la lecture passe par providerFor() ci-dessous
+  // et ne manipule jamais de secret.
+  export let access: WebdavAccess | undefined = undefined
   // Recrée localement, à l'import, les sections correspondant aux dossiers du fichier
   // distant (voir onImport) — activé pour le stockage personnel uniquement, cf. son
   // instanciation dans LibraryBrowser.svelte.
@@ -39,11 +46,32 @@
 
   onMount(() => { void load() })
 
+  // Invariant interne : le dossier personnel fournit toujours un `access`
+  // authentifié (voir LibraryBrowser.svelte), donc `library` n'y porte
+  // jamais de `source` — load()/onGenerateEleveLink() ci-dessous ne
+  // l'appellent que dans la branche `access === undefined`, réservée aux
+  // bibliothèques communes (BrowsableLibrary avec `source`, voir
+  // libraries.ts). Erreur explicite plutôt qu'une LibrarySource WebDAV
+  // factice (jeton vide) qui aurait pu être déréférencée par erreur.
+  function requireSource (): LibrarySource {
+    if (!('source' in library)) throw new LibraryError('not-found', t('library.error.libraryNotFound'))
+    return library.source
+  }
+
   async function load (): Promise<void> {
     loading = true
     errorMessage = ''
     try {
-      rawText = await getFile({ instance: library.instance, token: library.token, password }, file.path)
+      // Pour une bibliothèque (access absent), on passe par le fournisseur
+      // (registre) — pour le dossier personnel, l'accès authentifié transmis
+      // par LibraryBrowser.svelte reste nécessaire, et getFile() est appelé
+      // directement : deux chemins distincts, jamais fusionnés.
+      if (access !== undefined) {
+        rawText = await getFile(access, file.path)
+      } else {
+        const source = requireSource()
+        rawText = await providerFor(source).get(source, file.path)
+      }
       const parsedContent = validateQcmContent(rawText, file.name)
       qcmName = parsedContent.name
       if (parsedContent.format === 'qcmcam2') {
@@ -71,21 +99,29 @@
       renderLatex(PREVIEW_ID, { sansSerif: $config.katexSansSerif })
     } catch (e) {
       previewQuestions = []
-      errorMessage = e instanceof NextcloudError ? e.message : t('library.error.network')
+      errorMessage = e instanceof LibraryError ? e.message : t('library.error.network')
       loading = false
     }
   }
 
-  // Lien élève : seulement depuis une bibliothèque partagée (password
+  // Lien élève : seulement depuis une bibliothèque partagée (access
   // undefined), jamais depuis le Dossier personnel protégé — voir la
   // condition d'affichage du bouton dans le template. Verrou structurel en
   // plus de l'absence de champ password dans EleveLink lui-même (aucun lien
   // élève ne peut donc jamais viser un partage protégé).
   async function onGenerateEleveLink (): Promise<void> {
     const eleveBase = window.location.origin + window.location.pathname.replace(/index\.html$/, '') + 'eleve.html'
+    // EleveLink reste au format instance/token (voir models/eleveLink.ts,
+    // hors périmètre de cette tâche) : shareAccess() extrait ces deux
+    // champs de la source WebDAV/Nextcloud — le seul cas possible ici,
+    // le bouton n'étant proposé que pour ces bibliothèques (prop `access`
+    // undefined, voir la garde du template). Nom local distinct du prop
+    // `access` (qui désigne l'accès authentifié au dossier personnel) pour
+    // ne pas le masquer.
+    const libraryAccess = shareAccess(requireSource()) as Extract<WebdavAccess, { mode: 'share' }>
     eleveLinkUrl = buildEleveLinkUrl(eleveBase, {
-      instance: library.instance,
-      token: library.token,
+      instance: libraryAccess.instance,
+      token: libraryAccess.token,
       path: file.path,
       name: qcmName
     })
@@ -145,7 +181,7 @@
     <div class="is-flex is-align-items-center is-justify-content-space-between mb-3">
       <h3 class="title is-5">{qcmName}</h3>
       <div class="is-flex" style="gap: 0.5em;">
-        {#if password === undefined}
+        {#if access === undefined}
           <button class="button" on:click={onGenerateEleveLink}>
             <i class="ri-share-forward-line"></i>&nbsp;{t('library.preview.generateEleveLinkButton')}
           </button>

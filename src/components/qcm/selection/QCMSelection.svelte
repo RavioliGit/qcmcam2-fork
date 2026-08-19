@@ -13,7 +13,7 @@
   import QcmSelectionLine from './QCMSelectionLine.svelte'
   import QcmList from '../../../lib/ts/models/qcmsList';
   import { saveSettings } from '../../../lib/ts/services/settings'
-  import { loadPersonalStorage, loadPassword, fetchBackupPresence, sendQcmToPersonalStorage, slugifyFilename } from '../../../lib/ts/services/nextcloudUserStorage'
+  import { loadPersonalStorage, loadPassword, fetchBackupPresence, sendQcmToPersonalStorage, slugifyFilename, withPassword } from '../../../lib/ts/services/personalStorage'
   import { flattenSections, sectionFolderPath, sectionLabel, descendantIds, canMoveSection } from '../../../lib/ts/services/sections'
   import { t, currentLocale } from '../../../lib/ts/services/i18n'
   // Rendu du markup de question fabriqué par services/qcm.ts ; feuille partagée
@@ -48,9 +48,9 @@
       backedUpQcmIds = new Set()
       return
     }
-    const share = { instance: personalStorage.instance, token: personalStorage.token, password }
+    const access = withPassword(personalStorage.access, password)
     const folderPaths = $qcms.list.map(entry => qcmFolderPath(entry[4] ?? 0))
-    const present = await fetchBackupPresence(share, folderPaths)
+    const present = await fetchBackupPresence(access, folderPaths)
     const result = new Set<number>()
     for (const entry of $qcms.list) {
       const filenames = present.get(qcmFolderPath(entry[4] ?? 0))
@@ -325,7 +325,7 @@
     }
     // envoi vers un service externe, potentiellement long : on annonce le nombre exact
     if (!confirm(t('qcm.selection.confirmSendToBackup', { count: String(ids.length) }))) return
-    const share = { instance: personalStorage.instance, token: personalStorage.token, password }
+    const access = withPassword(personalStorage.access, password)
     sendingAllToBackup = true
     sentToBackupCount = 0
     sendToBackupTotal = ids.length
@@ -335,7 +335,7 @@
       try {
         const qcm = await Qcm.load(qcmId)
         const content = JSON.stringify(await qcm.export(), null, 2)
-        await sendQcmToPersonalStorage(share, sectionFolderPath($sections, qcm.sectionId), qcm.name, content)
+        await sendQcmToPersonalStorage(access, sectionFolderPath($sections, qcm.sectionId), qcm.name, content)
         markBackedUp(qcmId)
       } catch (err) {
         failed.push(entry !== undefined ? entry[1] : String(qcmId))
