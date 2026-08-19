@@ -4,7 +4,7 @@
 // le WebDAV des partages publics), tout passe par ce proxy PHP hébergé sur
 // le même domaine que l'application.
 
-import { LibraryError, type LibraryEntry, type LibrarySource, type WebdavAccess } from './types'
+import { LibraryError, type LibraryEntry, type LibraryProvider, type LibrarySource, type WebdavAccess } from './types'
 import { t } from '../i18n'
 
 // Adresse complète (pas un chemin relatif) : le proxy est déployé à la main aux
@@ -213,3 +213,33 @@ export async function deleteFile (access: WebdavAccess, path: string): Promise<v
     throw new LibraryError('network', t('library.error.deleteFailed'))
   }
 }
+
+// Motif des instances relevant du proxy « historique » : elles restent
+// étiquetées 'nextcloud' pour que les bibliothèques préconfigurées et les
+// espaces personnels déjà configurés gardent exactement leur comportement.
+const APPS_EDUCATION_PATTERN = /^([a-z0-9-]+\.)*apps\.education\.fr$/i
+
+function creerProvider (id: 'nextcloud' | 'webdav'): LibraryProvider {
+  return {
+    id,
+    parse (url: string) {
+      const partage = parseShareUrl(url)
+      if (partage === null) return null
+      const estAppsEducation = APPS_EDUCATION_PATTERN.test(partage.instance)
+      if (estAppsEducation !== (id === 'nextcloud')) return null
+      return { provider: id, instance: partage.instance, token: partage.token }
+    },
+    defaultName (source) {
+      return source.provider === 'nextcloud' || source.provider === 'webdav' ? source.instance : ''
+    },
+    async list (source, path) {
+      return await listFolder(shareAccess(source), path)
+    },
+    async get (source, path) {
+      return await getFile(shareAccess(source), path)
+    }
+  }
+}
+
+export const nextcloudProvider = creerProvider('nextcloud')
+export const webdavProvider = creerProvider('webdav')
