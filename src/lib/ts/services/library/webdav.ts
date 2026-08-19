@@ -198,12 +198,15 @@ export async function getFile (access: WebdavAccess, path: string): Promise<stri
 // que l'UI puisse afficher un message adapté plutôt que « bibliothèque
 // plus accessible ».
 export async function putFile (access: WebdavAccess, path: string, content: string): Promise<void> {
-  const { status } = await fetchFromProxy('PUT', access, path, content)
+  const { status, text } = await fetchFromProxy('PUT', access, path, content)
   if (status === 401) {
     throw new LibraryError('unauthorized', t('library.error.wrongPassword'))
   }
   if (status === 403) {
-    throw new LibraryError('forbidden', t('library.error.writeNotAllowed'))
+    const code = refusDuProxy(text)
+    throw new LibraryError('forbidden', code === 'instance-not-allowed'
+      ? t('library.error.instanceNotAllowedAsk')
+      : t('library.error.writeNotAllowed'))
   }
   if (status < 200 || status >= 300) {
     throw new LibraryError('network', t('library.error.sendFailed'))
@@ -215,24 +218,30 @@ export async function putFile (access: WebdavAccess, path: string, content: stri
 // (« déjà existant », renvoyé par Nextcloud pour un MKCOL sur un dossier
 // présent) est traité comme un succès, pas seulement 201.
 export async function ensureFolder (access: WebdavAccess, path: string): Promise<void> {
-  const { status } = await fetchFromProxy('MKCOL', access, path)
+  const { status, text } = await fetchFromProxy('MKCOL', access, path)
   if (status === 201 || status === 405) return
   if (status === 401) {
     throw new LibraryError('unauthorized', t('library.error.wrongPassword'))
   }
   if (status === 403) {
-    throw new LibraryError('forbidden', t('library.error.createFolderNotAllowed'))
+    const code = refusDuProxy(text)
+    throw new LibraryError('forbidden', code === 'instance-not-allowed'
+      ? t('library.error.instanceNotAllowedAsk')
+      : t('library.error.createFolderNotAllowed'))
   }
   throw new LibraryError('network', t('library.error.createFolderFailed'))
 }
 
 export async function deleteFile (access: WebdavAccess, path: string): Promise<void> {
-  const { status } = await fetchFromProxy('DELETE', access, path)
+  const { status, text } = await fetchFromProxy('DELETE', access, path)
   if (status === 401) {
     throw new LibraryError('unauthorized', t('library.error.wrongPassword'))
   }
   if (status === 403) {
-    throw new LibraryError('forbidden', t('library.error.deleteNotAllowed'))
+    const code = refusDuProxy(text)
+    throw new LibraryError('forbidden', code === 'instance-not-allowed'
+      ? t('library.error.instanceNotAllowedAsk')
+      : t('library.error.deleteNotAllowed'))
   }
   if (status === 404) {
     throw new LibraryError('not-found', t('library.error.fileGone'))
@@ -246,18 +255,6 @@ export async function deleteFile (access: WebdavAccess, path: string): Promise<v
 // étiquetées 'nextcloud' pour que les bibliothèques préconfigurées et les
 // espaces personnels déjà configurés gardent exactement leur comportement.
 const APPS_EDUCATION_PATTERN = /^([a-z0-9-]+\.)*apps\.education\.fr$/i
-
-// Validation locale (confort d'UX, message immédiat) avant même de
-// contacter le proxy — celui-ci refait le contrôle de son côté (seul
-// contrôle qui compte réellement pour la sécurité). N'est plus utilisée que
-// par nextcloudUserStorage.ts (validation du lien du dossier personnel) ;
-// EleveApp.svelte s'en est débarrassée à la tâche 8 au profit du refus
-// renvoyé par le proxy lui-même (voir instance-not-allowed et
-// refusDuProxy), plus informatif. À retirer d'ici quand
-// nextcloudUserStorage.ts sera restructuré (tâche ultérieure).
-export function isAllowedInstance (instance: string): boolean {
-  return APPS_EDUCATION_PATTERN.test(instance)
-}
 
 function creerProvider (id: 'nextcloud' | 'webdav'): LibraryProvider {
   return {

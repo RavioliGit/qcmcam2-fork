@@ -2,7 +2,7 @@
 // voir docs/specs/i18n.md. Langue de référence (source complète).
 export default {
   // library/webdav.ts (erreurs communes lecture/écriture Nextcloud,
-  // réutilisées par nextcloudUserStorage.ts et les composants library/*)
+  // réutilisées par personalStorage.ts et les composants library/*)
   'library.error.network': 'Le proxy est injoignable, réessayez plus tard.',
   'library.error.unreadableResponse': 'Réponse du partage illisible.',
   'library.error.libraryNotFound': "Cette bibliothèque n'est plus accessible.",
@@ -21,12 +21,11 @@ export default {
   'library.error.incompatibleFile': "Ce fichier n'est pas un QCM compatible.",
   'library.defaultImportedName': 'QCM importé',
 
-  // nextcloudUserStorage.ts (libraries.ts réutilise invalidShareLink — même
-  // message ; instanceNotAllowedProxy reste propre au dossier personnel,
-  // toujours restreint à Nextcloud, depuis que libraries.ts détecte la
-  // source via detectSource() et accepte les instances WebDAV tierces)
+  // personalStorage.ts (libraries.ts réutilise invalidShareLink — même
+  // message). Le refus d'hébergeur (instance-not-allowed) n'est plus
+  // filtré localement : il vient du proxy, seul juge, et affiche
+  // instanceNotAllowedAsk ci-dessus, quel que soit le mode d'accès.
   'library.error.invalidShareLink': 'Lien de partage Nextcloud invalide (format attendu : https://<instance>/s/<jeton>).',
-  'library.error.instanceNotAllowedProxy': "Cette instance Nextcloud n'est pas autorisée par ce proxy.",
   'library.confirm.fileExists': 'Un fichier « {filename} » existe déjà dans votre dossier de sauvegarde.\n\nOK pour le remplacer, Annuler pour l\'enregistrer sous un nouveau nom.',
   'library.error.sessionsBackupUnreadable': 'Fichier de sauvegarde des statistiques illisible.',
   'library.error.sessionsBackupInvalid': "Ce fichier n'est pas une sauvegarde de statistiques QCMCam valide.",

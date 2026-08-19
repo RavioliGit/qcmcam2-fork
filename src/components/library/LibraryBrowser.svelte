@@ -5,7 +5,7 @@
   import { listFolder, deleteFile } from '../../lib/ts/services/library/webdav'
   import { looksLikeQcmFile } from '../../lib/ts/services/library/qcmContent'
   import { LibraryError, type LibraryEntry, type WebdavAccess } from '../../lib/ts/services/library/types'
-  import { sendQcmToPersonalStorage, GROUPS_BACKUP_FILE, SESSIONS_BACKUP_FILE, personalStorageCacheKey, PERSONAL_STORAGE_CACHE_TTL_MS } from '../../lib/ts/services/nextcloudUserStorage'
+  import { sendQcmToPersonalStorage, GROUPS_BACKUP_FILE, SESSIONS_BACKUP_FILE, personalStorageCacheKey, PERSONAL_STORAGE_CACHE_TTL_MS } from '../../lib/ts/services/personalStorage'
   import { sectionFolderPath, sectionLabel } from '../../lib/ts/services/sections'
   import storage from '../../lib/ts/services/storage'
   import { qcms, sections } from '../../lib/ts/services/store'
@@ -39,13 +39,13 @@
   let sendError = ''
   let deletingPath = ''
 
-  // Narrowing explicite du mode 'share' (le seul câblé jusqu'à la tâche 10,
-  // qui introduit le mode 'account') : sendQcmToPersonalStorage()/
-  // personalStorageCacheKey() n'acceptent que cette forme. Une bibliothèque
-  // (writable=false) ne fournit jamais d'access, donc personalAccess reste
-  // undefined dans ce cas — ne jamais fusionner ce chemin avec la lecture
-  // d'une bibliothèque, qui passe par providerFor() ci-dessous.
-  $: personalAccess = access?.mode === 'share' ? access : undefined
+  // Une bibliothèque (writable=false) ne fournit jamais d'access, donc
+  // personalAccess reste undefined dans ce cas — ne jamais fusionner ce
+  // chemin avec la lecture d'une bibliothèque, qui passe par providerFor()
+  // ci-dessous. sendQcmToPersonalStorage()/personalStorageCacheKey()
+  // acceptent indifféremment les deux modes de WebdavAccess (partage ou
+  // compte) depuis la tâche 10.
+  $: personalAccess = access
 
   $: crumbs = breadcrumbSegments(currentPath)
 

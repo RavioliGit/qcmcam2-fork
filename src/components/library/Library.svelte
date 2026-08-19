@@ -3,13 +3,13 @@
   import { loadLibraries, addLibraryByLink, removeLibrary, renameLibrary, type Library } from '../../lib/ts/services/libraries'
   import {
     loadPersonalStorage, savePersonalStorage, clearPersonalStorage,
-    loadPassword, savePassword, forgetPassword, isPasswordRemembered, testConnection,
+    loadPassword, savePassword, forgetPassword, isPasswordRemembered, testConnection, withPassword,
     sendGroupsBackup, fetchGroupsBackup, sendSessionsBackup, restoreSessionsBackup,
     GROUPS_BACKUP_FILE, SESSIONS_BACKUP_FILE,
     type PersonalStorageConfig
-  } from '../../lib/ts/services/nextcloudUserStorage'
+  } from '../../lib/ts/services/personalStorage'
   import { listFolder } from '../../lib/ts/services/library/webdav'
-  import { LibraryError } from '../../lib/ts/services/library/types'
+  import { LibraryError, type WebdavAccess } from '../../lib/ts/services/library/types'
   import GroupModel from '../../lib/ts/models/group'
   import { groups } from '../../lib/ts/services/store'
   import { t, currentLocale } from '../../lib/ts/services/i18n'
@@ -35,11 +35,29 @@
   let personalError = ''
   let testingConnection = false
 
-  // Le dossier personnel n'a jamais été qu'un partage Nextcloud protégé par
-  // mot de passe (proxy o2switch, voir nextcloudUserStorage.ts) : source
-  // toujours 'nextcloud' ici, sans passer par detectSource().
+  // Étiquette affichée pour le dossier configuré : l'instance pour un
+  // partage, l'adresse WebDAV pour un compte (mode 'account', voir
+  // personalStorage.ts) — le formulaire ci-dessous ne propose encore que la
+  // saisie d'un lien (le sélecteur de mode arrive dans une tâche suivante).
+  function personalStorageLabel (config: PersonalStorageConfig): string {
+    return config.access.mode === 'share' ? config.access.instance : config.access.baseUrl
+  }
+
+  // LibrarySource ne modélise pas le mode 'account' (réservé à l'espace
+  // personnel, jamais une bibliothèque partagée, voir library/types.ts) :
+  // repli sur 'webdav' avec l'adresse en guise d'instance. Cette source
+  // n'est de toute façon jamais déréférencée ici — LibraryBrowser.svelte et
+  // LibraryPreview.svelte passent par `access` (writable=true) sans jamais
+  // relire library.source dans ce cas, voir leurs commentaires respectifs.
   $: personalLibrary = personalStorage !== null
-    ? { id: personalStorage.token, name: t('library.personalFolder.title'), source: { provider: 'nextcloud' as const, instance: personalStorage.instance, token: personalStorage.token }, builtin: false }
+    ? {
+        id: personalStorage.access.mode === 'share' ? personalStorage.access.token : personalStorage.access.baseUrl,
+        name: t('library.personalFolder.title'),
+        source: personalStorage.access.mode === 'share'
+          ? { provider: 'nextcloud' as const, instance: personalStorage.access.instance, token: personalStorage.access.token }
+          : { provider: 'webdav' as const, instance: personalStorage.access.baseUrl, token: '' },
+        builtin: false
+      }
     : null
 
   onMount(() => {
@@ -59,13 +77,13 @@
   let rootBackupFiles = new Set<string>()
 
   async function refreshRootBackupFiles (): Promise<void> {
-    const share = personalShare()
-    if (share === null) {
+    const access = personalAccess()
+    if (access === null) {
       rootBackupFiles = new Set()
       return
     }
     try {
-      const entries = await listFolder(share, '')
+      const entries = await listFolder(access, '')
       rootBackupFiles = new Set(entries.filter((e) => !e.isFolder).map((e) => e.name))
     } catch (e) {
       rootBackupFiles = new Set()
@@ -83,7 +101,7 @@
     testingConnection = true
     try {
       const config = await savePersonalStorage(personalUrlInput.trim())
-      const result = await testConnection({ mode: 'share', instance: config.instance, token: config.token, password: personalPasswordInput })
+      const result = await testConnection(withPassword(config.access, personalPasswordInput))
       if (!result.ok) {
         personalError = reasonToMessage(result.reason)
         testingConnection = false
@@ -107,7 +125,7 @@
     personalError = ''
     testingConnection = true
     try {
-      const result = await testConnection({ mode: 'share', instance: personalStorage.instance, token: personalStorage.token, password: personalPasswordInput })
+      const result = await testConnection(withPassword(personalStorage.access, personalPasswordInput))
       if (!result.ok) {
         personalError = reasonToMessage(result.reason)
         testingConnection = false
@@ -145,20 +163,22 @@
 
   let backupBusy = false
 
-  function personalShare (): { mode: 'share', instance: string, token: string, password: string } | null {
+  // Accès authentifié courant (mot de passe en mémoire) — null tant que le
+  // mot de passe n'a pas été (re)saisi cette session (voir cachedPassword).
+  function personalAccess (): WebdavAccess | null {
     if (personalStorage === null || cachedPassword === '') return null
-    return { mode: 'share', instance: personalStorage.instance, token: personalStorage.token, password: cachedPassword }
+    return withPassword(personalStorage.access, cachedPassword)
   }
 
   // Sauvegarde/restauration des groupes et des stats à la racine du
   // dossier de sauvegarde — voir
   // docs/specs/nextcloud-user-storage-extensions.md, point 1.
   async function onSaveGroups (): Promise<void> {
-    const share = personalShare()
-    if (share === null) return
+    const access = personalAccess()
+    if (access === null) return
     backupBusy = true
     try {
-      await sendGroupsBackup(share, JSON.stringify($groups, null, 2))
+      await sendGroupsBackup(access, JSON.stringify($groups, null, 2))
       rootBackupFiles = new Set(rootBackupFiles).add(GROUPS_BACKUP_FILE)
       alert(t('library.alert.groupsSaved'))
     } catch (e) {
@@ -168,11 +188,11 @@
   }
 
   async function onRestoreGroups (): Promise<void> {
-    const share = personalShare()
-    if (share === null) return
+    const access = personalAccess()
+    if (access === null) return
     backupBusy = true
     try {
-      const content = await fetchGroupsBackup(share)
+      const content = await fetchGroupsBackup(access)
       // Group.import() gère déjà son propre dialogue remplacer/fusionner/
       // annuler (askImportChoice) — même mécanisme que l'import JSON de
       // groupes existant (Group.svelte/ModalImportGroups.svelte).
@@ -189,11 +209,11 @@
   }
 
   async function onSaveSessions (): Promise<void> {
-    const share = personalShare()
-    if (share === null) return
+    const access = personalAccess()
+    if (access === null) return
     backupBusy = true
     try {
-      await sendSessionsBackup(share)
+      await sendSessionsBackup(access)
       rootBackupFiles = new Set(rootBackupFiles).add(SESSIONS_BACKUP_FILE)
       alert(t('library.alert.sessionsSaved'))
     } catch (e) {
@@ -203,12 +223,12 @@
   }
 
   async function onRestoreSessions (): Promise<void> {
-    const share = personalShare()
-    if (share === null) return
+    const access = personalAccess()
+    if (access === null) return
     if (!confirm(t('library.confirm.restoreSessions'))) return
     backupBusy = true
     try {
-      const count = await restoreSessionsBackup(share)
+      const count = await restoreSessionsBackup(access)
       alert(t('library.alert.sessionsRestored', { count }))
     } catch (e) {
       alert(e instanceof Error ? e.message : t('library.error.restoreSessionsFailed'))
@@ -261,7 +281,7 @@
       <LibraryBrowser
         library={personalLibrary}
         writable={true}
-        access={personalShare() ?? undefined}
+        access={personalAccess() ?? undefined}
         on:back={() => { personalBrowsing = false }}
       />
     </div>
@@ -325,7 +345,7 @@
       {:else if cachedPassword === ''}
         <div class="box" style="max-width: 32em;">
           <p class="mb-2">
-            <i class="ri-folder-cloud-line mr-1"></i>{personalStorage.instance}
+            <i class="ri-folder-cloud-line mr-1"></i>{personalStorageLabel(personalStorage)}
           </p>
           <p class="has-text-grey mb-3">{t('library.personalFolder.passwordRequired')}</p>
           <div class="field">
@@ -358,7 +378,7 @@
       {:else}
         <div class="box is-flex is-align-items-center is-justify-content-space-between">
           <span>
-            <i class="ri-folder-cloud-line mr-1"></i>{personalStorage.instance}
+            <i class="ri-folder-cloud-line mr-1"></i>{personalStorageLabel(personalStorage)}
             {#if !connectionWritable}
               <br><span class="has-text-danger">{t('library.personalFolder.readOnlyWarning')}</span>
             {/if}

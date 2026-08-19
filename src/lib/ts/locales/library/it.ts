@@ -19,7 +19,6 @@ export default {
   'library.defaultImportedName': 'Quiz importato',
 
   'library.error.invalidShareLink': 'Link di condivisione Nextcloud non valido (formato atteso: https://<istanza>/s/<token>).',
-  'library.error.instanceNotAllowedProxy': 'Questa istanza Nextcloud non è autorizzata da questo proxy.',
   'library.confirm.fileExists': 'Un file denominato «{filename}» esiste già nella tua cartella di backup.\n\nOK per sostituirlo, Annulla per salvarlo con un nuovo nome.',
   'library.error.sessionsBackupUnreadable': 'File di backup delle statistiche illeggibile.',
   'library.error.sessionsBackupInvalid': 'Questo file non è un backup di statistiche QCMCam valido.',

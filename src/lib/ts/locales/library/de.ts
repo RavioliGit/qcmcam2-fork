@@ -19,7 +19,6 @@ export default {
   'library.defaultImportedName': 'Importiertes Quiz',
 
   'library.error.invalidShareLink': 'Ungültiger Nextcloud-Freigabelink (erwartetes Format: https://<Instanz>/s/<Token>).',
-  'library.error.instanceNotAllowedProxy': 'Diese Nextcloud-Instanz ist von diesem Proxy nicht zugelassen.',
   'library.confirm.fileExists': 'Eine Datei namens „{filename}” existiert bereits in Ihrem Sicherungsordner.\n\nOK zum Ersetzen, Abbrechen zum Speichern unter einem neuen Namen.',
   'library.error.sessionsBackupUnreadable': 'Die Sicherungsdatei der Statistiken ist unlesbar.',
   'library.error.sessionsBackupInvalid': 'Diese Datei ist keine gültige QCMCam-Statistiksicherung.',

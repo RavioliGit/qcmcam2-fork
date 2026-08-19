@@ -19,7 +19,6 @@ export default {
   'library.defaultImportedName': 'Cuestionario importado',
 
   'library.error.invalidShareLink': 'Enlace de recurso compartido de Nextcloud no válido (formato esperado: https://<instancia>/s/<token>).',
-  'library.error.instanceNotAllowedProxy': 'Esta instancia de Nextcloud no está autorizada por este proxy.',
   'library.confirm.fileExists': 'Ya existe un archivo llamado "{filename}" en su carpeta de copia de seguridad.\n\nAceptar para reemplazarlo, Cancelar para guardarlo con un nuevo nombre.',
   'library.error.sessionsBackupUnreadable': 'Archivo de copia de seguridad de las estadísticas ilegible.',
   'library.error.sessionsBackupInvalid': 'Este archivo no es una copia de seguridad de estadísticas de QCMCam válida.',
