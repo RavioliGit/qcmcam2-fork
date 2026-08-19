@@ -89,16 +89,53 @@ function isAllowedHost(string $host): bool
 }
 
 /**
+ * Vrai si la chaîne, brute OU décodée en %XX, contient un octet de contrôle
+ * (0x00-0x1F ou 0x7F — \r, \n, \0 compris). Un octet de contrôle littéral
+ * est déjà détectable sur la forme brute ; un octet percent-encodé (%0d,
+ * %00…) ne redevient un vrai octet de contrôle qu'après décodage — les
+ * deux formes doivent être couvertes. Ce contrôle est fait explicitement
+ * par ce script plutôt que de compter sur le fait que le wrapper HTTP de
+ * PHP neutralise déjà ces octets en interne : ce dernier point est un
+ * comportement d'implémentation vérifié par exécution (voir le rapport de
+ * tâche), pas une garantie que ce code doit continuer d'emprunter sans la
+ * documenter lui-même — un relais public déployé sur un hébergement
+ * mutualisé ne doit jamais dépendre d'un filet de sécurité qu'il ne pose
+ * pas lui-même.
+ */
+function containsControlCharacter(string $value): bool
+{
+    foreach ([$value, rawurldecode($value)] as $candidate) {
+        if (preg_match('/[\x00-\x1f\x7f]/', $candidate) === 1) {
+            return true;
+        }
+    }
+    return false;
+}
+
+/**
  * Mode compte : l'URL amont est la racine WebDAV fournie par l'utilisateur,
  * suivie du chemin demandé, avec l'authentification Basic de son compte
  * (identifiant/mot de passe d'application — voir la spec).
  *
- * Contrôles indispensables AVANT toute concaténation : schéma https, port
+ * Contrôles indispensables AVANT toute concaténation : aucun caractère de
+ * contrôle dans baseUrl (voir containsControlCharacter), schéma https, port
  * 443, hôte en liste blanche (les mêmes règles que le mode partage, via
- * isAllowedHost). Le chemin est ensuite vérifié segment par segment : tout
- * segment ".." — y compris percent-encodé (ex. "%2e%2e", que le serveur
- * WebDAV amont décoderait lui-même en ".." au moment de traiter la
- * requête) — est refusé, sans quoi une remontée sortirait du dossier que
+ * isAllowedHost). Le chemin est ensuite vérifié segment par segment (sur
+ * "/" uniquement : un "\" ne délimite jamais un segment ici, voir plus
+ * bas) :
+ * - aucun caractère de contrôle, brut ou percent-encodé ;
+ * - aucun "\" littéral ou percent-encodé (%5c) : le découpage ne se fait
+ *   que sur "/", donc un segment tel que "a\..\get" (aucun "/") passerait
+ *   inaperçu du test d'égalité à ".." ci-dessous ; certains WebDAV cibles
+ *   (Synology, kDrive…) traitent "\" comme un séparateur alors qu'un
+ *   partage Nextcloud/Unix ne le fait pas — plutôt que de deviner le
+ *   comportement du serveur amont, tout "\" est purement et simplement
+ *   refusé (voir le rapport de tâche pour la justification de ce choix
+ *   plutôt qu'une normalisation "\" -> "/") ;
+ * - aucun segment ne vaut ".." — y compris percent-encodé (ex. "%2e%2e",
+ *   que le serveur WebDAV amont décoderait lui-même en ".." au moment de
+ *   traiter la requête).
+ * Sans ces trois contrôles, une remontée sortirait du dossier que
  * l'utilisateur a choisi d'exposer. Chaque segment restant est réencodé
  * individuellement (comme en mode partage) avant d'être inséré dans l'URL,
  * pour ne jamais faire dépendre la sécurité de la requête HTTP finale d'un
@@ -106,6 +143,9 @@ function isAllowedHost(string $host): bool
  */
 function buildAccountUrl(string $baseUrl, string $path): string
 {
+    if (containsControlCharacter($baseUrl)) {
+        fail(400, 'control-character-not-allowed', 'Caractère de contrôle non autorisé.');
+    }
     $parts = parse_url($baseUrl);
     if ($parts === false || ($parts['scheme'] ?? '') !== 'https' || !isset($parts['host']) || $parts['host'] === '') {
         fail(400, 'invalid-base-url', 'Adresse WebDAV invalide.');
@@ -118,12 +158,19 @@ function buildAccountUrl(string $baseUrl, string $path): string
     }
     $segments = array_filter(explode('/', $path), static fn ($s) => $s !== '' && $s !== '.');
     foreach ($segments as $segment) {
+        if (containsControlCharacter($segment)) {
+            fail(400, 'control-character-not-allowed', 'Caractère de contrôle non autorisé.');
+        }
         // rawurldecode et non urldecode : le WebDAV amont décode le chemin
         // d'une requête HTTP selon les règles d'URI (%XX), pas selon celles
         // d'un corps de formulaire (qui traiterait aussi "+" comme un
         // espace) — comparer après le même décodage que fera le serveur
         // amont est ce qui rend ce contrôle fiable.
-        if (rawurldecode($segment) === '..') {
+        $decoded = rawurldecode($segment);
+        if (strpos($decoded, '\\') !== false) {
+            fail(400, 'invalid-path', 'Chemin de fichier invalide.');
+        }
+        if ($decoded === '..') {
             fail(400, 'invalid-path', 'Chemin de fichier invalide.');
         }
     }
