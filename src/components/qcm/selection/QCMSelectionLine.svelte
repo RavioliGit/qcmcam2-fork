@@ -5,7 +5,7 @@
   import type Section from '../../../lib/ts/models/section'
   import { loadPersonalStorage, loadPassword, sendQcmToPersonalStorage } from '../../../lib/ts/services/nextcloudUserStorage'
   import { sectionFolderPath } from '../../../lib/ts/services/sections'
-  import { NextcloudError } from '../../../lib/ts/services/nextcloudClient'
+  import { LibraryError } from '../../../lib/ts/services/library/types'
   import { t, currentLocale } from '../../../lib/ts/services/i18n'
 
   export let qcms
@@ -105,7 +105,7 @@
       markBackedUp(id)
       alert(t('qcm.selection.backupSent', { name: qcm.name, filename }))
     } catch (err) {
-      alert(err instanceof NextcloudError ? err.message : t('qcm.selection.errorBackupSend'))
+      alert(err instanceof LibraryError ? err.message : t('qcm.selection.errorBackupSend'))
     }
     sendingToBackup = false
   }

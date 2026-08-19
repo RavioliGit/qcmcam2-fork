@@ -171,7 +171,7 @@ const QUESTION_HEADING = /^##\s+(.*)$/
 const QCM_TITLE = /^#\s+(.*)$/
 
 // Détecte un document QCMCam-Markdown avant de tenter de le compiler — utilisé par
-// Qcm.import()/nextcloudClient.ts pour distinguer ce format texte des autres (JSON
+// Qcm.import()/library/qcmContent.ts pour distinguer ce format texte des autres (JSON
 // qcmcam1/qcmcam2, Aiken) une fois qu'un essai de JSON.parse a échoué. La présence
 // d'une ligne de réponse "- [ ]"/"- [x]" suffit : c'est une syntaxe propre à ce
 // dialecte, qu'aucun des autres formats pris en charge ne produit.

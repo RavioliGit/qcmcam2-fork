@@ -3,12 +3,8 @@
 // Un seul espace configurable (v1, cf. « Questions ouvertes » de la spec).
 import storage from './storage'
 import type { StoreSessions } from './storage'
-import {
-  parseShareLink, isAllowedInstance, listFolder, getFile, putFile, deleteFile, ensureFolder,
-  nextcloudListCacheKey, NEXTCLOUD_LIST_CACHE_TTL_MS, NextcloudError,
-  type NextcloudEntry
-} from './nextcloudClient'
-import type { WebdavAccess } from './library/types'
+import { parseShareUrl as parseShareLink, isAllowedInstance, listFolder, getFile, putFile, deleteFile, ensureFolder } from './library/webdav'
+import { LibraryError, type LibraryEntry, type WebdavAccess } from './library/types'
 import { t } from './i18n'
 
 // Le stockage personnel n'exploite aujourd'hui que le mode partage de
@@ -16,6 +12,18 @@ import { t } from './i18n'
 // proxy. Restreint ici pour garder accès direct à instance/token (cache,
 // message d'erreur 401) sans discrimination de mode à chaque appel.
 type PersonalShareAccess = Extract<WebdavAccess, { mode: 'share' }>
+
+// Cache sessionStorage partagé avec LibraryBrowser.svelte en mode écriture
+// (voir ce composant) : même format de clé qu'avant l'introduction du
+// registre de fournisseurs (tâche 6), volontairement distinct du préfixe
+// QCMCamLibraryCache utilisé pour les bibliothèques en lecture seule
+// (libraryCacheKey, library/registry.ts) — le dossier personnel n'est
+// jamais un LibrarySource (pas de champ `provider`), aucune fusion possible
+// avec ce registre ici.
+export const PERSONAL_STORAGE_CACHE_TTL_MS = 5 * 60 * 1000
+export function personalStorageCacheKey (share: PersonalShareAccess, path: string): string {
+  return 'QCMCamNextcloudCache:' + share.instance + ':' + share.token + ':' + path
+}
 
 const CONFIG_KEY = 'QCMCamNextcloudUserStorage'
 const PASSWORD_KEY = 'QCMCamNextcloudUserStoragePassword'
@@ -103,7 +111,7 @@ export async function testConnection (share: PersonalShareAccess): Promise<Conne
   try {
     await listFolder(share, '')
   } catch (e) {
-    if (e instanceof NextcloudError && e.kind === 'not-found') {
+    if (e instanceof LibraryError && e.kind === 'not-found') {
       // Un mot de passe est toujours fourni pour cet espace : un 401/404
       // à ce stade signifie en pratique un mauvais mot de passe plutôt
       // qu'un token invalide (déjà validé par parseShareLink côté saisie).
@@ -182,7 +190,7 @@ export async function sendQcmToPersonalStorage (share: PersonalShareAccess, fold
     const entries = await listFolder(share, folderPath)
     existingNames = new Set(entries.filter((e) => !e.isFolder).map((e) => e.name))
   } catch (e) {
-    if (!(e instanceof NextcloudError && e.kind === 'not-found')) throw e
+    if (!(e instanceof LibraryError && e.kind === 'not-found')) throw e
   }
   let target = filename
   if (existingNames.has(filename)) {
@@ -194,17 +202,17 @@ export async function sendQcmToPersonalStorage (share: PersonalShareAccess, fold
   // Le dossier vient de changer : évite qu'un contrôle de présence juste
   // après l'envoi (fetchBackupPresence ci-dessous) reste sur une entrée en
   // cache périmée jusqu'à expiration du TTL.
-  sessionStorage.removeItem(nextcloudListCacheKey(share, folderPath))
+  sessionStorage.removeItem(personalStorageCacheKey(share, folderPath))
   return target
 }
 
-async function listFolderCached (share: PersonalShareAccess, path: string): Promise<NextcloudEntry[]> {
-  const key = nextcloudListCacheKey(share, path)
+async function listFolderCached (share: PersonalShareAccess, path: string): Promise<LibraryEntry[]> {
+  const key = personalStorageCacheKey(share, path)
   const cached = storage.session.get(key)
   if (cached !== undefined) {
     try {
-      const parsedCache = JSON.parse(cached) as { timestamp: number, entries: NextcloudEntry[] }
-      if (Date.now() - parsedCache.timestamp < NEXTCLOUD_LIST_CACHE_TTL_MS) return parsedCache.entries
+      const parsedCache = JSON.parse(cached) as { timestamp: number, entries: LibraryEntry[] }
+      if (Date.now() - parsedCache.timestamp < PERSONAL_STORAGE_CACHE_TTL_MS) return parsedCache.entries
     } catch (e) {
       // cache corrompu : on ignore et on recharge depuis le proxy
     }
@@ -229,7 +237,7 @@ export async function fetchBackupPresence (share: PersonalShareAccess, folderPat
   const distinctFolders = [...new Set(folderPaths)]
   const present = new Map<string, Set<string>>()
   for (const folderPath of distinctFolders) {
-    let entries: NextcloudEntry[]
+    let entries: LibraryEntry[]
     try {
       entries = await listFolderCached(share, folderPath)
     } catch (e) {

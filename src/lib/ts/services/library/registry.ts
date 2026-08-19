@@ -2,8 +2,9 @@
 // l'enseignant, détecte quel fournisseur sait la traiter. Aucun import de
 // storage.ts ici (voir types.ts) : ce module entre dans le bundle eleve.html.
 
-import type { LibraryProvider, LibrarySource } from './types'
+import { LibraryError, type LibraryProvider, type LibrarySource } from './types'
 import { nextcloudProvider, webdavProvider } from './webdav'
+import { t } from '../i18n'
 
 // Ordre d'essai : les fournisseurs les plus spécifiques d'abord. Les providers
 // git s'insèrent en tête à la tâche 12 ; nextcloud avant webdav car ils
@@ -20,7 +21,13 @@ export function detectSource (url: string): LibrarySource | null {
 
 export function providerFor (source: LibrarySource): LibraryProvider {
   const provider = PROVIDERS.find((p) => p.id === source.provider)
-  if (provider === undefined) throw new Error('Fournisseur inconnu : ' + source.provider)
+  // Invariant interne (source persistée avec un provider que ce build ne
+  // connaît pas) plutôt qu'une saisie utilisateur à proprement parler, mais
+  // atteignable depuis un flux déclenché par l'utilisateur (LibraryBrowser/
+  // LibraryPreview) depuis la tâche 6 — LibraryError comme partout ailleurs
+  // dans ce module plutôt qu'une Error générique non typée. Réutilise le
+  // message de « bibliothèque plus accessible », déjà correct pour ce cas.
+  if (provider === undefined) throw new LibraryError('not-found', t('library.error.libraryNotFound'))
   return provider
 }
 

@@ -1,7 +1,7 @@
 // Bibliothèques Nextcloud partagées + dossier de sauvegarde personnel —
 // voir docs/specs/i18n.md. Langue de référence (source complète).
 export default {
-  // nextcloudClient.ts (erreurs communes lecture/écriture Nextcloud,
+  // library/webdav.ts (erreurs communes lecture/écriture Nextcloud,
   // réutilisées par nextcloudUserStorage.ts et les composants library/*)
   'library.error.network': 'Le proxy est injoignable, réessayez plus tard.',
   'library.error.unreadableResponse': 'Réponse du partage illisible.',

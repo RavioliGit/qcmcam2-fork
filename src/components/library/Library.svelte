@@ -8,7 +8,8 @@
     GROUPS_BACKUP_FILE, SESSIONS_BACKUP_FILE,
     type PersonalStorageConfig
   } from '../../lib/ts/services/nextcloudUserStorage'
-  import { listFolder, NextcloudError } from '../../lib/ts/services/nextcloudClient'
+  import { listFolder } from '../../lib/ts/services/library/webdav'
+  import { LibraryError } from '../../lib/ts/services/library/types'
   import GroupModel from '../../lib/ts/models/group'
   import { groups } from '../../lib/ts/services/store'
   import { t, currentLocale } from '../../lib/ts/services/i18n'
@@ -161,7 +162,7 @@
       rootBackupFiles = new Set(rootBackupFiles).add(GROUPS_BACKUP_FILE)
       alert(t('library.alert.groupsSaved'))
     } catch (e) {
-      alert(e instanceof NextcloudError ? e.message : t('library.error.saveGroupsFailed'))
+      alert(e instanceof LibraryError ? e.message : t('library.error.saveGroupsFailed'))
     }
     backupBusy = false
   }
@@ -182,7 +183,7 @@
         groups.set(result[0])
       }
     } catch (e) {
-      alert(e instanceof NextcloudError ? e.message : t('library.error.restoreGroupsFailed'))
+      alert(e instanceof LibraryError ? e.message : t('library.error.restoreGroupsFailed'))
     }
     backupBusy = false
   }
@@ -196,7 +197,7 @@
       rootBackupFiles = new Set(rootBackupFiles).add(SESSIONS_BACKUP_FILE)
       alert(t('library.alert.sessionsSaved'))
     } catch (e) {
-      alert(e instanceof NextcloudError ? e.message : t('library.error.saveSessionsFailed'))
+      alert(e instanceof LibraryError ? e.message : t('library.error.saveSessionsFailed'))
     }
     backupBusy = false
   }
@@ -260,7 +261,7 @@
       <LibraryBrowser
         library={personalLibrary}
         writable={true}
-        password={cachedPassword}
+        access={personalShare() ?? undefined}
         on:back={() => { personalBrowsing = false }}
       />
     </div>

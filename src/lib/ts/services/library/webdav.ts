@@ -219,6 +219,16 @@ export async function deleteFile (access: WebdavAccess, path: string): Promise<v
 // espaces personnels déjà configurés gardent exactement leur comportement.
 const APPS_EDUCATION_PATTERN = /^([a-z0-9-]+\.)*apps\.education\.fr$/i
 
+// Validation locale (confort d'UX, message immédiat) avant même de
+// contacter le proxy — celui-ci refait le contrôle de son côté (seul
+// contrôle qui compte réellement pour la sécurité). Utilisée par
+// EleveApp.svelte (retirée à la tâche 8 au profit du refus renvoyé par le
+// proxy lui-même, voir instance-not-allowed) et par nextcloudUserStorage.ts
+// (validation du lien du dossier personnel).
+export function isAllowedInstance (instance: string): boolean {
+  return APPS_EDUCATION_PATTERN.test(instance)
+}
+
 function creerProvider (id: 'nextcloud' | 'webdav'): LibraryProvider {
   return {
     id,

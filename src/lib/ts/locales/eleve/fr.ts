@@ -1,7 +1,7 @@
 // Lecteur QCM autonome (élève) — voir CLAUDE.md. Langue de référence
 // (source complète). Les erreurs de récupération Nextcloud réutilisent les
 // clés du domaine library (library.error.*), déjà consommées par
-// nextcloudClient.ts.
+// library/webdav.ts.
 export default {
   'eleve.loading': 'Chargement du QCM…',
   'eleve.error.invalidLink': 'Lien invalide ou incomplet — vérifie que tu as bien copié le lien donné par ton enseignant.',

@@ -1,7 +1,9 @@
 <script lang="ts">
   import { onMount } from 'svelte'
   import { parseEleveLinkFromUrl, eleveLinkKey, type EleveLink } from '../../lib/ts/models/eleveLink'
-  import { getFile, validateQcmContent, isAllowedInstance, NextcloudError, type QcmPreviewData } from '../../lib/ts/services/nextcloudClient'
+  import { getFile, isAllowedInstance } from '../../lib/ts/services/library/webdav'
+  import { validateQcmContent, type QcmPreviewData } from '../../lib/ts/services/library/qcmContent'
+  import { LibraryError } from '../../lib/ts/services/library/types'
   import { toEleveQuestions, type EleveQuestion } from '../../lib/ts/services/eleveQcm'
   import { saveAttempt, listAttempts, type EleveAttempt, type EleveQcmFormat } from '../../lib/ts/services/eleveStorage'
   import { t, currentLocale, detectLocale, setLocale, LOCALES, type Locale } from '../../lib/ts/services/i18n'
@@ -85,7 +87,7 @@
         startQuiz(currentLink, fallback.content, validateQcmContent(fallback.content, basename(currentLink.path)))
         return
       }
-      errorMessage = e instanceof NextcloudError ? e.message : t('library.error.network')
+      errorMessage = e instanceof LibraryError ? e.message : t('library.error.network')
       phase = 'error'
     }
   }

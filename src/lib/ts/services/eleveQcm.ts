@@ -1,5 +1,5 @@
 // Unification des 4 formats de QCM (qcmcam2, qcmcam1, Markdown, Aiken) pour
-// le lecteur autonome élève — voir nextcloudClient.ts#validateQcmContent
+// le lecteur autonome élève — voir library/qcmContent.ts#validateQcmContent
 // pour la détection/le parsing en lecture seule (sans persistance Dexie),
 // déjà réutilisé tel quel ici.
 //
@@ -8,7 +8,7 @@
 // renderQuestionsPreview()/LibraryPreview.svelte (rendu passif), l'élargir
 // forcerait cet appelant à fournir des champs (shuffleMode,
 // multipleAnswerMode) dont il n'a pas besoin.
-import type { QcmPreviewData } from './nextcloudClient'
+import type { QcmPreviewData } from './library/qcmContent'
 // Importé depuis qcmPreview.ts (module pur) et non qcm.ts : qcm.ts dépend de
 // store.ts/modal.ts (état de l'appli enseignant), qui n'ont rien à faire
 // dans le bundle du lecteur autonome élève (eleve.html) — voir qcmPreview.ts.
