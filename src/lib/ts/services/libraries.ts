@@ -31,6 +31,17 @@ export interface Library {
   builtin: boolean
 }
 
+// Ce que LibraryBrowser.svelte/LibraryPreview.svelte acceptent réellement en
+// prop `library` : soit une bibliothèque commune (source dans le registre de
+// fournisseurs), soit le dossier personnel — voir StoredAccess
+// (personalStorage.ts), qui n'est jamais un partage ni un dépôt et n'a donc
+// aucune LibrarySource à porter. Un dossier personnel en mode compte n'a pas
+// de token de partage à y mettre : plutôt qu'une LibrarySource fabriquée avec
+// un token vide (jamais valide, potentiellement déréférencée par erreur lors
+// d'un futur refactor), le champ `source` est absent — les deux composants
+// ci-dessus le vérifient par `'source' in library` avant tout usage.
+export type BrowsableLibrary = Library | { name: string }
+
 interface PreconfiguredLibraryRaw {
   name: string
   instance: string

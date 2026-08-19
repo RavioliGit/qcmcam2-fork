@@ -1,10 +1,10 @@
 <script lang="ts">
   import { createEventDispatcher, onMount } from 'svelte'
-  import type { Library } from '../../lib/ts/services/libraries'
+  import type { BrowsableLibrary } from '../../lib/ts/services/libraries'
   import { providerFor, libraryCacheKey, LIST_CACHE_TTL_MS } from '../../lib/ts/services/library/registry'
   import { listFolder, deleteFile } from '../../lib/ts/services/library/webdav'
   import { looksLikeQcmFile } from '../../lib/ts/services/library/qcmContent'
-  import { LibraryError, type LibraryEntry, type WebdavAccess } from '../../lib/ts/services/library/types'
+  import { LibraryError, type LibraryEntry, type LibrarySource, type WebdavAccess } from '../../lib/ts/services/library/types'
   import { sendQcmToPersonalStorage, GROUPS_BACKUP_FILE, SESSIONS_BACKUP_FILE, personalStorageCacheKey, PERSONAL_STORAGE_CACHE_TTL_MS } from '../../lib/ts/services/personalStorage'
   import { sectionFolderPath, sectionLabel } from '../../lib/ts/services/sections'
   import storage from '../../lib/ts/services/storage'
@@ -14,7 +14,7 @@
   import { t, currentLocale } from '../../lib/ts/services/i18n'
   import LibraryPreview from './LibraryPreview.svelte'
 
-  export let library: Library
+  export let library: BrowsableLibrary
   // Mode écriture (stockage personnel uniquement) : envoi/suppression de
   // fichiers en plus de la navigation/prévisualisation en lecture seule
   // partagée avec la bibliothèque commune — voir
@@ -51,9 +51,20 @@
 
   onMount(() => { void load('') })
 
+  // Invariant interne : le dossier personnel fournit toujours un `access`
+  // authentifié en mode écriture (voir Library.svelte, personalAccess()),
+  // donc les deux fonctions ci-dessous ne l'appellent jamais dans ce cas —
+  // seule une bibliothèque commune (BrowsableLibrary avec `source`, voir
+  // libraries.ts) l'atteint. Erreur explicite plutôt qu'une LibrarySource
+  // WebDAV factice (jeton vide) qui aurait pu être déréférencée par erreur.
+  function requireSource (): LibrarySource {
+    if (!('source' in library)) throw new LibraryError('not-found', t('library.error.libraryNotFound'))
+    return library.source
+  }
+
   function cacheKey (path: string): string {
     if (writable && personalAccess !== undefined) return personalStorageCacheKey(personalAccess, path)
-    return libraryCacheKey(library.source, path)
+    return libraryCacheKey(requireSource(), path)
   }
 
   function cacheTtlMs (): number {
@@ -67,7 +78,8 @@
   // documentation du prop `access` ci-dessus).
   async function fetchEntries (path: string): Promise<LibraryEntry[]> {
     if (writable && personalAccess !== undefined) return await listFolder(personalAccess, path)
-    return await providerFor(library.source).list(library.source, path)
+    const source = requireSource()
+    return await providerFor(source).list(source, path)
   }
 
   // Fichiers internes de sauvegarde groupes/stats (racine du dossier

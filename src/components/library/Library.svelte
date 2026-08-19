@@ -2,7 +2,7 @@
   import { onMount } from 'svelte'
   import { loadLibraries, addLibraryByLink, removeLibrary, renameLibrary, type Library } from '../../lib/ts/services/libraries'
   import {
-    loadPersonalStorage, savePersonalStorage, clearPersonalStorage,
+    loadPersonalStorage, savePersonalStorage, clearPersonalStorage, parsePersonalUrl,
     loadPassword, savePassword, forgetPassword, isPasswordRemembered, testConnection, withPassword,
     sendGroupsBackup, fetchGroupsBackup, sendSessionsBackup, restoreSessionsBackup,
     GROUPS_BACKUP_FILE, SESSIONS_BACKUP_FILE,
@@ -30,34 +30,33 @@
   let personalBrowsing = false
   let showPersonalForm = false
   let personalUrlInput = ''
+  let personalUsernameInput = ''
   let personalPasswordInput = ''
   let rememberPassword = false
   let personalError = ''
   let testingConnection = false
 
+  // Mode déduit de l'adresse en cours de saisie : un lien de partage n'a
+  // besoin que du mot de passe du partage, une racine WebDAV réclame en plus
+  // un identifiant (voir StoredAccess, personalStorage.ts). Recalculé en
+  // direct pour que les champs du formulaire apparaissent pendant la saisie
+  // plutôt qu'après validation — null tant que l'adresse est absente ou
+  // invalide (aucun champ supplémentaire à afficher dans ce cas).
+  $: personalMode = parsePersonalUrl(personalUrlInput.trim())?.mode ?? null
+
   // Étiquette affichée pour le dossier configuré : l'instance pour un
   // partage, l'adresse WebDAV pour un compte (mode 'account', voir
-  // personalStorage.ts) — le formulaire ci-dessous ne propose encore que la
-  // saisie d'un lien (le sélecteur de mode arrive dans une tâche suivante).
+  // personalStorage.ts).
   function personalStorageLabel (config: PersonalStorageConfig): string {
     return config.access.mode === 'share' ? config.access.instance : config.access.baseUrl
   }
 
-  // LibrarySource ne modélise pas le mode 'account' (réservé à l'espace
-  // personnel, jamais une bibliothèque partagée, voir library/types.ts) :
-  // repli sur 'webdav' avec l'adresse en guise d'instance. Cette source
-  // n'est de toute façon jamais déréférencée ici — LibraryBrowser.svelte et
-  // LibraryPreview.svelte passent par `access` (writable=true) sans jamais
-  // relire library.source dans ce cas, voir leurs commentaires respectifs.
+  // Vue passée à LibraryBrowser.svelte pour le dossier personnel : seul le
+  // nom lui sert de fil d'ariane, jamais une LibrarySource (voir
+  // BrowsableLibrary, libraries.ts) — le dossier personnel navigue toujours
+  // via `access` (writable=true), jamais via un fournisseur du registre.
   $: personalLibrary = personalStorage !== null
-    ? {
-        id: personalStorage.access.mode === 'share' ? personalStorage.access.token : personalStorage.access.baseUrl,
-        name: t('library.personalFolder.title'),
-        source: personalStorage.access.mode === 'share'
-          ? { provider: 'nextcloud' as const, instance: personalStorage.access.instance, token: personalStorage.access.token }
-          : { provider: 'webdav' as const, instance: personalStorage.access.baseUrl, token: '' },
-        builtin: false
-      }
+    ? { name: t('library.personalFolder.title') }
     : null
 
   onMount(() => {
@@ -100,7 +99,7 @@
     personalError = ''
     testingConnection = true
     try {
-      const config = await savePersonalStorage(personalUrlInput.trim())
+      const config = await savePersonalStorage(personalUrlInput.trim(), personalUsernameInput.trim())
       const result = await testConnection(withPassword(config.access, personalPasswordInput))
       if (!result.ok) {
         personalError = reasonToMessage(result.reason)
@@ -112,6 +111,7 @@
       cachedPassword = personalPasswordInput
       connectionWritable = result.writable
       personalPasswordInput = ''
+      personalUsernameInput = ''
       showPersonalForm = false
       await refreshRootBackupFiles()
     } catch (e) {
@@ -312,6 +312,22 @@
                 bind:value={personalUrlInput}
               >
             </div>
+            {#if personalMode === 'account'}
+              <div class="field">
+                <label class="label" for="personal-username">{t('library.personal.username')}</label>
+                <input
+                  id="personal-username"
+                  class="input"
+                  type="text"
+                  autocomplete="username"
+                  bind:value={personalUsernameInput}
+                >
+              </div>
+              <p class="help">{t('library.personal.accountUrlHint')}</p>
+            {/if}
+            {#if personalMode !== null}
+              <p class="help is-warning">{t('library.personal.appPasswordWarning')}</p>
+            {/if}
             <div class="field">
               <label class="label" for="personal-share-password">{t('library.form.sharePasswordLabel')}</label>
               <input
@@ -348,6 +364,9 @@
             <i class="ri-folder-cloud-line mr-1"></i>{personalStorageLabel(personalStorage)}
           </p>
           <p class="has-text-grey mb-3">{t('library.personalFolder.passwordRequired')}</p>
+          {#if personalStorage.access.mode === 'account'}
+            <p class="help is-warning mb-3">{t('library.personal.appPasswordWarning')}</p>
+          {/if}
           <div class="field">
             <label class="label" for="personal-reconnect-password">{t('library.form.sharePasswordLabel')}</label>
             <input

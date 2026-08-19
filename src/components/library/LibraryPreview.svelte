@@ -1,11 +1,11 @@
 <script lang="ts">
   import { createEventDispatcher, onMount, tick } from 'svelte'
   import QRCode from 'qrcode'
-  import type { Library } from '../../lib/ts/services/libraries'
+  import type { BrowsableLibrary } from '../../lib/ts/services/libraries'
   import { validateQcmContent } from '../../lib/ts/services/library/qcmContent'
   import { getFile, shareAccess } from '../../lib/ts/services/library/webdav'
   import { providerFor } from '../../lib/ts/services/library/registry'
-  import { LibraryError, type LibraryEntry, type WebdavAccess } from '../../lib/ts/services/library/types'
+  import { LibraryError, type LibraryEntry, type LibrarySource, type WebdavAccess } from '../../lib/ts/services/library/types'
   import { renderQuestionsPreview, parseQcmV1ToPreview, type PreviewQuestion } from '../../lib/ts/services/qcm'
   import { renderLatex } from '../../lib/ts/services/katex'
   import { buildEleveLinkUrl } from '../../lib/ts/models/eleveLink'
@@ -17,7 +17,7 @@
   // car plusieurs vues affichent la même structure (cf. son en-tête).
   import '../../styles/question.css'
 
-  export let library: Library
+  export let library: BrowsableLibrary
   export let file: LibraryEntry
   // Accès authentifié au dossier personnel — requis pour lire un fichier du
   // stockage personnel (voir LibraryBrowser.svelte) ; absent pour une
@@ -46,6 +46,18 @@
 
   onMount(() => { void load() })
 
+  // Invariant interne : le dossier personnel fournit toujours un `access`
+  // authentifié (voir LibraryBrowser.svelte), donc `library` n'y porte
+  // jamais de `source` — load()/onGenerateEleveLink() ci-dessous ne
+  // l'appellent que dans la branche `access === undefined`, réservée aux
+  // bibliothèques communes (BrowsableLibrary avec `source`, voir
+  // libraries.ts). Erreur explicite plutôt qu'une LibrarySource WebDAV
+  // factice (jeton vide) qui aurait pu être déréférencée par erreur.
+  function requireSource (): LibrarySource {
+    if (!('source' in library)) throw new LibraryError('not-found', t('library.error.libraryNotFound'))
+    return library.source
+  }
+
   async function load (): Promise<void> {
     loading = true
     errorMessage = ''
@@ -54,9 +66,12 @@
       // (registre) — pour le dossier personnel, l'accès authentifié transmis
       // par LibraryBrowser.svelte reste nécessaire, et getFile() est appelé
       // directement : deux chemins distincts, jamais fusionnés.
-      rawText = access !== undefined
-        ? await getFile(access, file.path)
-        : await providerFor(library.source).get(library.source, file.path)
+      if (access !== undefined) {
+        rawText = await getFile(access, file.path)
+      } else {
+        const source = requireSource()
+        rawText = await providerFor(source).get(source, file.path)
+      }
       const parsedContent = validateQcmContent(rawText, file.name)
       qcmName = parsedContent.name
       if (parsedContent.format === 'qcmcam2') {
@@ -103,7 +118,7 @@
     // undefined, voir la garde du template). Nom local distinct du prop
     // `access` (qui désigne l'accès authentifié au dossier personnel) pour
     // ne pas le masquer.
-    const libraryAccess = shareAccess(library.source) as Extract<WebdavAccess, { mode: 'share' }>
+    const libraryAccess = shareAccess(requireSource()) as Extract<WebdavAccess, { mode: 'share' }>
     eleveLinkUrl = buildEleveLinkUrl(eleveBase, {
       instance: libraryAccess.instance,
       token: libraryAccess.token,
