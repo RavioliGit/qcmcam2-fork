@@ -300,6 +300,7 @@ git commit -m "refactor: extrait les types et la validation de contenu vers libr
 // src/lib/ts/services/library/webdav.test.ts
 import { describe, it, expect } from 'vitest'
 import { parseShareUrl, normalizeDavPath } from './webdav'
+import { LibraryError } from './types'
 
 describe('parseShareUrl', () => {
   it('extrait instance et jeton d’un lien de partage', () => {
@@ -335,11 +336,11 @@ describe('normalizeDavPath', () => {
   })
 
   it('refuse tout segment de remontée', () => {
-    expect(() => normalizeDavPath('a/../../etc/passwd')).toThrow(/remontée/)
+    expect(() => normalizeDavPath('a/../../etc/passwd')).toThrow(LibraryError)
   })
 
   it('refuse une remontée en tout début de chemin', () => {
-    expect(() => normalizeDavPath('../secrets')).toThrow(/remontée/)
+    expect(() => normalizeDavPath('../secrets')).toThrow(LibraryError)
   })
 })
 ```
@@ -551,6 +552,7 @@ function creerProvider (id: 'nextcloud' | 'webdav'): LibraryProvider {
 }
 
 export const nextcloudProvider = creerProvider('nextcloud')
+// (ajouter `type LibraryProvider` à l'import de './types' en tête de fichier)
 export const webdavProvider = creerProvider('webdav')
 ```
 
@@ -1533,6 +1535,7 @@ export function entriesFromGitlabTree (json: unknown): LibraryEntry[] {
   }))
 }
 
+// (git.ts importe désormais LibraryError et LibraryEntry de './types', et t de '../i18n')
 async function fetchGit (url: string): Promise<Response> {
   let reponse: Response
   try {
@@ -1666,7 +1669,7 @@ git commit -m "feat: bibliothèques hébergées sur GitHub et GitLab"
 ### Tâche 14 : Intégration et vérification de bout en bout
 
 **Fichiers :**
-- Modifier : `src/components/library/Library.svelte`
+- Modifier : `src/lib/ts/services/libraries.ts` (`addLibraryByLink`)
 - Modifier : `CLAUDE.md`
 - Modifier : `docs/specs/nextcloud-library.md`
 
