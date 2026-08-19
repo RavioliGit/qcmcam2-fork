@@ -1,4 +1,4 @@
-import { LibraryError, type LibraryEntry, type LibraryProvider, type LibrarySource } from './types'
+import { LibraryError, type LibraryEntry, type LibraryErrorKind, type LibraryProvider, type LibrarySource } from './types'
 import { t } from '../i18n'
 
 function dirName (path: string): string {
@@ -94,6 +94,27 @@ export function entriesFromGitlabTree (json: unknown): LibraryEntry[] {
   }))
 }
 
+// Classification pure du statut HTTP en nature d'erreur, extraite pour être
+// testée sans mock de fetch. `rateLimitRemaining` est l'en-tête
+// x-ratelimit-remaining de GitHub (absent chez GitLab, qui n'en a pas besoin
+// puisqu'il annonce le quota par un 429 dédié). null = pas d'erreur.
+//
+// Le cas 403 sans compteur à 0 (dépôt privé, dépôt supprimé, ou tout autre
+// refus GitHub non lié au quota) doit impérativement retomber en dehors de
+// 'rate-limited' : l'annoncer comme un dépassement de quota enverrait
+// l'enseignant attendre une heure pour rien alors que le problème est
+// ailleurs (repli sur le message réseau générique, cf. fetchGit).
+export function classifyGitStatus (status: number, rateLimitRemaining: string | null): LibraryErrorKind | null {
+  if (status === 404) return 'not-found'
+  // Quota épuisé : GitHub répond 403 avec un compteur à zéro, GitLab 429.
+  // Message dédié, sinon l'utilisateur croit à une panne réseau et réessaie
+  // en boucle, ce qui ne fait qu'entretenir le blocage — une salle
+  // informatique entière peut partager la même adresse IP publique.
+  if (status === 429 || (status === 403 && rateLimitRemaining === '0')) return 'rate-limited'
+  if (status < 200 || status >= 300) return 'network'
+  return null
+}
+
 // Contrairement à WebDAV, ces appels partent directement du navigateur vers
 // l'API de l'hébergeur, sans passer par le proxy PHP : GitHub et GitLab
 // autorisent le cross-origin, et le proxy est mutualisé entre tous les
@@ -106,15 +127,10 @@ async function fetchGit (url: string): Promise<Response> {
   } catch (e) {
     throw new LibraryError('network', t('library.error.network'))
   }
-  if (reponse.status === 404) throw new LibraryError('not-found', t('library.error.repoNotFound'))
-  // Quota épuisé : GitHub répond 403 avec un compteur à zéro, GitLab 429.
-  // Message dédié, sinon l'utilisateur croit à une panne réseau et réessaie
-  // en boucle, ce qui ne fait qu'entretenir le blocage — une salle
-  // informatique entière peut partager la même adresse IP publique.
-  if (reponse.status === 429 || (reponse.status === 403 && reponse.headers.get('x-ratelimit-remaining') === '0')) {
-    throw new LibraryError('rate-limited', t('library.error.rateLimited'))
-  }
-  if (!reponse.ok) throw new LibraryError('network', t('library.error.network'))
+  const kind = classifyGitStatus(reponse.status, reponse.headers.get('x-ratelimit-remaining'))
+  if (kind === 'not-found') throw new LibraryError('not-found', t('library.error.repoNotFound'))
+  if (kind === 'rate-limited') throw new LibraryError('rate-limited', t('library.error.rateLimited'))
+  if (kind === 'network') throw new LibraryError('network', t('library.error.network'))
   return reponse
 }
 

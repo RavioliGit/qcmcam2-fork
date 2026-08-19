@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { parseGitUrl, decodeBase64Utf8, entriesFromGithubContents, entriesFromGitlabTree, encodeGitPathSegments, githubContentsUrl } from './git'
+import { parseGitUrl, decodeBase64Utf8, entriesFromGithubContents, entriesFromGitlabTree, encodeGitPathSegments, githubContentsUrl, classifyGitStatus } from './git'
 
 describe('parseGitUrl', () => {
   it('reconnaît un dépôt GitHub sans branche', () => {
@@ -145,5 +145,51 @@ describe('githubContentsUrl', () => {
   it('encode une branche contenant un séparateur (ex. release/2026) en %2F', () => {
     expect(githubContentsUrl('sebc/qcm', 'release/2026', ''))
       .toBe('https://api.github.com/repos/sebc/qcm/contents/?ref=release%2F2026')
+  })
+
+  it('encode un point d’interrogation dans un nom de fichier', () => {
+    expect(githubContentsUrl('sebc/qcm', 'main', 'Questions ? Réponses'))
+      .toBe('https://api.github.com/repos/sebc/qcm/contents/Questions%20%3F%20R%C3%A9ponses?ref=main')
+  })
+
+  it('encode une esperluette dans un nom de dossier', () => {
+    expect(githubContentsUrl('sebc/qcm', 'main', 'Chimie & Physique'))
+      .toBe('https://api.github.com/repos/sebc/qcm/contents/Chimie%20%26%20Physique?ref=main')
+  })
+
+  it('encode un signe plus dans un nom de fichier', () => {
+    expect(githubContentsUrl('sebc/qcm', 'main', 'QCM 1+1'))
+      .toBe('https://api.github.com/repos/sebc/qcm/contents/QCM%201%2B1?ref=main')
+  })
+})
+
+describe('classifyGitStatus', () => {
+  it('404 → not-found', () => {
+    expect(classifyGitStatus(404, null)).toBe('not-found')
+  })
+
+  it('429 → rate-limited (toujours, quel que soit le compteur)', () => {
+    expect(classifyGitStatus(429, null)).toBe('rate-limited')
+    expect(classifyGitStatus(429, '12')).toBe('rate-limited')
+  })
+
+  it('403 avec compteur à 0 → rate-limited', () => {
+    expect(classifyGitStatus(403, '0')).toBe('rate-limited')
+  })
+
+  it('403 avec compteur non nul → network (pas un quota : dépôt privé ou autre refus)', () => {
+    expect(classifyGitStatus(403, '12')).toBe('network')
+  })
+
+  it('403 sans en-tête de quota (absent) → network, jamais rate-limited', () => {
+    expect(classifyGitStatus(403, null)).toBe('network')
+  })
+
+  it('autre code d’erreur (500) → network', () => {
+    expect(classifyGitStatus(500, null)).toBe('network')
+  })
+
+  it('statut normal (200) → null (pas d’erreur)', () => {
+    expect(classifyGitStatus(200, null)).toBeNull()
   })
 })
