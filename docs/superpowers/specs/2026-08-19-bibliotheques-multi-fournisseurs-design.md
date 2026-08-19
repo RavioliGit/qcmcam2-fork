@@ -29,19 +29,8 @@ Fournisseurs retenus :
 | Ajout d'une bibliothèque | Un seul champ URL, fournisseur détecté automatiquement. |
 | Nombre d'espaces personnels | Un seul, comme aujourd'hui. |
 | Tests | Vitest sur les modules purs uniquement. |
-| Dropbox | **Hors périmètre** — voir « Écartés ». |
 
 ## Écartés
-
-**Dropbox.** Lister un dossier partagé passe par `sharing/list_shared_link_files`,
-dans un namespace qui exige un token utilisateur ; aucun mode « app auth »
-documenté. Le supporter imposerait un compte Dropbox lié à QCMCam dont le
-refresh token vivrait dans le proxy — trop de maintenance pour un fournisseur.
-Seul l'accès à un fichier unique (`?dl=1` via `dl.dropboxusercontent.com`) est
-anonyme, ce qui ne permet aucune navigation.
-
-**Google Drive.** OAuth obligatoire et vérification d'application Google pour
-l'accès complet aux fichiers.
 
 **Écriture sur GitHub/GitLab.** Écrire supposerait un jeton d'accès personnel à
 stocker et des commits à forger. Publier une bibliothèque git se fait avec les
@@ -152,8 +141,8 @@ pour une bibliothèque publique.
 src/lib/ts/services/library/
   types.ts            LibraryEntry, LibrarySource, LibraryError
   registry.ts         PROVIDERS, detectSource(), providerFor(), libraryCacheKey()
-  webdavProvider.ts   nextcloud + webdav (transport actuel)
-  gitProvider.ts      github + gitlab (deux configurations d'un même code)
+  webdav.ts           nextcloud + webdav : transport actuel + les deux providers
+  git.ts              github + gitlab : deux configurations d'un même code
   qcmContent.ts       validateQcmContent + types Raw* (déplacés tels quels)
 
 src/lib/ts/services/
