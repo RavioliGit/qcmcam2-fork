@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { parseShareUrl, normalizeDavPath } from './webdav'
+import { parseShareUrl, normalizeDavPath, refusDuProxy } from './webdav'
 import { LibraryError } from './types'
 
 describe('parseShareUrl', () => {
@@ -63,5 +63,33 @@ describe('normalizeDavPath', () => {
 describe('normalizeDavPath (chemin sortant uniquement, cf. normalizePath pour le chemin entrant)', () => {
   it('laisse intact un chemin sortant sans segment de remontée', () => {
     expect(normalizeDavPath('Dossier/Sous-dossier/fichier.json')).toBe('Dossier/Sous-dossier/fichier.json')
+  })
+})
+
+// refusDuProxy n'est exportée que pour ce test (logique pure, cf. son
+// commentaire dans webdav.ts) : elle doit rester robuste à un corps qui
+// n'est pas du JSON (proxy injoignable, page d'erreur HTML de l'hébergeur,
+// réponse tronquée) sans jamais faire lever d'exception d'analyse.
+describe('refusDuProxy', () => {
+  it('lit le code d’un refus du proxy (instance-not-allowed)', () => {
+    expect(refusDuProxy('{"source":"proxy","code":"instance-not-allowed","error":"…"}'))
+      .toBe('instance-not-allowed')
+  })
+
+  it('lit un autre code de refus du proxy (invalid_token)', () => {
+    expect(refusDuProxy('{"source":"proxy","code":"invalid_token","error":"…"}'))
+      .toBe('invalid_token')
+  })
+
+  it('renvoie null pour un JSON valide sans marqueur "source":"proxy"', () => {
+    expect(refusDuProxy('{"error":"Interdit"}')).toBeNull()
+  })
+
+  it('renvoie null pour un corps qui n’est pas du JSON', () => {
+    expect(refusDuProxy('<html><body>403 Forbidden</body></html>')).toBeNull()
+  })
+
+  it('renvoie null pour un corps vide', () => {
+    expect(refusDuProxy('')).toBeNull()
   })
 })

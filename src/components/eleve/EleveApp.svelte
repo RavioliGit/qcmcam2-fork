@@ -1,7 +1,7 @@
 <script lang="ts">
   import { onMount } from 'svelte'
   import { parseEleveLinkFromUrl, eleveLinkKey, type EleveLink } from '../../lib/ts/models/eleveLink'
-  import { getFile, isAllowedInstance } from '../../lib/ts/services/library/webdav'
+  import { getFile } from '../../lib/ts/services/library/webdav'
   import { validateQcmContent, type QcmPreviewData } from '../../lib/ts/services/library/qcmContent'
   import { LibraryError } from '../../lib/ts/services/library/types'
   import { toEleveQuestions, type EleveQuestion } from '../../lib/ts/services/eleveQcm'
@@ -53,11 +53,6 @@
     const parsed = parseEleveLinkFromUrl(window.location.href)
     if (parsed === null) {
       invalidLink = true
-      return
-    }
-    if (!isAllowedInstance(parsed.instance)) {
-      invalidLink = true
-      errorMessage = t('library.error.instanceNotAllowed')
       return
     }
     link = parsed

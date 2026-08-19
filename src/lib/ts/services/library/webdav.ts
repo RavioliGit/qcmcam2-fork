@@ -101,6 +101,28 @@ async function fetchFromProxy (method: DavMethod, access: WebdavAccess, path: st
   return { status: response.status, text }
 }
 
+// Le proxy signe ses refus avec "source":"proxy" et un code machine
+// (voir proxy/nextcloud.php), ce qui permet de distinguer « hébergeur non
+// autorisé » (instance-not-allowed) d'un 403 renvoyé tel quel par le
+// serveur WebDAV amont (droit manquant sur le dossier) — ce dernier n'a
+// aucune raison d'être du JSON avec ce marqueur. Exportée uniquement pour
+// être testée directement (logique pure, sans réseau ni DOM) : le corps
+// analysé n'est pas un `unknown` de confiance, un proxy injoignable, une
+// page d'erreur HTML de l'hébergeur amont ou une réponse tronquée doivent
+// tous retomber silencieusement sur `null`, jamais faire lever d'exception
+// d'analyse.
+export function refusDuProxy (text: string): string | null {
+  let corps: unknown
+  try {
+    corps = JSON.parse(text)
+  } catch (e) {
+    return null
+  }
+  if (corps === null || typeof corps !== 'object') return null
+  const { source, code } = corps as { source?: unknown, code?: unknown }
+  return source === 'proxy' && typeof code === 'string' ? code : null
+}
+
 function parsePropfindXml (xml: string, requestedPath: string): LibraryEntry[] {
   const doc = new DOMParser().parseFromString(xml, 'text/xml')
   if (doc.getElementsByTagName('parsererror').length > 0) {
@@ -140,7 +162,10 @@ export async function listFolder (access: WebdavAccess, path: string = ''): Prom
     throw new LibraryError('not-found', t('library.error.libraryNotFound'))
   }
   if (status === 403) {
-    throw new LibraryError('forbidden', t('library.error.instanceNotAllowed'))
+    const code = refusDuProxy(text)
+    throw new LibraryError('forbidden', code === 'instance-not-allowed'
+      ? t('library.error.instanceNotAllowedAsk')
+      : t('library.error.instanceNotAllowed'))
   }
   if (status < 200 || status >= 300) {
     throw new LibraryError('network', t('library.error.network'))
@@ -154,7 +179,10 @@ export async function getFile (access: WebdavAccess, path: string): Promise<stri
     throw new LibraryError('not-found', t('library.error.fileNotFound'))
   }
   if (status === 403) {
-    throw new LibraryError('forbidden', t('library.error.instanceNotAllowed'))
+    const code = refusDuProxy(text)
+    throw new LibraryError('forbidden', code === 'instance-not-allowed'
+      ? t('library.error.instanceNotAllowedAsk')
+      : t('library.error.instanceNotAllowed'))
   }
   if (status < 200 || status >= 300) {
     throw new LibraryError('network', t('library.error.network'))
@@ -221,10 +249,12 @@ const APPS_EDUCATION_PATTERN = /^([a-z0-9-]+\.)*apps\.education\.fr$/i
 
 // Validation locale (confort d'UX, message immédiat) avant même de
 // contacter le proxy — celui-ci refait le contrôle de son côté (seul
-// contrôle qui compte réellement pour la sécurité). Utilisée par
-// EleveApp.svelte (retirée à la tâche 8 au profit du refus renvoyé par le
-// proxy lui-même, voir instance-not-allowed) et par nextcloudUserStorage.ts
-// (validation du lien du dossier personnel).
+// contrôle qui compte réellement pour la sécurité). N'est plus utilisée que
+// par nextcloudUserStorage.ts (validation du lien du dossier personnel) ;
+// EleveApp.svelte s'en est débarrassée à la tâche 8 au profit du refus
+// renvoyé par le proxy lui-même (voir instance-not-allowed et
+// refusDuProxy), plus informatif. À retirer d'ici quand
+// nextcloudUserStorage.ts sera restructuré (tâche ultérieure).
 export function isAllowedInstance (instance: string): boolean {
   return APPS_EDUCATION_PATTERN.test(instance)
 }

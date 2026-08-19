@@ -4,6 +4,7 @@ export default {
   'library.error.unreadableResponse': 'The share returned an unreadable response.',
   'library.error.libraryNotFound': 'This library is no longer accessible.',
   'library.error.instanceNotAllowed': 'This Nextcloud instance is not allowed.',
+  'library.error.instanceNotAllowedAsk': 'This host is not allowed by QCMCam yet. Ask for it to be added, mentioning its address.',
   'library.error.pathTraversal': 'Invalid file path.',
   'library.error.fileNotFound': 'This file is no longer accessible.',
   'library.error.wrongPassword': 'Incorrect password.',
