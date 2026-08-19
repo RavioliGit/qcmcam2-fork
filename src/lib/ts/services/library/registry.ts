@@ -4,12 +4,14 @@
 
 import { LibraryError, type LibraryProvider, type LibrarySource } from './types'
 import { nextcloudProvider, webdavProvider } from './webdav'
+import { githubProvider, gitlabProvider } from './git'
 import { t } from '../i18n'
 
-// Ordre d'essai : les fournisseurs les plus spécifiques d'abord. Les providers
-// git s'insèrent en tête à la tâche 12 ; nextcloud avant webdav car ils
-// reconnaissent la même forme d'URL et se départagent sur l'instance.
-const PROVIDERS: LibraryProvider[] = [nextcloudProvider, webdavProvider]
+// Ordre d'essai : les fournisseurs les plus spécifiques d'abord. github/gitlab
+// en tête (marqueurs d'hôte/URL disjoints de webdav, aucune ambiguïté
+// possible) ; nextcloud avant webdav car ils reconnaissent la même forme
+// d'URL et se départagent sur l'instance.
+const PROVIDERS: LibraryProvider[] = [githubProvider, gitlabProvider, nextcloudProvider, webdavProvider]
 
 export function detectSource (url: string): LibrarySource | null {
   for (const provider of PROVIDERS) {

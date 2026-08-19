@@ -18,6 +18,11 @@ export default {
   'library.error.incompatibleFile': 'Questo file non è un quiz compatibile.',
   'library.defaultImportedName': 'Quiz importato',
 
+  // library/git.ts (fornitori GitHub/GitLab)
+  'library.error.rateLimited': 'Troppe richieste verso questo host. Riprova tra qualche minuto.',
+  'library.error.repoNotFound': 'Repository o cartella non trovati. Verifica che il repository sia pubblico.',
+  'library.error.folderTooLarge': 'Questa cartella contiene troppi file per essere mostrata per intero. Organizza i QCM in sottocartelle.',
+
   'library.error.invalidShareLink': 'Link di condivisione Nextcloud non valido (formato atteso: https://<istanza>/s/<token>).',
   'library.confirm.fileExists': 'Un file denominato «{filename}» esiste già nella tua cartella di backup.\n\nOK per sostituirlo, Annulla per salvarlo con un nuovo nome.',
   'library.error.sessionsBackupUnreadable': 'File di backup delle statistiche illeggibile.',

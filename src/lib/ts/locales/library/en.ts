@@ -18,6 +18,11 @@ export default {
   'library.error.incompatibleFile': 'This file is not a compatible quiz.',
   'library.defaultImportedName': 'Imported quiz',
 
+  // library/git.ts (GitHub/GitLab providers)
+  'library.error.rateLimited': 'Too many requests to this host. Try again in a few minutes.',
+  'library.error.repoNotFound': 'Repository or folder not found. Check that the repository is public.',
+  'library.error.folderTooLarge': 'This folder holds too many files to be listed in full. Split the QCMs into subfolders.',
+
   'library.error.invalidShareLink': 'Invalid Nextcloud share link (expected format: https://<instance>/s/<token>).',
   'library.confirm.fileExists': 'A file named "{filename}" already exists in your backup folder.\n\nOK to replace it, Cancel to save it under a new name.',
   'library.error.sessionsBackupUnreadable': 'Statistics backup file is unreadable.',

@@ -1,9 +1,19 @@
-import type { LibrarySource } from './types'
+import { LibraryError, type LibraryEntry, type LibraryProvider, type LibrarySource } from './types'
+import { t } from '../i18n'
 
-// GitHub : /owner/repo[/tree/<ref>/<chemin>]
-// GitLab : /groupe[/sous-groupe…]/projet/-/tree/<ref>[/<chemin>] — le segment
-// « /-/ » est le seul marqueur fiable, un hôte GitLab pouvant être n'importe
-// quelle forge auto-hébergée (dont forge.apps.education.fr).
+function dirName (path: string): string {
+  const index = path.lastIndexOf('/')
+  return index === -1 ? '' : path.slice(0, index)
+}
+
+// GitHub : /owner/repo[/tree/<ref>/<dossier>] ou /owner/repo/blob/<ref>/<fichier>
+// GitLab : /groupe[/sous-groupe…]/projet/-/tree/<ref>[/<dossier>] ou
+// .../-/blob/<ref>/<fichier> — le segment « /-/ » est le seul marqueur fiable,
+// un hôte GitLab pouvant être n'importe quelle forge auto-hébergée (dont
+// forge.apps.education.fr).
+// Une adresse « blob » vise un fichier précis, copiée telle quelle depuis
+// l'interface web par l'enseignant : le dossier de bibliothèque retenu est
+// alors le dossier parent du fichier, jamais le fichier lui-même.
 export function parseGitUrl (url: string): LibrarySource | null {
   let parsed: URL
   try {
@@ -18,27 +28,34 @@ export function parseGitUrl (url: string): LibrarySource | null {
     const segments = chemin.split('/')
     if (segments.length < 2) return null
     const repo = segments.slice(0, 2).join('/')
-    if (segments[2] !== 'tree') return { provider: 'github' as const, host: 'github.com', repo, ref: '', basePath: '' }
-    return {
-      provider: 'github' as const,
-      host: 'github.com',
-      repo,
-      ref: segments[3] ?? '',
-      basePath: segments.slice(4).join('/')
+    const forme = segments[2]
+    if (forme !== 'tree' && forme !== 'blob') {
+      return { provider: 'github' as const, host: 'github.com', repo, ref: '', basePath: '' }
     }
+    const ref = segments[3] ?? ''
+    const reste = segments.slice(4).join('/')
+    const basePath = forme === 'blob' ? dirName(reste) : reste
+    return { provider: 'github' as const, host: 'github.com', repo, ref, basePath }
   }
 
-  const separateur = chemin.indexOf('/-/tree/')
+  let marqueur = '/-/tree/'
+  let separateur = chemin.indexOf(marqueur)
+  if (separateur === -1) {
+    marqueur = '/-/blob/'
+    separateur = chemin.indexOf(marqueur)
+  }
   if (separateur === -1) return null
   const repo = chemin.slice(0, separateur)
-  const reste = chemin.slice(separateur + '/-/tree/'.length).split('/')
+  const reste = chemin.slice(separateur + marqueur.length).split('/')
   if (repo === '' || reste[0] === undefined || reste[0] === '') return null
+  const cheminRestant = reste.slice(1).join('/')
+  const basePath = marqueur === '/-/blob/' ? dirName(cheminRestant) : cheminRestant
   return {
     provider: 'gitlab' as const,
     host: parsed.hostname,
     repo,
     ref: reste[0],
-    basePath: reste.slice(1).join('/')
+    basePath
   }
 }
 
@@ -50,4 +67,111 @@ export function decodeBase64Utf8 (b64: string): string {
   const binaire = atob(b64.replace(/\s/g, ''))
   const octets = Uint8Array.from(binaire, (c) => c.charCodeAt(0))
   return new TextDecoder('utf-8').decode(octets)
+}
+
+// L'API GitLab ne renseigne ni taille ni date dans l'arborescence, et l'API
+// GitHub ne donne pas de date : les deux champs restent vides plutôt que
+// d'inventer une valeur. L'interface les affiche déjà comme facultatifs.
+export function entriesFromGithubContents (json: unknown): LibraryEntry[] {
+  if (!Array.isArray(json)) return []
+  return json.map((brut: { name?: unknown, path?: unknown, type?: unknown, size?: unknown }) => ({
+    name: typeof brut.name === 'string' ? brut.name : '',
+    path: typeof brut.path === 'string' ? brut.path : '',
+    isFolder: brut.type === 'dir',
+    size: typeof brut.size === 'number' ? brut.size : 0,
+    lastModified: ''
+  }))
+}
+
+export function entriesFromGitlabTree (json: unknown): LibraryEntry[] {
+  if (!Array.isArray(json)) return []
+  return json.map((brut: { name?: unknown, path?: unknown, type?: unknown }) => ({
+    name: typeof brut.name === 'string' ? brut.name : '',
+    path: typeof brut.path === 'string' ? brut.path : '',
+    isFolder: brut.type === 'tree',
+    size: 0,
+    lastModified: ''
+  }))
+}
+
+// Contrairement à WebDAV, ces appels partent directement du navigateur vers
+// l'API de l'hébergeur, sans passer par le proxy PHP : GitHub et GitLab
+// autorisent le cross-origin, et le proxy est mutualisé entre tous les
+// utilisateurs de QCMCam. Le faire transiter par lui ferait porter le quota,
+// compté par adresse IP, par cette seule adresse — épuisée en permanence.
+async function fetchGit (url: string): Promise<Response> {
+  let reponse: Response
+  try {
+    reponse = await fetch(url, { headers: { Accept: 'application/json' } })
+  } catch (e) {
+    throw new LibraryError('network', t('library.error.network'))
+  }
+  if (reponse.status === 404) throw new LibraryError('not-found', t('library.error.repoNotFound'))
+  // Quota épuisé : GitHub répond 403 avec un compteur à zéro, GitLab 429.
+  // Message dédié, sinon l'utilisateur croit à une panne réseau et réessaie
+  // en boucle, ce qui ne fait qu'entretenir le blocage — une salle
+  // informatique entière peut partager la même adresse IP publique.
+  if (reponse.status === 429 || (reponse.status === 403 && reponse.headers.get('x-ratelimit-remaining') === '0')) {
+    throw new LibraryError('rate-limited', t('library.error.rateLimited'))
+  }
+  if (!reponse.ok) throw new LibraryError('network', t('library.error.network'))
+  return reponse
+}
+
+// Chemin réellement interrogé : le dossier racine choisi à l'ajout de la
+// bibliothèque, suivi du chemin de navigation courant.
+function cheminComplet (basePath: string, path: string): string {
+  return [basePath, path].filter((segment) => segment !== '').join('/')
+}
+
+export const githubProvider: LibraryProvider = {
+  id: 'github',
+  parse: (url) => { const source = parseGitUrl(url); return source?.provider === 'github' ? source : null },
+  defaultName: (source) => source.provider === 'github' ? source.repo : '',
+  async list (source, path) {
+    if (source.provider !== 'github') return []
+    const chemin = cheminComplet(source.basePath, path)
+    // ref vide = dépôt ajouté sans branche explicite : l'API prend alors la
+    // branche par défaut. La tâche 14 la résout une fois pour toutes à l'ajout.
+    const parametre = source.ref === '' ? '' : `?ref=${encodeURIComponent(source.ref)}`
+    const reponse = await fetchGit(`https://api.github.com/repos/${source.repo}/contents/${chemin}${parametre}`)
+    const json: unknown = await reponse.json()
+    // L'API plafonne un dossier à 1000 entrées : au-delà elle tronque en
+    // silence, d'où le message explicite plutôt qu'une liste incomplète.
+    if (Array.isArray(json) && json.length >= 1000) {
+      throw new LibraryError('network', t('library.error.folderTooLarge'))
+    }
+    return entriesFromGithubContents(json)
+  },
+  async get (source, path) {
+    if (source.provider !== 'github') return ''
+    const parametre = source.ref === '' ? '' : `?ref=${encodeURIComponent(source.ref)}`
+    const reponse = await fetchGit(`https://api.github.com/repos/${source.repo}/contents/${path}${parametre}`)
+    const json = await reponse.json() as { content?: string, download_url?: string }
+    // Au-delà de 1 Mo, GitHub renvoie un `content` vide : il faut repasser par
+    // raw.githubusercontent.com, dont le CORS est également permissif.
+    if (typeof json.content === 'string' && json.content !== '') return decodeBase64Utf8(json.content)
+    if (typeof json.download_url === 'string') return await (await fetchGit(json.download_url)).text()
+    throw new LibraryError('not-found', t('library.error.fileNotFound'))
+  }
+}
+
+export const gitlabProvider: LibraryProvider = {
+  id: 'gitlab',
+  parse: (url) => { const source = parseGitUrl(url); return source?.provider === 'gitlab' ? source : null },
+  defaultName: (source) => source.provider === 'gitlab' ? source.repo : '',
+  async list (source, path) {
+    if (source.provider !== 'gitlab') return []
+    const projet = encodeURIComponent(source.repo)
+    const chemin = encodeURIComponent(cheminComplet(source.basePath, path))
+    const reponse = await fetchGit(`https://${source.host}/api/v4/projects/${projet}/repository/tree?path=${chemin}&ref=${encodeURIComponent(source.ref)}&per_page=100`)
+    return entriesFromGitlabTree(await reponse.json())
+  },
+  async get (source, path) {
+    if (source.provider !== 'gitlab') return ''
+    const projet = encodeURIComponent(source.repo)
+    const fichier = encodeURIComponent(path)
+    const reponse = await fetchGit(`https://${source.host}/api/v4/projects/${projet}/repository/files/${fichier}/raw?ref=${encodeURIComponent(source.ref)}`)
+    return await reponse.text()
+  }
 }

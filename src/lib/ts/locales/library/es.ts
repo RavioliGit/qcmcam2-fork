@@ -18,6 +18,11 @@ export default {
   'library.error.incompatibleFile': 'Este archivo no es un cuestionario compatible.',
   'library.defaultImportedName': 'Cuestionario importado',
 
+  // library/git.ts (proveedores GitHub/GitLab)
+  'library.error.rateLimited': 'Demasiadas solicitudes a este servidor. Inténtelo de nuevo en unos minutos.',
+  'library.error.repoNotFound': 'Repositorio o carpeta no encontrados. Compruebe que el repositorio sea público.',
+  'library.error.folderTooLarge': 'Esta carpeta contiene demasiados archivos para mostrarse completa. Organice los QCM en subcarpetas.',
+
   'library.error.invalidShareLink': 'Enlace de recurso compartido de Nextcloud no válido (formato esperado: https://<instancia>/s/<token>).',
   'library.confirm.fileExists': 'Ya existe un archivo llamado "{filename}" en su carpeta de copia de seguridad.\n\nAceptar para reemplazarlo, Cancelar para guardarlo con un nuevo nombre.',
   'library.error.sessionsBackupUnreadable': 'Archivo de copia de seguridad de las estadísticas ilegible.',

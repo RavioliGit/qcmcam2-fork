@@ -21,6 +21,11 @@ export default {
   'library.error.incompatibleFile': "Ce fichier n'est pas un QCM compatible.",
   'library.defaultImportedName': 'QCM importé',
 
+  // library/git.ts (fournisseurs GitHub/GitLab)
+  'library.error.rateLimited': 'Trop de requêtes vers cet hébergeur. Réessayez dans quelques minutes.',
+  'library.error.repoNotFound': 'Dépôt ou dossier introuvable. Vérifiez que le dépôt est public.',
+  'library.error.folderTooLarge': 'Ce dossier contient trop de fichiers pour être affiché en entier. Rangez les QCM en sous-dossiers.',
+
   // personalStorage.ts (libraries.ts réutilise invalidShareLink — même
   // message). Le refus d'hébergeur (instance-not-allowed) n'est plus
   // filtré localement : il vient du proxy, seul juge, et affiche
