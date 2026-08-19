@@ -1,3 +1,7 @@
 # Secret partagé avec coturn (static-auth-secret) : ne doit JAMAIS être
 # versionné. Se créer sur le serveur à partir de turnconfig.example.php.
 turnconfig.php
+
+# Liste blanche d'hôtes WebDAV additionnels : configuration serveur, jamais
+# versionnée. Se créer sur le serveur à partir de webdavhosts.php.exemple.
+webdavhosts.php

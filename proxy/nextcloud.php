@@ -34,11 +34,34 @@
  */
 
 // Liste blanche des instances Nextcloud autorisées, pour ne pas devenir
-// un proxy ouvert : uniquement les instances Apps Éducation. Doit rester
-// synchronisée avec ALLOWED_INSTANCE_PATTERN dans nextcloudClient.ts
-// (validation côté client, confort d'UX uniquement — celle-ci reste la
-// seule qui compte).
+// un proxy ouvert : le socle Apps Éducation, complété le cas échéant par
+// les hôtes exacts de webdavhosts.php (cf. isAllowedHost ci-dessous). Ce
+// proxy est désormais seul juge : la validation côté client n'est qu'un
+// confort d'UX (message immédiat), voir isAllowedInstance dans
+// src/lib/ts/services/library/webdav.ts, qui rappelle explicitement que
+// c'est ce contrôle-ci qui compte réellement.
 const ALLOWED_INSTANCE_PATTERN = '/^([a-z0-9-]+\.)*apps\.education\.fr$/i';
+
+/**
+ * Hôtes autorisés : le motif Apps Éducation en socle, plus les hôtes exacts
+ * listés dans webdavhosts.php s'il existe. Fichier absent = comportement
+ * strictement identique à l'existant, donc rien à déployer pour que les
+ * bibliothèques actuelles continuent de fonctionner. Un contenu de
+ * configuration invalide (pas un tableau) ne laisse passer aucun hôte
+ * additionnel : on retombe silencieusement sur le seul socle Apps Éducation.
+ */
+function isAllowedHost(string $host): bool
+{
+    if (preg_match(ALLOWED_INSTANCE_PATTERN, $host) === 1) {
+        return true;
+    }
+    $configPath = __DIR__ . '/webdavhosts.php';
+    if (!is_file($configPath)) {
+        return false;
+    }
+    $hosts = require $configPath;
+    return is_array($hosts) && in_array(strtolower($host), array_map('strtolower', $hosts), true);
+}
 
 // Origines autorisées en contexte cross-origin. Ce fichier est déployé
 // tel quel en production : n'y ajouter que des origines de production.
@@ -135,8 +158,12 @@ if (!in_array($davMethod, ALLOWED_METHODS, true)) {
     fail(400, 'dav_method_not_allowed', 'Méthode WebDAV non autorisée.');
 }
 
-if ($instance === '' || preg_match(ALLOWED_INSTANCE_PATTERN, $instance) !== 1) {
-    fail(403, 'instance_not_allowed', 'Instance non autorisée.');
+if ($instance === '') {
+    fail(400, 'invalid_instance', 'Instance manquante.');
+}
+
+if (!isAllowedHost($instance)) {
+    fail(403, 'instance-not-allowed', "Cette instance n'est pas autorisée par ce proxy.");
 }
 
 if ($token === '' || preg_match('/^[A-Za-z0-9]+$/', $token) !== 1) {
