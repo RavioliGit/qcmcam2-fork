@@ -1,6 +1,6 @@
 <script lang="ts">
   import { onMount } from 'svelte'
-  import { loadLibraries, addLibraryByLink, removeLibrary, renameLibrary, type Library } from '../../lib/ts/services/nextcloudLibraries'
+  import { loadLibraries, addLibraryByLink, removeLibrary, renameLibrary, type Library } from '../../lib/ts/services/libraries'
   import {
     loadPersonalStorage, savePersonalStorage, clearPersonalStorage,
     loadPassword, savePassword, forgetPassword, isPasswordRemembered, testConnection,
@@ -34,8 +34,11 @@
   let personalError = ''
   let testingConnection = false
 
+  // Le dossier personnel n'a jamais été qu'un partage Nextcloud protégé par
+  // mot de passe (proxy o2switch, voir nextcloudUserStorage.ts) : source
+  // toujours 'nextcloud' ici, sans passer par detectSource().
   $: personalLibrary = personalStorage !== null
-    ? { id: personalStorage.token, name: t('library.personalFolder.title'), instance: personalStorage.instance, token: personalStorage.token, builtin: false }
+    ? { id: personalStorage.token, name: t('library.personalFolder.title'), source: { provider: 'nextcloud' as const, instance: personalStorage.instance, token: personalStorage.token }, builtin: false }
     : null
 
   onMount(() => {
@@ -241,6 +244,13 @@
     await renameLibrary(library.id, newName)
     await refreshLibraries()
   }
+
+  // Étiquette d'instance affichée à côté du nom de la bibliothèque. WebDAV/
+  // Nextcloud seulement pour l'instant (source.instance) : les fournisseurs
+  // git (tâche 12) n'ont pas ce champ, repli sur l'id du fournisseur.
+  function sourceLabel (source: Library['source']): string {
+    return source.provider === 'nextcloud' || source.provider === 'webdav' ? source.instance : source.provider
+  }
 </script>
 
 {#key $currentLocale}
@@ -420,7 +430,7 @@
               <span>
                 <i class="ri-folder-cloud-line mr-1"></i>
                 {library.name}
-                <span class="has-text-grey is-size-7">({library.instance})</span>
+                <span class="has-text-grey is-size-7">({sourceLabel(library.source)})</span>
               </span>
               <div class="buttons mb-0">
                 <button class="button" on:click={() => { selectedLibrary = library }}>

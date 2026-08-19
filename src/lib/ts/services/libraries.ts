@@ -1,19 +1,23 @@
-// Liste des bibliothèques de QCM Nextcloud (préconfigurées + ajoutées par
-// l'utilisateur) — voir docs/specs/nextcloud-library.md.
+// Liste des bibliothèques de QCM (préconfigurées + ajoutées par
+// l'utilisateur) — voir docs/specs/nextcloud-library.md. Ouverte à plusieurs
+// fournisseurs (voir src/lib/ts/services/library/) : chaque bibliothèque
+// porte désormais une `source` typée (nextcloud/webdav/...) au lieu d'un
+// couple instance/token à plat.
 import storage from './storage'
-import { parseShareLink, isAllowedInstance } from './nextcloudClient'
+import { detectSource, sourceId } from './library/registry'
+import type { LibrarySource } from './library/types'
 import { t } from './i18n'
 import preconfiguredLibrariesData from '../data/nextcloud-libraries.json'
 
 const USER_LIBRARIES_KEY = 'QCMCamNextcloudLibraries'
-// Surcharges de nom, indexées par token, appliquées après fusion des
+// Surcharges de nom, indexées par id de source, appliquées après fusion des
 // bibliothèques préconfigurées et utilisateur (voir loadLibraries()) —
 // un mécanisme unique pour renommer aussi bien une bibliothèque
 // préconfigurée (dont le nom vit dans nextcloud-libraries.json, livré
 // avec l'appli, donc pas question de le réécrire par utilisateur) qu'une
 // bibliothèque ajoutée par l'utilisateur.
 const NAME_OVERRIDES_KEY = 'QCMCamNextcloudLibraryNames'
-// Tokens des bibliothèques préconfigurées que l'utilisateur a choisi de
+// Ids des bibliothèques préconfigurées que l'utilisateur a choisi de
 // retirer de sa liste — une préconfigurée ne peut pas être supprimée du
 // JSON livré avec l'appli (qui revient au prochain déploiement), donc on
 // se contente de la masquer durablement à l'affichage, voir
@@ -21,44 +25,63 @@ const NAME_OVERRIDES_KEY = 'QCMCamNextcloudLibraryNames'
 const HIDDEN_BUILTINS_KEY = 'QCMCamNextcloudHiddenLibraries'
 
 export interface Library {
-  id: string // = token du partage, unique par bibliothèque
+  id: string // = identifiant stable de la source (le jeton, pour WebDAV) — voir sourceId()
   name: string
-  instance: string
-  token: string
+  source: LibrarySource
   builtin: boolean
 }
 
-interface PreconfiguredLibrary {
+interface PreconfiguredLibraryRaw {
   name: string
   instance: string
   token: string
 }
 
+// Une entrée stockée avant l'ouverture multi-fournisseurs n'a pas de champ
+// `source` mais un couple instance/token à plat. Elle est remontée en source
+// WebDAV ; l'instance décide entre 'nextcloud' et 'webdav', exactement comme
+// detectSource() le ferait sur son lien de partage. Renvoie null plutôt que de
+// lever : une entrée corrompue ne doit pas rendre toute la liste illisible.
+export function remakeLibraryEntry (raw: unknown): Library | null {
+  if (raw === null || typeof raw !== 'object') return null
+  const brut = raw as { name?: unknown, source?: unknown, instance?: unknown, token?: unknown }
+  if (typeof brut.name !== 'string') return null
+  if (brut.source !== null && typeof brut.source === 'object') {
+    const source = brut.source as LibrarySource
+    return { id: sourceId(source), name: brut.name, source, builtin: false }
+  }
+  if (typeof brut.instance !== 'string' || typeof brut.token !== 'string') return null
+  const source = detectSource(`https://${brut.instance}/s/${brut.token}`)
+  if (source === null) return null
+  return { id: sourceId(source), name: brut.name, source, builtin: false }
+}
+
 // Livrée avec l'application — voir src/lib/ts/data/nextcloud-libraries.json.
+// Le fichier lui-même reste à l'ancien format (instance/token) : il est
+// converti à la lecture par remakeLibraryEntry, avec `builtin: true` forcé.
 // Contrairement à une bibliothèque ajoutée par l'utilisateur, une entrée
 // préconfigurée n'est jamais retirée du fichier lui-même (il revient au
 // prochain déploiement) : la supprimer via l'interface ne fait que la
 // masquer durablement (voir HIDDEN_BUILTINS_KEY plus haut).
-const preconfiguredLibraries: Library[] = (preconfiguredLibrariesData as PreconfiguredLibrary[]).map((lib) => ({
-  ...lib,
-  id: lib.token,
-  builtin: true
-}))
+const preconfiguredLibraries: Library[] = (preconfiguredLibrariesData as PreconfiguredLibraryRaw[])
+  .map((lib) => remakeLibraryEntry(lib))
+  .filter((lib): lib is Library => lib !== null)
+  .map((lib) => ({ ...lib, builtin: true }))
 
 async function loadUserLibraries (): Promise<Library[]> {
   if (!storage.isAvailable()) return []
   const row = await storage.db.store_data.get(USER_LIBRARIES_KEY)
   if (row === undefined) return []
   try {
-    const parsed = JSON.parse(row.data) as PreconfiguredLibrary[]
-    return parsed.map((lib) => ({ ...lib, id: lib.token, builtin: false }))
+    const parsed = JSON.parse(row.data) as unknown[]
+    return parsed.map((lib) => remakeLibraryEntry(lib)).filter((lib): lib is Library => lib !== null)
   } catch (e) {
     return []
   }
 }
 
 async function saveUserLibraries (libraries: Library[]): Promise<void> {
-  const serializable = libraries.map(({ name, instance, token }) => ({ name, instance, token }))
+  const serializable = libraries.map(({ name, source }) => ({ name, source }))
   await storage.db.store_data.put({ uid: USER_LIBRARIES_KEY, data: JSON.stringify(serializable) })
 }
 
@@ -95,18 +118,18 @@ async function saveHiddenBuiltins (hidden: Set<string>): Promise<void> {
 export async function loadLibraries (): Promise<Library[]> {
   const userLibraries = await loadUserLibraries()
   // addLibraryByLink() ne dédoublonne que parmi les bibliothèques déjà
-  // ajoutées par l'utilisateur (même token) ; rien n'empêchait un jeton
-  // ajouté ici de coïncider avec une bibliothèque préconfigurée, ce qui
-  // donnait deux entrées de même `id` dans le {#each} de Library.svelte
-  // (comportement Svelte non garanti sur des clés dupliquées). Les
-  // bibliothèques préconfigurées ont toujours priorité d'affichage.
-  const preconfiguredTokens = new Set(preconfiguredLibraries.map((lib) => lib.token))
-  const dedupedUserLibraries = userLibraries.filter((lib) => !preconfiguredTokens.has(lib.token))
+  // ajoutées par l'utilisateur (même id) ; rien n'empêchait un id ajouté ici
+  // de coïncider avec une bibliothèque préconfigurée, ce qui donnait deux
+  // entrées de même `id` dans le {#each} de Library.svelte (comportement
+  // Svelte non garanti sur des clés dupliquées). Les bibliothèques
+  // préconfigurées ont toujours priorité d'affichage.
+  const preconfiguredIds = new Set(preconfiguredLibraries.map((lib) => lib.id))
+  const dedupedUserLibraries = userLibraries.filter((lib) => !preconfiguredIds.has(lib.id))
   const hiddenBuiltins = await loadHiddenBuiltins()
-  const visibleBuiltins = preconfiguredLibraries.filter((lib) => !hiddenBuiltins.has(lib.token))
+  const visibleBuiltins = preconfiguredLibraries.filter((lib) => !hiddenBuiltins.has(lib.id))
   const overrides = await loadNameOverrides()
   return [...visibleBuiltins, ...dedupedUserLibraries].map((lib) => (
-    overrides[lib.token] !== undefined ? { ...lib, name: overrides[lib.token] } : lib
+    overrides[lib.id] !== undefined ? { ...lib, name: overrides[lib.id] } : lib
   ))
 }
 
@@ -119,28 +142,28 @@ export async function renameLibrary (id: string, newName: string): Promise<void>
 }
 
 export async function addLibraryByLink (shareUrl: string, displayName: string): Promise<Library> {
-  const share = parseShareLink(shareUrl)
-  if (share === null) {
+  // detectSource() remplace parseShareLink()+isAllowedInstance() : la
+  // vérification de liste blanche d'instance ne concernait que le
+  // fournisseur nextcloud historique (proxy o2switch) — un fournisseur
+  // webdav générique accepte désormais n'importe quelle instance tierce,
+  // c'est tout l'objet de l'ouverture multi-fournisseurs.
+  const source = detectSource(shareUrl)
+  if (source === null) {
     throw new Error(t('library.error.invalidShareLink'))
   }
-  // Vérification immédiate côté client (confort d'UX uniquement — voir le
-  // commentaire d'ALLOWED_INSTANCE_PATTERN dans nextcloudClient.ts) : sans
-  // elle, une bibliothèque avec une instance hors liste blanche était quand
-  // même enregistrée, et l'échec (403 du proxy) n'apparaissait qu'au moment
-  // de "Parcourir", avec un message générique de proxy injoignable.
-  if (!isAllowedInstance(share.instance)) {
-    throw new Error(t('library.error.instanceNotAllowedProxy'))
-  }
+  const id = sourceId(source)
   const userLibraries = await loadUserLibraries()
-  const name = displayName.trim() !== '' ? displayName.trim() : share.instance
-  const library: Library = { id: share.token, name, instance: share.instance, token: share.token, builtin: false }
-  const withoutDuplicate = userLibraries.filter((lib) => lib.token !== share.token)
+  const name = displayName.trim() !== ''
+    ? displayName.trim()
+    : (source.provider === 'nextcloud' || source.provider === 'webdav' ? source.instance : source.provider)
+  const library: Library = { id, name, source, builtin: false }
+  const withoutDuplicate = userLibraries.filter((lib) => lib.id !== id)
   await saveUserLibraries([...withoutDuplicate, library])
   return library
 }
 
 export async function removeLibrary (id: string): Promise<void> {
-  const isBuiltin = preconfiguredLibraries.some((lib) => lib.token === id)
+  const isBuiltin = preconfiguredLibraries.some((lib) => lib.id === id)
   if (isBuiltin) {
     const hidden = await loadHiddenBuiltins()
     hidden.add(id)
@@ -149,7 +172,7 @@ export async function removeLibrary (id: string): Promise<void> {
     const userLibraries = await loadUserLibraries()
     await saveUserLibraries(userLibraries.filter((lib) => lib.id !== id))
   }
-  // Nettoie une éventuelle surcharge de nom orpheline pour ce token.
+  // Nettoie une éventuelle surcharge de nom orpheline pour cet id.
   const overrides = await loadNameOverrides()
   if (overrides[id] !== undefined) {
     delete overrides[id]

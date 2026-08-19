@@ -20,8 +20,10 @@ export default {
   'library.error.incompatibleFile': "Ce fichier n'est pas un QCM compatible.",
   'library.defaultImportedName': 'QCM importé',
 
-  // nextcloudUserStorage.ts (nextcloudLibraries.ts réutilise
-  // invalidShareLink/instanceNotAllowedProxy — mêmes messages)
+  // nextcloudUserStorage.ts (libraries.ts réutilise invalidShareLink — même
+  // message ; instanceNotAllowedProxy reste propre au dossier personnel,
+  // toujours restreint à Nextcloud, depuis que libraries.ts détecte la
+  // source via detectSource() et accepte les instances WebDAV tierces)
   'library.error.invalidShareLink': 'Lien de partage Nextcloud invalide (format attendu : https://<instance>/s/<jeton>).',
   'library.error.instanceNotAllowedProxy': "Cette instance Nextcloud n'est pas autorisée par ce proxy.",
   'library.confirm.fileExists': 'Un fichier « {filename} » existe déjà dans votre dossier de sauvegarde.\n\nOK pour le remplacer, Annuler pour l\'enregistrer sous un nouveau nom.',

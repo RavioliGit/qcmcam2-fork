@@ -1,7 +1,9 @@
 <script lang="ts">
   import { createEventDispatcher, onMount } from 'svelte'
-  import type { Library } from '../../lib/ts/services/nextcloudLibraries'
+  import type { Library } from '../../lib/ts/services/libraries'
   import { listFolder, looksLikeQcmFile, deleteFile, nextcloudListCacheKey, NEXTCLOUD_LIST_CACHE_TTL_MS, NextcloudError, type NextcloudEntry } from '../../lib/ts/services/nextcloudClient'
+  import { shareAccess } from '../../lib/ts/services/library/webdav'
+  import type { WebdavAccess } from '../../lib/ts/services/library/types'
   import { sendQcmToPersonalStorage, GROUPS_BACKUP_FILE, SESSIONS_BACKUP_FILE } from '../../lib/ts/services/nextcloudUserStorage'
   import { sectionFolderPath, sectionLabel } from '../../lib/ts/services/sections'
   import storage from '../../lib/ts/services/storage'
@@ -32,7 +34,15 @@
   let sendError = ''
   let deletingPath = ''
 
-  $: share = { mode: 'share' as const, instance: library.instance, token: library.token, password }
+  // shareAccess() est typé WebdavAccess (mode 'share' ou 'account') mais ne
+  // construit jamais que 'share' à partir d'une LibrarySource — narrowing
+  // explicite pour rester compatible avec nextcloudListCacheKey() et
+  // sendQcmToPersonalStorage(), qui n'acceptent que ce mode. shareAccess()
+  // lève une LibraryError (alias NextcloudError ici) si la source n'est pas
+  // WebDAV/Nextcloud — LibraryBrowser ne sait encore parcourir que cette
+  // forme d'arborescence à plat (les fournisseurs git de la tâche 12 n'ont
+  // pas cette forme).
+  $: share = shareAccess(library.source, password) as Extract<WebdavAccess, { mode: 'share' }>
 
   $: crumbs = breadcrumbSegments(currentPath)
 

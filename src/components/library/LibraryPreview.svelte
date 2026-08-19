@@ -1,8 +1,10 @@
 <script lang="ts">
   import { createEventDispatcher, onMount, tick } from 'svelte'
   import QRCode from 'qrcode'
-  import type { Library } from '../../lib/ts/services/nextcloudLibraries'
+  import type { Library } from '../../lib/ts/services/libraries'
   import { getFile, validateQcmContent, NextcloudError, type NextcloudEntry } from '../../lib/ts/services/nextcloudClient'
+  import { shareAccess } from '../../lib/ts/services/library/webdav'
+  import type { WebdavAccess } from '../../lib/ts/services/library/types'
   import { renderQuestionsPreview, parseQcmV1ToPreview, type PreviewQuestion } from '../../lib/ts/services/qcm'
   import { renderLatex } from '../../lib/ts/services/katex'
   import { buildEleveLinkUrl } from '../../lib/ts/models/eleveLink'
@@ -43,7 +45,7 @@
     loading = true
     errorMessage = ''
     try {
-      rawText = await getFile({ mode: 'share', instance: library.instance, token: library.token, password }, file.path)
+      rawText = await getFile(shareAccess(library.source, password), file.path)
       const parsedContent = validateQcmContent(rawText, file.name)
       qcmName = parsedContent.name
       if (parsedContent.format === 'qcmcam2') {
@@ -83,9 +85,15 @@
   // élève ne peut donc jamais viser un partage protégé).
   async function onGenerateEleveLink (): Promise<void> {
     const eleveBase = window.location.origin + window.location.pathname.replace(/index\.html$/, '') + 'eleve.html'
+    // EleveLink reste au format instance/token (voir models/eleveLink.ts,
+    // hors périmètre de cette tâche) : shareAccess() extrait ces deux
+    // champs de la source WebDAV/Nextcloud — le seul cas possible ici,
+    // le bouton n'étant proposé que pour ces bibliothèques (password
+    // undefined, voir la garde du template).
+    const access = shareAccess(library.source) as Extract<WebdavAccess, { mode: 'share' }>
     eleveLinkUrl = buildEleveLinkUrl(eleveBase, {
-      instance: library.instance,
-      token: library.token,
+      instance: access.instance,
+      token: access.token,
       path: file.path,
       name: qcmName
     })
