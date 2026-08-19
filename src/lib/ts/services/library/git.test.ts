@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { parseGitUrl, decodeBase64Utf8, entriesFromGithubContents, entriesFromGitlabTree } from './git'
+import { parseGitUrl, decodeBase64Utf8, entriesFromGithubContents, entriesFromGitlabTree, encodeGitPathSegments, githubContentsUrl } from './git'
 
 describe('parseGitUrl', () => {
   it('reconnaît un dépôt GitHub sans branche', () => {
@@ -100,5 +100,50 @@ describe('entriesFromGitlabTree', () => {
 
   it('renvoie une liste vide si la réponse n’est pas un tableau', () => {
     expect(entriesFromGitlabTree({ message: 'error' })).toEqual([])
+  })
+})
+
+describe('encodeGitPathSegments', () => {
+  it('encode un dièse dans un nom de dossier (QCM « Objectif #8 »)', () => {
+    expect(encodeGitPathSegments('Objectif #8')).toBe('Objectif%20%238')
+  })
+
+  it('encode un dièse dans un nom de fichier tout en gardant les séparateurs', () => {
+    expect(encodeGitPathSegments('qcm/Objectif #01.md')).toBe('qcm/Objectif%20%2301.md')
+  })
+
+  it('encode accents et espaces sans toucher aux séparateurs', () => {
+    expect(encodeGitPathSegments('Vecteurs été 2026/qcm.md')).toBe('Vecteurs%20%C3%A9t%C3%A9%202026/qcm.md')
+  })
+
+  it('laisse un chemin vide inchangé', () => {
+    expect(encodeGitPathSegments('')).toBe('')
+  })
+})
+
+describe('githubContentsUrl', () => {
+  it('encode le dossier « Objectif #8 » dans l’URL de listing', () => {
+    expect(githubContentsUrl('sebc/qcm', 'main', 'Objectif #8'))
+      .toBe('https://api.github.com/repos/sebc/qcm/contents/Objectif%20%238?ref=main')
+  })
+
+  it('encode le fichier « Objectif #01.md » dans l’URL de lecture', () => {
+    expect(githubContentsUrl('sebc/qcm', 'main', 'qcm/Objectif #01.md'))
+      .toBe('https://api.github.com/repos/sebc/qcm/contents/qcm/Objectif%20%2301.md?ref=main')
+  })
+
+  it('encode un dossier accentué avec espaces', () => {
+    expect(githubContentsUrl('sebc/qcm', 'main', 'Vecteurs été 2026'))
+      .toBe('https://api.github.com/repos/sebc/qcm/contents/Vecteurs%20%C3%A9t%C3%A9%202026?ref=main')
+  })
+
+  it('omet le paramètre ref quand la branche est vide', () => {
+    expect(githubContentsUrl('sebc/qcm', '', 'Objectif #8'))
+      .toBe('https://api.github.com/repos/sebc/qcm/contents/Objectif%20%238')
+  })
+
+  it('encode une branche contenant un séparateur (ex. release/2026) en %2F', () => {
+    expect(githubContentsUrl('sebc/qcm', 'release/2026', ''))
+      .toBe('https://api.github.com/repos/sebc/qcm/contents/?ref=release%2F2026')
   })
 })

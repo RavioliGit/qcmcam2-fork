@@ -124,6 +124,28 @@ function cheminComplet (basePath: string, path: string): string {
   return [basePath, path].filter((segment) => segment !== '').join('/')
 }
 
+// Encode chaque segment d'un chemin indépendamment, en préservant les « / »
+// de séparation — jamais le chemin entier d'un bloc, sinon les séparateurs
+// deviendraient eux-mêmes `%2F` et l'API ne verrait plus qu'un seul segment
+// au lieu d'une hiérarchie de dossiers. Nécessaire car les QCM de ce projet
+// se nomment couramment « Objectif #8 » ou « Copie de Objectif #8 » : un `#`
+// non encodé démarre une ancre d'URL et tronque silencieusement le chemin
+// envoyé à l'API, un `?` ferait de même avec la chaîne de requête.
+export function encodeGitPathSegments (path: string): string {
+  return path.split('/').filter((segment) => segment !== '').map(encodeURIComponent).join('/')
+}
+
+// URL d'API GitHub pour lister un dossier ou lire un fichier (même
+// endpoint « contents »). Extraite en fonction pure exportée pour être
+// testée sans mock de fetch : owner/repo et chemin sont encodés segment par
+// segment, la branche l'est comme valeur de paramètre de requête (où un
+// éventuel « / » de branche doit au contraire être encodé en `%2F`, ce que
+// fait déjà encodeURIComponent sur une valeur entière).
+export function githubContentsUrl (repo: string, ref: string, path: string): string {
+  const parametre = ref === '' ? '' : `?ref=${encodeURIComponent(ref)}`
+  return `https://api.github.com/repos/${encodeGitPathSegments(repo)}/contents/${encodeGitPathSegments(path)}${parametre}`
+}
+
 export const githubProvider: LibraryProvider = {
   id: 'github',
   parse: (url) => { const source = parseGitUrl(url); return source?.provider === 'github' ? source : null },
@@ -133,8 +155,7 @@ export const githubProvider: LibraryProvider = {
     const chemin = cheminComplet(source.basePath, path)
     // ref vide = dépôt ajouté sans branche explicite : l'API prend alors la
     // branche par défaut. La tâche 14 la résout une fois pour toutes à l'ajout.
-    const parametre = source.ref === '' ? '' : `?ref=${encodeURIComponent(source.ref)}`
-    const reponse = await fetchGit(`https://api.github.com/repos/${source.repo}/contents/${chemin}${parametre}`)
+    const reponse = await fetchGit(githubContentsUrl(source.repo, source.ref, chemin))
     const json: unknown = await reponse.json()
     // L'API plafonne un dossier à 1000 entrées : au-delà elle tronque en
     // silence, d'où le message explicite plutôt qu'une liste incomplète.
@@ -145,11 +166,12 @@ export const githubProvider: LibraryProvider = {
   },
   async get (source, path) {
     if (source.provider !== 'github') return ''
-    const parametre = source.ref === '' ? '' : `?ref=${encodeURIComponent(source.ref)}`
-    const reponse = await fetchGit(`https://api.github.com/repos/${source.repo}/contents/${path}${parametre}`)
+    const reponse = await fetchGit(githubContentsUrl(source.repo, source.ref, path))
     const json = await reponse.json() as { content?: string, download_url?: string }
     // Au-delà de 1 Mo, GitHub renvoie un `content` vide : il faut repasser par
-    // raw.githubusercontent.com, dont le CORS est également permissif.
+    // raw.githubusercontent.com, dont le CORS est également permissif. Cette
+    // URL est fournie déjà complète et encodée par l'API elle-même : aucun
+    // ré-encodage à faire ici.
     if (typeof json.content === 'string' && json.content !== '') return decodeBase64Utf8(json.content)
     if (typeof json.download_url === 'string') return await (await fetchGit(json.download_url)).text()
     throw new LibraryError('not-found', t('library.error.fileNotFound'))
