@@ -60,7 +60,18 @@ function isAllowedHost(string $host): bool
         return false;
     }
     $hosts = require $configPath;
-    return is_array($hosts) && in_array(strtolower($host), array_map('strtolower', $hosts), true);
+    if (!is_array($hosts)) {
+        return false;
+    }
+    // Ne suffit pas de vérifier que $hosts est un tableau : PHP coerce
+    // silencieusement les valeurs non-chaînes passées à strtolower() (true
+    // devient "1", 123 devient "123", null devient "") au lieu de lever une
+    // erreur. Un fichier de configuration écrit à la main peut contenir de
+    // telles valeurs par accident (virgule oubliée, copier-coller malheureux)
+    // ; sans ce filtre, une instance nommée "1" ou "123" franchirait la
+    // liste blanche sans qu'aucun hôte de ce nom n'y ait jamais été inscrit.
+    $hosts = array_filter($hosts, 'is_string');
+    return in_array(strtolower($host), array_map('strtolower', $hosts), true);
 }
 
 // Origines autorisées en contexte cross-origin. Ce fichier est déployé
