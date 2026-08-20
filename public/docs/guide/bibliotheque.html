@@ -24,19 +24,51 @@
 </header>
 <main>
   <h1>Bibliothèques</h1>
-  <p class="lead">Le menu <strong>Bibliothèques</strong> réunit deux usages du « nuage » Apps Éducation — seule plateforme actuellement autorisée : parcourir des QCM partagés par d'autres enseignants sur un dossier public (lecture seule), et sauvegarder vos propres QCM/groupes/statistiques dans un dossier que vous contrôlez (lecture/écriture).</p>
+  <p class="lead">Le menu <strong>Bibliothèques</strong> réunit deux usages : parcourir des QCM partagés par d'autres enseignants (lecture seule), et sauvegarder vos propres QCM, groupes et statistiques dans un dossier que vous contrôlez (lecture/écriture). Les QCM partagés peuvent venir d'un nuage (Nextcloud, ownCloud, kDrive…) ou d'un dépôt public GitHub ou GitLab.</p>
 
   <div class="callout">
-    <strong>Aucune donnée personnelle ne transite par qcmcam.net</strong>
-    Que ce soit pour une bibliothèque partagée ou pour votre dossier de sauvegarde, les échanges passent par un relais technique côté serveur qcmcam.net, sans aucune conservation — uniquement parce que les navigateurs bloquent les requêtes directes vers un autre site Nextcloud (restriction CORS). Le mot de passe de votre dossier personnel (voir plus bas) n'est jamais journalisé.
+    <strong>Où passent vos données ?</strong>
+    Pour un nuage, les échanges transitent par un relais technique hébergé sur qcmcam.net, qui ne conserve rien : c'est nécessaire parce que les navigateurs bloquent les requêtes directes d'un site vers un autre (restriction CORS). Le mot de passe de votre dossier personnel n'est jamais journalisé. Pour un dépôt GitHub ou GitLab, en revanche, votre navigateur interroge directement l'hébergeur, sans passer par qcmcam.net.
+  </div>
+
+  <h2>Se connecter : quelle adresse coller</h2>
+  <p>Ajouter une bibliothèque se fait toujours de la même façon : cliquez sur « Ajouter une bibliothèque » et collez une adresse. QCMCam reconnaît tout seul le type de source d'après la forme de l'adresse — vous n'avez rien à choisir dans un menu.</p>
+
+  <h3>Un dossier partagé sur un nuage</h3>
+  <p>Depuis votre nuage (Nextcloud, ownCloud…), partagez un dossier <strong>par lien</strong>, puis collez ce lien dans QCMCam. Il ressemble à <code>https://&lt;instance&gt;/s/&lt;jeton&gt;</code>. Pour une bibliothèque à partager largement, ce lien est public et sans mot de passe.</p>
+  <div class="callout">
+    <strong>Hébergeurs autorisés</strong>
+    Pour éviter que le relais technique ne soit détourné, seuls les hébergeurs figurant sur une liste d'autorisation sont acceptés. Les nuages Apps Éducation le sont d'office. Si votre hébergeur ne l'est pas encore, QCMCam vous l'indique clairement au moment de l'ajout : il suffit d'en demander l'ajout en indiquant son adresse.
+  </div>
+
+  <h3>Un dépôt public GitHub ou GitLab</h3>
+  <p>Collez simplement l'adresse telle qu'elle apparaît dans votre navigateur quand vous consultez le dépôt. Les trois formes fonctionnent :</p>
+  <ul>
+    <li>le dépôt entier — <code>https://github.com/compte/depot</code> (la branche par défaut est utilisée) ;</li>
+    <li>un dossier précis — <code>https://github.com/compte/depot/tree/main/qcm</code> ;</li>
+    <li>un fichier précis — <code>https://github.com/compte/depot/blob/main/qcm/vecteurs.md</code> : c'est le dossier qui le contient qui devient la bibliothèque.</li>
+  </ul>
+  <p>GitLab fonctionne à l'identique, y compris sur une forge autre que gitlab.com — <code>https://forge.apps.education.fr/groupe/projet/-/tree/main/qcm</code> par exemple. Le dépôt doit être <strong>public</strong> : QCMCam ne demande jamais de mot de passe ni de jeton d'accès pour un dépôt.</p>
+
+  <div class="shot-todo">
+    <strong>📷 Capture à insérer</strong>
+    Le champ « Ajouter une bibliothèque » avec une adresse GitHub collée, avant validation.
+    Fichier attendu : <code>images/32-biblio-ajout-github.png</code>
   </div>
 
   <h2>Choisir une bibliothèque</h2>
-  <p>La page liste les bibliothèques déjà connues : celles livrées avec l'application, et celles que vous avez ajoutées vous-même. Pour ajouter la vôtre (ou celle d'un collègue), cliquez sur « Ajouter une bibliothèque » et collez le lien de partage Nextcloud (de la forme <code>https://&lt;instance&gt;/s/&lt;jeton&gt;</code>) — ce lien s'obtient depuis l'interface Nextcloud, en partageant un dossier « par lien ».</p>
+  <p>La page liste les bibliothèques déjà connues : celles livrées avec l'application, et celles que vous avez ajoutées vous-même, quelle que soit leur source.</p>
+
+  <div class="shot-todo">
+    <strong>📷 Capture à insérer</strong>
+    La liste des bibliothèques avec des sources de familles différentes (un nuage, un dépôt GitHub ou GitLab).
+    Fichier attendu : <code>images/31-biblio-sources.png</code>
+  </div>
+
   <p>Chaque bibliothèque de la liste a trois boutons :</p>
   <ul>
     <li><strong>Parcourir</strong> — ouvre son contenu (voir ci-dessous).</li>
-    <li><strong>Renommer</strong> — change uniquement le nom affiché dans QCMCam ; le lien de partage et le dossier réel sur Nextcloud ne sont pas modifiés. Fonctionne aussi bien pour une bibliothèque livrée avec l'application que pour une bibliothèque que vous avez ajoutée.</li>
+    <li><strong>Renommer</strong> — change uniquement le nom affiché dans QCMCam ; l'adresse et le contenu réel chez l'hébergeur ne sont pas modifiés. Fonctionne aussi bien pour une bibliothèque livrée avec l'application que pour une bibliothèque que vous avez ajoutée.</li>
     <li><strong>Supprimer</strong> (icône corbeille) — retire la bibliothèque de votre liste, y compris celle livrée par défaut avec l'application si vous ne l'utilisez pas.</li>
   </ul>
 
@@ -52,15 +84,39 @@
   <p>Depuis l'aperçu d'un QCM sur une bibliothèque partagée, le bouton « Générer un lien élève » crée un lien (et son QR code) que vos élèves peuvent ouvrir sur leur propre appareil pour réviser ce QCM en autonomie, à leur rythme — voir la page <a href="eleve.html">Élèves</a> pour le détail.</p>
 
   <h2>Votre dossier de sauvegarde</h2>
-  <p>Contrairement aux bibliothèques ci-dessus (publiques, en lecture seule), <strong>« Votre dossier de sauvegarde »</strong> est un espace privé que vous seul contrôlez : un dossier Nextcloud à vous, partagé par lien <strong>avec mot de passe et droit de dépôt</strong>. Il permet de retrouver ses QCM depuis n'importe quel poste (salle de classe, domicile) et de sauvegarder groupes et statistiques, sans qu'aucune donnée ne soit conservée sur qcmcam.net. Un seul dossier de sauvegarde à la fois.</p>
+  <p>Contrairement aux bibliothèques ci-dessus (publiques, en lecture seule), <strong>« Votre dossier de sauvegarde »</strong> est un espace privé que vous seul contrôlez. Il permet de retrouver ses QCM depuis n'importe quel poste (salle de classe, domicile) et de sauvegarder groupes et statistiques, sans qu'aucune donnée ne soit conservée sur qcmcam.net. Un seul dossier de sauvegarde à la fois.</p>
+  <p>Il s'agit toujours d'un espace sur un serveur WebDAV — c'est le protocole que parlent Nextcloud, ownCloud, kDrive, Infomaniak, les NAS Synology et la plupart des nuages. Les dépôts GitHub et GitLab ne peuvent pas servir de dossier de sauvegarde : QCMCam n'y écrit jamais.</p>
 
-  <h3>Configurer le dossier</h3>
-  <p>Dans Nextcloud, créez un dossier, puis partagez-le <strong>par lien</strong> avec un <strong>mot de passe</strong> et le droit <strong>« Peut modifier »</strong> (ou « Peut créer »). Dans QCMCam, cliquez sur « Configurer mon dossier de sauvegarde », collez ce lien de partage, saisissez le mot de passe, puis « Se connecter » : une vérification immédiate confirme la connexion, ou explique clairement le problème (mot de passe incorrect, partage sans droit d'écriture…).</p>
+  <h3>Deux façons de se connecter</h3>
+  <p>Là encore, c'est l'adresse que vous collez qui détermine la méthode, sans menu à choisir.</p>
+
+  <p><strong>1. Par lien de partage protégé</strong> — la méthode d'origine, propre à Nextcloud et ownCloud. Dans votre nuage, créez un dossier, partagez-le <strong>par lien</strong> avec un <strong>mot de passe</strong> et le droit <strong>« Peut modifier »</strong> (ou « Peut créer »). Collez ce lien (<code>https://&lt;instance&gt;/s/&lt;jeton&gt;</code>), saisissez le mot de passe du partage, puis « Se connecter ».</p>
+
+  <div class="shot-todo">
+    <strong>📷 Capture à insérer</strong>
+    Le formulaire du dossier de sauvegarde en mode partage : champ adresse, champ mot de passe, case « Retenir le mot de passe sur cet appareil ».
+    Fichier attendu : <code>images/33-perso-partage.png</code>
+  </div>
+
+  <p><strong>2. Par compte WebDAV</strong> — pour tous les hébergeurs qui n'ont pas ce système de partage (kDrive, Infomaniak, Synology…). Collez cette fois l'adresse WebDAV de votre espace, que votre hébergeur indique dans ses réglages : elle ressemble à <code>https://&lt;instance&gt;/remote.php/dav/files/&lt;identifiant&gt;/QCMCam/</code> chez Nextcloud, et varie ailleurs. Un champ <strong>Identifiant</strong> apparaît alors en plus du mot de passe.</p>
+
+  <div class="shot-todo">
+    <strong>📷 Capture à insérer</strong>
+    Le même formulaire en mode compte : champ adresse, champ identifiant, champ mot de passe, et l'avertissement sur le mot de passe d'application.
+    Fichier attendu : <code>images/34-perso-compte.png</code>
+  </div>
+
+  <div class="callout">
+    <strong>Utilisez un mot de passe d'application, jamais celui de votre compte</strong>
+    En mode compte, ce mot de passe ouvre tout ce que l'adresse couvre. Nextcloud, Infomaniak et Synology savent générer des « mots de passe d'application » : un mot de passe distinct, révocable d'un clic sans changer vos autres accès. Créez-en un pour QCMCam. Pour la même raison, faites pointer l'adresse vers un <strong>sous-dossier dédié</strong> (par exemple <code>…/QCMCam/</code>) plutôt que vers la racine de votre disque.
+  </div>
+
   <div class="callout">
     <strong>Mot de passe : où est-il conservé ?</strong>
-    Par défaut, le mot de passe n'est retenu que le temps de l'onglet ouvert (il faut le ressaisir à chaque nouvelle visite). La case « Retenir le mot de passe sur cet appareil » le conserve durablement dans le navigateur — pratique sur un ordinateur personnel, déconseillé sur un poste partagé (salle des profs). Le lien du dossier, lui, est toujours mémorisé, avec ou sans cette case cochée.
+    Par défaut, le mot de passe n'est retenu que le temps de l'onglet ouvert (il faut le ressaisir à chaque nouvelle visite). La case « Retenir le mot de passe sur cet appareil » le conserve durablement dans le navigateur — pratique sur un ordinateur personnel, déconseillé sur un poste partagé (salle des profs). L'adresse du dossier, elle, est toujours mémorisée, avec ou sans cette case cochée. Ces deux règles valent pour les deux méthodes de connexion.
   </div>
-  <p>Une fois connecté, trois actions sont disponibles à côté du nom de l'instance : <strong>Parcourir</strong> (voir ci-dessous), <strong>Déconnecter</strong> (oublie uniquement le mot de passe, à ressaisir à la prochaine visite) et l'icône corbeille <strong>Oublier ce dossier</strong> (supprime aussi le lien enregistré — à utiliser pour changer de dossier de sauvegarde).</p>
+
+  <p>Dans les deux cas, une vérification immédiate confirme la connexion, ou explique clairement le problème (mot de passe incorrect, espace sans droit d'écriture…). Une fois connecté, trois actions sont disponibles à côté du nom de l'hébergeur : <strong>Parcourir</strong> (voir ci-dessous), <strong>Déconnecter</strong> (oublie uniquement le mot de passe, à ressaisir à la prochaine visite) et l'icône corbeille <strong>Oublier ce dossier</strong> (supprime aussi l'adresse enregistrée — à utiliser pour changer de dossier de sauvegarde).</p>
 
   <h3>Parcourir, envoyer, supprimer</h3>
   <p>« Parcourir » ouvre le même navigateur à deux volets que les bibliothèques partagées, avec en plus, côté écriture : un menu déroulant « Envoyer un QCM ici… » (choisissez un QCM de votre bibliothèque locale, puis « Envoyer ») et une icône corbeille sur chaque fichier pour le supprimer du nuage, après confirmation. Si un fichier du même nom existe déjà à cet endroit, une confirmation propose de le <strong>remplacer</strong> ou de l'enregistrer sous un <strong>nouveau nom</strong> (suffixe numéroté).</p>
@@ -70,7 +126,7 @@
   <p>Un QCM déjà présent dans le dossier de sauvegarde (sous son nom actuel, au bon endroit) est repéré par une petite icône <strong>nuage</strong> à côté de son titre, dans la liste des QCM. Cet indicateur se met à jour tout de suite après un envoi réussi ; en revanche, il n'est recalculé qu'à l'ouverture de la page (pas en continu), pour limiter les échanges avec le nuage.</p>
 
   <h3>Rangement par section</h3>
-  <p>Si le QCM envoyé appartient à une section (voir la page « QCM »), il est automatiquement rangé dans un sous-dossier du même nom côté Nextcloud (créé au besoin) ; un QCM sans section reste à la racine. Une sous-section ajoute simplement un niveau de dossier : un QCM rangé dans « Mathématiques ▸ 6e ▸ Fractions » atterrit dans <code>mathematiques/6e/fractions</code>. L'arborescence du nuage reflète donc celle de l'application.</p>
+  <p>Si le QCM envoyé appartient à une section (voir la page « QCM »), il est automatiquement rangé dans un sous-dossier du même nom côté nuage (créé au besoin) ; un QCM sans section reste à la racine. Une sous-section ajoute simplement un niveau de dossier : un QCM rangé dans « Mathématiques ▸ 6e ▸ Fractions » atterrit dans <code>mathematiques/6e/fractions</code>. L'arborescence du nuage reflète donc celle de l'application.</p>
   <p>Dans l'autre sens, quand vous ajoutez un QCM pris dans <strong>votre dossier de sauvegarde</strong>, les dossiers où il se trouvait sont recréés chez vous comme section et sous-sections, et le QCM y est rangé automatiquement. Les bibliothèques communes (partagées, en lecture seule) ne créent jamais de sections chez vous : leur rangement est celui de la personne qui les partage.</p>
   <p>Ce rangement est calculé au moment de l'envoi : renommer une section ensuite, déplacer un QCM vers une autre section ou ranger une section sous une autre ne déplace pas les fichiers déjà envoyés — ils restent à leur emplacement d'origine tant qu'ils n'y sont pas renvoyés manuellement.</p>
 
@@ -88,13 +144,22 @@
   </div>
 
   <h2>En cas de problème</h2>
+
+  <div class="shot-todo">
+    <strong>📷 Capture à insérer</strong>
+    Le message affiché lorsqu'on ajoute une bibliothèque hébergée sur un serveur pas encore autorisé.
+    Fichier attendu : <code>images/35-erreur-hebergeur.png</code>
+  </div>
+
   <ul>
-    <li><strong>« Cette instance Nextcloud n'est pas autorisée »</strong> — le lien collé ne pointe pas vers Apps Éducation, seule plateforme actuellement acceptée ; la bibliothèque (ou le dossier de sauvegarde) n'est pas ajouté(e).</li>
-    <li><strong>« Cette bibliothèque n'est plus accessible »</strong> — le partage a été supprimé ou son lien a changé côté Nextcloud ; retirez la bibliothèque de la liste et redemandez un lien à jour.</li>
-    <li><strong>« Mot de passe incorrect »</strong> (dossier de sauvegarde uniquement) — vérifiez le mot de passe du partage côté Nextcloud, ou redemandez-en un si vous l'avez perdu.</li>
-    <li><strong>« Ce partage n'autorise pas l'écriture »</strong> — le partage Nextcloud est en lecture seule ; changez son droit en « Peut modifier » depuis l'interface Nextcloud.</li>
+    <li><strong>« Cet hébergeur n'est pas encore autorisé »</strong> — le nuage visé ne figure pas sur la liste d'autorisation du relais technique. Demandez son ajout en indiquant son adresse ; en attendant, la bibliothèque (ou le dossier de sauvegarde) n'est pas ajouté(e). Ne concerne pas GitHub ni GitLab, qui ne passent pas par le relais.</li>
+    <li><strong>« Trop de requêtes vers cet hébergeur »</strong> — GitHub et GitLab limitent le nombre de consultations par heure et par adresse internet, et toute une salle informatique partage souvent la même. Attendez quelques minutes : réessayer en boucle ne fait qu'entretenir le blocage.</li>
+    <li><strong>« Dépôt ou dossier introuvable »</strong> — l'adresse est erronée, le dépôt a été renommé, ou il est privé. QCMCam ne lit que les dépôts publics.</li>
+    <li><strong>« Cette bibliothèque n'est plus accessible »</strong> — le partage a été supprimé ou son lien a changé côté nuage ; retirez la bibliothèque de la liste et redemandez un lien à jour.</li>
+    <li><strong>« Mot de passe incorrect »</strong> (dossier de sauvegarde uniquement) — vérifiez le mot de passe du partage, ou le mot de passe d'application si vous êtes connecté par compte. Vérifiez aussi l'identifiant saisi.</li>
+    <li><strong>« Ce partage n'autorise pas l'écriture »</strong> — le partage est en lecture seule ; changez son droit en « Peut modifier » depuis l'interface de votre nuage.</li>
     <li><strong>« Ce fichier n'est pas un QCM compatible »</strong> — le fichier cliqué n'est pas un export QCMCam valide (JSON invalide ou mauvais format) ; la navigation dans le reste de la bibliothèque n'est pas interrompue.</li>
-    <li><strong>Message réseau</strong> — le service technique côté qcmcam.net est momentanément injoignable ; réessayez un peu plus tard.</li>
+    <li><strong>Message réseau</strong> — le service technique côté qcmcam.net, ou l'hébergeur visé, est momentanément injoignable ; réessayez un peu plus tard.</li>
   </ul>
 
   <div class="page-nav">

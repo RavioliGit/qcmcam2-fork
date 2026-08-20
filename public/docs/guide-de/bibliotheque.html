@@ -24,77 +24,142 @@
 </header>
 <main>
   <h1>Bibliotheken</h1>
-  <p class="lead">Das Menü <strong>Bibliotheken</strong> vereint zwei Nutzungsarten der „Cloud“ Apps Éducation — derzeit die einzige zugelassene Plattform: das Durchsuchen von Quiz, die andere Lehrkräfte in einem öffentlichen Ordner geteilt haben (nur lesend), und das Sichern Ihrer eigenen Quiz/Gruppen/Statistiken in einem Ordner, den Sie selbst kontrollieren (Lesen/Schreiben).</p>
+  <p class="lead">Das Menü <strong>Bibliotheken</strong> vereint zwei Verwendungen: Quiz durchsuchen, die andere Lehrkräfte geteilt haben (nur lesend), und eigene Quiz, Gruppen und Statistiken in einem Ordner sichern, den Sie selbst kontrollieren (lesend und schreibend). Geteilte Quiz können aus einer Cloud (Nextcloud, ownCloud, kDrive…) oder aus einem öffentlichen GitHub- oder GitLab-Repository stammen.</p>
 
   <div class="callout">
-    <strong>Es werden keine personenbezogenen Daten über qcmcam.net übertragen</strong>
-    Ob für eine geteilte Bibliothek oder für Ihren Sicherungsordner: Der Austausch läuft über eine technische Relaisstation auf dem Server qcmcam.net, ohne jegliche Speicherung — nur weil Browser direkte Anfragen an eine andere Nextcloud-Seite blockieren (CORS-Beschränkung). Das Passwort Ihres persönlichen Ordners (siehe unten) wird niemals protokolliert.
+    <strong>Wohin gehen Ihre Daten?</strong>
+    Bei einer Cloud laufen die Übertragungen über einen technischen Vermittler auf qcmcam.net, der nichts speichert: Das ist nötig, weil Browser direkte Anfragen von einer Website zu einer anderen blockieren (CORS-Beschränkung). Das Passwort Ihres persönlichen Ordners wird nie protokolliert. Bei einem GitHub- oder GitLab-Repository fragt Ihr Browser den Anbieter dagegen direkt ab, ohne Umweg über qcmcam.net.
+  </div>
+
+  <h2>Verbinden: welche Adresse einfügen</h2>
+  <p>Eine Bibliothek hinzuzufügen funktioniert immer gleich: Klicken Sie auf „Bibliothek hinzufügen“ und fügen Sie eine Adresse ein. QCMCam erkennt die Art der Quelle selbst an der Form der Adresse — Sie müssen nichts in einem Menü auswählen.</p>
+
+  <h3>Ein in einer Cloud geteilter Ordner</h3>
+  <p>Teilen Sie in Ihrer Cloud (Nextcloud, ownCloud…) einen Ordner <strong>per Link</strong> und fügen Sie diesen Link in QCMCam ein. Er sieht aus wie <code>https://&lt;Instanz&gt;/s/&lt;Token&gt;</code>. Für eine Bibliothek, die breit geteilt werden soll, ist dieser Link öffentlich und ohne Passwort.</p>
+  <div class="callout">
+    <strong>Zugelassene Anbieter</strong>
+    Damit der technische Vermittler nicht missbraucht wird, werden nur Anbieter aus einer Freigabeliste akzeptiert. Die Clouds von Apps Éducation sind standardmäßig zugelassen. Ist Ihr Anbieter noch nicht dabei, weist QCMCam beim Hinzufügen deutlich darauf hin: Bitten Sie einfach unter Angabe der Adresse um die Aufnahme.
+  </div>
+
+  <h3>Ein öffentliches GitHub- oder GitLab-Repository</h3>
+  <p>Fügen Sie einfach die Adresse ein, wie sie im Browser erscheint, während Sie das Repository ansehen. Alle drei Formen funktionieren:</p>
+  <ul>
+    <li>das gesamte Repository — <code>https://github.com/konto/repo</code> (der Standard-Branch wird verwendet);</li>
+    <li>ein bestimmter Ordner — <code>https://github.com/konto/repo/tree/main/quiz</code>;</li>
+    <li>eine bestimmte Datei — <code>https://github.com/konto/repo/blob/main/quiz/vektoren.md</code>: Der Ordner, der sie enthält, wird zur Bibliothek.</li>
+  </ul>
+  <p>GitLab funktioniert genauso, auch auf einer anderen Forge als gitlab.com — zum Beispiel <code>https://forge.apps.education.fr/gruppe/projekt/-/tree/main/quiz</code>. Das Repository muss <strong>öffentlich</strong> sein: QCMCam fragt für ein Repository nie nach Passwort oder Zugriffstoken.</p>
+
+  <div class="shot-todo">
+    <strong>📷 Screenshot einzufügen</strong>
+    Das Feld „Bibliothek hinzufügen“ mit einer eingefügten GitHub-Adresse, vor dem Bestätigen.
+    Erwartete Datei: <code>images/32-biblio-ajout-github.png</code>
   </div>
 
   <h2>Eine Bibliothek auswählen</h2>
-  <p>Die Seite listet die bereits bekannten Bibliotheken auf: die mit der Anwendung ausgelieferten und die, die Sie selbst hinzugefügt haben. Um Ihre eigene (oder die einer Kollegin/eines Kollegen) hinzuzufügen, klicken Sie auf „Eine Bibliothek hinzufügen“ und fügen Sie den Nextcloud-Freigabelink ein (in der Form <code>https://&lt;instanz&gt;/s/&lt;token&gt;</code>) — diesen Link erhalten Sie über die Nextcloud-Oberfläche, indem Sie einen Ordner „per Link“ freigeben.</p>
+  <p>Die Seite listet die bereits bekannten Bibliotheken auf: die mit der Anwendung ausgelieferten und die von Ihnen selbst hinzugefügten, unabhängig von ihrer Quelle.</p>
+
+  <div class="shot-todo">
+    <strong>📷 Screenshot einzufügen</strong>
+    Die Liste der Bibliotheken mit Quellen unterschiedlicher Art (eine Cloud, ein GitHub- oder GitLab-Repository).
+    Erwartete Datei: <code>images/31-biblio-sources.png</code>
+  </div>
+
   <p>Jede Bibliothek in der Liste hat drei Schaltflächen:</p>
   <ul>
     <li><strong>Durchsuchen</strong> — öffnet ihren Inhalt (siehe unten).</li>
-    <li><strong>Umbenennen</strong> — ändert nur den in QCMCam angezeigten Namen; der Freigabelink und der tatsächliche Ordner auf Nextcloud werden nicht verändert. Funktioniert sowohl für eine mit der Anwendung ausgelieferte Bibliothek als auch für eine von Ihnen hinzugefügte.</li>
-    <li><strong>Löschen</strong> (Papierkorbsymbol) — entfernt die Bibliothek aus Ihrer Liste, auch die standardmäßig mit der Anwendung ausgelieferte, falls Sie sie nicht nutzen.</li>
+    <li><strong>Umbenennen</strong> — ändert nur den in QCMCam angezeigten Namen; Adresse und tatsächlicher Inhalt beim Anbieter bleiben unverändert. Funktioniert sowohl für eine mitgelieferte als auch für eine selbst hinzugefügte Bibliothek.</li>
+    <li><strong>Löschen</strong> (Papierkorbsymbol) — entfernt die Bibliothek aus Ihrer Liste, auch die standardmäßig mitgelieferte, wenn Sie sie nicht nutzen.</li>
   </ul>
 
   <h2>Durchsuchen und Vorschau</h2>
-  <p>Ein Klick auf „Durchsuchen“ öffnet die Bibliothek in zwei nebeneinander angeordneten Bereichen: links die Ordner-/Dateiliste, rechts die Vorschau der ausgewählten Datei. Ein Klick auf eine andere Datei ersetzt einfach den Inhalt des rechten Bereichs — die linke Liste bleibt angezeigt, sodass Sie nicht zurückgehen müssen, um mehrere Dateien vor der Auswahl zu vergleichen.</p>
-  <p>In der linken Liste erscheinen zuerst die Ordner, dann die Dateien, alphabetisch sortiert. Nur Dateien, die wie Quiz aussehen (Endung <code>.txt</code>, <code>.json</code> oder <code>.md</code>), sind anklickbar; die anderen erscheinen ausgegraut. Ein Breadcrumb-Pfad oben ermöglicht das Zurückgehen im Ordnerbaum, und eine Schaltfläche „Aktualisieren“ erzwingt ein erneutes Einlesen des Ordners (der Inhalt wird normalerweise einige Minuten im Speicher gehalten, um unnötiges erneutes Laden bei jedem Klick zu vermeiden).</p>
-  <p>Ein Klick auf eine Quiz-Datei zeigt rechts deren schreibgeschützte Vorschau an — Titel, Fragen und Antworten, mit bereits hervorgehobener richtiger Antwort und gerenderten mathematischen Formeln, genau so, wie das Quiz in der Diashow erscheinen wird. Vier Formate werden automatisch erkannt, wie beim Import über die Seite „Quiz“ (siehe diesen Leitfaden): QCMCam v2, QCMCam v1 (ältere Dateien von vor dieser Version der Anwendung), Markdown und Aiken.</p>
+  <p>Ein Klick auf „Durchsuchen“ öffnet die Bibliothek in zwei nebeneinanderliegenden Bereichen: links die Liste der Ordner und Dateien, rechts die Vorschau der ausgewählten Datei. Ein Klick auf eine andere Datei ersetzt lediglich den Inhalt des rechten Bereichs — die Liste links bleibt sichtbar, sodass Sie nicht zurückgehen müssen, um mehrere Dateien vor der Auswahl zu vergleichen.</p>
+  <p>In der Liste links stehen zuerst die Ordner, dann die Dateien, jeweils alphabetisch sortiert. Anklickbar sind nur Dateien, die wie Quiz aussehen (Endung <code>.txt</code>, <code>.json</code> oder <code>.md</code>); die übrigen erscheinen ausgegraut. Eine Brotkrumenleiste oben führt im Verzeichnisbaum zurück, und die Schaltfläche „Aktualisieren“ erzwingt einen erneuten Abruf des Ordners (der Inhalt wird normalerweise einige Minuten im Speicher gehalten, um nicht bei jedem Klick neu zu laden).</p>
+  <p>Ein Klick auf eine Quizdatei zeigt rechts ihre Vorschau, schreibgeschützt — Titel, Fragen und Antworten, mit bereits hervorgehobener richtiger Antwort und gerenderten mathematischen Formeln, genau so, wie das Quiz in der Diashow erscheinen wird. Vier Formate werden automatisch erkannt, wie beim Import über die Seite „Quiz“ (siehe diese Anleitung): QCMCam v2, QCMCam v1 (ältere Dateien von vor dieser Version der Anwendung), Markdown und Aiken.</p>
 
   <h2>Importieren</h2>
-  <p>Die Schaltfläche „Zu meiner Bibliothek hinzufügen“ (über der Vorschau) kopiert das in der Vorschau angezeigte Quiz in Ihre persönliche Bibliothek (Seite „Quiz“) und zeigt es nach Abschluss des Imports an. Es wird dann zu einem Quiz wie jedes andere: bearbeitbar, sofort in einer Abstimmungssitzung nutzbar, ohne verbleibende Verknüpfung zur Ursprungsdatei.</p>
+  <p>Die Schaltfläche „Zu meiner Bibliothek hinzufügen“ (über der Vorschau) kopiert das angezeigte Quiz in Ihre eigene Bibliothek (Seite „Quiz“) und zeigt es nach Abschluss des Imports an. Es wird damit ein Quiz wie jedes andere: bearbeitbar, sofort in einer Abstimmung verwendbar und ohne Verbindung zur Ursprungsdatei.</p>
 
   <h2>Mit Ihren Schülern teilen</h2>
-  <p>In der Quiz-Vorschau einer freigegebenen Bibliothek erzeugt die Schaltfläche „Schülerlink erzeugen“ einen Link (mit QR-Code), den Ihre Schüler auf ihrem eigenen Gerät öffnen können, um dieses Quiz eigenständig und in ihrem Tempo zu üben — Einzelheiten auf der Seite <a href="eleve.html">Schüler</a>.</p>
+  <p>Aus der Vorschau eines Quiz in einer geteilten Bibliothek erzeugt die Schaltfläche „Schüler-Link erzeugen“ einen Link (samt QR-Code), den Ihre Schülerinnen und Schüler auf ihrem eigenen Gerät öffnen können, um dieses Quiz selbstständig und im eigenen Tempo zu wiederholen — Einzelheiten auf der Seite <a href="eleve.html">Schüler</a>.</p>
 
   <h2>Ihr Sicherungsordner</h2>
-  <p>Anders als die oben genannten Bibliotheken (öffentlich, nur lesend) ist <strong>„Ihr Sicherungsordner“</strong> ein privater Bereich, den nur Sie kontrollieren: ein eigener Nextcloud-Ordner, per Link freigegeben <strong>mit Passwort und Hochladerecht</strong>. Er ermöglicht es, Ihre Quiz von jedem beliebigen Computer aus wiederzufinden (Klassenzimmer, zu Hause) und Gruppen sowie Statistiken zu sichern, ohne dass Daten auf qcmcam.net gespeichert werden. Immer nur ein Sicherungsordner gleichzeitig.</p>
+  <p>Anders als die oben genannten Bibliotheken (öffentlich, nur lesend) ist <strong>„Ihr Sicherungsordner“</strong> ein privater Bereich, den nur Sie kontrollieren. Er erlaubt es, die eigenen Quiz von jedem Rechner aus wiederzufinden (Klassenraum, Zuhause) und Gruppen sowie Statistiken zu sichern, ohne dass Daten auf qcmcam.net verbleiben. Immer nur ein Sicherungsordner gleichzeitig.</p>
+  <p>Es handelt sich stets um einen Bereich auf einem WebDAV-Server — dem Protokoll, das Nextcloud, ownCloud, kDrive, Infomaniak, Synology-NAS-Geräte und die meisten Clouds sprechen. GitHub- und GitLab-Repositorys können nicht als Sicherungsordner dienen: QCMCam schreibt dort niemals hinein.</p>
 
-  <h3>Den Ordner einrichten</h3>
-  <p>Erstellen Sie in Nextcloud einen Ordner und geben Sie ihn dann <strong>per Link</strong> mit einem <strong>Passwort</strong> und der Berechtigung <strong>„Kann bearbeiten“</strong> (oder „Kann erstellen“) frei. Klicken Sie in QCMCam auf „Meinen Sicherungsordner einrichten“, fügen Sie diesen Freigabelink ein, geben Sie das Passwort ein und klicken Sie dann auf „Verbinden“: Eine sofortige Prüfung bestätigt die Verbindung oder erklärt klar das Problem (falsches Passwort, Freigabe ohne Schreibrecht…).</p>
-  <div class="callout">
-    <strong>Passwort: Wo wird es gespeichert?</strong>
-    Standardmäßig wird das Passwort nur für die Dauer des geöffneten Tabs gespeichert (es muss bei jedem neuen Besuch erneut eingegeben werden). Das Kästchen „Passwort auf diesem Gerät merken“ speichert es dauerhaft im Browser — praktisch auf einem privaten Computer, nicht empfehlenswert auf einem gemeinsam genutzten Computer (Lehrerzimmer). Der Link des Ordners hingegen wird immer gespeichert, unabhängig davon, ob dieses Kästchen angehakt ist.
+  <h3>Zwei Wege, sich zu verbinden</h3>
+  <p>Auch hier bestimmt die eingefügte Adresse die Methode, ohne dass Sie etwas auswählen müssten.</p>
+
+  <p><strong>1. Über einen passwortgeschützten Freigabelink</strong> — die ursprüngliche Methode, spezifisch für Nextcloud und ownCloud. Legen Sie in Ihrer Cloud einen Ordner an und teilen Sie ihn <strong>per Link</strong> mit einem <strong>Passwort</strong> und der Berechtigung <strong>„Kann bearbeiten“</strong> (oder „Kann erstellen“). Fügen Sie diesen Link ein (<code>https://&lt;Instanz&gt;/s/&lt;Token&gt;</code>), geben Sie das Passwort der Freigabe ein und klicken Sie auf „Verbinden“.</p>
+
+  <div class="shot-todo">
+    <strong>📷 Screenshot einzufügen</strong>
+    Das Formular des Sicherungsordners im Freigabemodus: Adressfeld, Passwortfeld, Kontrollkästchen „Passwort auf diesem Gerät merken“.
+    Erwartete Datei: <code>images/33-perso-partage.png</code>
   </div>
-  <p>Nach dem Verbinden stehen neben dem Namen der Instanz drei Aktionen zur Verfügung: <strong>Durchsuchen</strong> (siehe unten), <strong>Trennen</strong> (vergisst nur das Passwort, das beim nächsten Besuch erneut einzugeben ist) und das Papierkorbsymbol <strong>Diesen Ordner vergessen</strong> (entfernt auch den gespeicherten Link — zu verwenden, um den Sicherungsordner zu wechseln).</p>
+
+  <p><strong>2. Über ein WebDAV-Konto</strong> — für alle Anbieter ohne dieses Freigabesystem (kDrive, Infomaniak, Synology…). Fügen Sie diesmal die WebDAV-Adresse Ihres Bereichs ein, die Ihr Anbieter in seinen Einstellungen nennt: Bei Nextcloud sieht sie aus wie <code>https://&lt;Instanz&gt;/remote.php/dav/files/&lt;Benutzername&gt;/QCMCam/</code>, anderswo anders. Neben dem Passwort erscheint dann ein Feld <strong>Benutzername</strong>.</p>
+
+  <div class="shot-todo">
+    <strong>📷 Screenshot einzufügen</strong>
+    Dasselbe Formular im Kontomodus: Adressfeld, Feld für den Benutzernamen, Passwortfeld und der Hinweis zum App-Passwort.
+    Erwartete Datei: <code>images/34-perso-compte.png</code>
+  </div>
+
+  <div class="callout">
+    <strong>Verwenden Sie ein App-Passwort, niemals das Ihres Kontos</strong>
+    Im Kontomodus öffnet dieses Passwort alles, was die Adresse umfasst. Nextcloud, Infomaniak und Synology können „App-Passwörter“ erzeugen: ein eigenes Passwort, das sich mit einem Klick widerrufen lässt, ohne Ihre übrigen Zugänge zu ändern. Legen Sie eines für QCMCam an. Lassen Sie die Adresse aus demselben Grund auf einen <strong>eigenen Unterordner</strong> zeigen (zum Beispiel <code>…/QCMCam/</code>) statt auf die Wurzel Ihres Speichers.
+  </div>
+
+  <div class="callout">
+    <strong>Wo wird das Passwort gespeichert?</strong>
+    Standardmäßig wird das Passwort nur behalten, solange der Tab geöffnet ist (bei jedem neuen Besuch ist es erneut einzugeben). Das Kontrollkästchen „Passwort auf diesem Gerät merken“ speichert es dauerhaft im Browser — praktisch auf einem privaten Rechner, nicht empfehlenswert auf einem gemeinsam genutzten (Lehrerzimmer). Die Adresse des Ordners wird dagegen immer gespeichert, ob das Kästchen angehakt ist oder nicht. Beide Regeln gelten für beide Verbindungsmethoden.
+  </div>
+
+  <p>In beiden Fällen bestätigt eine sofortige Prüfung die Verbindung oder erklärt das Problem klar (falsches Passwort, Bereich ohne Schreibrecht…). Nach dem Verbinden stehen neben dem Namen des Anbieters drei Aktionen zur Verfügung: <strong>Durchsuchen</strong> (siehe unten), <strong>Trennen</strong> (vergisst nur das Passwort, beim nächsten Besuch erneut einzugeben) und das Papierkorbsymbol <strong>Diesen Ordner vergessen</strong> (löscht auch die gespeicherte Adresse — zum Wechseln des Sicherungsordners).</p>
 
   <h3>Durchsuchen, senden, löschen</h3>
-  <p>„Durchsuchen“ öffnet denselben zweigeteilten Browser wie die geteilten Bibliotheken, zusätzlich mit einer Schreibfunktion: ein Dropdown-Menü „Ein Quiz hierher senden…“ (wählen Sie ein Quiz aus Ihrer lokalen Bibliothek, dann „Senden“) sowie ein Papierkorbsymbol bei jeder Datei, um sie nach Bestätigung aus der Cloud zu löschen. Existiert an dieser Stelle bereits eine Datei mit demselben Namen, bietet eine Bestätigung an, sie zu <strong>ersetzen</strong> oder unter einem <strong>neuen Namen</strong> zu speichern (nummeriertes Suffix).</p>
+  <p>„Durchsuchen“ öffnet denselben zweigeteilten Browser wie bei geteilten Bibliotheken, auf der Schreibseite ergänzt um: ein Auswahlmenü „Quiz hierher senden…“ (wählen Sie ein Quiz aus Ihrer lokalen Bibliothek und klicken Sie auf „Senden“) und ein Papierkorbsymbol an jeder Datei, um sie nach Bestätigung aus der Cloud zu löschen. Existiert dort bereits eine Datei gleichen Namens, bietet eine Rückfrage an, sie zu <strong>ersetzen</strong> oder unter einem <strong>neuen Namen</strong> zu speichern (nummerierter Zusatz).</p>
 
-  <h3>Ein Quiz von der Seite „Quiz“ senden</h3>
-  <p>Um ein Quiz zu sichern, müssen Sie nicht über „Bibliotheken“ gehen: In der Quizliste hat jedes Quiz direkt eine Schaltfläche <strong>„An meinen Sicherungsordner senden“</strong> (Wolkensymbol mit Pfeil), neben Exportieren. Ist der persönliche Ordner nicht eingerichtet oder wird das Passwort nicht mehr gespeichert, fordert eine Meldung dazu auf, zu „Bibliotheken“ zurückzukehren.</p>
-  <p>Ein bereits im Sicherungsordner vorhandenes Quiz (unter seinem aktuellen Namen, am richtigen Ort) ist in der Quizliste an einem kleinen <strong>Wolkensymbol</strong> neben seinem Titel erkennbar. Diese Anzeige aktualisiert sich sofort nach einem erfolgreichen Senden; sie wird jedoch nur beim Öffnen der Seite neu berechnet (nicht fortlaufend), um den Austausch mit der Cloud zu begrenzen.</p>
+  <h3>Ein Quiz von der Seite „Quiz“ aus senden</h3>
+  <p>Um ein Quiz zu sichern, müssen Sie nicht den Umweg über „Bibliotheken“ nehmen: In der Quizliste hat jedes Quiz direkt eine Schaltfläche <strong>„An meinen Sicherungsordner senden“</strong> (Wolkensymbol mit Pfeil), neben Exportieren. Ist der persönliche Ordner nicht eingerichtet oder das Passwort nicht mehr gespeichert, fordert eine Meldung zur Rückkehr nach „Bibliotheken“ auf.</p>
+  <p>Ein Quiz, das bereits im Sicherungsordner liegt (unter seinem aktuellen Namen, an der richtigen Stelle), ist in der Quizliste durch ein kleines <strong>Wolkensymbol</strong> neben dem Titel gekennzeichnet. Diese Anzeige aktualisiert sich direkt nach einem erfolgreichen Senden; neu berechnet wird sie allerdings nur beim Öffnen der Seite (nicht fortlaufend), um den Datenverkehr mit der Cloud zu begrenzen.</p>
 
-  <h3>Ablage nach Abschnitt</h3>
-  <p>Gehört das gesendete Quiz zu einem Abschnitt (siehe die Seite „Quiz“), wird es auf Nextcloud-Seite automatisch in einem gleichnamigen Unterordner abgelegt (bei Bedarf angelegt); ein Quiz ohne Abschnitt bleibt im Wurzelverzeichnis. Ein Unterabschnitt fügt einfach eine weitere Ordnerebene hinzu: Ein Quiz in „Mathematik ▸ Klasse 6 ▸ Brüche“ landet in <code>mathematik/klasse-6/bruche</code>. Der Baum in der Cloud entspricht damit dem in der Anwendung.</p>
-  <p>Umgekehrt werden beim Hinzufügen eines Quiz aus <strong>Ihrem Sicherungsordner</strong> die Ordner, in denen es lag, bei Ihnen als Abschnitt und Unterabschnitte neu angelegt, und das Quiz wird automatisch dort einsortiert. Gemeinsame Bibliotheken (geteilt, nur lesbar) legen bei Ihnen nie Abschnitte an: Deren Ablage gehört der Person, die sie teilt.</p>
-  <p>Diese Ablage wird zum Zeitpunkt des Sendens berechnet: Einen Abschnitt später umzubenennen, ein Quiz in einen anderen Abschnitt zu verschieben oder einen Abschnitt einem anderen unterzuordnen, verschiebt bereits gesendete Dateien nicht — sie verbleiben an ihrem ursprünglichen Ort, solange sie nicht manuell erneut gesendet werden.</p>
+  <h3>Ablage nach Abschnitten</h3>
+  <p>Gehört das gesendete Quiz zu einem Abschnitt (siehe Seite „Quiz“), wird es auf der Cloud-Seite automatisch in einem gleichnamigen Unterordner abgelegt (bei Bedarf neu angelegt); ein Quiz ohne Abschnitt bleibt im Wurzelverzeichnis. Ein Unterabschnitt fügt schlicht eine Ordnerebene hinzu: Ein Quiz in „Mathematik ▸ Klasse 6 ▸ Brüche“ landet in <code>mathematik/klasse6/brueche</code>. Der Verzeichnisbaum der Cloud spiegelt also den der Anwendung.</p>
+  <p>Umgekehrt werden beim Hinzufügen eines Quiz aus <strong>Ihrem Sicherungsordner</strong> die Ordner, in denen es lag, bei Ihnen als Abschnitt und Unterabschnitte neu angelegt, und das Quiz wird dort automatisch einsortiert. Gemeinsame (geteilte, nur lesbare) Bibliotheken legen bei Ihnen nie Abschnitte an: Ihre Ablage ist die derjenigen Person, die sie teilt.</p>
+  <p>Diese Ablage wird beim Senden berechnet: Einen Abschnitt später umzubenennen, ein Quiz in einen anderen Abschnitt zu verschieben oder einen Abschnitt einem anderen unterzuordnen verschiebt bereits gesendete Dateien nicht — sie bleiben an ihrem ursprünglichen Ort, bis sie manuell erneut gesendet werden.</p>
 
   <h3>Gruppen und Statistiken</h3>
-  <p>Im Abschnitt „Ihr Sicherungsordner“ bietet nach dem Verbinden ein zweiter Kasten „Gruppen und Statistiken“ vier Schaltflächen:</p>
+  <p>Im Bereich „Ihr Sicherungsordner“ bietet nach dem Verbinden ein zweiter Kasten „Gruppen und Statistiken“ vier Schaltflächen:</p>
   <ul>
-    <li><strong>Meine Gruppen sichern</strong> — sendet alle Ihre Klassen/Schülerinnen und Schüler (Datei <code>groupes.json</code> im Wurzelverzeichnis des Ordners) und überschreibt dabei eine vorherige Sicherung, falls vorhanden.</li>
-    <li><strong>Meine Gruppen wiederherstellen</strong> — ruft diese Datei ab und verwendet dasselbe Auswahlfenster wie der übliche Gruppenimport (ersetzen / zusammenführen / abbrechen).</li>
+    <li><strong>Meine Gruppen sichern</strong> — sendet alle Ihre Klassen und Schüler (Datei <code>groupes.json</code> im Wurzelverzeichnis des Ordners) und überschreibt dabei eine vorhandene frühere Sicherung.</li>
+    <li><strong>Meine Gruppen wiederherstellen</strong> — holt diese Datei und verwendet dasselbe Auswahlfenster wie der übliche Gruppenimport (ersetzen / zusammenführen / abbrechen).</li>
     <li><strong>Meine Statistiken sichern</strong> — sendet den gesamten Sitzungsverlauf (Datei <code>sessions.json</code>).</li>
-    <li><strong>Meine Statistiken wiederherstellen</strong> — ersetzt nach Bestätigung den lokalen Verlauf vollständig durch den der Datei (für Statistiken ist keine Zusammenführung möglich).</li>
+    <li><strong>Meine Statistiken wiederherstellen</strong> — ersetzt den lokalen Verlauf nach Bestätigung vollständig durch den aus der Datei (für Statistiken ist kein Zusammenführen möglich).</li>
   </ul>
   <div class="callout">
     <strong>Bekannte Einschränkung</strong>
-    Wurden zwischenzeitlich Gruppen erneut importiert (neue interne Kennungen), kann eine Statistik-Wiederherstellung die zu älteren Sitzungen gehörenden Gruppen möglicherweise nicht mehr korrekt zuordnen. Für ein zuverlässiges Ergebnis stellen Sie Gruppen und Statistiken gemeinsam wieder her, auf einer Basis, die sich seit der Sicherung nicht verändert hat.
+    Wurden zwischenzeitlich Gruppen neu importiert (neue interne Kennungen), findet eine Wiederherstellung der Statistiken die zu alten Sitzungen gehörenden Gruppen möglicherweise nicht mehr korrekt. Für ein verlässliches Ergebnis stellen Sie Gruppen und Statistiken gemeinsam wieder her, auf einer seit der Sicherung unveränderten Grundlage.
   </div>
 
   <h2>Bei Problemen</h2>
+
+  <div class="shot-todo">
+    <strong>📷 Screenshot einzufügen</strong>
+    Die Meldung beim Hinzufügen einer Bibliothek, die auf einem noch nicht zugelassenen Server liegt.
+    Erwartete Datei: <code>images/35-erreur-hebergeur.png</code>
+  </div>
+
   <ul>
-    <li><strong>„Diese Nextcloud-Instanz ist nicht zugelassen“</strong> — der eingefügte Link verweist nicht auf Apps Éducation, die derzeit einzige akzeptierte Plattform; die Bibliothek (oder der Sicherungsordner) wird nicht hinzugefügt.</li>
-    <li><strong>„Diese Bibliothek ist nicht mehr erreichbar“</strong> — die Freigabe wurde entfernt oder ihr Link hat sich auf Nextcloud-Seite geändert; entfernen Sie die Bibliothek aus der Liste und fordern Sie einen aktuellen Link an.</li>
-    <li><strong>„Falsches Passwort“</strong> (nur Sicherungsordner) — überprüfen Sie das Passwort der Freigabe auf Nextcloud-Seite, oder fordern Sie ein neues an, falls Sie es verloren haben.</li>
-    <li><strong>„Diese Freigabe erlaubt kein Schreiben“</strong> — die Nextcloud-Freigabe ist schreibgeschützt; ändern Sie ihre Berechtigung über die Nextcloud-Oberfläche auf „Kann bearbeiten“.</li>
-    <li><strong>„Diese Datei ist kein kompatibles Quiz“</strong> — die angeklickte Datei ist kein gültiger QCMCam-Export (ungültiges JSON oder falsches Format); das Durchsuchen des restlichen Bibliotheksinhalts wird dadurch nicht unterbrochen.</li>
-    <li><strong>Netzwerkmeldung</strong> — der technische Dienst auf qcmcam.net-Seite ist vorübergehend nicht erreichbar; versuchen Sie es später noch einmal.</li>
+    <li><strong>„Dieser Anbieter ist noch nicht zugelassen“</strong> — die angesteuerte Cloud steht nicht auf der Freigabeliste des technischen Vermittlers. Bitten Sie unter Angabe der Adresse um die Aufnahme; bis dahin wird die Bibliothek (oder der Sicherungsordner) nicht hinzugefügt. Betrifft weder GitHub noch GitLab, die nicht über den Vermittler laufen.</li>
+    <li><strong>„Zu viele Anfragen an diesen Anbieter“</strong> — GitHub und GitLab begrenzen die Zahl der Abfragen pro Stunde und Internetadresse, und ein ganzer Computerraum teilt sich oft dieselbe. Warten Sie einige Minuten: Wiederholtes Neuladen hält die Sperre nur aufrecht.</li>
+    <li><strong>„Repository oder Ordner nicht gefunden“</strong> — die Adresse ist falsch, das Repository wurde umbenannt oder es ist privat. QCMCam liest nur öffentliche Repositorys.</li>
+    <li><strong>„Diese Bibliothek ist nicht mehr erreichbar“</strong> — die Freigabe wurde gelöscht oder ihr Link hat sich in der Cloud geändert; entfernen Sie die Bibliothek aus der Liste und fordern Sie einen aktuellen Link an.</li>
+    <li><strong>„Falsches Passwort“</strong> (nur Sicherungsordner) — prüfen Sie das Passwort der Freigabe oder das App-Passwort, wenn Sie über ein Konto verbunden sind. Prüfen Sie auch den eingegebenen Benutzernamen.</li>
+    <li><strong>„Diese Freigabe erlaubt kein Schreiben“</strong> — die Freigabe ist schreibgeschützt; ändern Sie ihre Berechtigung in der Oberfläche Ihrer Cloud auf „Kann bearbeiten“.</li>
+    <li><strong>„Diese Datei ist kein kompatibles Quiz“</strong> — die angeklickte Datei ist kein gültiger QCMCam-Export (ungültiges JSON oder falsches Format); das Durchsuchen der übrigen Bibliothek wird nicht unterbrochen.</li>
+    <li><strong>Netzwerkmeldung</strong> — der technische Dienst auf qcmcam.net oder der Anbieter selbst ist vorübergehend nicht erreichbar; versuchen Sie es etwas später erneut.</li>
   </ul>
 
   <div class="page-nav">

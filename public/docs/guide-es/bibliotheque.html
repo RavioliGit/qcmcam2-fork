@@ -24,77 +24,142 @@
 </header>
 <main>
   <h1>Bibliotecas</h1>
-  <p class="lead">El menú <strong>Bibliotecas</strong> reúne dos usos de la «nube» de Apps Éducation — la única plataforma actualmente autorizada: explorar cuestionarios compartidos por otros docentes en una carpeta pública (solo lectura), y guardar sus propios cuestionarios/grupos/estadísticas en una carpeta que usted controla (lectura/escritura).</p>
+  <p class="lead">El menú <strong>Bibliotecas</strong> reúne dos usos: explorar cuestionarios compartidos por otros docentes (solo lectura) y guardar sus propios cuestionarios, grupos y estadísticas en una carpeta que usted controla (lectura/escritura). Los cuestionarios compartidos pueden proceder de una nube (Nextcloud, ownCloud, kDrive…) o de un repositorio público de GitHub o GitLab.</p>
 
   <div class="callout">
-    <strong>Ningún dato personal transita por qcmcam.net</strong>
-    Tanto para una biblioteca compartida como para su carpeta de copia de seguridad, los intercambios pasan por un relé técnico del lado del servidor de qcmcam.net, sin conservación alguna — únicamente porque los navegadores bloquean las solicitudes directas a otro sitio Nextcloud (restricción CORS). La contraseña de su carpeta personal (véase más abajo) nunca se registra.
+    <strong>¿Por dónde pasan sus datos?</strong>
+    En el caso de una nube, los intercambios pasan por un relé técnico alojado en qcmcam.net, que no conserva nada: es necesario porque los navegadores bloquean las peticiones directas de un sitio a otro (restricción CORS). La contraseña de su carpeta personal nunca se registra. En cambio, para un repositorio de GitHub o GitLab, su navegador consulta directamente al proveedor, sin pasar por qcmcam.net.
+  </div>
+
+  <h2>Conectarse: qué dirección pegar</h2>
+  <p>Añadir una biblioteca se hace siempre igual: haga clic en «Añadir una biblioteca» y pegue una dirección. QCMCam reconoce por sí solo el tipo de fuente según la forma de la dirección: no hay que elegir nada en un menú.</p>
+
+  <h3>Una carpeta compartida en una nube</h3>
+  <p>Desde su nube (Nextcloud, ownCloud…), comparta una carpeta <strong>mediante enlace</strong> y pegue ese enlace en QCMCam. Tiene la forma <code>https://&lt;instancia&gt;/s/&lt;token&gt;</code>. Para una biblioteca destinada a compartirse ampliamente, este enlace es público y sin contraseña.</p>
+  <div class="callout">
+    <strong>Proveedores autorizados</strong>
+    Para evitar que el relé técnico se utilice de forma indebida, solo se aceptan los proveedores incluidos en una lista de autorización. Las nubes de Apps Éducation lo están de forma predeterminada. Si su proveedor aún no lo está, QCMCam se lo indica claramente al añadirlo: basta con solicitar que se añada, indicando su dirección.
+  </div>
+
+  <h3>Un repositorio público de GitHub o GitLab</h3>
+  <p>Pegue simplemente la dirección tal como aparece en su navegador al consultar el repositorio. Las tres formas funcionan:</p>
+  <ul>
+    <li>el repositorio completo — <code>https://github.com/cuenta/repositorio</code> (se usa la rama predeterminada);</li>
+    <li>una carpeta concreta — <code>https://github.com/cuenta/repositorio/tree/main/cuestionarios</code>;</li>
+    <li>un archivo concreto — <code>https://github.com/cuenta/repositorio/blob/main/cuestionarios/vectores.md</code>: la carpeta que lo contiene pasa a ser la biblioteca.</li>
+  </ul>
+  <p>GitLab funciona igual, incluso en una forja distinta de gitlab.com — por ejemplo <code>https://forge.apps.education.fr/grupo/proyecto/-/tree/main/cuestionarios</code>. El repositorio debe ser <strong>público</strong>: QCMCam nunca pide contraseña ni token de acceso para un repositorio.</p>
+
+  <div class="shot-todo">
+    <strong>📷 Captura pendiente de insertar</strong>
+    El campo «Añadir una biblioteca» con una dirección de GitHub pegada, antes de validar.
+    Archivo esperado: <code>images/32-biblio-ajout-github.png</code>
   </div>
 
   <h2>Elegir una biblioteca</h2>
-  <p>La página lista las bibliotecas ya conocidas: las incluidas con la aplicación, y las que usted mismo haya añadido. Para añadir la suya (o la de un colega), haga clic en «Añadir una biblioteca» y pegue el enlace de compartición de Nextcloud (con la forma <code>https://&lt;instancia&gt;/s/&lt;token&gt;</code>) — este enlace se obtiene desde la interfaz de Nextcloud, al compartir una carpeta «por enlace».</p>
+  <p>La página muestra las bibliotecas ya conocidas: las que vienen con la aplicación y las que usted mismo ha añadido, sea cual sea su origen.</p>
+
+  <div class="shot-todo">
+    <strong>📷 Captura pendiente de insertar</strong>
+    La lista de bibliotecas con orígenes de distinto tipo (una nube, un repositorio de GitHub o GitLab).
+    Archivo esperado: <code>images/31-biblio-sources.png</code>
+  </div>
+
   <p>Cada biblioteca de la lista tiene tres botones:</p>
   <ul>
     <li><strong>Explorar</strong> — abre su contenido (véase más abajo).</li>
-    <li><strong>Renombrar</strong> — solo cambia el nombre mostrado en QCMCam; el enlace de compartición y la carpeta real en Nextcloud no se modifican. Funciona tanto para una biblioteca incluida con la aplicación como para una que usted haya añadido.</li>
-    <li><strong>Eliminar</strong> (icono de papelera) — quita la biblioteca de su lista, incluida la incluida por defecto con la aplicación si no la utiliza.</li>
+    <li><strong>Renombrar</strong> — cambia únicamente el nombre mostrado en QCMCam; la dirección y el contenido real en el proveedor no se modifican. Funciona tanto para una biblioteca incluida en la aplicación como para una añadida por usted.</li>
+    <li><strong>Eliminar</strong> (icono de papelera) — retira la biblioteca de su lista, incluida la incluida por defecto si no la utiliza.</li>
   </ul>
 
   <h2>Explorar y previsualizar</h2>
-  <p>Al hacer clic en «Explorar» se abre la biblioteca en dos paneles uno junto al otro: la lista de carpetas/archivos a la izquierda, la vista previa del archivo seleccionado a la derecha. Al hacer clic en otro archivo simplemente se reemplaza el contenido del panel derecho — la lista de la izquierda permanece visible, sin necesidad de volver atrás para comparar varios archivos antes de elegir.</p>
-  <p>En la lista de la izquierda: las carpetas aparecen primero, luego los archivos, ordenados alfabéticamente. Solo son clicables los archivos que parecen cuestionarios (extensión <code>.txt</code>, <code>.json</code> o <code>.md</code>); los demás aparecen en gris. Una ruta de navegación arriba permite retroceder en el árbol de carpetas, y un botón «Actualizar» fuerza una nueva consulta de la carpeta (el contenido normalmente se guarda en memoria durante unos minutos para evitar recargas innecesarias en cada clic).</p>
-  <p>Al hacer clic en un archivo de cuestionario se muestra su vista previa a la derecha, en modo lectura — título, preguntas y respuestas, con la respuesta correcta ya resaltada y las fórmulas matemáticas renderizadas, exactamente como aparecerá el cuestionario en la presentación. Se reconocen automáticamente cuatro formatos, igual que para la importación desde la página «Cuestionarios» (véase esta guía): QCMCam v2, QCMCam v1 (archivos antiguos anteriores a esta versión de la aplicación), Markdown y Aiken.</p>
+  <p>Al hacer clic en «Explorar», la biblioteca se abre en dos paneles contiguos: la lista de carpetas y archivos a la izquierda, la vista previa del archivo seleccionado a la derecha. Al pulsar otro archivo solo cambia el contenido del panel derecho: la lista de la izquierda permanece visible, sin necesidad de volver atrás para comparar varios archivos antes de elegir.</p>
+  <p>En la lista de la izquierda, las carpetas aparecen primero y después los archivos, por orden alfabético. Solo se pueden pulsar los archivos que parecen cuestionarios (extensión <code>.txt</code>, <code>.json</code> o <code>.md</code>); los demás aparecen atenuados. Una ruta de navegación en la parte superior permite retroceder en el árbol, y un botón «Actualizar» fuerza una nueva consulta de la carpeta (el contenido se guarda normalmente en memoria unos minutos para no recargarlo en cada clic).</p>
+  <p>Al pulsar un archivo de cuestionario se muestra su vista previa a la derecha, en solo lectura: título, preguntas y respuestas, con la respuesta correcta ya destacada y las fórmulas matemáticas renderizadas, exactamente como aparecerá el cuestionario en la presentación. Se reconocen automáticamente cuatro formatos, igual que al importar desde la página «Cuestionarios» (véase esa guía): QCMCam v2, QCMCam v1 (archivos antiguos anteriores a esta versión de la aplicación), Markdown y Aiken.</p>
 
   <h2>Importar</h2>
-  <p>El botón «Añadir a mi biblioteca» (encima de la vista previa) copia el cuestionario previsualizado en su biblioteca personal (página «Cuestionarios») y lo muestra una vez finalizada la importación. Se convierte entonces en un cuestionario como cualquier otro: modificable, utilizable de inmediato en una sesión de votación, sin ningún vínculo conservado con el archivo original.</p>
+  <p>El botón «Añadir a mi biblioteca» (encima de la vista previa) copia el cuestionario previsualizado en su propia biblioteca (página «Cuestionarios») y lo muestra una vez terminada la importación. Pasa entonces a ser un cuestionario más: modificable, utilizable de inmediato en una sesión de votación y sin ningún vínculo con el archivo de origen.</p>
 
   <h2>Compartir con sus alumnos</h2>
-  <p>Desde la vista previa de un cuestionario en una biblioteca compartida, el botón «Generar un enlace para el alumno» crea un enlace (y su código QR) que sus alumnos pueden abrir en su propio dispositivo para repasar este cuestionario de forma autónoma, a su propio ritmo — véase la página <a href="eleve.html">Alumnos</a> para más detalles.</p>
+  <p>Desde la vista previa de un cuestionario en una biblioteca compartida, el botón «Generar un enlace para alumnos» crea un enlace (y su código QR) que sus alumnos pueden abrir en su propio dispositivo para repasar ese cuestionario de forma autónoma, a su ritmo — véase la página <a href="eleve.html">Alumnos</a> para más detalles.</p>
 
   <h2>Su carpeta de copia de seguridad</h2>
-  <p>A diferencia de las bibliotecas anteriores (públicas, de solo lectura), <strong>«Su carpeta de copia de seguridad»</strong> es un espacio privado que solo usted controla: una carpeta de Nextcloud propia, compartida por enlace <strong>con contraseña y derecho de subida</strong>. Permite recuperar sus cuestionarios desde cualquier equipo (aula, domicilio) y guardar grupos y estadísticas, sin que se conserve ningún dato en qcmcam.net. Solo una carpeta de copia de seguridad a la vez.</p>
+  <p>A diferencia de las bibliotecas anteriores (públicas, de solo lectura), <strong>«Su carpeta de copia de seguridad»</strong> es un espacio privado que solo usted controla. Permite recuperar sus cuestionarios desde cualquier equipo (aula, casa) y guardar grupos y estadísticas, sin que ningún dato se conserve en qcmcam.net. Una sola carpeta de copia de seguridad a la vez.</p>
+  <p>Se trata siempre de un espacio en un servidor WebDAV, el protocolo que hablan Nextcloud, ownCloud, kDrive, Infomaniak, los NAS Synology y la mayoría de las nubes. Los repositorios de GitHub y GitLab no pueden servir de carpeta de copia de seguridad: QCMCam nunca escribe en ellos.</p>
 
-  <h3>Configurar la carpeta</h3>
-  <p>En Nextcloud, cree una carpeta y luego compártala <strong>por enlace</strong> con una <strong>contraseña</strong> y el permiso <strong>«Puede modificar»</strong> (o «Puede crear»). En QCMCam, haga clic en «Configurar mi carpeta de copia de seguridad», pegue ese enlace de compartición, introduzca la contraseña y luego «Conectar»: una verificación inmediata confirma la conexión, o explica claramente el problema (contraseña incorrecta, compartición sin permiso de escritura…).</p>
-  <div class="callout">
-    <strong>Contraseña: ¿dónde se guarda?</strong>
-    Por defecto, la contraseña solo se recuerda mientras la pestaña permanece abierta (hay que volver a introducirla en cada nueva visita). La casilla «Recordar la contraseña en este dispositivo» la conserva de forma duradera en el navegador — práctico en un ordenador personal, no recomendado en un equipo compartido (sala de profesores). El enlace de la carpeta, en cambio, siempre se recuerda, con o sin esta casilla marcada.
+  <h3>Dos formas de conectarse</h3>
+  <p>También aquí es la dirección que pega la que determina el método, sin ningún menú que elegir.</p>
+
+  <p><strong>1. Mediante enlace compartido protegido</strong> — el método original, propio de Nextcloud y ownCloud. En su nube, cree una carpeta y compártala <strong>mediante enlace</strong> con una <strong>contraseña</strong> y el permiso <strong>«Puede editar»</strong> (o «Puede crear»). Pegue ese enlace (<code>https://&lt;instancia&gt;/s/&lt;token&gt;</code>), escriba la contraseña del recurso compartido y pulse «Conectar».</p>
+
+  <div class="shot-todo">
+    <strong>📷 Captura pendiente de insertar</strong>
+    El formulario de la carpeta de copia de seguridad en modo enlace compartido: campo de dirección, campo de contraseña, casilla «Recordar la contraseña en este dispositivo».
+    Archivo esperado: <code>images/33-perso-partage.png</code>
   </div>
-  <p>Una vez conectado, hay tres acciones disponibles junto al nombre de la instancia: <strong>Explorar</strong> (véase más abajo), <strong>Desconectar</strong> (solo olvida la contraseña, que habrá que volver a introducir en la próxima visita) y el icono de papelera <strong>Olvidar esta carpeta</strong> (también elimina el enlace guardado — utilícelo para cambiar de carpeta de copia de seguridad).</p>
+
+  <p><strong>2. Mediante cuenta WebDAV</strong> — para todos los proveedores que no disponen de ese sistema de recursos compartidos (kDrive, Infomaniak, Synology…). Pegue esta vez la dirección WebDAV de su espacio, que su proveedor indica en sus ajustes: en Nextcloud tiene la forma <code>https://&lt;instancia&gt;/remote.php/dav/files/&lt;usuario&gt;/QCMCam/</code>, y varía en otros servicios. Junto a la contraseña aparece entonces un campo <strong>Identificador</strong>.</p>
+
+  <div class="shot-todo">
+    <strong>📷 Captura pendiente de insertar</strong>
+    El mismo formulario en modo cuenta: campo de dirección, campo de identificador, campo de contraseña y el aviso sobre la contraseña de aplicación.
+    Archivo esperado: <code>images/34-perso-compte.png</code>
+  </div>
+
+  <div class="callout">
+    <strong>Use una contraseña de aplicación, nunca la de su cuenta</strong>
+    En modo cuenta, esta contraseña abre todo lo que abarque la dirección. Nextcloud, Infomaniak y Synology saben generar «contraseñas de aplicación»: una contraseña distinta, revocable con un clic sin alterar sus demás accesos. Cree una para QCMCam. Por la misma razón, haga que la dirección apunte a una <strong>subcarpeta dedicada</strong> (por ejemplo <code>…/QCMCam/</code>) en lugar de a la raíz de su disco.
+  </div>
+
+  <div class="callout">
+    <strong>¿Dónde se guarda la contraseña?</strong>
+    De forma predeterminada, la contraseña solo se recuerda mientras la pestaña está abierta (hay que volver a escribirla en cada visita). La casilla «Recordar la contraseña en este dispositivo» la conserva de forma duradera en el navegador: práctico en un ordenador personal, desaconsejado en uno compartido (sala de profesores). La dirección de la carpeta, en cambio, siempre se memoriza, esté o no marcada esa casilla. Ambas reglas valen para los dos métodos de conexión.
+  </div>
+
+  <p>En ambos casos, una comprobación inmediata confirma la conexión o explica claramente el problema (contraseña incorrecta, espacio sin permiso de escritura…). Una vez conectado, hay tres acciones junto al nombre del proveedor: <strong>Explorar</strong> (véase más abajo), <strong>Desconectar</strong> (olvida únicamente la contraseña, que habrá que volver a escribir en la próxima visita) y el icono de papelera <strong>Olvidar esta carpeta</strong> (borra también la dirección guardada; úselo para cambiar de carpeta de copia de seguridad).</p>
 
   <h3>Explorar, enviar, eliminar</h3>
-  <p>«Explorar» abre el mismo navegador de dos paneles que las bibliotecas compartidas, con además, del lado de la escritura: un menú desplegable «Enviar un cuestionario aquí…» (elija un cuestionario de su biblioteca local y luego «Enviar») y un icono de papelera en cada archivo para eliminarlo de la nube, tras confirmación. Si ya existe un archivo con el mismo nombre en ese lugar, una confirmación propone <strong>reemplazarlo</strong> o guardarlo con un <strong>nombre nuevo</strong> (sufijo numerado).</p>
+  <p>«Explorar» abre el mismo navegador de dos paneles que las bibliotecas compartidas, con estos añadidos del lado de la escritura: un menú desplegable «Enviar aquí un cuestionario…» (elija un cuestionario de su biblioteca local y pulse «Enviar») y un icono de papelera en cada archivo para borrarlo de la nube, previa confirmación. Si ya existe un archivo con el mismo nombre en ese lugar, una confirmación propone <strong>reemplazarlo</strong> o guardarlo con un <strong>nombre nuevo</strong> (sufijo numerado).</p>
 
   <h3>Enviar un cuestionario desde la página «Cuestionarios»</h3>
-  <p>No es necesario pasar por «Bibliotecas» para guardar un cuestionario: desde la lista de cuestionarios, cada cuestionario tiene directamente un botón <strong>«Enviar a mi carpeta de copia de seguridad»</strong> (icono de nube con flecha), junto a Exportar. Si la carpeta personal no está configurada, o si la contraseña ya no se recuerda, un mensaje invita a volver a «Bibliotecas».</p>
-  <p>Un cuestionario ya presente en la carpeta de copia de seguridad (con su nombre actual, en el lugar correcto) se identifica con un pequeño icono de <strong>nube</strong> junto a su título, en la lista de cuestionarios. Este indicador se actualiza de inmediato tras un envío correcto; en cambio, solo se recalcula al abrir la página (no de forma continua), para limitar los intercambios con la nube.</p>
+  <p>No hace falta pasar por «Bibliotecas» para guardar un cuestionario: en la lista de cuestionarios, cada uno tiene directamente un botón <strong>«Enviar a mi carpeta de copia de seguridad»</strong> (icono de nube con flecha), junto a Exportar. Si la carpeta personal no está configurada, o si la contraseña ya no está memorizada, un mensaje invita a volver a «Bibliotecas».</p>
+  <p>Un cuestionario ya presente en la carpeta de copia de seguridad (con su nombre actual y en el lugar correcto) se distingue por un pequeño icono de <strong>nube</strong> junto a su título en la lista de cuestionarios. Este indicador se actualiza justo después de un envío correcto; en cambio, solo se recalcula al abrir la página (no de forma continua), para limitar los intercambios con la nube.</p>
 
-  <h3>Organización por sección</h3>
-  <p>Si el cuestionario enviado pertenece a una sección (véase la página «Cuestionarios»), se organiza automáticamente en una subcarpeta con el mismo nombre en el lado de Nextcloud (creada si es necesario); un cuestionario sin sección permanece en la raíz. Una subsección simplemente añade un nivel de carpeta: un cuestionario situado en «Matemáticas ▸ Sexto ▸ Fracciones» acaba en <code>matematicas/sexto/fracciones</code>. El árbol de la nube refleja así el de la aplicación.</p>
-  <p>En sentido inverso, cuando añade un cuestionario tomado de <strong>su carpeta de copia de seguridad</strong>, las carpetas en las que estaba se recrean en su equipo como sección y subsecciones, y el cuestionario se coloca allí automáticamente. Las bibliotecas comunes (compartidas, de solo lectura) nunca crean secciones en su equipo: su organización pertenece a quien las comparte.</p>
-  <p>Esta organización se calcula en el momento del envío: renombrar una sección después, mover un cuestionario a otra sección o colocar una sección dentro de otra no desplaza los archivos ya enviados — permanecen en su ubicación original mientras no se vuelvan a enviar manualmente.</p>
+  <h3>Organización por secciones</h3>
+  <p>Si el cuestionario enviado pertenece a una sección (véase la página «Cuestionarios»), se archiva automáticamente en una subcarpeta del mismo nombre en la nube (creada si hace falta); un cuestionario sin sección permanece en la raíz. Una subsección añade simplemente un nivel de carpeta: un cuestionario archivado en «Matemáticas ▸ 6.º ▸ Fracciones» acaba en <code>matematicas/6/fracciones</code>. El árbol de la nube refleja así el de la aplicación.</p>
+  <p>A la inversa, cuando añade un cuestionario tomado de <strong>su carpeta de copia de seguridad</strong>, las carpetas en las que se encontraba se recrean en su equipo como sección y subsecciones, y el cuestionario se archiva allí automáticamente. Las bibliotecas comunes (compartidas, de solo lectura) nunca crean secciones en su equipo: su organización es la de quien las comparte.</p>
+  <p>Esta organización se calcula en el momento del envío: renombrar una sección después, mover un cuestionario a otra sección o colocar una sección bajo otra no desplaza los archivos ya enviados, que permanecen en su ubicación original mientras no se vuelvan a enviar manualmente.</p>
 
   <h3>Grupos y estadísticas</h3>
   <p>En la sección «Su carpeta de copia de seguridad», una vez conectado, un segundo recuadro «Grupos y estadísticas» ofrece cuatro botones:</p>
   <ul>
-    <li><strong>Guardar mis grupos</strong> — envía el conjunto de sus clases/alumnos (archivo <code>groupes.json</code> en la raíz de la carpeta), sobrescribiendo la copia de seguridad anterior si la hay.</li>
+    <li><strong>Guardar mis grupos</strong> — envía el conjunto de sus clases y alumnos (archivo <code>groupes.json</code> en la raíz de la carpeta), sobrescribiendo la copia anterior si la hubiera.</li>
     <li><strong>Restaurar mis grupos</strong> — recupera ese archivo y reutiliza la misma ventana de elección que la importación habitual de grupos (reemplazar / fusionar / cancelar).</li>
     <li><strong>Guardar mis estadísticas</strong> — envía todo el historial de sesiones (archivo <code>sessions.json</code>).</li>
-    <li><strong>Restaurar mis estadísticas</strong> — reemplaza por completo el historial local por el del archivo, tras confirmación (no es posible fusionar en el caso de las estadísticas).</li>
+    <li><strong>Restaurar mis estadísticas</strong> — sustituye por completo el historial local por el del archivo, previa confirmación (no es posible fusionar estadísticas).</li>
   </ul>
   <div class="callout">
     <strong>Limitación conocida</strong>
-    Si se han reimportado grupos entretanto (nuevos identificadores internos), una restauración de estadísticas puede no volver a encontrar correctamente los grupos asociados a sesiones antiguas. Para un resultado fiable, restaure primero los grupos y luego las estadísticas juntos, sobre una base que no haya cambiado desde la copia de seguridad.
+    Si entretanto se han reimportado grupos (nuevos identificadores internos), una restauración de estadísticas puede dejar de asociar correctamente los grupos de sesiones antiguas. Para un resultado fiable, restaure grupos y estadísticas a la vez, sobre una base que no haya cambiado desde la copia de seguridad.
   </div>
 
   <h2>En caso de problema</h2>
+
+  <div class="shot-todo">
+    <strong>📷 Captura pendiente de insertar</strong>
+    El mensaje que aparece al añadir una biblioteca alojada en un servidor todavía no autorizado.
+    Archivo esperado: <code>images/35-erreur-hebergeur.png</code>
+  </div>
+
   <ul>
-    <li><strong>«Esta instancia de Nextcloud no está autorizada»</strong> — el enlace pegado no apunta a Apps Éducation, la única plataforma actualmente aceptada; la biblioteca (o la carpeta de copia de seguridad) no se añade.</li>
-    <li><strong>«Esta biblioteca ya no es accesible»</strong> — la compartición se eliminó o su enlace cambió del lado de Nextcloud; quite la biblioteca de la lista y solicite un enlace actualizado.</li>
-    <li><strong>«Contraseña incorrecta»</strong> (solo carpeta de copia de seguridad) — verifique la contraseña de la compartición del lado de Nextcloud, o solicite una nueva si la ha perdido.</li>
-    <li><strong>«Esta compartición no permite la escritura»</strong> — la compartición de Nextcloud es de solo lectura; cambie su permiso a «Puede modificar» desde la interfaz de Nextcloud.</li>
-    <li><strong>«Este archivo no es un cuestionario compatible»</strong> — el archivo en el que se hizo clic no es una exportación de QCMCam válida (JSON no válido o formato incorrecto); la navegación por el resto de la biblioteca no se interrumpe.</li>
-    <li><strong>Mensaje de red</strong> — el servicio técnico del lado de qcmcam.net no está disponible momentáneamente; inténtelo de nuevo más tarde.</li>
+    <li><strong>«Este proveedor aún no está autorizado»</strong> — la nube indicada no figura en la lista de autorización del relé técnico. Solicite que se añada indicando su dirección; mientras tanto, la biblioteca (o la carpeta de copia de seguridad) no se añade. No afecta a GitHub ni a GitLab, que no pasan por el relé.</li>
+    <li><strong>«Demasiadas solicitudes a este servidor»</strong> — GitHub y GitLab limitan el número de consultas por hora y por dirección de internet, y toda un aula de informática suele compartir la misma. Espere unos minutos: reintentar sin parar solo mantiene el bloqueo.</li>
+    <li><strong>«Repositorio o carpeta no encontrados»</strong> — la dirección es incorrecta, el repositorio se ha renombrado o es privado. QCMCam solo lee repositorios públicos.</li>
+    <li><strong>«Esta biblioteca ya no está accesible»</strong> — el recurso compartido se ha eliminado o su enlace ha cambiado en la nube; retire la biblioteca de la lista y pida un enlace actualizado.</li>
+    <li><strong>«Contraseña incorrecta»</strong> (solo carpeta de copia de seguridad) — compruebe la contraseña del recurso compartido, o la contraseña de aplicación si se ha conectado mediante cuenta. Compruebe también el identificador introducido.</li>
+    <li><strong>«Este recurso compartido no permite la escritura»</strong> — el recurso es de solo lectura; cambie su permiso a «Puede editar» desde la interfaz de su nube.</li>
+    <li><strong>«Este archivo no es un cuestionario compatible»</strong> — el archivo pulsado no es una exportación válida de QCMCam (JSON no válido o formato incorrecto); la navegación por el resto de la biblioteca no se interrumpe.</li>
+    <li><strong>Mensaje de red</strong> — el servicio técnico de qcmcam.net, o el propio proveedor, no está disponible momentáneamente; inténtelo de nuevo un poco más tarde.</li>
   </ul>
 
   <div class="page-nav">

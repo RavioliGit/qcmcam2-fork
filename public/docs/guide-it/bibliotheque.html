@@ -24,77 +24,142 @@
 </header>
 <main>
   <h1>Librerie</h1>
-  <p class="lead">Il menu <strong>Librerie</strong> riunisce due utilizzi del "cloud" Apps Éducation — l'unica piattaforma attualmente autorizzata: sfogliare i quiz condivisi da altri insegnanti in una cartella pubblica (sola lettura), e salvare i propri quiz/gruppi/statistiche in una cartella che si controlla direttamente (lettura/scrittura).</p>
+  <p class="lead">Il menu <strong>Librerie</strong> riunisce due usi: sfogliare quiz condivisi da altri docenti (sola lettura) e salvare i propri quiz, gruppi e statistiche in una cartella che controllate voi (lettura e scrittura). I quiz condivisi possono provenire da un cloud (Nextcloud, ownCloud, kDrive…) oppure da un repository pubblico GitHub o GitLab.</p>
 
   <div class="callout">
-    <strong>Nessun dato personale transita attraverso qcmcam.net</strong>
-    Sia per una libreria condivisa sia per la propria cartella di backup, gli scambi passano attraverso un relè tecnico lato server qcmcam.net, senza alcuna conservazione — unicamente perché i browser bloccano le richieste dirette verso un altro sito Nextcloud (restrizione CORS). La password della cartella personale (vedere sotto) non viene mai registrata nei log.
+    <strong>Dove passano i vostri dati?</strong>
+    Per un cloud, gli scambi transitano da un relè tecnico ospitato su qcmcam.net, che non conserva nulla: è necessario perché i browser bloccano le richieste dirette da un sito a un altro (restrizione CORS). La password della vostra cartella personale non viene mai registrata. Per un repository GitHub o GitLab, invece, il browser interroga direttamente il servizio, senza passare da qcmcam.net.
+  </div>
+
+  <h2>Collegarsi: quale indirizzo incollare</h2>
+  <p>Aggiungere una libreria funziona sempre allo stesso modo: fate clic su «Aggiungi una libreria» e incollate un indirizzo. QCMCam riconosce da solo il tipo di fonte dalla forma dell'indirizzo: non c'è nulla da scegliere in un menu.</p>
+
+  <h3>Una cartella condivisa su un cloud</h3>
+  <p>Dal vostro cloud (Nextcloud, ownCloud…), condividete una cartella <strong>tramite collegamento</strong>, poi incollate quel collegamento in QCMCam. Ha la forma <code>https://&lt;istanza&gt;/s/&lt;token&gt;</code>. Per una libreria destinata a essere condivisa ampiamente, questo collegamento è pubblico e senza password.</p>
+  <div class="callout">
+    <strong>Servizi autorizzati</strong>
+    Per evitare che il relè tecnico venga sfruttato in modo improprio, sono accettati solo i servizi presenti in un elenco di autorizzazione. I cloud Apps Éducation lo sono per impostazione predefinita. Se il vostro servizio non è ancora incluso, QCMCam ve lo segnala chiaramente al momento dell'aggiunta: basta chiederne l'inserimento indicandone l'indirizzo.
+  </div>
+
+  <h3>Un repository pubblico GitHub o GitLab</h3>
+  <p>Incollate semplicemente l'indirizzo così come appare nel browser mentre consultate il repository. Funzionano tutte e tre le forme:</p>
+  <ul>
+    <li>l'intero repository — <code>https://github.com/account/repo</code> (viene usato il ramo predefinito);</li>
+    <li>una cartella specifica — <code>https://github.com/account/repo/tree/main/quiz</code>;</li>
+    <li>un file specifico — <code>https://github.com/account/repo/blob/main/quiz/vettori.md</code>: diventa libreria la cartella che lo contiene.</li>
+  </ul>
+  <p>GitLab funziona allo stesso modo, anche su una forge diversa da gitlab.com — per esempio <code>https://forge.apps.education.fr/gruppo/progetto/-/tree/main/quiz</code>. Il repository deve essere <strong>pubblico</strong>: QCMCam non chiede mai password né token di accesso per un repository.</p>
+
+  <div class="shot-todo">
+    <strong>📷 Schermata da inserire</strong>
+    Il campo «Aggiungi una libreria» con un indirizzo GitHub incollato, prima della conferma.
+    File atteso: <code>images/32-biblio-ajout-github.png</code>
   </div>
 
   <h2>Scegliere una libreria</h2>
-  <p>La pagina elenca le librerie già note: quelle fornite con l'applicazione e quelle aggiunte personalmente. Per aggiungere la propria (o quella di un collega), cliccare su "Aggiungi una libreria" e incollare il link di condivisione Nextcloud (nella forma <code>https://&lt;istanza&gt;/s/&lt;token&gt;</code>) — questo link si ottiene dall'interfaccia Nextcloud, condividendo una cartella "tramite link".</p>
-  <p>Ogni libreria dell'elenco dispone di tre pulsanti:</p>
+  <p>La pagina elenca le librerie già note: quelle fornite con l'applicazione e quelle aggiunte da voi, qualunque sia la loro fonte.</p>
+
+  <div class="shot-todo">
+    <strong>📷 Schermata da inserire</strong>
+    L'elenco delle librerie con fonti di tipo diverso (un cloud, un repository GitHub o GitLab).
+    File atteso: <code>images/31-biblio-sources.png</code>
+  </div>
+
+  <p>Ogni libreria dell'elenco ha tre pulsanti:</p>
   <ul>
-    <li><strong>Sfoglia</strong> — apre il suo contenuto (vedere sotto).</li>
-    <li><strong>Rinomina</strong> — cambia solo il nome visualizzato in QCMCam; il link di condivisione e la cartella reale su Nextcloud non vengono modificati. Funziona sia per una libreria fornita con l'applicazione sia per una libreria aggiunta personalmente.</li>
-    <li><strong>Elimina</strong> (icona cestino) — rimuove la libreria dall'elenco, inclusa quella fornita per impostazione predefinita con l'applicazione se non viene utilizzata.</li>
+    <li><strong>Sfoglia</strong> — apre il suo contenuto (vedi sotto).</li>
+    <li><strong>Rinomina</strong> — cambia solo il nome mostrato in QCMCam; l'indirizzo e il contenuto reale presso il servizio non vengono modificati. Funziona sia per una libreria fornita con l'applicazione sia per una aggiunta da voi.</li>
+    <li><strong>Elimina</strong> (icona cestino) — toglie la libreria dal vostro elenco, compresa quella fornita per impostazione predefinita se non la usate.</li>
   </ul>
 
   <h2>Sfogliare e visualizzare in anteprima</h2>
-  <p>Cliccando su "Sfoglia" si apre la libreria in due riquadri affiancati: l'elenco di cartelle/file a sinistra, l'anteprima del file selezionato a destra. Cliccando su un altro file si sostituisce semplicemente il contenuto del riquadro di destra — l'elenco di sinistra resta visualizzato, senza bisogno di tornare indietro per confrontare più file prima di scegliere.</p>
-  <p>Nell'elenco di sinistra: le cartelle compaiono per prime, poi i file, ordinati alfabeticamente. Solo i file che sembrano essere quiz (estensione <code>.txt</code>, <code>.json</code> o <code>.md</code>) sono cliccabili; gli altri appaiono in grigio. Un percorso di navigazione in cima permette di tornare indietro nell'albero delle cartelle, e un pulsante "Aggiorna" forza una nuova lettura della cartella (il contenuto viene normalmente mantenuto in memoria per qualche minuto per evitare di ricaricare inutilmente a ogni clic).</p>
-  <p>Cliccando su un file di quiz se ne visualizza l'anteprima a destra, in sola lettura — titolo, domande e risposte, con la risposta corretta già evidenziata e le formule matematiche rese graficamente, esattamente come il quiz apparirà nella presentazione. Quattro formati vengono riconosciuti automaticamente, come per l'importazione dalla pagina "Quiz" (vedere questa guida): QCMCam v2, QCMCam v1 (vecchi file precedenti a questa versione dell'applicazione), Markdown e Aiken.</p>
+  <p>Facendo clic su «Sfoglia» la libreria si apre in due riquadri affiancati: l'elenco di cartelle e file a sinistra, l'anteprima del file selezionato a destra. Facendo clic su un altro file cambia soltanto il contenuto del riquadro di destra: l'elenco a sinistra resta visibile, senza bisogno di tornare indietro per confrontare più file prima di scegliere.</p>
+  <p>Nell'elenco di sinistra compaiono prima le cartelle, poi i file, in ordine alfabetico. Si possono aprire solo i file che sembrano quiz (estensione <code>.txt</code>, <code>.json</code> o <code>.md</code>); gli altri appaiono in grigio. Un percorso di navigazione in alto permette di risalire l'albero e un pulsante «Aggiorna» forza una nuova consultazione della cartella (il contenuto viene normalmente tenuto in memoria per qualche minuto per non ricaricarlo a ogni clic).</p>
+  <p>Facendo clic su un file di quiz se ne vede l'anteprima a destra, in sola lettura: titolo, domande e risposte, con la risposta corretta già evidenziata e le formule matematiche visualizzate, esattamente come il quiz apparirà nella presentazione. Vengono riconosciuti automaticamente quattro formati, come per l'importazione dalla pagina «Quiz» (vedi quella guida): QCMCam v2, QCMCam v1 (file precedenti a questa versione dell'applicazione), Markdown e Aiken.</p>
 
   <h2>Importare</h2>
-  <p>Il pulsante "Aggiungi alla mia libreria" (sopra l'anteprima) copia il quiz visualizzato in anteprima nella libreria personale (pagina "Quiz") e lo mostra una volta completata l'importazione. Diventa quindi un quiz come un altro: modificabile, utilizzabile immediatamente in una sessione di voto, senza alcun legame conservato con il file originale.</p>
+  <p>Il pulsante «Aggiungi alla mia libreria» (sopra l'anteprima) copia il quiz visualizzato nella vostra libreria personale (pagina «Quiz») e lo mostra al termine dell'importazione. Diventa allora un quiz come gli altri: modificabile, utilizzabile subito in una sessione di voto e senza alcun legame con il file di origine.</p>
 
   <h2>Condividere con gli studenti</h2>
-  <p>Dall'anteprima di un quiz su una libreria condivisa, il pulsante «Genera un link per lo studente» crea un link (e il relativo codice QR) che gli studenti possono aprire sul proprio dispositivo per ripassare questo quiz in autonomia, al proprio ritmo — vedere la pagina <a href="eleve.html">Studenti</a> per i dettagli.</p>
+  <p>Dall'anteprima di un quiz in una libreria condivisa, il pulsante «Genera un link per gli studenti» crea un collegamento (e il relativo codice QR) che gli studenti possono aprire sul proprio dispositivo per ripassare quel quiz in autonomia, al proprio ritmo — vedi la pagina <a href="eleve.html">Studenti</a> per i dettagli.</p>
 
   <h2>La propria cartella di backup</h2>
-  <p>A differenza delle librerie sopra (pubbliche, in sola lettura), <strong>"La tua cartella di backup"</strong> è uno spazio privato controllato solo dall'utente: una cartella Nextcloud propria, condivisa tramite link <strong>con password e diritto di caricamento</strong>. Permette di ritrovare i propri quiz da qualsiasi computer (aula, casa) e di salvare gruppi e statistiche, senza che alcun dato venga conservato su qcmcam.net. Una sola cartella di backup alla volta.</p>
+  <p>A differenza delle librerie sopra descritte (pubbliche, in sola lettura), <strong>«La propria cartella di backup»</strong> è uno spazio privato che controllate soltanto voi. Permette di ritrovare i propri quiz da qualsiasi postazione (aula, casa) e di salvare gruppi e statistiche, senza che alcun dato resti su qcmcam.net. Una sola cartella di backup per volta.</p>
+  <p>Si tratta sempre di uno spazio su un server WebDAV, il protocollo parlato da Nextcloud, ownCloud, kDrive, Infomaniak, dai NAS Synology e dalla maggior parte dei cloud. I repository GitHub e GitLab non possono fungere da cartella di backup: QCMCam non vi scrive mai.</p>
 
-  <h3>Configurare la cartella</h3>
-  <p>In Nextcloud, creare una cartella, quindi condividerla <strong>tramite link</strong> con una <strong>password</strong> e il diritto <strong>"Può modificare"</strong> (o "Può creare"). In QCMCam, cliccare su "Configura la mia cartella di backup", incollare questo link di condivisione, digitare la password, quindi "Connetti": una verifica immediata conferma la connessione, oppure spiega chiaramente il problema (password errata, condivisione senza diritto di scrittura...).</p>
-  <div class="callout">
-    <strong>Password: dove viene conservata?</strong>
-    Per impostazione predefinita, la password viene ricordata solo per la durata della scheda aperta (va reinserita a ogni nuova visita). La casella "Ricorda la password su questo dispositivo" la conserva stabilmente nel browser — comodo su un computer personale, sconsigliato su un computer condiviso (sala insegnanti). Il link della cartella, invece, viene sempre memorizzato, che questa casella sia selezionata o meno.
+  <h3>Due modi per collegarsi</h3>
+  <p>Anche qui è l'indirizzo che incollate a determinare il metodo, senza alcun menu da scegliere.</p>
+
+  <p><strong>1. Tramite collegamento condiviso protetto</strong> — il metodo originario, proprio di Nextcloud e ownCloud. Nel vostro cloud create una cartella e condividetela <strong>tramite collegamento</strong> con una <strong>password</strong> e il permesso <strong>«Può modificare»</strong> (o «Può creare»). Incollate quel collegamento (<code>https://&lt;istanza&gt;/s/&lt;token&gt;</code>), inserite la password della condivisione e fate clic su «Collega».</p>
+
+  <div class="shot-todo">
+    <strong>📷 Schermata da inserire</strong>
+    Il modulo della cartella di backup in modalità condivisione: campo indirizzo, campo password, casella «Ricorda la password su questo dispositivo».
+    File atteso: <code>images/33-perso-partage.png</code>
   </div>
-  <p>Una volta connessi, tre azioni sono disponibili accanto al nome dell'istanza: <strong>Sfoglia</strong> (vedere sotto), <strong>Disconnetti</strong> (dimentica solo la password, da reinserire alla visita successiva) e l'icona cestino <strong>Dimentica questa cartella</strong> (rimuove anche il link salvato — da usare per cambiare cartella di backup).</p>
+
+  <p><strong>2. Tramite account WebDAV</strong> — per tutti i servizi privi di quel sistema di condivisione (kDrive, Infomaniak, Synology…). Incollate stavolta l'indirizzo WebDAV del vostro spazio, che il servizio indica nelle proprie impostazioni: su Nextcloud ha la forma <code>https://&lt;istanza&gt;/remote.php/dav/files/&lt;utente&gt;/QCMCam/</code>, altrove è diverso. Accanto alla password compare allora un campo <strong>Nome utente</strong>.</p>
+
+  <div class="shot-todo">
+    <strong>📷 Schermata da inserire</strong>
+    Lo stesso modulo in modalità account: campo indirizzo, campo nome utente, campo password e l'avviso sulla password per applicazioni.
+    File atteso: <code>images/34-perso-compte.png</code>
+  </div>
+
+  <div class="callout">
+    <strong>Usate una password per applicazioni, mai quella del vostro account</strong>
+    In modalità account questa password apre tutto ciò che l'indirizzo comprende. Nextcloud, Infomaniak e Synology sanno generare «password per applicazioni»: una password distinta, revocabile con un clic senza toccare gli altri accessi. Createne una per QCMCam. Per la stessa ragione fate puntare l'indirizzo a una <strong>sottocartella dedicata</strong> (per esempio <code>…/QCMCam/</code>) anziché alla radice del vostro spazio.
+  </div>
+
+  <div class="callout">
+    <strong>Dove viene conservata la password?</strong>
+    Per impostazione predefinita la password viene ricordata solo finché la scheda resta aperta (va reinserita a ogni nuova visita). La casella «Ricorda la password su questo dispositivo» la conserva stabilmente nel browser: comodo su un computer personale, sconsigliato su una postazione condivisa (sala docenti). L'indirizzo della cartella, invece, viene sempre memorizzato, che la casella sia spuntata o meno. Entrambe le regole valgono per i due metodi di collegamento.
+  </div>
+
+  <p>In entrambi i casi una verifica immediata conferma il collegamento oppure spiega chiaramente il problema (password errata, spazio senza permesso di scrittura…). Una volta collegati, accanto al nome del servizio sono disponibili tre azioni: <strong>Sfoglia</strong> (vedi sotto), <strong>Scollega</strong> (dimentica soltanto la password, da reinserire alla visita successiva) e l'icona cestino <strong>Dimentica questa cartella</strong> (elimina anche l'indirizzo salvato: da usare per cambiare cartella di backup).</p>
 
   <h3>Sfogliare, inviare, eliminare</h3>
-  <p>"Sfoglia" apre lo stesso browser a due riquadri delle librerie condivise, con in più, sul lato scrittura: un menu a tendina "Invia un quiz qui..." (scegliere un quiz dalla libreria locale, quindi "Invia") e un'icona cestino su ogni file per eliminarlo dal cloud, previa conferma. Se un file con lo stesso nome esiste già in quel punto, una conferma propone di <strong>sostituirlo</strong> o di salvarlo con un <strong>nuovo nome</strong> (suffisso numerato).</p>
+  <p>«Sfoglia» apre lo stesso browser a due riquadri delle librerie condivise, con in più, sul lato scrittura: un menu a discesa «Invia qui un quiz…» (scegliete un quiz dalla vostra libreria locale, poi «Invia») e un'icona cestino su ogni file per eliminarlo dal cloud, previa conferma. Se in quel punto esiste già un file con lo stesso nome, una conferma propone di <strong>sostituirlo</strong> o di salvarlo con un <strong>nuovo nome</strong> (suffisso numerato).</p>
 
-  <h3>Inviare un quiz dalla pagina "Quiz"</h3>
-  <p>Non è necessario passare da "Librerie" per salvare un quiz: dall'elenco dei quiz, ogni quiz dispone direttamente di un pulsante <strong>"Invia alla mia cartella di backup"</strong> (icona nuvola con freccia), accanto a Esporta. Se la cartella personale non è configurata, o se la password non è più memorizzata, un messaggio invita a tornare in "Librerie".</p>
-  <p>Un quiz già presente nella cartella di backup (con il suo nome attuale, nel punto giusto) viene contrassegnato da una piccola icona <strong>nuvola</strong> accanto al suo titolo, nell'elenco dei quiz. Questo indicatore si aggiorna subito dopo un invio riuscito; viene invece ricalcolato solo all'apertura della pagina (non in continuo), per limitare gli scambi con il cloud.</p>
+  <h3>Inviare un quiz dalla pagina «Quiz»</h3>
+  <p>Non serve passare da «Librerie» per salvare un quiz: nell'elenco dei quiz, ciascuno ha direttamente un pulsante <strong>«Invia alla mia cartella di backup»</strong> (icona nuvola con freccia), accanto a Esporta. Se la cartella personale non è configurata, o se la password non è più memorizzata, un messaggio invita a tornare in «Librerie».</p>
+  <p>Un quiz già presente nella cartella di backup (con il nome attuale e nella posizione giusta) è contrassegnato da una piccola icona a forma di <strong>nuvola</strong> accanto al titolo, nell'elenco dei quiz. Questo indicatore si aggiorna subito dopo un invio riuscito; viene però ricalcolato solo all'apertura della pagina (non di continuo), per limitare gli scambi con il cloud.</p>
 
-  <h3>Archiviazione per sezione</h3>
-  <p>Se il quiz inviato appartiene a una sezione (vedere la pagina "Quiz"), viene automaticamente archiviato in una sottocartella dello stesso nome lato Nextcloud (creata se necessario); un quiz senza sezione resta alla radice. Una sottosezione aggiunge semplicemente un livello di cartella: un quiz collocato in "Matematica ▸ Prima media ▸ Frazioni" finisce in <code>matematica/prima-media/frazioni</code>. L'albero sul cloud rispecchia quindi quello dell'applicazione.</p>
-  <p>Nell'altro senso, quando si aggiunge un quiz preso dalla <strong>propria cartella di backup</strong>, le cartelle in cui si trovava vengono ricreate come sezione e sottosezioni, e il quiz vi viene archiviato automaticamente. Le biblioteche comuni (condivise, in sola lettura) non creano mai sezioni: la loro organizzazione appartiene a chi le condivide.</p>
-  <p>Questa archiviazione viene calcolata al momento dell'invio: rinominare in seguito una sezione, spostare un quiz in un'altra sezione o collocare una sezione dentro un'altra non sposta i file già inviati — questi restano nella loro posizione originale finché non vengono inviati di nuovo manualmente.</p>
+  <h3>Organizzazione per sezioni</h3>
+  <p>Se il quiz inviato appartiene a una sezione (vedi la pagina «Quiz»), viene automaticamente collocato in una sottocartella con lo stesso nome sul cloud (creata all'occorrenza); un quiz senza sezione resta nella radice. Una sottosezione aggiunge semplicemente un livello di cartella: un quiz collocato in «Matematica ▸ Prima media ▸ Frazioni» finisce in <code>matematica/prima-media/frazioni</code>. L'albero del cloud rispecchia quindi quello dell'applicazione.</p>
+  <p>Nell'altro senso, quando aggiungete un quiz preso dalla <strong>vostra cartella di backup</strong>, le cartelle in cui si trovava vengono ricreate da voi come sezione e sottosezioni, e il quiz vi viene collocato automaticamente. Le librerie comuni (condivise, in sola lettura) non creano mai sezioni da voi: la loro organizzazione è quella di chi le condivide.</p>
+  <p>Questa organizzazione viene calcolata al momento dell'invio: rinominare una sezione in seguito, spostare un quiz in un'altra sezione o collocare una sezione sotto un'altra non sposta i file già inviati, che restano nella posizione originaria finché non vengono inviati di nuovo manualmente.</p>
 
   <h3>Gruppi e statistiche</h3>
-  <p>Nella sezione "La tua cartella di backup", una volta connessi, un secondo riquadro "Gruppi e statistiche" propone quattro pulsanti:</p>
+  <p>Nella sezione «La propria cartella di backup», una volta collegati, un secondo riquadro «Gruppi e statistiche» propone quattro pulsanti:</p>
   <ul>
-    <li><strong>Salva i miei gruppi</strong> — invia l'insieme delle proprie classi/alunni (file <code>groupes.json</code> alla radice della cartella), sovrascrivendo il backup precedente se ne esiste uno.</li>
-    <li><strong>Ripristina i miei gruppi</strong> — recupera questo file e riutilizza la stessa finestra di scelta della consueta importazione di gruppi (sostituisci / unisci / annulla).</li>
-    <li><strong>Salva le mie statistiche</strong> — invia tutta la cronologia delle sessioni (file <code>sessions.json</code>).</li>
-    <li><strong>Ripristina le mie statistiche</strong> — sostituisce interamente la cronologia locale con quella del file, previa conferma (nessuna unione possibile per le statistiche).</li>
+    <li><strong>Salva i miei gruppi</strong> — invia tutte le vostre classi e studenti (file <code>groupes.json</code> nella radice della cartella), sovrascrivendo l'eventuale backup precedente.</li>
+    <li><strong>Ripristina i miei gruppi</strong> — recupera quel file e riutilizza la stessa finestra di scelta dell'importazione abituale dei gruppi (sostituisci / unisci / annulla).</li>
+    <li><strong>Salva le mie statistiche</strong> — invia tutto lo storico delle sessioni (file <code>sessions.json</code>).</li>
+    <li><strong>Ripristina le mie statistiche</strong> — sostituisce integralmente lo storico locale con quello del file, previa conferma (per le statistiche non è possibile unire).</li>
   </ul>
   <div class="callout">
     <strong>Limite noto</strong>
-    Se nel frattempo sono stati reimportati dei gruppi (nuovi identificativi interni), un ripristino delle statistiche potrebbe non ritrovare più correttamente i gruppi associati a sessioni precedenti. Per un risultato affidabile, ripristinare gruppi e statistiche insieme, su una base che non è cambiata dal momento del backup.
+    Se nel frattempo sono stati reimportati dei gruppi (nuovi identificatori interni), un ripristino delle statistiche potrebbe non ritrovare correttamente i gruppi associati alle vecchie sessioni. Per un risultato affidabile, ripristinate gruppi e statistiche insieme, su una base rimasta invariata dal momento del backup.
   </div>
 
   <h2>In caso di problemi</h2>
+
+  <div class="shot-todo">
+    <strong>📷 Schermata da inserire</strong>
+    Il messaggio mostrato quando si aggiunge una libreria ospitata su un server non ancora autorizzato.
+    File atteso: <code>images/35-erreur-hebergeur.png</code>
+  </div>
+
   <ul>
-    <li><strong>"Questa istanza Nextcloud non è autorizzata"</strong> — il link incollato non punta ad Apps Éducation, l'unica piattaforma attualmente accettata; la libreria (o la cartella di backup) non viene aggiunta.</li>
-    <li><strong>"Questa libreria non è più accessibile"</strong> — la condivisione è stata rimossa o il suo link è cambiato lato Nextcloud; rimuovere la libreria dall'elenco e richiedere un link aggiornato.</li>
-    <li><strong>"Password errata"</strong> (solo cartella di backup) — verificare la password della condivisione lato Nextcloud, o richiederne una nuova se è stata smarrita.</li>
-    <li><strong>"Questa condivisione non consente la scrittura"</strong> — la condivisione Nextcloud è in sola lettura; cambiarne il diritto in "Può modificare" dall'interfaccia Nextcloud.</li>
-    <li><strong>"Questo file non è un quiz compatibile"</strong> — il file cliccato non è un'esportazione QCMCam valida (JSON non valido o formato errato); la navigazione nel resto della libreria non viene interrotta.</li>
-    <li><strong>Messaggio di rete</strong> — il servizio tecnico lato qcmcam.net è momentaneamente irraggiungibile; riprovare più tardi.</li>
+    <li><strong>«Questo host non è ancora autorizzato»</strong> — il cloud indicato non figura nell'elenco di autorizzazione del relè tecnico. Chiedetene l'inserimento indicandone l'indirizzo; nel frattempo la libreria (o la cartella di backup) non viene aggiunta. Non riguarda GitHub né GitLab, che non passano dal relè.</li>
+    <li><strong>«Troppe richieste verso questo host»</strong> — GitHub e GitLab limitano il numero di consultazioni per ora e per indirizzo internet, e un'intera aula di informatica ne condivide spesso uno solo. Attendete qualche minuto: riprovare di continuo non fa che mantenere il blocco.</li>
+    <li><strong>«Repository o cartella non trovati»</strong> — l'indirizzo è errato, il repository è stato rinominato oppure è privato. QCMCam legge soltanto repository pubblici.</li>
+    <li><strong>«Questa libreria non è più accessibile»</strong> — la condivisione è stata eliminata o il suo collegamento è cambiato sul cloud; togliete la libreria dall'elenco e chiedete un collegamento aggiornato.</li>
+    <li><strong>«Password errata»</strong> (solo cartella di backup) — verificate la password della condivisione, oppure la password per applicazioni se siete collegati tramite account. Controllate anche il nome utente inserito.</li>
+    <li><strong>«Questa condivisione non consente la scrittura»</strong> — la condivisione è in sola lettura; modificatene il permesso in «Può modificare» dall'interfaccia del vostro cloud.</li>
+    <li><strong>«Questo file non è un quiz compatibile»</strong> — il file su cui avete fatto clic non è un'esportazione QCMCam valida (JSON non valido o formato errato); la navigazione nel resto della libreria non viene interrotta.</li>
+    <li><strong>Messaggio di rete</strong> — il servizio tecnico su qcmcam.net, o il servizio stesso, è momentaneamente irraggiungibile; riprovate un po' più tardi.</li>
   </ul>
 
   <div class="page-nav">

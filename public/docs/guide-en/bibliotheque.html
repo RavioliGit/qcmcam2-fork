@@ -24,77 +24,142 @@
 </header>
 <main>
   <h1>Libraries</h1>
-  <p class="lead">The <strong>Libraries</strong> menu brings together two uses of the Apps Éducation "cloud" — the only platform currently authorized: browsing quizzes shared by other teachers in a public folder (read-only), and backing up your own quizzes/groups/statistics to a folder you control (read/write).</p>
+  <p class="lead">The <strong>Libraries</strong> menu covers two uses: browsing quizzes shared by other teachers (read-only), and saving your own quizzes, groups and statistics to a folder you control (read/write). Shared quizzes can come from a cloud (Nextcloud, ownCloud, kDrive…) or from a public GitHub or GitLab repository.</p>
 
   <div class="callout">
-    <strong>No personal data passes through qcmcam.net</strong>
-    Whether for a shared library or for your backup folder, exchanges go through a technical relay on the qcmcam.net server side, with no retention — solely because browsers block direct requests to another Nextcloud site (CORS restriction). The password for your personal folder (see below) is never logged.
+    <strong>Where does your data go?</strong>
+    For a cloud, traffic goes through a technical relay hosted on qcmcam.net, which stores nothing: this is necessary because browsers block direct requests from one site to another (CORS restriction). Your backup folder's password is never logged. For a GitHub or GitLab repository, however, your browser queries the host directly, without going through qcmcam.net.
+  </div>
+
+  <h2>Connecting: which address to paste</h2>
+  <p>Adding a library always works the same way: click "Add a library" and paste an address. QCMCam recognises the type of source on its own, from the shape of the address — there is no menu to choose from.</p>
+
+  <h3>A folder shared on a cloud</h3>
+  <p>From your cloud (Nextcloud, ownCloud…), share a folder <strong>by link</strong>, then paste that link into QCMCam. It looks like <code>https://&lt;instance&gt;/s/&lt;token&gt;</code>. For a library meant to be shared widely, this link is public and has no password.</p>
+  <div class="callout">
+    <strong>Allowed hosts</strong>
+    To prevent the technical relay from being misused, only hosts on an allow-list are accepted. Apps Éducation clouds are allowed by default. If your host is not yet on the list, QCMCam says so clearly when you add it: simply ask for it to be added, mentioning its address.
+  </div>
+
+  <h3>A public GitHub or GitLab repository</h3>
+  <p>Just paste the address as it appears in your browser while viewing the repository. All three forms work:</p>
+  <ul>
+    <li>the whole repository — <code>https://github.com/account/repo</code> (the default branch is used);</li>
+    <li>a specific folder — <code>https://github.com/account/repo/tree/main/quizzes</code>;</li>
+    <li>a specific file — <code>https://github.com/account/repo/blob/main/quizzes/vectors.md</code>: the folder containing it becomes the library.</li>
+  </ul>
+  <p>GitLab works identically, including on a forge other than gitlab.com — <code>https://forge.apps.education.fr/group/project/-/tree/main/quizzes</code> for example. The repository must be <strong>public</strong>: QCMCam never asks for a password or an access token for a repository.</p>
+
+  <div class="shot-todo">
+    <strong>📷 Screenshot to insert</strong>
+    The "Add a library" field with a GitHub address pasted in, before confirming.
+    Expected file: <code>images/32-biblio-ajout-github.png</code>
   </div>
 
   <h2>Choosing a library</h2>
-  <p>The page lists the libraries already known: those shipped with the application, and those you have added yourself. To add your own (or a colleague's), click "Add a library" and paste the Nextcloud share link (of the form <code>https://&lt;instance&gt;/s/&lt;token&gt;</code>) — this link is obtained from the Nextcloud interface, by sharing a folder "by link".</p>
+  <p>The page lists the libraries already known: those shipped with the application, and those you added yourself, whatever their source.</p>
+
+  <div class="shot-todo">
+    <strong>📷 Screenshot to insert</strong>
+    The list of libraries showing sources of different kinds (a cloud, a GitHub or GitLab repository).
+    Expected file: <code>images/31-biblio-sources.png</code>
+  </div>
+
   <p>Each library in the list has three buttons:</p>
   <ul>
-    <li><strong>Browse</strong> — opens its content (see below).</li>
-    <li><strong>Rename</strong> — only changes the name displayed in QCMCam; the share link and the actual folder on Nextcloud are not modified. Works both for a library shipped with the application and for a library you have added.</li>
-    <li><strong>Delete</strong> (trash icon) — removes the library from your list, including the one shipped by default with the application if you don't use it.</li>
+    <li><strong>Browse</strong> — opens its contents (see below).</li>
+    <li><strong>Rename</strong> — changes only the name shown in QCMCam; the address and the actual content on the host are not modified. Works both for a library shipped with the application and for one you added.</li>
+    <li><strong>Delete</strong> (bin icon) — removes the library from your list, including the one shipped by default if you do not use it.</li>
   </ul>
 
   <h2>Browsing and previewing</h2>
-  <p>Clicking "Browse" opens the library in two side-by-side panes: the folder/file list on the left, the preview of the selected file on the right. Clicking another file simply replaces the content of the right pane — the left list stays displayed, no need to go back to compare several files before choosing.</p>
-  <p>In the left list: folders appear first, then files, sorted alphabetically. Only files that look like quizzes (<code>.txt</code>, <code>.json</code> or <code>.md</code> extension) are clickable; the others appear grayed out. A breadcrumb at the top lets you go back up the folder tree, and a "Refresh" button forces a fresh read of the folder (content is normally kept in memory for a few minutes to avoid needless reloading on every click).</p>
-  <p>Clicking a quiz file shows its preview on the right, read-only — title, questions and answers, with the correct answer already highlighted and math formulas rendered, exactly as the quiz will appear in the slideshow. Four formats are recognized automatically, as for import from the "Quizzes" page (see this guide): QCMCam v2, QCMCam v1 (older files predating this version of the application), Markdown and Aiken.</p>
+  <p>Clicking "Browse" opens the library in two side-by-side panes: the list of folders/files on the left, the preview of the selected file on the right. Clicking another file simply replaces the contents of the right-hand pane — the list on the left stays visible, so there is no need to go back to compare several files before choosing.</p>
+  <p>In the list on the left: folders come first, then files, in alphabetical order. Only files that look like quizzes (extension <code>.txt</code>, <code>.json</code> or <code>.md</code>) can be clicked; the others appear greyed out. A breadcrumb trail at the top lets you go back up the tree, and a "Refresh" button forces a fresh look at the folder (contents are normally kept in memory for a few minutes to avoid reloading on every click).</p>
+  <p>Clicking a quiz file shows its preview on the right, read-only — title, questions and answers, with the correct answer already highlighted and mathematical formulas rendered, exactly as the quiz will appear in the slideshow. Four formats are recognised automatically, as with importing from the "Quizzes" page (see that guide): QCMCam v2, QCMCam v1 (older files from before this version of the application), Markdown and Aiken.</p>
 
   <h2>Importing</h2>
-  <p>The "Add to my library" button (above the preview) copies the previewed quiz into your personal library ("Quizzes" page) and displays it once the import is done. It then becomes a quiz like any other: editable, usable immediately in a voting session, with no link kept to the original file.</p>
+  <p>The "Add to my library" button (above the preview) copies the previewed quiz into your own library (the "Quizzes" page) and displays it once the import is complete. It then becomes a quiz like any other: editable, immediately usable in a voting session, with no link kept to the original file.</p>
 
   <h2>Sharing with your students</h2>
-  <p>From a quiz preview on a shared library, the "Generate a student link" button creates a link (and its QR code) your students can open on their own device to practice this quiz on their own, at their own pace — see the <a href="eleve.html">Students</a> page for details.</p>
+  <p>From the preview of a quiz in a shared library, the "Generate a student link" button creates a link (and its QR code) that your students can open on their own device to revise that quiz independently, at their own pace — see the <a href="eleve.html">Students</a> page for details.</p>
 
   <h2>Your backup folder</h2>
-  <p>Unlike the libraries above (public, read-only), <strong>"Your backup folder"</strong> is a private space that only you control: a Nextcloud folder of your own, shared by link <strong>with a password and upload rights</strong>. It lets you find your quizzes from any computer (classroom, home) and back up groups and statistics, without any data being kept on qcmcam.net. Only one backup folder at a time.</p>
+  <p>Unlike the libraries above (public, read-only), <strong>"Your backup folder"</strong> is a private space that only you control. It lets you find your quizzes again from any computer (classroom, home) and back up groups and statistics, without any data being kept on qcmcam.net. One backup folder at a time.</p>
+  <p>It is always a space on a WebDAV server — the protocol spoken by Nextcloud, ownCloud, kDrive, Infomaniak, Synology NAS devices and most clouds. GitHub and GitLab repositories cannot serve as a backup folder: QCMCam never writes to them.</p>
 
-  <h3>Setting up the folder</h3>
-  <p>In Nextcloud, create a folder, then share it <strong>by link</strong> with a <strong>password</strong> and <strong>"Can edit"</strong> (or "Can create") permission. In QCMCam, click "Set up my backup folder", paste this share link, enter the password, then "Connect": an immediate check confirms the connection, or clearly explains the problem (wrong password, share with no write permission…).</p>
-  <div class="callout">
-    <strong>Password: where is it kept?</strong>
-    By default, the password is only remembered for the duration of the open tab (it must be re-entered on every new visit). The "Remember password on this device" checkbox keeps it durably in the browser — handy on a personal computer, not recommended on a shared computer (staff room). The folder's link, on the other hand, is always remembered, whether or not this box is checked.
+  <h3>Two ways to connect</h3>
+  <p>Here too, the address you paste determines the method, with no menu to choose from.</p>
+
+  <p><strong>1. By password-protected share link</strong> — the original method, specific to Nextcloud and ownCloud. In your cloud, create a folder, share it <strong>by link</strong> with a <strong>password</strong> and the <strong>"Can edit"</strong> (or "Can create") permission. Paste that link (<code>https://&lt;instance&gt;/s/&lt;token&gt;</code>), enter the share password, then click "Connect".</p>
+
+  <div class="shot-todo">
+    <strong>📷 Screenshot to insert</strong>
+    The backup folder form in share mode: address field, password field, "Remember the password on this device" checkbox.
+    Expected file: <code>images/33-perso-partage.png</code>
   </div>
-  <p>Once connected, three actions are available next to the instance name: <strong>Browse</strong> (see below), <strong>Disconnect</strong> (only forgets the password, to be re-entered on the next visit) and the trash icon <strong>Forget this folder</strong> (also removes the saved link — use this to switch to a different backup folder).</p>
+
+  <p><strong>2. By WebDAV account</strong> — for all hosts without that sharing system (kDrive, Infomaniak, Synology…). This time paste the WebDAV address of your space, which your host lists in its settings: it looks like <code>https://&lt;instance&gt;/remote.php/dav/files/&lt;username&gt;/QCMCam/</code> on Nextcloud, and differs elsewhere. A <strong>Username</strong> field then appears alongside the password.</p>
+
+  <div class="shot-todo">
+    <strong>📷 Screenshot to insert</strong>
+    The same form in account mode: address field, username field, password field, and the app-password warning.
+    Expected file: <code>images/34-perso-compte.png</code>
+  </div>
+
+  <div class="callout">
+    <strong>Use an app password, never your account password</strong>
+    In account mode, this password opens everything the address covers. Nextcloud, Infomaniak and Synology can all generate "app passwords": a separate password, revocable in one click without changing your other access. Create one for QCMCam. For the same reason, point the address at a <strong>dedicated subfolder</strong> (for example <code>…/QCMCam/</code>) rather than at the root of your drive.
+  </div>
+
+  <div class="callout">
+    <strong>Where is the password kept?</strong>
+    By default, the password is only remembered while the tab is open (you have to type it again on each new visit). The "Remember the password on this device" checkbox stores it durably in the browser — handy on a personal computer, inadvisable on a shared one (staff room). The folder address, on the other hand, is always remembered, whether or not that box is ticked. Both rules apply to either connection method.
+  </div>
+
+  <p>In both cases, an immediate check confirms the connection, or clearly explains the problem (wrong password, space without write permission…). Once connected, three actions are available next to the host name: <strong>Browse</strong> (see below), <strong>Disconnect</strong> (forgets only the password, to be typed again on the next visit) and the bin icon <strong>Forget this folder</strong> (also removes the saved address — use it to switch to another backup folder).</p>
 
   <h3>Browsing, sending, deleting</h3>
-  <p>"Browse" opens the same two-pane browser as the shared libraries, with in addition, on the write side: an "Send a quiz here…" dropdown (choose a quiz from your local library, then "Send") and a trash icon on each file to delete it from the cloud, after confirmation. If a file of the same name already exists at that location, a confirmation lets you <strong>replace</strong> it or save it under a <strong>new name</strong> (numbered suffix).</p>
+  <p>"Browse" opens the same two-pane browser as shared libraries, plus, on the writing side: a "Send a quiz here…" drop-down (choose a quiz from your local library, then "Send") and a bin icon on each file to delete it from the cloud, after confirmation. If a file of the same name already exists there, a confirmation offers to <strong>replace</strong> it or to save it under a <strong>new name</strong> (numbered suffix).</p>
 
   <h3>Sending a quiz from the "Quizzes" page</h3>
-  <p>No need to go through "Libraries" to back up a quiz: from the quiz list, each quiz has a <strong>"Send to my backup folder"</strong> button directly (cloud icon with arrow), next to Export. If the personal folder isn't set up, or if the password is no longer remembered, a message invites you to go back to "Libraries".</p>
-  <p>A quiz already present in the backup folder (under its current name, in the right place) is marked with a small <strong>cloud</strong> icon next to its title, in the quiz list. This indicator updates right away after a successful send; however, it is only recalculated when the page opens (not continuously), to limit exchanges with the cloud.</p>
+  <p>There is no need to go through "Libraries" to back up a quiz: from the quiz list, each quiz has a <strong>"Send to my backup folder"</strong> button (cloud icon with an arrow), next to Export. If the backup folder is not configured, or if the password is no longer remembered, a message invites you to go back to "Libraries".</p>
+  <p>A quiz already present in the backup folder (under its current name, in the right place) is marked with a small <strong>cloud</strong> icon next to its title in the quiz list. This indicator updates immediately after a successful send; it is however only recalculated when the page opens (not continuously), to limit traffic with the cloud.</p>
 
   <h3>Filing by section</h3>
-  <p>If the sent quiz belongs to a section (see the "Quizzes" page), it is automatically filed into a subfolder of the same name on the Nextcloud side (created if needed); a quiz with no section stays at the root. A subsection simply adds one folder level: a quiz filed under "Mathematics ▸ Year 7 ▸ Fractions" lands in <code>mathematics/year-7/fractions</code>. The cloud tree therefore mirrors the one in the app.</p>
-  <p>The other way round, when you add a quiz taken from <strong>your backup folder</strong>, the folders it was in are recreated on your side as a section and subsections, and the quiz is filed there automatically. Shared libraries (read-only) never create sections on your side: their filing belongs to whoever shares them.</p>
-  <p>This filing is computed at the moment of sending: renaming a section afterward, moving a quiz to another section, or filing a section under another one, does not move files already sent — they stay in their original location until they are sent again manually.</p>
+  <p>If the quiz you send belongs to a section (see the "Quizzes" page), it is automatically filed into a subfolder of the same name on the cloud side (created if needed); a quiz without a section stays at the root. A subsection simply adds one folder level: a quiz filed under "Mathematics ▸ Year 7 ▸ Fractions" ends up in <code>mathematics/year7/fractions</code>. The cloud tree therefore mirrors the one in the application.</p>
+  <p>The other way round, when you add a quiz taken from <strong>your backup folder</strong>, the folders it was in are recreated on your side as a section and subsections, and the quiz is filed there automatically. Shared libraries (read-only) never create sections on your side: their filing is that of the person sharing them.</p>
+  <p>This filing is computed at the time of sending: renaming a section afterwards, moving a quiz to another section or filing a section under another one does not move files already sent — they stay where they are until they are sent again manually.</p>
 
   <h3>Groups and statistics</h3>
-  <p>In the "Your backup folder" section, once connected, a second "Groups and statistics" box offers four buttons:</p>
+  <p>In the "Your backup folder" section, once connected, a second box named "Groups and statistics" offers four buttons:</p>
   <ul>
-    <li><strong>Back up my groups</strong> — sends all your classes/students (<code>groupes.json</code> file at the root of the folder), overwriting the previous backup if there is one.</li>
-    <li><strong>Restore my groups</strong> — retrieves this file and reuses the same choice window as the usual group import (replace / merge / cancel).</li>
-    <li><strong>Back up my stats</strong> — sends the entire session history (<code>sessions.json</code> file).</li>
-    <li><strong>Restore my stats</strong> — entirely replaces the local history with the file's, after confirmation (no merge possible for statistics).</li>
+    <li><strong>Back up my groups</strong> — sends all your classes/students (file <code>groupes.json</code> at the root of the folder), overwriting the previous backup if there is one.</li>
+    <li><strong>Restore my groups</strong> — retrieves that file and reuses the same choice dialog as the usual group import (replace / merge / cancel).</li>
+    <li><strong>Back up my stats</strong> — sends the whole session history (file <code>sessions.json</code>).</li>
+    <li><strong>Restore my stats</strong> — entirely replaces the local history with the one from the file, after confirmation (no merge is possible for statistics).</li>
   </ul>
   <div class="callout">
     <strong>Known limitation</strong>
-    If groups have been re-imported in the meantime (new internal identifiers), a statistics restore may no longer correctly match the groups associated with older sessions. For a reliable result, restore groups then statistics together, on a base that hasn't changed since the backup.
+    If groups have been re-imported in the meantime (new internal identifiers), restoring statistics may no longer match old sessions to the right groups. For a reliable result, restore groups and statistics together, on a base that has not changed since the backup.
   </div>
 
   <h2>If something goes wrong</h2>
+
+  <div class="shot-todo">
+    <strong>📷 Screenshot to insert</strong>
+    The message shown when adding a library hosted on a server that is not allowed yet.
+    Expected file: <code>images/35-erreur-hebergeur.png</code>
+  </div>
+
   <ul>
-    <li><strong>"This Nextcloud instance is not allowed"</strong> — the pasted link does not point to Apps Éducation, the only platform currently accepted; the library (or backup folder) is not added.</li>
-    <li><strong>"This library is no longer accessible"</strong> — the share was removed or its link changed on the Nextcloud side; remove the library from the list and ask for an up-to-date link.</li>
-    <li><strong>"Incorrect password"</strong> (backup folder only) — check the share's password on the Nextcloud side, or ask for a new one if you lost it.</li>
-    <li><strong>"This share does not allow writing"</strong> — the Nextcloud share is read-only; change its permission to "Can edit" from the Nextcloud interface.</li>
-    <li><strong>"This file is not a compatible quiz"</strong> — the clicked file is not a valid QCMCam export (invalid JSON or wrong format); browsing the rest of the library is not interrupted.</li>
-    <li><strong>Network message</strong> — the technical service on the qcmcam.net side is temporarily unreachable; try again later.</li>
+    <li><strong>"This host is not allowed yet"</strong> — the cloud you aimed at is not on the technical relay's allow-list. Ask for it to be added, mentioning its address; in the meantime the library (or backup folder) is not added. Does not concern GitHub or GitLab, which do not go through the relay.</li>
+    <li><strong>"Too many requests to this host"</strong> — GitHub and GitLab limit how many times they can be queried per hour per internet address, and a whole computer room often shares one. Wait a few minutes: retrying repeatedly only keeps the block alive.</li>
+    <li><strong>"Repository or folder not found"</strong> — the address is wrong, the repository has been renamed, or it is private. QCMCam only reads public repositories.</li>
+    <li><strong>"This library is no longer accessible"</strong> — the share has been deleted or its link has changed on the cloud side; remove the library from the list and ask for an up-to-date link.</li>
+    <li><strong>"Wrong password"</strong> (backup folder only) — check the share password, or the app password if you connected by account. Also check the username you entered.</li>
+    <li><strong>"This share does not allow writing"</strong> — the share is read-only; change its permission to "Can edit" from your cloud's interface.</li>
+    <li><strong>"This file is not a compatible quiz"</strong> — the file you clicked is not a valid QCMCam export (invalid JSON or wrong format); browsing the rest of the library is not interrupted.</li>
+    <li><strong>Network message</strong> — the technical service on qcmcam.net, or the host itself, is temporarily unreachable; try again a little later.</li>
   </ul>
 
   <div class="page-nav">

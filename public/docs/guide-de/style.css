@@ -144,6 +144,22 @@ figcaption {
 
 .callout strong { display: block; margin-bottom: 0.3em; }
 
+/* Emplacement d'illustration en attente de capture d'écran. À supprimer (et
+   remplacer par une <figure>) une fois l'image déposée dans images/. */
+.shot-todo {
+  border: 2px dashed var(--orange);
+  border-radius: 8px;
+  background: var(--bg-soft);
+  padding: 1em 1.2em;
+  margin: 1.4em 0;
+  color: var(--gray);
+  font-size: 0.95em;
+}
+
+.shot-todo strong { display: block; margin-bottom: 0.3em; color: inherit; }
+
+.shot-todo code { font-size: 0.9em; }
+
 .toc {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
@@ -227,7 +243,8 @@ th {
   body { background: #1b1b1e; color: #e8e8e8; }
   .guide-header { background: #111; }
   h2 { border-top-color: #3a3a3d; }
-  code, pre, .callout, .toc a, th { background: #26262a; border-color: #3a3a3d; }
+  code, pre, .callout, .toc a, th, .shot-todo { background: #26262a; border-color: #3a3a3d; }
+  .shot-todo { border-color: var(--orange); }
   code { color: #e8e8e8; }
   th { background: #2c2c30; }
   td, th { border-color: #3a3a3d; }
