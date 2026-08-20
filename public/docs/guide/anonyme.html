@@ -37,7 +37,7 @@
 
   <h2>Une seule page, trois zones</h2>
   <figure>
-    <img src="images/26-anonyme-vue-ensemble.png" alt="Page du sondage anonyme : barre de réglages en haut, l'image de la caméra avec les marqueurs détectés à gauche, à droite les votes reçus puis l'histogramme des réponses A/B/C/D, et la barre de commande en bas">
+    <img src="images/26-anonyme-vue-ensemble.webp" alt="Page du sondage anonyme : barre de réglages en haut, l'image de la caméra avec les marqueurs détectés à gauche, à droite les votes reçus puis l'histogramme des réponses A/B/C/D, et la barre de commande en bas">
     <figcaption>La page complète pendant un scan : image de la caméra, votes reçus, répartition des réponses.</figcaption>
   </figure>
   <p>L'image de la caméra occupe les deux tiers gauche de la page ; à droite, les votes reçus puis les réponses, l'un sous l'autre, se lisent d'un même regard. Sur un écran étroit, les trois zones s'empilent.</p>
@@ -64,7 +64,7 @@
   <h2>Vote anonyme</h2>
   <p>Avec l'option <strong>Vote anonyme</strong> cochée, plus aucun numéro n'apparaît : ni dans la grille, ni dessiné sur l'image de la caméra — ce qui compte, puisque cette image est souvent projetée. La grille devient une simple jauge de progression, qui se remplit de gauche à droite et de haut en bas : vous savez combien de personnes ont voté, jamais lesquelles.</p>
   <figure>
-    <img src="images/27-anonyme-mode-anonyme.png" alt="La même page avec l'option Vote anonyme cochée : les numéros ont disparu de l'image de la caméra et la grille est devenue une jauge de cases sans numéro">
+    <img src="images/27-anonyme-mode-anonyme.webp" alt="La même page avec l'option Vote anonyme cochée : les numéros ont disparu de l'image de la caméra et la grille est devenue une jauge de cases sans numéro">
     <figcaption>En vote anonyme : les numéros disparaissent de l'image comme de la grille, qui devient une jauge.</figcaption>
   </figure>
   <p>L'option se change à tout moment, même en plein scan : l'effet est immédiat.</p>
@@ -81,7 +81,7 @@
   <h2>Scanner avec un smartphone</h2>
   <p>Si la webcam de l'ordinateur ne voit pas toute la salle, un téléphone peut lire les cartes à sa place. Le bouton <strong>Scan par smartphone</strong> affiche un QR code et un code à six caractères.</p>
   <figure>
-    <img src="images/28-anonyme-qrcode.png" alt="Le QR code d'appairage et son code à six caractères, affichés en haut à droite de la page">
+    <img src="images/28-anonyme-qrcode.webp" alt="Le QR code d'appairage et son code à six caractères, affichés en haut à droite de la page">
     <figcaption>Le QR code d'appairage et son code, à scanner avec le téléphone.</figcaption>
   </figure>
   <p>Une fois le téléphone connecté, c'est lui qui lit les cartes : l'ordinateur ne montre plus son image et se contente d'afficher les votes et les statistiques. Le téléphone peut aussi télécommander l'ordinateur : démarrer, afficher les statistiques, passer à la question suivante ou revenir à la précédente.</p>
@@ -90,12 +90,12 @@
   <h2>Le téléphone, seul ou relié</h2>
   <p>La page du téléphone (<code>anonyme-scan.html</code>) s'ouvre soit en scannant le QR code, soit directement. À l'ouverture, elle propose d'autoriser la caméra si ce n'est pas déjà fait, de scanner un QR code pour rejoindre un ordinateur, ou de démarrer un sondage <strong>entièrement autonome</strong> avec ses propres réglages.</p>
   <figure>
-    <img src="images/29-anonyme-scan-accueil.png" alt="Écran d'accueil de la page smartphone : bouton pour scanner un QR code, champs Participants et Questions, bouton Démarrer, lien Cartes de vote, astuce pour ajouter la page à l'écran d'accueil, sélecteur de langue">
+    <img src="images/29-anonyme-scan-accueil.webp" alt="Écran d'accueil de la page smartphone : bouton pour scanner un QR code, champs Participants et Questions, bouton Démarrer, lien Cartes de vote, astuce pour ajouter la page à l'écran d'accueil, sélecteur de langue">
     <figcaption>Écran d'accueil du téléphone : rejoindre un ordinateur, ou démarrer seul.</figcaption>
   </figure>
   <p>En mode autonome, aucun ordinateur n'est nécessaire : le téléphone affiche en direct, par-dessus l'image, les cartes encore manquantes et la répartition des réponses, une barre par lettre. Tant qu'il en manque beaucoup, il n'affiche qu'un nombre ; <strong>dès qu'il en reste moins de six, il en donne les numéros</strong> — de quoi relancer les bons élèves en fin de question.</p>
   <figure>
-    <img src="images/30-anonyme-scan-autonome.png" alt="Le téléphone en mode autonome : bandeau donnant les numéros des cartes encore manquantes, puis quatre barres horizontales A, B, C, D avec leurs effectifs, par-dessus l'image de la caméra ; en bas, les boutons retour, question précédente et question suivante">
+    <img src="images/30-anonyme-scan-autonome.webp" alt="Le téléphone en mode autonome : bandeau donnant les numéros des cartes encore manquantes, puis quatre barres horizontales A, B, C, D avec leurs effectifs, par-dessus l'image de la caméra ; en bas, les boutons retour, question précédente et question suivante">
     <figcaption>Mode autonome : statistiques en direct en surimpression, numéros des cartes manquantes, et navigation entre les questions.</figcaption>
   </figure>
   <p>Les boutons du bas se limitent à des icônes, lisibles dans toutes les langues : retour aux réglages, question précédente, statistiques (en mode relié), question suivante. Le bouton <strong>question précédente</strong> n'apparaît qu'au-delà de la première question, et jamais avec le réglage « 0 question », qui ne conserve rien. En mode autonome, il met le scan en pause (le bandeau passe du vert au jaune) et réaffiche les statistiques de la question choisie ; « question suivante » avance alors de question en question <strong>sans relancer de scan</strong>, jusqu'à retomber sur une question encore vierge — inutile de faire relever les cartes pour une question déjà dépouillée. En mode relié, il télécommande simplement le bouton correspondant de l'ordinateur.</p>

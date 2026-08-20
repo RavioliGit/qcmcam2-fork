@@ -37,7 +37,7 @@
 
   <h2>Una sola página, tres zonas</h2>
   <figure>
-    <img src="images/26-anonyme-vue-ensemble.png" alt="Página de la encuesta anónima: barra de ajustes arriba, a la izquierda la imagen de la cámara con los marcadores detectados, a la derecha los votos recibidos y debajo el histograma de respuestas A/B/C/D, y la barra de mandos abajo">
+    <img src="images/26-anonyme-vue-ensemble.webp" alt="Página de la encuesta anónima: barra de ajustes arriba, a la izquierda la imagen de la cámara con los marcadores detectados, a la derecha los votos recibidos y debajo el histograma de respuestas A/B/C/D, y la barra de mandos abajo">
     <figcaption>La página completa durante un escaneo: imagen de la cámara, votos recibidos y reparto de las respuestas.</figcaption>
   </figure>
   <p>La imagen de la cámara ocupa los dos tercios izquierdos de la página; a la derecha, los votos recibidos y debajo las respuestas, ambos legibles de una sola mirada. En una pantalla estrecha, las tres zonas se apilan.</p>
@@ -64,7 +64,7 @@
   <h2>Voto anónimo</h2>
   <p>Con la opción <strong>Voto anónimo</strong> marcada, ya no aparece ningún número: ni en la cuadrícula ni dibujado sobre la imagen de la cámara, lo cual importa porque esa imagen suele proyectarse. La cuadrícula se convierte en un simple indicador de progreso que se llena de izquierda a derecha y de arriba abajo: usted sabe cuántas personas han votado, nunca cuáles.</p>
   <figure>
-    <img src="images/27-anonyme-mode-anonyme.png" alt="La misma página con la opción Voto anónimo marcada: los números han desaparecido de la imagen de la cámara y la cuadrícula se ha convertido en un indicador de casillas sin número">
+    <img src="images/27-anonyme-mode-anonyme.webp" alt="La misma página con la opción Voto anónimo marcada: los números han desaparecido de la imagen de la cámara y la cuadrícula se ha convertido en un indicador de casillas sin número">
     <figcaption>Con el voto anónimo: los números desaparecen de la imagen y de la cuadrícula, que pasa a ser un indicador.</figcaption>
   </figure>
   <p>La opción se cambia en cualquier momento, incluso en pleno escaneo: el efecto es inmediato.</p>
@@ -81,7 +81,7 @@
   <h2>Escanear con un smartphone</h2>
   <p>Si la webcam del ordenador no abarca toda el aula, un teléfono puede leer las tarjetas en su lugar. El botón <strong>Escaneo con smartphone</strong> muestra un código QR y un código de seis caracteres.</p>
   <figure>
-    <img src="images/28-anonyme-qrcode.png" alt="El código QR de emparejamiento y su código de seis caracteres, arriba a la derecha de la página">
+    <img src="images/28-anonyme-qrcode.webp" alt="El código QR de emparejamiento y su código de seis caracteres, arriba a la derecha de la página">
     <figcaption>El código QR de emparejamiento y su código, para escanear con el teléfono.</figcaption>
   </figure>
   <p>Una vez conectado el teléfono, es él quien lee las tarjetas: el ordenador deja de mostrar su propia imagen y se limita a mostrar los votos y las estadísticas. El teléfono también puede actuar como mando a distancia: iniciar, mostrar las estadísticas, pasar a la pregunta siguiente o volver a la anterior.</p>
@@ -90,12 +90,12 @@
   <h2>El teléfono, solo o conectado</h2>
   <p>La página del teléfono (<code>anonyme-scan.html</code>) se abre escaneando el código QR o directamente. Al abrirla propone autorizar la cámara si aún no se ha hecho, escanear un código QR para unirse a un ordenador, o iniciar una encuesta <strong>totalmente autónoma</strong> con sus propios ajustes.</p>
   <figure>
-    <img src="images/29-anonyme-scan-accueil.png" alt="Pantalla de inicio de la página del smartphone: botón para escanear un código QR, campos Participantes y Preguntas, botón Iniciar, enlace Tarjetas de voto, consejo para añadir la página a la pantalla de inicio, selector de idioma">
+    <img src="images/29-anonyme-scan-accueil.webp" alt="Pantalla de inicio de la página del smartphone: botón para escanear un código QR, campos Participantes y Preguntas, botón Iniciar, enlace Tarjetas de voto, consejo para añadir la página a la pantalla de inicio, selector de idioma">
     <figcaption>Pantalla de inicio del teléfono: unirse a un ordenador o empezar solo.</figcaption>
   </figure>
   <p>En modo autónomo no hace falta ningún ordenador: sobre la imagen, el teléfono muestra en directo qué tarjetas faltan todavía y cómo se reparten las respuestas, una barra por letra. Mientras faltan muchas solo indica un número; <strong>en cuanto quedan menos de seis, da sus números</strong>: lo justo para avisar a los alumnos adecuados al final de una pregunta.</p>
   <figure>
-    <img src="images/30-anonyme-scan-autonome.png" alt="El teléfono en modo autónomo: un rótulo da los números de las tarjetas que aún faltan, y debajo cuatro barras horizontales A, B, C, D con sus cifras, sobre la imagen de la cámara; abajo, los botones volver, pregunta anterior y pregunta siguiente">
+    <img src="images/30-anonyme-scan-autonome.webp" alt="El teléfono en modo autónomo: un rótulo da los números de las tarjetas que aún faltan, y debajo cuatro barras horizontales A, B, C, D con sus cifras, sobre la imagen de la cámara; abajo, los botones volver, pregunta anterior y pregunta siguiente">
     <figcaption>Modo autónomo: estadísticas en directo sobreimpresas, números de las tarjetas que faltan y navegación entre preguntas.</figcaption>
   </figure>
   <p>Los botones inferiores son solo iconos, legibles en todos los idiomas: volver a los ajustes, pregunta anterior, estadísticas (en modo conectado) y pregunta siguiente. El botón <strong>pregunta anterior</strong> solo aparece más allá de la primera pregunta, y nunca con el ajuste «0 preguntas», que no conserva nada. En modo autónomo pone el escaneo en pausa (la franja pasa de verde a amarillo) y vuelve a mostrar las estadísticas de la pregunta elegida; «pregunta siguiente» avanza entonces de pregunta en pregunta <strong>sin reanudar el escaneo</strong>, hasta llegar a una todavía sin respuestas: no hace falta volver a levantar las tarjetas para una pregunta ya contada. En modo conectado, simplemente acciona el botón correspondiente del ordenador.</p>

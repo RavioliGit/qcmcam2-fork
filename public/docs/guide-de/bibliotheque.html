@@ -50,20 +50,18 @@
   </ul>
   <p>GitLab funktioniert genauso, auch auf einer anderen Forge als gitlab.com — zum Beispiel <code>https://forge.apps.education.fr/gruppe/projekt/-/tree/main/quiz</code>. Das Repository muss <strong>öffentlich</strong> sein: QCMCam fragt für ein Repository nie nach Passwort oder Zugriffstoken.</p>
 
-  <div class="shot-todo">
-    <strong>📷 Screenshot einzufügen</strong>
-    Das Feld „Bibliothek hinzufügen“ mit einer eingefügten GitHub-Adresse, vor dem Bestätigen.
-    Erwartete Datei: <code>images/32-biblio-ajout-github.png</code>
-  </div>
+  <figure>
+    <img src="images/32-biblio-ajout-github.webp" alt="Das unter der Liste geöffnete Formular: Feld „Adresse der Bibliothek“ mit https://forge.apps.education.fr/qcmcam/qcmbank, leeres Feld „Angezeigter Name (optional)“, Schaltflächen Hinzufügen und Abbrechen">
+    <figcaption>Die Adresse des Repositorys, genau so eingefügt, wie sie im Browser erscheint, vor dem Bestätigen.</figcaption>
+  </figure>
 
   <h2>Eine Bibliothek auswählen</h2>
   <p>Die Seite listet die bereits bekannten Bibliotheken auf: die mit der Anwendung ausgelieferten und die von Ihnen selbst hinzugefügten, unabhängig von ihrer Quelle.</p>
 
-  <div class="shot-todo">
-    <strong>📷 Screenshot einzufügen</strong>
-    Die Liste der Bibliotheken mit Quellen unterschiedlicher Art (eine Cloud, ein GitHub- oder GitLab-Repository).
-    Erwartete Datei: <code>images/31-biblio-sources.png</code>
-  </div>
+  <figure>
+    <img src="images/31-biblio-sources.webp" alt="Seite „Quiz-Bibliotheken“: zwei Bibliotheken in der Liste, eine in einer Cloud (nuage03.apps.education.fr), die andere in einem GitLab-Repository (qcmcam/qcmbank), jeweils mit den Schaltflächen Durchsuchen, Umbenennen und Löschen, darunter „+ Bibliothek hinzufügen“">
+    <figcaption>Die Liste der Bibliotheken: eine Cloud und ein öffentliches Repository nebeneinander, gleich behandelt.</figcaption>
+  </figure>
 
   <p>Jede Bibliothek in der Liste hat drei Schaltflächen:</p>
   <ul>
@@ -92,19 +90,17 @@
 
   <p><strong>1. Über einen passwortgeschützten Freigabelink</strong> — die ursprüngliche Methode, spezifisch für Nextcloud und ownCloud. Legen Sie in Ihrer Cloud einen Ordner an und teilen Sie ihn <strong>per Link</strong> mit einem <strong>Passwort</strong> und der Berechtigung <strong>„Kann bearbeiten“</strong> (oder „Kann erstellen“). Fügen Sie diesen Link ein (<code>https://&lt;Instanz&gt;/s/&lt;Token&gt;</code>), geben Sie das Passwort der Freigabe ein und klicken Sie auf „Verbinden“.</p>
 
-  <div class="shot-todo">
-    <strong>📷 Screenshot einzufügen</strong>
-    Das Formular des Sicherungsordners im Freigabemodus: Adressfeld, Passwortfeld, Kontrollkästchen „Passwort auf diesem Gerät merken“.
-    Erwartete Datei: <code>images/33-perso-partage.png</code>
-  </div>
+  <figure>
+    <img src="images/33-perso-partage.webp" alt="Formular „Ihr Sicherungsordner“ im Freigabemodus: Adressfeld des Ordners mit einem Link /index.php/s/…, Feld für das Passwort der Freigabe, aktiviertes Kontrollkästchen „Passwort auf diesem Gerät merken (auf einem gemeinsam genutzten Rechner nicht empfohlen)“, Schaltflächen Verbinden und Abbrechen">
+    <figcaption>Verbindung über einen Freigabelink: Adresse des Links und dessen Passwort genügen.</figcaption>
+  </figure>
 
   <p><strong>2. Über ein WebDAV-Konto</strong> — für alle Anbieter ohne dieses Freigabesystem (kDrive, Infomaniak, Synology…). Fügen Sie diesmal die WebDAV-Adresse Ihres Bereichs ein, die Ihr Anbieter in seinen Einstellungen nennt: Bei Nextcloud sieht sie aus wie <code>https://&lt;Instanz&gt;/remote.php/dav/files/&lt;Benutzername&gt;/QCMCam/</code>, anderswo anders. Neben dem Passwort erscheint dann ein Feld <strong>Benutzername</strong>.</p>
 
-  <div class="shot-todo">
-    <strong>📷 Screenshot einzufügen</strong>
-    Dasselbe Formular im Kontomodus: Adressfeld, Feld für den Benutzernamen, Passwortfeld und der Hinweis zum App-Passwort.
-    Erwartete Datei: <code>images/34-perso-compte.png</code>
-  </div>
+  <figure>
+    <img src="images/34-perso-compte.webp" alt="Dasselbe Formular im Kontomodus: Adressfeld des Ordners mit einer WebDAV-Adresse, Feld Benutzername, orangefarbener Hinweis, ein App-Passwort zu verwenden, Passwortfeld, aktiviertes Kontrollkästchen „Passwort auf diesem Gerät merken“">
+    <figcaption>Verbindung über ein WebDAV-Konto: ein Feld Benutzername kommt hinzu, mit dem Hinweis zum App-Passwort.</figcaption>
+  </figure>
 
   <div class="callout">
     <strong>Verwenden Sie ein App-Passwort, niemals das Ihres Kontos</strong>
@@ -145,11 +141,10 @@
 
   <h2>Bei Problemen</h2>
 
-  <div class="shot-todo">
-    <strong>📷 Screenshot einzufügen</strong>
-    Die Meldung beim Hinzufügen einer Bibliothek, die auf einem noch nicht zugelassenen Server liegt.
-    Erwartete Datei: <code>images/35-erreur-hebergeur.png</code>
-  </div>
+  <figure>
+    <img src="images/35-erreur-hebergeur.webp" alt="Seite einer Bibliothek mit der roten Meldung „Dieser Anbieter ist von QCMCam noch nicht zugelassen. Bitten Sie unter Angabe seiner Adresse um die Aufnahme.“ unter dem Hostnamen s12.swdrive.fr">
+    <figcaption>Ein Anbieter, der noch nicht in der Liste der zugelassenen Server steht: die Meldung nennt das weitere Vorgehen.</figcaption>
+  </figure>
 
   <ul>
     <li><strong>„Dieser Anbieter ist noch nicht zugelassen“</strong> — die angesteuerte Cloud steht nicht auf der Freigabeliste des technischen Vermittlers. Bitten Sie unter Angabe der Adresse um die Aufnahme; bis dahin wird die Bibliothek (oder der Sicherungsordner) nicht hinzugefügt. Betrifft weder GitHub noch GitLab, die nicht über den Vermittler laufen.</li>

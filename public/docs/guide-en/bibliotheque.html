@@ -50,20 +50,18 @@
   </ul>
   <p>GitLab works identically, including on a forge other than gitlab.com — <code>https://forge.apps.education.fr/group/project/-/tree/main/quizzes</code> for example. The repository must be <strong>public</strong>: QCMCam never asks for a password or an access token for a repository.</p>
 
-  <div class="shot-todo">
-    <strong>📷 Screenshot to insert</strong>
-    The "Add a library" field with a GitHub address pasted in, before confirming.
-    Expected file: <code>images/32-biblio-ajout-github.png</code>
-  </div>
+  <figure>
+    <img src="images/32-biblio-ajout-github.webp" alt="The add form opened below the list: &quot;Library address&quot; field containing https://forge.apps.education.fr/qcmcam/qcmbank, &quot;Display name (optional)&quot; field left empty, Add and Cancel buttons">
+    <figcaption>The repository address, pasted exactly as it appears in the browser, before confirming.</figcaption>
+  </figure>
 
   <h2>Choosing a library</h2>
   <p>The page lists the libraries already known: those shipped with the application, and those you added yourself, whatever their source.</p>
 
-  <div class="shot-todo">
-    <strong>📷 Screenshot to insert</strong>
-    The list of libraries showing sources of different kinds (a cloud, a GitHub or GitLab repository).
-    Expected file: <code>images/31-biblio-sources.png</code>
-  </div>
+  <figure>
+    <img src="images/31-biblio-sources.webp" alt="Quiz libraries page: two libraries listed, one hosted on a cloud (nuage03.apps.education.fr), the other on a GitLab repository (qcmcam/qcmbank), each with its Browse, Rename and delete buttons, then the &quot;+ Add a library&quot; button">
+    <figcaption>The list of libraries: a cloud and a public repository side by side, handled the same way.</figcaption>
+  </figure>
 
   <p>Each library in the list has three buttons:</p>
   <ul>
@@ -92,19 +90,17 @@
 
   <p><strong>1. By password-protected share link</strong> — the original method, specific to Nextcloud and ownCloud. In your cloud, create a folder, share it <strong>by link</strong> with a <strong>password</strong> and the <strong>"Can edit"</strong> (or "Can create") permission. Paste that link (<code>https://&lt;instance&gt;/s/&lt;token&gt;</code>), enter the share password, then click "Connect".</p>
 
-  <div class="shot-todo">
-    <strong>📷 Screenshot to insert</strong>
-    The backup folder form in share mode: address field, password field, "Remember the password on this device" checkbox.
-    Expected file: <code>images/33-perso-partage.png</code>
-  </div>
+  <figure>
+    <img src="images/33-perso-partage.webp" alt="&quot;Your backup folder&quot; form in share mode: folder address field containing an /index.php/s/… link, share password field, &quot;Remember the password on this device (not advised on a shared computer)&quot; checkbox ticked, Connect and Cancel buttons">
+    <figcaption>Connecting with a share link: the link address and its password are enough.</figcaption>
+  </figure>
 
   <p><strong>2. By WebDAV account</strong> — for all hosts without that sharing system (kDrive, Infomaniak, Synology…). This time paste the WebDAV address of your space, which your host lists in its settings: it looks like <code>https://&lt;instance&gt;/remote.php/dav/files/&lt;username&gt;/QCMCam/</code> on Nextcloud, and differs elsewhere. A <strong>Username</strong> field then appears alongside the password.</p>
 
-  <div class="shot-todo">
-    <strong>📷 Screenshot to insert</strong>
-    The same form in account mode: address field, username field, password field, and the app-password warning.
-    Expected file: <code>images/34-perso-compte.png</code>
-  </div>
+  <figure>
+    <img src="images/34-perso-compte.webp" alt="The same form in account mode: folder address field containing a WebDAV address, Username field, an orange warning advising an app password, Password field, &quot;Remember the password on this device&quot; checkbox ticked">
+    <figcaption>Connecting with a WebDAV account: a Username field is added, along with the app-password warning.</figcaption>
+  </figure>
 
   <div class="callout">
     <strong>Use an app password, never your account password</strong>
@@ -145,11 +141,10 @@
 
   <h2>If something goes wrong</h2>
 
-  <div class="shot-todo">
-    <strong>📷 Screenshot to insert</strong>
-    The message shown when adding a library hosted on a server that is not allowed yet.
-    Expected file: <code>images/35-erreur-hebergeur.png</code>
-  </div>
+  <figure>
+    <img src="images/35-erreur-hebergeur.webp" alt="A library page showing in red &quot;This host is not allowed by QCMCam yet. Ask for it to be added by giving its address.&quot;, below the host name s12.swdrive.fr">
+    <figcaption>A host still missing from the list of allowed servers: the message says what to do next.</figcaption>
+  </figure>
 
   <ul>
     <li><strong>"This host is not allowed yet"</strong> — the cloud you aimed at is not on the technical relay's allow-list. Ask for it to be added, mentioning its address; in the meantime the library (or backup folder) is not added. Does not concern GitHub or GitLab, which do not go through the relay.</li>

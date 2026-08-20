@@ -50,20 +50,18 @@
   </ul>
   <p>GitLab funciona igual, incluso en una forja distinta de gitlab.com — por ejemplo <code>https://forge.apps.education.fr/grupo/proyecto/-/tree/main/cuestionarios</code>. El repositorio debe ser <strong>público</strong>: QCMCam nunca pide contraseña ni token de acceso para un repositorio.</p>
 
-  <div class="shot-todo">
-    <strong>📷 Captura pendiente de insertar</strong>
-    El campo «Añadir una biblioteca» con una dirección de GitHub pegada, antes de validar.
-    Archivo esperado: <code>images/32-biblio-ajout-github.png</code>
-  </div>
+  <figure>
+    <img src="images/32-biblio-ajout-github.webp" alt="El formulario de adición abierto bajo la lista: campo «Dirección de la biblioteca» con https://forge.apps.education.fr/qcmcam/qcmbank, campo «Nombre mostrado (opcional)» vacío, botones Añadir y Cancelar">
+    <figcaption>La dirección del repositorio, pegada tal como aparece en el navegador, antes de validar.</figcaption>
+  </figure>
 
   <h2>Elegir una biblioteca</h2>
   <p>La página muestra las bibliotecas ya conocidas: las que vienen con la aplicación y las que usted mismo ha añadido, sea cual sea su origen.</p>
 
-  <div class="shot-todo">
-    <strong>📷 Captura pendiente de insertar</strong>
-    La lista de bibliotecas con orígenes de distinto tipo (una nube, un repositorio de GitHub o GitLab).
-    Archivo esperado: <code>images/31-biblio-sources.png</code>
-  </div>
+  <figure>
+    <img src="images/31-biblio-sources.webp" alt="Página Bibliotecas de cuestionarios: dos bibliotecas en la lista, una alojada en una nube (nuage03.apps.education.fr) y otra en un repositorio de GitLab (qcmcam/qcmbank), cada una con sus botones Explorar, Renombrar y eliminar, y debajo el botón «+ Añadir una biblioteca»">
+    <figcaption>La lista de bibliotecas: una nube y un repositorio público, uno al lado del otro, gestionados igual.</figcaption>
+  </figure>
 
   <p>Cada biblioteca de la lista tiene tres botones:</p>
   <ul>
@@ -92,19 +90,17 @@
 
   <p><strong>1. Mediante enlace compartido protegido</strong> — el método original, propio de Nextcloud y ownCloud. En su nube, cree una carpeta y compártala <strong>mediante enlace</strong> con una <strong>contraseña</strong> y el permiso <strong>«Puede editar»</strong> (o «Puede crear»). Pegue ese enlace (<code>https://&lt;instancia&gt;/s/&lt;token&gt;</code>), escriba la contraseña del recurso compartido y pulse «Conectar».</p>
 
-  <div class="shot-todo">
-    <strong>📷 Captura pendiente de insertar</strong>
-    El formulario de la carpeta de copia de seguridad en modo enlace compartido: campo de dirección, campo de contraseña, casilla «Recordar la contraseña en este dispositivo».
-    Archivo esperado: <code>images/33-perso-partage.png</code>
-  </div>
+  <figure>
+    <img src="images/33-perso-partage.webp" alt="Formulario «Su carpeta de copia de seguridad» en modo enlace compartido: campo de dirección de la carpeta con un enlace /index.php/s/…, campo de contraseña del enlace compartido, casilla «Recordar la contraseña en este dispositivo (no recomendado en un equipo compartido)» marcada, botones Conectar y Cancelar">
+    <figcaption>Conexión mediante enlace compartido: bastan la dirección del enlace y su contraseña.</figcaption>
+  </figure>
 
   <p><strong>2. Mediante cuenta WebDAV</strong> — para todos los proveedores que no disponen de ese sistema de recursos compartidos (kDrive, Infomaniak, Synology…). Pegue esta vez la dirección WebDAV de su espacio, que su proveedor indica en sus ajustes: en Nextcloud tiene la forma <code>https://&lt;instancia&gt;/remote.php/dav/files/&lt;usuario&gt;/QCMCam/</code>, y varía en otros servicios. Junto a la contraseña aparece entonces un campo <strong>Identificador</strong>.</p>
 
-  <div class="shot-todo">
-    <strong>📷 Captura pendiente de insertar</strong>
-    El mismo formulario en modo cuenta: campo de dirección, campo de identificador, campo de contraseña y el aviso sobre la contraseña de aplicación.
-    Archivo esperado: <code>images/34-perso-compte.png</code>
-  </div>
+  <figure>
+    <img src="images/34-perso-compte.webp" alt="El mismo formulario en modo cuenta: campo de dirección de la carpeta con una dirección WebDAV, campo Identificador, aviso en naranja que recomienda una contraseña de aplicación, campo Contraseña, casilla «Recordar la contraseña en este dispositivo» marcada">
+    <figcaption>Conexión mediante cuenta WebDAV: se añade un campo Identificador, con el aviso sobre la contraseña de aplicación.</figcaption>
+  </figure>
 
   <div class="callout">
     <strong>Use una contraseña de aplicación, nunca la de su cuenta</strong>
@@ -145,11 +141,10 @@
 
   <h2>En caso de problema</h2>
 
-  <div class="shot-todo">
-    <strong>📷 Captura pendiente de insertar</strong>
-    El mensaje que aparece al añadir una biblioteca alojada en un servidor todavía no autorizado.
-    Archivo esperado: <code>images/35-erreur-hebergeur.png</code>
-  </div>
+  <figure>
+    <img src="images/35-erreur-hebergeur.webp" alt="Página de una biblioteca que muestra en rojo «Este alojamiento todavía no está autorizado por QCMCam. Solicite que se añada indicando su dirección.», bajo el nombre de host s12.swdrive.fr">
+    <figcaption>Un alojamiento que aún no figura entre los servidores autorizados: el mensaje indica qué hacer.</figcaption>
+  </figure>
 
   <ul>
     <li><strong>«Este proveedor aún no está autorizado»</strong> — la nube indicada no figura en la lista de autorización del relé técnico. Solicite que se añada indicando su dirección; mientras tanto, la biblioteca (o la carpeta de copia de seguridad) no se añade. No afecta a GitHub ni a GitLab, que no pasan por el relé.</li>

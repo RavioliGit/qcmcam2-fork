@@ -50,20 +50,18 @@
   </ul>
   <p>GitLab funziona allo stesso modo, anche su una forge diversa da gitlab.com — per esempio <code>https://forge.apps.education.fr/gruppo/progetto/-/tree/main/quiz</code>. Il repository deve essere <strong>pubblico</strong>: QCMCam non chiede mai password né token di accesso per un repository.</p>
 
-  <div class="shot-todo">
-    <strong>📷 Schermata da inserire</strong>
-    Il campo «Aggiungi una libreria» con un indirizzo GitHub incollato, prima della conferma.
-    File atteso: <code>images/32-biblio-ajout-github.png</code>
-  </div>
+  <figure>
+    <img src="images/32-biblio-ajout-github.webp" alt="Il modulo di aggiunta aperto sotto l'elenco: campo «Indirizzo della libreria» con https://forge.apps.education.fr/qcmcam/qcmbank, campo «Nome visualizzato (facoltativo)» vuoto, pulsanti Aggiungi e Annulla">
+    <figcaption>L'indirizzo del repository, incollato così come appare nel browser, prima della conferma.</figcaption>
+  </figure>
 
   <h2>Scegliere una libreria</h2>
   <p>La pagina elenca le librerie già note: quelle fornite con l'applicazione e quelle aggiunte da voi, qualunque sia la loro fonte.</p>
 
-  <div class="shot-todo">
-    <strong>📷 Schermata da inserire</strong>
-    L'elenco delle librerie con fonti di tipo diverso (un cloud, un repository GitHub o GitLab).
-    File atteso: <code>images/31-biblio-sources.png</code>
-  </div>
+  <figure>
+    <img src="images/31-biblio-sources.webp" alt="Pagina Librerie di quiz: due librerie elencate, una ospitata su un cloud (nuage03.apps.education.fr), l'altra su un repository GitLab (qcmcam/qcmbank), ciascuna con i pulsanti Sfoglia, Rinomina ed elimina, poi il pulsante «+ Aggiungi una libreria»">
+    <figcaption>L'elenco delle librerie: un cloud e un repository pubblico, affiancati e gestiti allo stesso modo.</figcaption>
+  </figure>
 
   <p>Ogni libreria dell'elenco ha tre pulsanti:</p>
   <ul>
@@ -92,19 +90,17 @@
 
   <p><strong>1. Tramite collegamento condiviso protetto</strong> — il metodo originario, proprio di Nextcloud e ownCloud. Nel vostro cloud create una cartella e condividetela <strong>tramite collegamento</strong> con una <strong>password</strong> e il permesso <strong>«Può modificare»</strong> (o «Può creare»). Incollate quel collegamento (<code>https://&lt;istanza&gt;/s/&lt;token&gt;</code>), inserite la password della condivisione e fate clic su «Collega».</p>
 
-  <div class="shot-todo">
-    <strong>📷 Schermata da inserire</strong>
-    Il modulo della cartella di backup in modalità condivisione: campo indirizzo, campo password, casella «Ricorda la password su questo dispositivo».
-    File atteso: <code>images/33-perso-partage.png</code>
-  </div>
+  <figure>
+    <img src="images/33-perso-partage.webp" alt="Modulo «La tua cartella di backup» in modalità condivisione: campo indirizzo della cartella con un link /index.php/s/…, campo password della condivisione, casella «Ricorda la password su questo dispositivo (sconsigliato su un computer condiviso)» selezionata, pulsanti Connetti e Annulla">
+    <figcaption>Connessione tramite link di condivisione: bastano l'indirizzo del link e la sua password.</figcaption>
+  </figure>
 
   <p><strong>2. Tramite account WebDAV</strong> — per tutti i servizi privi di quel sistema di condivisione (kDrive, Infomaniak, Synology…). Incollate stavolta l'indirizzo WebDAV del vostro spazio, che il servizio indica nelle proprie impostazioni: su Nextcloud ha la forma <code>https://&lt;istanza&gt;/remote.php/dav/files/&lt;utente&gt;/QCMCam/</code>, altrove è diverso. Accanto alla password compare allora un campo <strong>Nome utente</strong>.</p>
 
-  <div class="shot-todo">
-    <strong>📷 Schermata da inserire</strong>
-    Lo stesso modulo in modalità account: campo indirizzo, campo nome utente, campo password e l'avviso sulla password per applicazioni.
-    File atteso: <code>images/34-perso-compte.png</code>
-  </div>
+  <figure>
+    <img src="images/34-perso-compte.webp" alt="Lo stesso modulo in modalità account: campo indirizzo della cartella con un indirizzo WebDAV, campo Nome utente, avviso in arancione che consiglia una password per applicazioni, campo Password, casella «Ricorda la password su questo dispositivo» selezionata">
+    <figcaption>Connessione tramite account WebDAV: si aggiunge un campo Nome utente, con l'avviso sulla password per applicazioni.</figcaption>
+  </figure>
 
   <div class="callout">
     <strong>Usate una password per applicazioni, mai quella del vostro account</strong>
@@ -145,11 +141,10 @@
 
   <h2>In caso di problemi</h2>
 
-  <div class="shot-todo">
-    <strong>📷 Schermata da inserire</strong>
-    Il messaggio mostrato quando si aggiunge una libreria ospitata su un server non ancora autorizzato.
-    File atteso: <code>images/35-erreur-hebergeur.png</code>
-  </div>
+  <figure>
+    <img src="images/35-erreur-hebergeur.webp" alt="Pagina di una libreria che mostra in rosso «Questo servizio non è ancora autorizzato da QCMCam. Chiedine l'aggiunta indicando il suo indirizzo.», sotto il nome host s12.swdrive.fr">
+    <figcaption>Un servizio non ancora presente nell'elenco dei server autorizzati: il messaggio indica come procedere.</figcaption>
+  </figure>
 
   <ul>
     <li><strong>«Questo host non è ancora autorizzato»</strong> — il cloud indicato non figura nell'elenco di autorizzazione del relè tecnico. Chiedetene l'inserimento indicandone l'indirizzo; nel frattempo la libreria (o la cartella di backup) non viene aggiunta. Non riguarda GitHub né GitLab, che non passano dal relè.</li>

@@ -50,20 +50,18 @@
   </ul>
   <p>GitLab fonctionne à l'identique, y compris sur une forge autre que gitlab.com — <code>https://forge.apps.education.fr/groupe/projet/-/tree/main/qcm</code> par exemple. Le dépôt doit être <strong>public</strong> : QCMCam ne demande jamais de mot de passe ni de jeton d'accès pour un dépôt.</p>
 
-  <div class="shot-todo">
-    <strong>📷 Capture à insérer</strong>
-    Le champ « Ajouter une bibliothèque » avec une adresse GitHub collée, avant validation.
-    Fichier attendu : <code>images/32-biblio-ajout-github.png</code>
-  </div>
+  <figure>
+    <img src="images/32-biblio-ajout-github.webp" alt="Le formulaire d'ajout ouvert sous la liste : champ « Adresse de la bibliothèque » contenant https://forge.apps.education.fr/qcmcam/qcmbank, champ « Nom affiché (optionnel) » laissé vide, boutons Ajouter et Annuler">
+    <figcaption>L'adresse du dépôt, collée telle qu'elle apparaît dans le navigateur, avant validation.</figcaption>
+  </figure>
 
   <h2>Choisir une bibliothèque</h2>
   <p>La page liste les bibliothèques déjà connues : celles livrées avec l'application, et celles que vous avez ajoutées vous-même, quelle que soit leur source.</p>
 
-  <div class="shot-todo">
-    <strong>📷 Capture à insérer</strong>
-    La liste des bibliothèques avec des sources de familles différentes (un nuage, un dépôt GitHub ou GitLab).
-    Fichier attendu : <code>images/31-biblio-sources.png</code>
-  </div>
+  <figure>
+    <img src="images/31-biblio-sources.webp" alt="Page Bibliothèques de QCM : deux bibliothèques listées, l'une hébergée sur un nuage (nuage03.apps.education.fr), l'autre sur un dépôt GitLab (qcmcam/qcmbank), chacune avec ses boutons Parcourir, Renommer et supprimer, puis le bouton « + Ajouter une bibliothèque »">
+    <figcaption>La liste des bibliothèques : un nuage et un dépôt public, côte à côte, gérés de la même façon.</figcaption>
+  </figure>
 
   <p>Chaque bibliothèque de la liste a trois boutons :</p>
   <ul>
@@ -92,19 +90,17 @@
 
   <p><strong>1. Par lien de partage protégé</strong> — la méthode d'origine, propre à Nextcloud et ownCloud. Dans votre nuage, créez un dossier, partagez-le <strong>par lien</strong> avec un <strong>mot de passe</strong> et le droit <strong>« Peut modifier »</strong> (ou « Peut créer »). Collez ce lien (<code>https://&lt;instance&gt;/s/&lt;jeton&gt;</code>), saisissez le mot de passe du partage, puis « Se connecter ».</p>
 
-  <div class="shot-todo">
-    <strong>📷 Capture à insérer</strong>
-    Le formulaire du dossier de sauvegarde en mode partage : champ adresse, champ mot de passe, case « Retenir le mot de passe sur cet appareil ».
-    Fichier attendu : <code>images/33-perso-partage.png</code>
-  </div>
+  <figure>
+    <img src="images/33-perso-partage.webp" alt="Formulaire « Votre dossier de sauvegarde » en mode partage : champ Adresse de votre dossier contenant un lien /index.php/s/…, champ Mot de passe du partage, case « Retenir le mot de passe sur cet appareil (déconseillé sur un poste partagé) » cochée, boutons Se connecter et Annuler">
+    <figcaption>Connexion par lien de partage : l'adresse du lien et son mot de passe suffisent.</figcaption>
+  </figure>
 
   <p><strong>2. Par compte WebDAV</strong> — pour tous les hébergeurs qui n'ont pas ce système de partage (kDrive, Infomaniak, Synology…). Collez cette fois l'adresse WebDAV de votre espace, que votre hébergeur indique dans ses réglages : elle ressemble à <code>https://&lt;instance&gt;/remote.php/dav/files/&lt;identifiant&gt;/QCMCam/</code> chez Nextcloud, et varie ailleurs. Un champ <strong>Identifiant</strong> apparaît alors en plus du mot de passe.</p>
 
-  <div class="shot-todo">
-    <strong>📷 Capture à insérer</strong>
-    Le même formulaire en mode compte : champ adresse, champ identifiant, champ mot de passe, et l'avertissement sur le mot de passe d'application.
-    Fichier attendu : <code>images/34-perso-compte.png</code>
-  </div>
+  <figure>
+    <img src="images/34-perso-compte.webp" alt="Le même formulaire en mode compte : champ Adresse de votre dossier contenant une adresse WebDAV, champ Identifiant, avertissement en orange conseillant un mot de passe d'application, champ Mot de passe, case « Retenir le mot de passe sur cet appareil » cochée">
+    <figcaption>Connexion par compte WebDAV : un champ Identifiant s'ajoute, avec l'avertissement sur le mot de passe d'application.</figcaption>
+  </figure>
 
   <div class="callout">
     <strong>Utilisez un mot de passe d'application, jamais celui de votre compte</strong>
@@ -145,11 +141,10 @@
 
   <h2>En cas de problème</h2>
 
-  <div class="shot-todo">
-    <strong>📷 Capture à insérer</strong>
-    Le message affiché lorsqu'on ajoute une bibliothèque hébergée sur un serveur pas encore autorisé.
-    Fichier attendu : <code>images/35-erreur-hebergeur.png</code>
-  </div>
+  <figure>
+    <img src="images/35-erreur-hebergeur.webp" alt="Page d'une bibliothèque affichant en rouge « Cet hébergeur n'est pas encore autorisé par QCMCam. Demandez son ajout en indiquant son adresse. », sous le nom d'hôte s12.swdrive.fr">
+    <figcaption>Un hébergeur encore absent de la liste des serveurs autorisés : le message indique la marche à suivre.</figcaption>
+  </figure>
 
   <ul>
     <li><strong>« Cet hébergeur n'est pas encore autorisé »</strong> — le nuage visé ne figure pas sur la liste d'autorisation du relais technique. Demandez son ajout en indiquant son adresse ; en attendant, la bibliothèque (ou le dossier de sauvegarde) n'est pas ajouté(e). Ne concerne pas GitHub ni GitLab, qui ne passent pas par le relais.</li>

@@ -37,7 +37,7 @@
 
   <h2>One page, three areas</h2>
   <figure>
-    <img src="images/26-anonyme-vue-ensemble.png" alt="The anonymous poll page: settings bar at the top, the camera image with detected markers on the left, votes received then the A/B/C/D answer histogram on the right, and the command bar at the bottom">
+    <img src="images/26-anonyme-vue-ensemble.webp" alt="The anonymous poll page: settings bar at the top, the camera image with detected markers on the left, votes received then the A/B/C/D answer histogram on the right, and the command bar at the bottom">
     <figcaption>The full page during a scan: camera image, votes received, answer breakdown.</figcaption>
   </figure>
   <p>The camera image takes up the left two thirds of the page; on the right, votes received then answers, one below the other, so both read in a single glance. On a narrow screen the three areas stack up.</p>
@@ -64,7 +64,7 @@
   <h2>Anonymous vote</h2>
   <p>With <strong>Anonymous vote</strong> ticked, no number appears anywhere: not in the grid, and not drawn on the camera image — which matters, since that image is often projected. The grid becomes a plain progress gauge, filling from left to right and top to bottom: you know how many people have voted, never which ones.</p>
   <figure>
-    <img src="images/27-anonyme-mode-anonyme.png" alt="The same page with Anonymous vote ticked: numbers have vanished from the camera image and the grid has become a gauge of unnumbered cells">
+    <img src="images/27-anonyme-mode-anonyme.webp" alt="The same page with Anonymous vote ticked: numbers have vanished from the camera image and the grid has become a gauge of unnumbered cells">
     <figcaption>Anonymous vote: numbers disappear from both the image and the grid, which turns into a gauge.</figcaption>
   </figure>
   <p>The option can be changed at any time, even mid-scan: it takes effect immediately.</p>
@@ -81,7 +81,7 @@
   <h2>Scanning with a smartphone</h2>
   <p>If the computer's webcam can't see the whole room, a phone can read the cards instead. The <strong>Scan with a smartphone</strong> button shows a QR code and a six-character code.</p>
   <figure>
-    <img src="images/28-anonyme-qrcode.png" alt="The pairing QR code and its six-character code, shown at the top right of the page">
+    <img src="images/28-anonyme-qrcode.webp" alt="The pairing QR code and its six-character code, shown at the top right of the page">
     <figcaption>The pairing QR code and its code, to scan with the phone.</figcaption>
   </figure>
   <p>Once the phone is connected, it is the one reading the cards: the computer stops showing its own image and simply displays votes and statistics. The phone can also act as a remote control: start, show statistics, move to the next question or back to the previous one.</p>
@@ -90,12 +90,12 @@
   <h2>The phone, alone or connected</h2>
   <p>The phone page (<code>anonyme-scan.html</code>) opens either by scanning the QR code or directly. On opening it offers to allow the camera if that hasn't been done yet, to scan a QR code to join a computer, or to start a <strong>fully standalone</strong> poll with its own settings.</p>
   <figure>
-    <img src="images/29-anonyme-scan-accueil.png" alt="Home screen of the phone page: button to scan a QR code, Participants and Questions fields, Start button, Voting cards link, tip about adding the page to the home screen, language selector">
+    <img src="images/29-anonyme-scan-accueil.webp" alt="Home screen of the phone page: button to scan a QR code, Participants and Questions fields, Start button, Voting cards link, tip about adding the page to the home screen, language selector">
     <figcaption>The phone's home screen: join a computer, or start on its own.</figcaption>
   </figure>
   <p>In standalone mode no computer is needed: over the image, the phone shows live which cards are still missing and how the answers break down, one bar per letter. While many are missing it shows a count only; <strong>as soon as fewer than six are left, it lists their numbers</strong> — enough to chase up the right students at the end of a question.</p>
   <figure>
-    <img src="images/30-anonyme-scan-autonome.png" alt="The phone in standalone mode: a banner listing the numbers of the cards still missing, then four horizontal bars A, B, C, D with their counts, over the camera image; at the bottom, the back, previous question and next question buttons">
+    <img src="images/30-anonyme-scan-autonome.webp" alt="The phone in standalone mode: a banner listing the numbers of the cards still missing, then four horizontal bars A, B, C, D with their counts, over the camera image; at the bottom, the back, previous question and next question buttons">
     <figcaption>Standalone mode: live statistics overlaid on the image, numbers of the missing cards, and navigation between questions.</figcaption>
   </figure>
   <p>The bottom buttons are icons only, readable in every language: back to settings, previous question, statistics (when connected), next question. The <strong>previous question</strong> button only appears beyond the first question, and never with the “0 questions” setting, which keeps nothing. In standalone mode it pauses the scan (the banner turns from green to amber) and shows the statistics of the chosen question again; “next question” then walks forward question by question <strong>without starting a new scan</strong>, until it lands on one not yet answered — no need to have the cards held up again for a question already counted. When connected, it simply drives the matching button on the computer.</p>
