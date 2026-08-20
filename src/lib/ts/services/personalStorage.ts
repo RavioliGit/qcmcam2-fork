@@ -86,7 +86,7 @@ export async function loadPersonalStorage (): Promise<PersonalStorageConfig | nu
 export async function savePersonalStorage (url: string, username?: string): Promise<PersonalStorageConfig> {
   const access = parsePersonalUrl(url)
   if (access === null) {
-    throw new Error(t('library.error.invalidShareLink'))
+    throw new Error(t('library.error.invalidPersonalUrl'))
   }
   const config: PersonalStorageConfig = {
     url,

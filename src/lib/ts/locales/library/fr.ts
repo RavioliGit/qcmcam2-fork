@@ -6,7 +6,7 @@ export default {
   'library.error.network': 'Le proxy est injoignable, réessayez plus tard.',
   'library.error.unreadableResponse': 'Réponse du partage illisible.',
   'library.error.libraryNotFound': "Cette bibliothèque n'est plus accessible.",
-  'library.error.instanceNotAllowed': "Cette instance Nextcloud n'est pas autorisée.",
+  'library.error.instanceNotAllowed': "L'hébergeur a refusé l'accès à ce dossier. Vérifiez que le partage existe toujours et que ses droits n'ont pas changé.",
   'library.error.instanceNotAllowedAsk': "Cet hébergeur n'est pas encore autorisé par QCMCam. Demandez son ajout en indiquant son adresse.",
   'library.error.pathTraversal': 'Chemin de fichier invalide.',
   'library.error.fileNotFound': "Ce fichier n'est plus accessible.",
@@ -26,11 +26,14 @@ export default {
   'library.error.repoNotFound': 'Dépôt ou dossier introuvable. Vérifiez que le dépôt est public.',
   'library.error.folderTooLarge': 'Ce dossier contient trop de fichiers pour être affiché en entier. Rangez les QCM en sous-dossiers.',
 
-  // personalStorage.ts (libraries.ts réutilise invalidShareLink — même
-  // message). Le refus d'hébergeur (instance-not-allowed) n'est plus
-  // filtré localement : il vient du proxy, seul juge, et affiche
-  // instanceNotAllowedAsk ci-dessus, quel que soit le mode d'accès.
-  'library.error.invalidShareLink': 'Lien de partage Nextcloud invalide (format attendu : https://<instance>/s/<jeton>).',
+  // Deux messages distincts : les deux formulaires n'acceptent pas les mêmes
+  // sources — une bibliothèque peut être un dépôt git, un dossier de
+  // sauvegarde jamais (QCMCam n'écrit pas dans un dépôt). Le refus
+  // d'hébergeur (instance-not-allowed) n'est plus filtré localement : il
+  // vient du proxy, seul juge, et affiche instanceNotAllowedAsk ci-dessus,
+  // quel que soit le mode d'accès.
+  'library.error.invalidLibraryUrl': "Adresse non reconnue. Attendu : un lien de partage (https://<instance>/s/<jeton>) ou l'adresse d'un dépôt public GitHub ou GitLab.",
+  'library.error.invalidPersonalUrl': "Adresse non reconnue. Attendu : un lien de partage (https://<instance>/s/<jeton>) ou l'adresse WebDAV de votre compte, en https.",
   'library.confirm.fileExists': 'Un fichier « {filename} » existe déjà dans votre dossier de sauvegarde.\n\nOK pour le remplacer, Annuler pour l\'enregistrer sous un nouveau nom.',
   'library.error.sessionsBackupUnreadable': 'Fichier de sauvegarde des statistiques illisible.',
   'library.error.sessionsBackupInvalid': "Ce fichier n'est pas une sauvegarde de statistiques QCMCam valide.",
@@ -38,9 +41,13 @@ export default {
   // Library.svelte
   'library.error.shareNotFound': "Ce partage n'est plus accessible (lien invalide ou supprimé).",
   'library.personalFolder.title': 'Votre dossier de sauvegarde',
-  'library.personalFolder.description': "Sauvegardez vos QCM sur un dossier Nuage Éducation que vous contrôlez, partagé par lien avec mot de passe et droit de dépôt. Votre mot de passe n'est jamais stocké sur QCMCam, mais localement sur votre appareil et utilisé uniquement pour se reconnecter à ce dossier.",
-  'library.form.shareLinkLabel': 'Lien de partage Nextcloud',
-  'library.form.shareLinkPlaceholder': 'https://<instance>/s/<jeton>',
+  'library.personalFolder.description': "Sauvegardez vos QCM dans un dossier que vous contrôlez, sur n'importe quel nuage compatible WebDAV (Nextcloud, ownCloud, kDrive, Synology…). Deux façons de vous connecter : un lien de partage protégé par mot de passe, ou votre compte avec un mot de passe d'application. Votre mot de passe n'est jamais stocké sur QCMCam, mais localement sur votre appareil, et sert uniquement à vous reconnecter à ce dossier.",
+  'library.form.libraryUrlLabel': 'Adresse de la bibliothèque',
+  'library.form.libraryUrlPlaceholder': 'https://github.com/compte/depot',
+  'library.form.libraryUrlHint': "Lien de partage d'un nuage (https://&lt;instance&gt;/s/&lt;jeton&gt;), ou adresse d'un dépôt public GitHub ou GitLab telle qu'elle apparaît dans votre navigateur.",
+  'library.form.personalUrlLabel': 'Adresse de votre dossier',
+  'library.form.personalUrlPlaceholder': 'https://<instance>/s/<jeton>',
+  'library.form.personalUrlHint': 'Lien de partage protégé par mot de passe, ou adresse WebDAV de votre compte. Les dépôts GitHub et GitLab ne peuvent pas servir de dossier de sauvegarde.',
   'library.form.sharePasswordLabel': 'Mot de passe du partage',
   'library.personal.username': 'Identifiant',
   'library.personal.appPasswordWarning': "Utilisez un mot de passe d'application, jamais le mot de passe principal de votre compte : il peut être révoqué à tout moment sans changer vos autres accès.",
@@ -66,7 +73,7 @@ export default {
   'library.backup.saveStats': 'Sauvegarder mes stats',
   'library.backup.restoreStats': 'Restaurer mes stats',
   'library.shared.title': 'Bibliothèques de QCM',
-  'library.shared.description': 'Parcourez des QCM partagés par d\'autres enseignants sur des partages publics du « nuage » Apps Éducation (seule plateforme autorisée) et importez-les dans votre bibliothèque personnelle.',
+  'library.shared.description': "Parcourez des QCM partagés par d'autres enseignants et importez-les dans votre bibliothèque personnelle. Une bibliothèque peut être un dossier partagé sur un nuage (Nextcloud, ownCloud…) ou un dépôt public GitHub ou GitLab.",
   'library.shared.empty': "Aucune bibliothèque configurée pour l'instant.",
   'library.shared.renameTitle': 'Renommer cette bibliothèque',
   'library.shared.renameButton': 'Renommer',

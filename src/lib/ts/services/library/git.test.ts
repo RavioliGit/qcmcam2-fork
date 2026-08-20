@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { parseGitUrl, decodeBase64Utf8, entriesFromGithubContents, entriesFromGitlabTree, encodeGitPathSegments, githubContentsUrl, classifyGitStatus, listPath } from './git'
+import { parseGitUrl, decodeBase64Utf8, gitlabCandidateFromUrl, gitlabProjectUrl, entriesFromGithubContents, entriesFromGitlabTree, encodeGitPathSegments, githubContentsUrl, classifyGitStatus, listPath } from './git'
 
 describe('parseGitUrl', () => {
   it('reconnaît un dépôt GitHub sans branche', () => {
@@ -245,5 +245,66 @@ describe('classifyGitStatus', () => {
 
   it('statut normal (200) → null (pas d’erreur)', () => {
     expect(classifyGitStatus(200, null)).toBeNull()
+  })
+})
+
+describe('gitlabCandidateFromUrl', () => {
+  it('accepte l’adresse nue d’un dépôt sur une forge quelconque', () => {
+    expect(gitlabCandidateFromUrl('https://forge.apps.education.fr/qcmcam/qcmbank'))
+      .toEqual({ host: 'forge.apps.education.fr', repo: 'qcmcam/qcmbank' })
+  })
+
+  it('accepte gitlab.com', () => {
+    expect(gitlabCandidateFromUrl('https://gitlab.com/groupe/projet'))
+      .toEqual({ host: 'gitlab.com', repo: 'groupe/projet' })
+  })
+
+  it('accepte les sous-groupes imbriqués', () => {
+    expect(gitlabCandidateFromUrl('https://gitlab.com/groupe/sous/projet')?.repo).toBe('groupe/sous/projet')
+  })
+
+  it('tolère une barre oblique finale', () => {
+    expect(gitlabCandidateFromUrl('https://gitlab.com/groupe/projet/')?.repo).toBe('groupe/projet')
+  })
+
+  it('ignore paramètres et ancre', () => {
+    expect(gitlabCandidateFromUrl('https://gitlab.com/groupe/projet?ref=x#readme')?.repo).toBe('groupe/projet')
+  })
+
+  it('refuse github.com, déjà reconnu par parseGitUrl', () => {
+    expect(gitlabCandidateFromUrl('https://github.com/sebc/qcm')).toBeNull()
+  })
+
+  it('refuse une adresse non https', () => {
+    expect(gitlabCandidateFromUrl('http://gitlab.com/groupe/projet')).toBeNull()
+  })
+
+  it('refuse un chemin trop court pour être un projet', () => {
+    expect(gitlabCandidateFromUrl('https://gitlab.com/groupe')).toBeNull()
+  })
+
+  it('refuse une adresse déjà porteuse du marqueur GitLab', () => {
+    expect(gitlabCandidateFromUrl('https://gitlab.com/groupe/projet/-/tree/main')).toBeNull()
+  })
+
+  it('refuse un lien de partage WebDAV', () => {
+    expect(gitlabCandidateFromUrl('https://cloud.exemple.fr/s/AbCd')).toBeNull()
+  })
+
+  it('ne lève jamais, même sur une chaîne qui n’est pas une adresse', () => {
+    expect(gitlabCandidateFromUrl('pas une url')).toBeNull()
+    expect(gitlabCandidateFromUrl('')).toBeNull()
+  })
+})
+
+describe('gitlabProjectUrl', () => {
+  it('encode entièrement le chemin du projet, séparateurs compris', () => {
+    expect(gitlabProjectUrl('forge.apps.education.fr', 'qcmcam/qcmbank'))
+      .toBe('https://forge.apps.education.fr/api/v4/projects/qcmcam%2Fqcmbank')
+  })
+
+  it('encode les caractères spéciaux d’un nom de projet', () => {
+    expect(gitlabProjectUrl('gitlab.com', 'groupe/projet été'))
+      .toBe('https://gitlab.com/api/v4/projects/groupe%2Fprojet%20%C3%A9t%C3%A9')
   })
 })

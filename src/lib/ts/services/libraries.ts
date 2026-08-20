@@ -5,7 +5,7 @@
 // couple instance/token à plat.
 import storage from './storage'
 import { detectSource, providerFor, sourceId } from './library/registry'
-import { encodeGitPathSegments } from './library/git'
+import { encodeGitPathSegments, gitlabCandidateFromUrl, probeGitlabDefaultBranch } from './library/git'
 import type { LibrarySource } from './library/types'
 import { t } from './i18n'
 import preconfiguredLibrariesData from '../data/nextcloud-libraries.json'
@@ -215,15 +215,29 @@ async function resolveGithubDefaultBranch (repo: string): Promise<string> {
   }
 }
 
+// Dernier recours quand aucun fournisseur n'a reconnu l'adresse : elle ressemble
+// peut-être à un dépôt GitLab « nu » (https://<forge>/<groupe>/<projet>), la forme
+// qu'on copie dans la barre du navigateur et donc celle que colle spontanément un
+// enseignant. Aucune analyse de l'adresse ne peut l'affirmer — une forge GitLab
+// vit sur un domaine quelconque — alors on demande à l'hôte lui-même. Une seule
+// requête, uniquement au moment de l'ajout, et seulement si tout le reste a échoué.
+async function detectGitlabByProbe (url: string): Promise<LibrarySource | null> {
+  const candidat = gitlabCandidateFromUrl(url)
+  if (candidat === null) return null
+  const branche = await probeGitlabDefaultBranch(candidat.host, candidat.repo)
+  if (branche === null) return null
+  return { provider: 'gitlab', host: candidat.host, repo: candidat.repo, ref: branche, basePath: '' }
+}
+
 export async function addLibraryByLink (shareUrl: string, displayName: string): Promise<Library> {
   // detectSource() remplace parseShareLink()+isAllowedInstance() : la
   // vérification de liste blanche d'instance ne concernait que le
   // fournisseur nextcloud historique (proxy o2switch) — un fournisseur
   // webdav générique accepte désormais n'importe quelle instance tierce,
   // c'est tout l'objet de l'ouverture multi-fournisseurs.
-  const parsedSource = detectSource(shareUrl)
+  const parsedSource = detectSource(shareUrl) ?? await detectGitlabByProbe(shareUrl)
   if (parsedSource === null) {
-    throw new Error(t('library.error.invalidShareLink'))
+    throw new Error(t('library.error.invalidLibraryUrl'))
   }
   const source: LibrarySource = parsedSource.provider === 'github' && parsedSource.ref === ''
     ? { ...parsedSource, ref: await resolveGithubDefaultBranch(parsedSource.repo) }

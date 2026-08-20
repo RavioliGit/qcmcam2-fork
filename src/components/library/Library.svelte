@@ -307,14 +307,15 @@
         {#if showPersonalForm}
           <div class="box" style="max-width: 32em;">
             <div class="field">
-              <label class="label" for="personal-share-url">{t('library.form.shareLinkLabel')}</label>
+              <label class="label" for="personal-share-url">{t('library.form.personalUrlLabel')}</label>
               <input
                 id="personal-share-url"
                 class="input"
                 type="text"
-                placeholder={t('library.form.shareLinkPlaceholder')}
+                placeholder={t('library.form.personalUrlPlaceholder')}
                 bind:value={personalUrlInput}
               >
+              <p class="help">{t('library.form.personalUrlHint')}</p>
             </div>
             {#if personalMode === 'account'}
               <div class="field">
@@ -501,14 +502,15 @@
       {#if showAddForm}
         <div class="box" style="max-width: 32em;">
           <div class="field">
-            <label class="label" for="library-share-url">{t('library.form.shareLinkLabel')}</label>
+            <label class="label" for="library-share-url">{t('library.form.libraryUrlLabel')}</label>
             <input
               id="library-share-url"
               class="input"
               type="text"
-              placeholder={t('library.form.shareLinkPlaceholder')}
+              placeholder={t('library.form.libraryUrlPlaceholder')}
               bind:value={newLibraryUrl}
             >
+            <p class="help">{@html t('library.form.libraryUrlHint')}</p>
           </div>
           <div class="field">
             <label class="label" for="library-name">{t('library.shared.nameLabel')}</label>

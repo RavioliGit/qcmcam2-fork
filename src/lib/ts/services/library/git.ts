@@ -168,6 +168,59 @@ export function githubContentsUrl (repo: string, ref: string, path: string): str
   return `https://api.github.com/repos/${encodeGitPathSegments(repo)}/contents/${encodeGitPathSegments(path)}${parametre}`
 }
 
+// Adresse « nue » d'un dépôt GitLab, telle qu'on la copie dans la barre du
+// navigateur : https://<forge>/<groupe>[/<sous-groupe>…]/<projet>. Contrairement
+// à GitHub, dont l'hôte est connu d'avance, une forge GitLab peut vivre sur
+// n'importe quel domaine — rien dans l'adresse ne permet donc de l'affirmer, et
+// c'est pourquoi parseGitUrl() n'accepte que la forme portant le marqueur
+// « /-/ ». Cette fonction se contente d'extraire un *candidat* ; c'est la sonde
+// gitlabProjectUrl() ci-dessous qui tranche, en demandant à l'hôte s'il connaît
+// ce projet. Elle exclut ce qu'un autre fournisseur reconnaît déjà (github.com,
+// liens de partage /s/, adresses portant « /-/ ») pour ne jamais lui voler son tour.
+export function gitlabCandidateFromUrl (url: string): { host: string, repo: string } | null {
+  let parsed: URL
+  try {
+    parsed = new URL(url)
+  } catch (e) {
+    return null
+  }
+  if (parsed.protocol !== 'https:') return null
+  if (parsed.hostname === 'github.com' || parsed.hostname === 'www.github.com') return null
+  const chemin = parsed.pathname.replace(/^\/+/, '').replace(/\/+$/, '')
+  if (chemin === '' || chemin.includes('/-/')) return null
+  if (/(^|\/)s\/[A-Za-z0-9]+$/.test(chemin)) return null
+  const segments = chemin.split('/').filter((segment) => segment !== '')
+  // Un projet GitLab vit toujours sous au moins un groupe : deux segments au
+  // minimum. Un seul segment est une page de groupe ou d'utilisateur, pas un dépôt.
+  if (segments.length < 2) return null
+  return { host: parsed.hostname, repo: segments.join('/') }
+}
+
+// URL d'API pour interroger un projet GitLab. Ici le chemin du projet est
+// encodé **en entier**, séparateurs « / » compris (donc en `%2F`) : l'API GitLab
+// attend l'identifiant du projet comme une valeur unique, à l'inverse de l'API
+// GitHub qui veut une vraie hiérarchie de segments.
+export function gitlabProjectUrl (host: string, repo: string): string {
+  return `https://${host}/api/v4/projects/${encodeURIComponent(repo)}`
+}
+
+// Demande à l'hôte s'il connaît ce projet. Une réponse exploitable prouve à la
+// fois que la forge est bien un GitLab et que le dépôt est public, et livre au
+// passage la branche par défaut — qu'il aurait fallu aller chercher ensuite de
+// toute façon. Renvoie null pour tout le reste (hôte qui n'est pas un GitLab,
+// projet privé ou inexistant, réseau coupé) : l'appelant affichera alors son
+// message « adresse non reconnue » habituel, jamais une erreur technique.
+export async function probeGitlabDefaultBranch (host: string, repo: string): Promise<string | null> {
+  try {
+    const reponse = await fetch(gitlabProjectUrl(host, repo), { headers: { Accept: 'application/json' } })
+    if (!reponse.ok) return null
+    const json = await reponse.json() as { default_branch?: unknown }
+    return typeof json.default_branch === 'string' && json.default_branch !== '' ? json.default_branch : null
+  } catch (e) {
+    return null
+  }
+}
+
 export const githubProvider: LibraryProvider = {
   id: 'github',
   parse: (url) => { const source = parseGitUrl(url); return source?.provider === 'github' ? source : null },
