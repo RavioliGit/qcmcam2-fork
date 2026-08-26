@@ -443,18 +443,14 @@
   async function editNewStudent (dom: HTMLElement, group: Group, groups: Group[]): Promise<void> {
     const student = new Student(t('group.student.defaultName'), t('group.student.defaultFirstname'), [group.name], 0)
     await student.init(group.id)
-    const divContainerStudent = utils.DOM.create('div', { class: 'columns student p-1 is-vcentered' })
-    const header = utils.DOM.create('header', { class: 'column is-3', text: student.name })
-    divContainerStudent.appendChild(header)
-    const header2 = utils.DOM.create('header', { class: 'column is-2', text: student.firstname })
-    divContainerStudent.appendChild(header2)
-    const divMarker = utils.DOM.create('div', { class: 'column is-2', text: t('group.student.markerLabel') + ' ' })
+    const header = utils.DOM.create('header', { class: 'cell is-col-span-3', text: student.name })
+    const header2 = utils.DOM.create('header', { class: 'cell is-col-span-3', text: student.firstname })
+    const divMarker = utils.DOM.create('div', { class: 'cell has-text-centered', text: t('group.student.markerLabel') + ' ' })
     const spanNumeroMarker = utils.DOM.create('span', { text: String(student.markerId) })
     divMarker.appendChild(spanNumeroMarker)
-    divContainerStudent.appendChild(divMarker)
-    const divGroup = utils.DOM.create('div', { class: 'column is-2', text: t('group.student.groupsLabel') + ' ' + student.groups.join(', ') })
-    divContainerStudent.appendChild(divGroup)
-    const divContainerActions = utils.DOM.create('div', { class: 'column' })
+    const divGroup = utils.DOM.create('div', { class: 'cell is-col-span-2 has-text-centered', text: t('group.student.groupsLabel') + ' ' + student.groups.join(', ') })
+    const divSubgroup = utils.DOM.create('div', { class: 'cell has-text-centered' })
+    const divContainerActions = utils.DOM.create('div', { class: 'cell is-col-span-2' })
     const buttonPrintMarker = utils.DOM.createAnchor({ class: 'button' })
     const iPrint = utils.DOM.create('i', { class: 'ri-printer-line' })
     buttonPrintMarker.appendChild(iPrint)
@@ -507,14 +503,15 @@
       group.pushStudent(student)
       GroupStudentsList(group.id, groups)
     }
+    const newStudentCells = [header, header2, divMarker, divGroup, divSubgroup, divContainerActions]
     cancelButton.onclick = async () => {
       await group.removeStudentById(student.id)
-      dom.removeChild(divContainerStudent)
+      for (const cell of newStudentCells) dom.removeChild(cell)
     }
-    divContainerStudent.appendChild(divContainerActions)
-    const h4GroupName = document.querySelector('#students-list > h4')
-    if (dom !== null && h4GroupName !== null && h4GroupName.parentNode !== null) {
-      h4GroupName.parentNode.insertBefore(divContainerStudent, h4GroupName.nextSibling)
+    const fifthHeader = dom.querySelectorAll('header')[5] ?? null
+    if (fifthHeader !== null) {
+      const anchor = fifthHeader.nextSibling
+      for (const cell of newStudentCells) dom.insertBefore(cell, anchor)
     }
   }
 
