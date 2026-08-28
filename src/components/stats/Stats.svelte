@@ -191,8 +191,8 @@
             $btnExport.onclick = async (evt: Event) => {
               // prevent bubbling
               evt.stopPropagation()
-              const text = await sessionStatistics(sessionId, 'csv') as string
-              exportSession(text, sessionId)
+              const rows = await buildSessionBlock(sessionId)
+              downloadCsv(rows.map(r => r.map(csvEscape).join(';')).join('\r\n'), t('stats.export.singleFilename', { id: sessionId }))
             }
             const $suppress = utils.DOM.create('div', { class: 'btn-close', text: 'X', title: t('stats.session.deleteTitle') })
             $actions.appendChild($suppress)
@@ -220,7 +220,7 @@
   // après un changement de langue)
   async function showSessionDetail (sessionId: number): Promise<void> {
     lastShownSessionId = sessionId
-    const node = await sessionStatistics(sessionId, 'dom') as string
+    const node = await sessionStatistics(sessionId) as string
     if (node === undefined) return
     scoresContainer.innerHTML = node
   }
@@ -379,89 +379,53 @@
     }
     return score
   }
-  async function sessionStatistics (sessionId:number, type:string): Promise<string> {
+  async function sessionStatistics (sessionId:number): Promise<string> {
     if (sessionId === undefined) {
       console.warn('sessionStatistics', 'sessionId is undefined')
       return ''
     }
-    let container : HTMLElement | string
-    if (type === 'dom') {
-      container = document.createElement('div')
-    } else {
-      container = ''
-    }
+    const container = document.createElement('div')
     const loaded = await loadSessionWithQcms(sessionId)
     if (loaded !== undefined) {
       const { session, qcms } = loaded
-      if (typeof container !== 'string') {
-        container.appendChild(utils.DOM.create('h2', { text: t('stats.detail.title', { mode: session.mode }), class: 'title' }))
-      }
+      container.appendChild(utils.DOM.create('h2', { text: t('stats.detail.title', { mode: session.mode }), class: 'title' }))
       if (session !== undefined) {
         // il peut y avoir deux groupes
         for (const [index, group] of session.constructedGroups.entries()) {
           const scores = []
           const qcm = qcms[index] ?? qcms[0]
           // Affiche les stats pour le groupe
-          if (typeof container !== 'string') {
-            const table = utils.DOM.create('table')
-            container.appendChild(table)
-            const tr = utils.DOM.create('tr')
-            table.appendChild(tr)
-            tr.appendChild(utils.DOM.create('th', { text: t('stats.detail.participant') }))
-            // colonnes pour les questions
-            for (let id = 0; id < qcm.questionsList.length; id++) {
-              tr.appendChild(utils.DOM.create('th', { text: t('stats.detail.questionHeader', { n: id + 1 }) }))
-            }
-            tr.appendChild(utils.DOM.create('th', { text: t('stats.detail.scores') }))
-            // ligne des bonnes réponses
-            const tr2 = utils.DOM.create('tr')
-            table.appendChild(tr2)
-            tr2.appendChild(utils.DOM.create('td', { text: t('stats.detail.goodAnswers') }))
-            for (let i = 0; i < qcm.questions.length; i++) {
-              const goodAns = utils.numberToLetter(qcm.questions[i].getGoodAnswer()).join(',')
-              tr2.appendChild(utils.DOM.create('td', { text: goodAns ?? t('stats.detail.na') }))
-            }
-            tr2.appendChild(utils.DOM.create('td', { text: '--', id: 'gp-score'+index }))
-            for (const key in group.students) {
-              const result = studentStatistics(group.students[key], session.results[index], qcm.questions)
-              table.appendChild(result[0])
-              scores.push(result[1])
-            }
-            container.appendChild(table);
-            (table.querySelector('#gp-score'+index) as HTMLElement).innerText = String(scores.reduce((a, b) => a + b, 0))
-          } else {
-            container += t('stats.detail.participant')
-            for (let id = 0; id < qcm.questionsList.length; id++) {
-              container += '\t' + t('stats.detail.questionHeader', { n: id + 1 })
-            }
-            container += '\t' + t('stats.detail.scores') + '\n' + t('stats.detail.goodAnswers')
-            for (let i = 0; i < qcm.questions.length; i++) {
-              const goodAns = utils.numberToLetter(qcm.questions[i].getGoodAnswer()).join(',')
-              container += '\t' + (goodAns ?? t('stats.detail.na'))
-            }
-            container += '\t--'
-            for (const key in group.students) {
-              container += '\n' + studentStatistics(group.students[key], session.results[index], qcm.questions)[0].innerText
-            }
+          const table = utils.DOM.create('table')
+          container.appendChild(table)
+          const tr = utils.DOM.create('tr')
+          table.appendChild(tr)
+          tr.appendChild(utils.DOM.create('th', { text: t('stats.detail.participant') }))
+          // colonnes pour les questions
+          for (let id = 0; id < qcm.questionsList.length; id++) {
+            tr.appendChild(utils.DOM.create('th', { text: t('stats.detail.questionHeader', { n: id + 1 }) }))
           }
+          tr.appendChild(utils.DOM.create('th', { text: t('stats.detail.scores') }))
+          // ligne des bonnes réponses
+          const tr2 = utils.DOM.create('tr')
+          table.appendChild(tr2)
+          tr2.appendChild(utils.DOM.create('td', { text: t('stats.detail.goodAnswers') }))
+          for (let i = 0; i < qcm.questions.length; i++) {
+            const goodAns = utils.numberToLetter(qcm.questions[i].getGoodAnswer()).join(',')
+            tr2.appendChild(utils.DOM.create('td', { text: goodAns ?? t('stats.detail.na') }))
+          }
+          tr2.appendChild(utils.DOM.create('td', { text: '--', id: 'gp-score'+index }))
+          for (const key in group.students) {
+            const result = studentStatistics(group.students[key], session.results[index], qcm.questions)
+            table.appendChild(result[0])
+            scores.push(result[1])
+          }
+          container.appendChild(table);
+          (table.querySelector('#gp-score'+index) as HTMLElement).innerText = String(scores.reduce((a, b) => a + b, 0))
         }
-        if (typeof container !== 'string') {
-          return container.innerHTML
-        } else {
-          return container
-        }
+        return container.innerHTML
       }
     }
     return ''
-  }
-  function exportSession (data: string, uid: number): void {
-    // export as CSV file
-    const blob = new Blob([data], { type: 'text/csv;charset=utf-8;' })
-    const url = URL.createObjectURL(blob)
-    const link = document.createElement('a')
-    link.setAttribute('href', url)
-    link.setAttribute('download', t('stats.export.singleFilename', { id: uid }))
-    link.click()
   }
   function studentStatistics (student: Student, results: Array<[number, number, string]> | undefined, questions: Question[]): [HTMLElement, number] {
     const tr = utils.DOM.create('tr')
@@ -494,7 +458,7 @@
     return [tr, score]
   }
   function csvEscape (cell: string): string {
-    if (/["\n\r,]/.test(cell)) {
+    if (/["\n\r;]/.test(cell)) {
       return '"' + cell.replace(/"/g, '""') + '"'
     }
     return cell
@@ -577,7 +541,7 @@
         }
         if (blockIndex < blocks.length - 1) cells.push('') // colonne séparatrice entre deux questionnaires
       })
-      combinedRows.push(cells.join(','))
+      combinedRows.push(cells.join(';'))
     }
     downloadCsv(
       combinedRows.join('\r\n'),
@@ -675,7 +639,7 @@
       const grade = adaptedGrade(row)
       rows.push([row.name, row.participated ? String(row.raw) + '/' + String(row.max) : abs, grade === null ? abs : grade.toFixed(2)])
     }
-    downloadCsv(rows.map(r => r.map(csvEscape).join(',')).join('\r\n'), t('stats.note.filename', { group: noteGroupLabel.replace(/[^\w-]+/g, '_') }))
+    downloadCsv(rows.map(r => r.map(csvEscape).join(';')).join('\r\n'), t('stats.note.filename', { group: noteGroupLabel.replace(/[^\w-]+/g, '_') }))
   }
 </script>
 
