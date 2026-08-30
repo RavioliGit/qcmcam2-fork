@@ -140,6 +140,8 @@ export default {
   'scan.hintPrefix': 'Tip: {instructions}',
   'scan.start': 'Start',
   'scan.goodAnswer': 'Correct answer',
+  'scan.showGoodAnswers': "Who's right",
+  'scan.showAnswers': 'Given answers',
   'scan.stats': 'Statistics',
   'scan.next': 'Next',
   'scan.prev': 'Previous',

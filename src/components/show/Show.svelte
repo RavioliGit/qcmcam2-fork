@@ -114,6 +114,8 @@ async function startScanSession (second = ''): Promise<void> {
         else if (msg.command === 'prev') previousQuestion(second)
         else if (msg.command === 'stats') displayStatsOfAnswers(second)
         else if (msg.command === 'goodAnswer') showGoodAnswer(second)
+        else if (msg.command === 'showGoodAnswers') showGoodAnswersOfStudents(second)
+        else if (msg.command === 'showAnswers') showAnswersOfStudents(second)
         else if (msg.command === 'start') {
           // Lancé avant qu'aucune question n'existe (l'appairage précède
           // désormais le diaporama, cf syncPreShowScanSessions) : appelle

@@ -140,6 +140,8 @@ export default {
   'scan.hintPrefix': 'Suggerimento: {instructions}',
   'scan.start': 'Avvia',
   'scan.goodAnswer': 'Risposta corretta',
+  'scan.showGoodAnswers': 'Chi ha risposto',
+  'scan.showAnswers': 'Risposte date',
   'scan.stats': 'Statistiche',
   'scan.next': 'Avanti',
   'scan.prev': 'Indietro',

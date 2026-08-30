@@ -36,7 +36,11 @@ export interface PongMessage { v: 1, type: 'pong' }
 // géré à la fois par le sondage anonyme et le diaporama classique (cf
 // Show.svelte, previousQuestion) — un poste plus ancien qu'un téléphone qui
 // l'envoie ignore simplement la commande (switch non exhaustif sur command).
-export type ScanCommand = 'next' | 'stats' | 'goodAnswer' | 'start' | 'prev'
+// 'showGoodAnswers'/'showAnswers' : bascule sur le poste les mêmes toggles que
+// les boutons #btn-showGoodAnswers/#btn-showAnswers (statistiques par élève,
+// cf ShowPlay.svelte) — pas #btn-slide-goodAnswer (= 'goodAnswer' ci-dessus,
+// révèle la bonne réponse sur la diapo elle-même, autre fonction).
+export type ScanCommand = 'next' | 'stats' | 'goodAnswer' | 'start' | 'prev' | 'showGoodAnswers' | 'showAnswers'
 export interface CommandMessage { v: 1, type: 'command', command: ScanCommand }
 
 export type ScanMessage =
@@ -80,7 +84,8 @@ export function isScanMessage (obj: unknown): obj is ScanMessage {
       return typeof msg.question === 'number'
     case 'command':
       return msg.command === 'next' || msg.command === 'stats' || msg.command === 'goodAnswer' ||
-        msg.command === 'start' || msg.command === 'prev'
+        msg.command === 'start' || msg.command === 'prev' ||
+        msg.command === 'showGoodAnswers' || msg.command === 'showAnswers'
     case 'ping':
     case 'pong':
       return true

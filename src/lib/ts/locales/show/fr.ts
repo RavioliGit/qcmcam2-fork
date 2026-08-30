@@ -142,6 +142,8 @@ export default {
   'scan.hintPrefix': 'Astuce : {instructions}',
   'scan.start': 'Démarrer',
   'scan.goodAnswer': 'Bonne réponse',
+  'scan.showGoodAnswers': 'Qui a juste',
+  'scan.showAnswers': 'Réponses données',
   'scan.stats': 'Statistiques',
   'scan.next': 'Suivant',
   'scan.prev': 'Précédente',

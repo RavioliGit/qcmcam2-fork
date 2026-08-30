@@ -397,23 +397,35 @@
   {/if}
 
   {#if phase === 'connected' && started}
-    <div class="scan-controls">
-      <button class="scan-control-btn" on:click={() => { sendCommand('prev') }}>
-        <i class="ri-skip-left-line"></i>
-        <span>{t('scan.prev')}</span>
-      </button>
-      <button class="scan-control-btn" on:click={() => { sendCommand('goodAnswer') }}>
-        <i class="ri-check-line"></i>
-        <span>{t('scan.goodAnswer')}</span>
-      </button>
-      <button class="scan-control-btn" on:click={() => { sendCommand('stats') }}>
-        <i class="ri-bar-chart-2-line"></i>
-        <span>{t('scan.stats')}</span>
-      </button>
-      <button class="scan-control-btn" on:click={() => { sendCommand('next') }}>
-        <i class="ri-skip-right-line"></i>
-        <span>{t('scan.next')}</span>
-      </button>
+    <div class="scan-controls-wrap">
+      <div class="scan-controls scan-controls-students">
+        <button class="scan-control-btn" on:click={() => { sendCommand('showGoodAnswers') }}>
+          <i class="ri-user-follow-line"></i>
+          <span>{t('scan.showGoodAnswers')}</span>
+        </button>
+        <button class="scan-control-btn" on:click={() => { sendCommand('showAnswers') }}>
+          <i class="ri-mail-open-line"></i>
+          <span>{t('scan.showAnswers')}</span>
+        </button>
+      </div>
+      <div class="scan-controls">
+        <button class="scan-control-btn" on:click={() => { sendCommand('prev') }}>
+          <i class="ri-skip-left-line"></i>
+          <span>{t('scan.prev')}</span>
+        </button>
+        <button class="scan-control-btn" on:click={() => { sendCommand('goodAnswer') }}>
+          <i class="ri-check-line"></i>
+          <span>{t('scan.goodAnswer')}</span>
+        </button>
+        <button class="scan-control-btn" on:click={() => { sendCommand('stats') }}>
+          <i class="ri-bar-chart-2-line"></i>
+          <span>{t('scan.stats')}</span>
+        </button>
+        <button class="scan-control-btn" on:click={() => { sendCommand('next') }}>
+          <i class="ri-skip-right-line"></i>
+          <span>{t('scan.next')}</span>
+        </button>
+      </div>
     </div>
   {/if}
 {/key}
@@ -554,16 +566,27 @@
   .scan-start-btn:active {
     background: rgba(255, 255, 255, 0.22);
   }
-  .scan-controls {
+  .scan-controls-wrap {
     position: absolute;
     bottom: 0;
     left: 0;
     right: 0;
+  }
+  .scan-controls {
     display: flex;
     gap: 0.5em;
     padding: 0.75em;
-    padding-bottom: calc(0.75em + env(safe-area-inset-bottom));
     background: rgba(0, 0, 0, 0.55);
+  }
+  .scan-controls:last-child {
+    padding-bottom: calc(0.75em + env(safe-area-inset-bottom));
+  }
+  /* Séparateur discret entre les deux rangées : actions élèves (moins fréquentes,
+     cf ShowPlay.svelte) au-dessus des actions diapo (prev/goodAnswer/stats/next),
+     mêmes 3 actions déjà reprises côté télécommande depuis le début (cf commentaire
+     sendCommand) — pas une couleur saturée qui laisserait croire à un état actif. */
+  .scan-controls-students {
+    border-bottom: 1px solid rgba(255, 255, 255, 0.15);
   }
   .scan-control-btn {
     flex: 1;
