@@ -1097,6 +1097,12 @@ const statsShownByQuestion: Record<string, Record<number, boolean>> = { '': {}, 
       // possible si le professeur change de choix entre deux QCM enchaînés) —
       // on s'assure explicitement qu'elle reste éteinte ici.
       if (camera.isReady) camera.stop(videoElement)
+      // #cameraCopy garde le dernier flux dessiné par markerdetection.ts : sans
+      // ce nettoyage, une image webcam d'une session précédente restait visible
+      // (juste assombrie par .inactiv) alors qu'aucune caméra n'est active ici.
+      const cameraCopy = utils.DOM.getById('cameraCopy') as HTMLCanvasElement | null
+      cameraCopy?.getContext('2d')?.clearRect(0, 0, cameraCopy.width, cameraCopy.height)
+      utils.DOM.addClass('cameraCopy', 'inactiv')
     } else {
       if (!camera.isReady && videoElement !== null) {
         // la session précédente a coupé la webcam en se terminant
