@@ -29,6 +29,7 @@ export default {
   'show.play.selectUserHasGood': 'Einen Teilnehmer auswählen, der richtig lag',
   'show.play.selectUserHasBad': 'Einen Teilnehmer auswählen, der falsch lag',
   'show.play.hideQuestion': 'Frage ausblenden',
+  'show.play.previousQuestion': 'Vorherige Frage',
   'show.play.logoTitle': 'QCMCam-Logo',
   'show.play.logoAlt': 'QCMCam-Logo',
 
@@ -141,5 +142,6 @@ export default {
   'scan.goodAnswer': 'Richtige Antwort',
   'scan.stats': 'Statistiken',
   'scan.next': 'Weiter',
+  'scan.prev': 'Zurück',
   'scan.language': 'Sprache'
 }

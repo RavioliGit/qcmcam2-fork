@@ -9,6 +9,7 @@
   export let displayStatsOfAnswers: (id?: string) => void
   export let slideAddCache: (id?: string) => void
   export let nextQuestion: (id?: string) => void
+  export let previousQuestion: (id?: string) => void
   export let showGoodAnswer: (id?: string) => void
   export let stopDetection: (id?: string) => boolean
   export let cancelShow: () => Promise<void>
@@ -27,6 +28,8 @@
       // (via setPlayButtonState) : la forcer ici sur "stop" écrasait l'état
       // "inactif/play" qu'il pose en atteignant la diapo FIN
       nextQuestion(zero)
+    } else if (command.indexOf('prev') > 0) {
+      previousQuestion(zero)
     } else if (command.indexOf('goodAnswer') > 0) {
       showGoodAnswer(zero)
     } else if (command.indexOf('stop') > 0) {
@@ -66,7 +69,7 @@
   </div>
   <article id="commands-container" class="box has-text-centered">
     <span id="qcm-commands">
-    <button class="button" id="btn-slide-hide" title={t('show.play.hideQuestion')} on:click={() => launchCommand('btn-slide-hide')}><i class="ri-prohibited-2-line"></i></button> <button class="has-text-weight-bold button qcm-numero" id="qcm-numero"> 1 / 5 </button> <button class="button"
+    <button class="button" id="btn-slide-hide" title={t('show.play.hideQuestion')} on:click={() => launchCommand('btn-slide-hide')}><i class="ri-prohibited-2-line"></i></button> <button class="button" id="btn-slide-prev" title={t('show.play.previousQuestion')} on:click={() => launchCommand('btn-slide-prev')}><i class="ri-skip-left-line"></i></button> <button class="has-text-weight-bold button qcm-numero" id="qcm-numero"> 1 / 5 </button> <button class="button"
     id="btn-slide-next" on:click={() => launchCommand('btn-slide-next')}><i class="ri-skip-right-line"></i></button> <button class="button" id="btn-slide-goodAnswer" on:click={() => launchCommand('btn-slide-goodAnswer')}><i class="ri-check-line"></i></button>
     <button class="button" id="btn-slide-stats" on:click={() => launchCommand('btn-slide-stats')}><i class="ri-bar-chart-2-line"></i></button>
       <button class="button" id="btn-slide-stop" on:click={() => launchCommand('btn-slide-stop')}><i class="ri-stop-large-line"></i></button></span>
@@ -75,13 +78,13 @@
     <img id="show-logo" title={t('show.play.logoTitle')} src="images/QCMCam-logo.png" alt={t('show.play.logoAlt')} class="is-pulled-left">
     <canvas id="cameraCopy"></canvas>
   </article>
-  <div id="qcm-commands0"><button class="button" id="btn-slide-hide0" title={t('show.play.hideQuestion')} on:click={() => launchCommand('btn-slide-hide0')}><i class="ri-prohibited-2-line"></i></button> <button class="has-text-weight-bold button qcm-numero" id="qcm-numero0"> 1 / 5 </button> <button class="button"
+  <div id="qcm-commands0"><button class="button" id="btn-slide-hide0" title={t('show.play.hideQuestion')} on:click={() => launchCommand('btn-slide-hide0')}><i class="ri-prohibited-2-line"></i></button> <button class="button" id="btn-slide-prev0" title={t('show.play.previousQuestion')} on:click={() => launchCommand('btn-slide-prev0')}><i class="ri-skip-left-line"></i></button> <button class="has-text-weight-bold button qcm-numero" id="qcm-numero0"> 1 / 5 </button> <button class="button"
     id="btn-slide-next0" on:click={() => launchCommand('btn-slide-next0')}><i class="ri-skip-right-line"></i></button> <button class="button" id="btn-slide-goodAnswer0" on:click={() => launchCommand('btn-slide-goodAnswer0')}><i class="ri-check-line"></i></button>
     <button class="button" id="btn-slide-stats0" on:click={() => launchCommand('btn-slide-stats0')}><i class="ri-bar-chart-2-line"></i></button>
     <button class="button" id="btn-slide-stop0" on:click={() => launchCommand('btn-slide-stop0')}><i class="ri-stop-large-line"></i></button></div>
   <div id="qcm-container0" class="box qcm-container">
   </div>
-  <div id="qcm-commands1"><button class="button" id="btn-slide-hide1" title={t('show.play.hideQuestion')} on:click={() => launchCommand('btn-slide-hide')}><i class="ri-prohibited-2-line"></i></button> <button class="has-text-weight-bold button qcm-numero" id="qcm-numero1"> 1 / 5 </button> <button class="button"
+  <div id="qcm-commands1"><button class="button" id="btn-slide-hide1" title={t('show.play.hideQuestion')} on:click={() => launchCommand('btn-slide-hide')}><i class="ri-prohibited-2-line"></i></button> <button class="button" id="btn-slide-prev1" title={t('show.play.previousQuestion')} on:click={() => launchCommand('btn-slide-prev')}><i class="ri-skip-left-line"></i></button> <button class="has-text-weight-bold button qcm-numero" id="qcm-numero1"> 1 / 5 </button> <button class="button"
     id="btn-slide-next1" on:click={() => launchCommand('btn-slide-next1')}><i class="ri-skip-right-line"></i></button> <button class="button" id="btn-slide-goodAnswer1" on:click={() => launchCommand('btn-slide-goodAnswer')}><i class="ri-question-mark"></i></button>
     <button class="button" id="btn-slide-stats1" on:click={() => launchCommand('btn-slide-stats')}><i class="ri-bar-chart-2-line"></i></button>
     <button class="button" id="btn-slide-stop1" on:click={() => launchCommand('btn-slide-stop')}><i class="ri-stop-large-line"></i></button></div>

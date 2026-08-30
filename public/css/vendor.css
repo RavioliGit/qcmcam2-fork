@@ -9,7 +9,7 @@
  * src/styles/ et dans les <style> des composants, bundlés par Vite.
  */
 
-/* ===== bulma.css — élagué : 712.7 Ko -> 135.9 Ko ===== */
+/* ===== bulma.css — élagué : 712.7 Ko -> 135.7 Ko ===== */
 @charset "UTF-8";
 /*! bulma.io v1.0.0 | MIT License | github.com/jgthms/bulma */
 /* Bulma Utilities */
@@ -1995,9 +1995,6 @@ a.box:active {
 .title:not(.is-spaced):has(+ .subtitle) {
   margin-bottom: 0;
 }
-.title.is-2 {
-  font-size: 2.5rem;
-}
 .title.is-3 {
   font-size: 2rem;
 }
@@ -2020,9 +2017,6 @@ a.box:active {
 }
 .subtitle:not(.is-spaced):has(+ .title) {
   margin-bottom: 0;
-}
-.subtitle.is-2 {
-  font-size: 2.5rem;
 }
 .subtitle.is-3 {
   font-size: 2rem;
@@ -3630,10 +3624,6 @@ a.navbar-item.is-active, a.navbar-item.is-selected {
     flex: none;
     width: 25%;
   }
-  .column.is-2 {
-    flex: none;
-    width: calc(16.6666666667% - var(--bulma-column-gap) / 2);
-  }
   .column.is-3 {
     flex: none;
     width: calc(25% - var(--bulma-column-gap) / 2);
@@ -4259,10 +4249,6 @@ button.has-text-danger:active {
 .mx-6 {
   margin-left: 3rem !important;
   margin-right: 3rem !important;
-}
-
-.p-1 {
-  padding: 0.25rem !important;
 }
 
 .px-1 {
@@ -5476,7 +5462,7 @@ body {
   counter-reset: katexEqnNo mmlEqnNo;
 }
 
-/* ===== remixicon.css — élagué : 135.5 Ko -> 5.1 Ko ===== */
+/* ===== remixicon.css — élagué : 135.5 Ko -> 5.2 Ko ===== */
 /*
 * Remix Icon v4.2.0
 * https://remixicon.com
@@ -5588,6 +5574,7 @@ body {
 .ri-zoom-in-line:before { content: "\f2db"; }
 .ri-zoom-out-line:before { content: "\f2dd"; }
 .ri-skip-down-line:before { content: "\f361"; }
+.ri-skip-left-line:before { content: "\f363"; }
 .ri-skip-right-line:before { content: "\f365"; }
 .ri-skip-up-line:before { content: "\f367"; }
 .ri-list-ordered-2:before { content: "\f39a"; }

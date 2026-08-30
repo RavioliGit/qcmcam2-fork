@@ -111,6 +111,7 @@ async function startScanSession (second = ''): Promise<void> {
         // relative au côté sur lequel ce scanner est appairé, on rappelle
         // simplement les mêmes fonctions que les boutons du poste.
         if (msg.command === 'next') nextQuestion(second)
+        else if (msg.command === 'prev') previousQuestion(second)
         else if (msg.command === 'stats') displayStatsOfAnswers(second)
         else if (msg.command === 'goodAnswer') showGoodAnswer(second)
         else if (msg.command === 'start') {
@@ -173,6 +174,21 @@ function sendSessionToScanner (second = ''): void {
     multipleAnswerMode: thisQuestion.multipleAnswerMode,
     changeOpinion: $config.changeOpinion
   })
+}
+
+// Arrête proprement le scan (webcam locale + téléphone appairé) sans le relancer —
+// utilisé par previousQuestion() et par nextQuestion() quand la question cible a
+// déjà au moins un vote enregistré (cf questionHasVotes) : n'attend plus qu'un clic
+// explicite sur #btn-slide-stop pour reprendre (cf stopDetection, scanPaused).
+function pauseScan (second: string, forQuestion: number): void {
+  // force=true : sans ça, en scan smartphone seul (pas de webcam, detection.isStarted()
+  // reste toujours faux, cf nextQuestion/cancelShow), stopDetection() relancerait le
+  // scan au lieu d'arrêter/enregistrer.
+  stopDetection(second, true)
+  // arrête la capture du téléphone appairé (cf Scan.svelte, msg 'sessionEnd') : ne
+  // repart qu'au clic sur #btn-slide-stop (cf stopDetection, branche scanPaused)
+  scannerLinks[second]?.send({ v: 1, type: 'sessionEnd', question: forQuestion })
+  scanPaused[second] = true
 }
 
 function stopScanSession (second = ''): void {
@@ -238,6 +254,27 @@ const AUTO_STOP_DELAY_MS = 5000
 // Reste vrai d'une question à l'autre : si un nouveau scan se termine pendant
 // que c'est actif, les pourcentages doivent être rafraîchis (cf stopDetection).
 const statsShown: Record<string, boolean> = { '': false, 0: false }
+// vrai entre un clic sur "question précédente" et la reprise du scan (clic sur
+// #btn-slide-stop) : le téléphone appairé a reçu un 'sessionEnd' pour arrêter sa
+// capture (cf previousQuestion) et ne doit recevoir un nouveau 'session' (qui la
+// relancerait, cf Scan.svelte) qu'à ce moment précis — pas à chaque pause/reprise
+// manuelle de la seule webcam locale, qui n'a rien à voir avec le téléphone.
+const scanPaused: Record<string, boolean> = { '': false, 0: false }
+// vrai si au moins un marqueur a une réponse enregistrée pour cette question, côté
+// `second` (votes ET votes2 en duel, les deux équipes votant sur le même déroulé) —
+// utilisé par nextQuestion() : si on revient sur une diapo déjà visitée mais jamais
+// votée (ex. personne n'a eu le temps de répondre avant un "précédente" trop
+// rapide), le scan doit quand même redémarrer tout seul (cf pauseScan sinon).
+function questionHasVotes (second: string, questionIndex: number): boolean {
+  const accumulators = session.mode === 'duel' ? [votes, votes2] : second === '0' ? [votes2] : [votes]
+  for (const acc of accumulators) {
+    for (const id in acc.markersAnswers) {
+      const answer = acc.markersAnswers[id][questionIndex - 1]
+      if (answer !== undefined && answer.value.length > 0) return true
+    }
+  }
+  return false
+}
 // marqueurs déjà tirés au sort (tous boutons confondus) pour la question en cours,
 // par côté : évite de réinterroger le même élève tant qu'il en reste d'autres.
 // Réinitialisé à chaque nouvelle question (cf slideMarkersReset).
@@ -274,6 +311,31 @@ function setPlayButtonState (second: string, running: boolean, disabled = false)
     icon.classList.toggle('ri-stop-large-line', running)
   })
 }
+
+// synchronise l'état actif/désactivé de "question précédente" : rien avant la
+// 1re question. Appelé à chaque changement de currentQuestionIndex/2 (démarrage,
+// nextQuestion, previousQuestion) — la diapo FIN le désactive elle-même comme les
+// autres boutons de navigation (cf nextQuestion, disabledSides).
+function updatePrevButtonState (second: string): void {
+  const current = second === '0' ? currentQuestionIndex2 : currentQuestionIndex
+  setButtonDisabled(second === '' ? '#btn-slide-prev, #btn-slide-prev1' : '#btn-slide-prev0', current <= 1)
+}
+
+// n° de question utilisé comme clé pour mémoriser, par côté, les 3 bascules
+// d'affichage propres à chaque diapo (goodAnswersShownByQuestion/
+// answersShownByQuestion/statsShownByQuestion ci-dessous) — même convention que
+// showGoodAnswersOfStudents/showAnswersOfStudents : en duel les deux côtés
+// partagent le même déroulé (currentQuestionIndex), sinon chacun le sien.
+function effectiveQuestionIndex (second: string): number {
+  return (second === '' || session.mode === 'duel') ? currentQuestionIndex : currentQuestionIndex2
+}
+// mémorise, par côté et n° de question, si "qui a juste"/"réponses
+// données"/les statistiques étaient affichés en quittant cette diapo — restauré
+// par slideMarkersReset() au retour (nextQuestion/previousQuestion), sinon perdu
+// à chaque passage contrairement aux votes eux-mêmes (cf slideMarkerSetAnswerState).
+const goodAnswersShownByQuestion: Record<string, Record<number, boolean>> = { '': {}, 0: {} }
+const answersShownByQuestion: Record<string, Record<number, boolean>> = { '': {}, 0: {} }
+const statsShownByQuestion: Record<string, Record<number, boolean>> = { '': {}, 0: {} }
 
 // let goodAnswers: string[] = []
 // let qcmChoice: number[] = []
@@ -351,6 +413,7 @@ function setPlayButtonState (second: string, running: boolean, disabled = false)
     // bouton "montrer/cacher" : un second clic annule l'affichage précédent
     const isShowing = container.classList.toggle('showingGood')
     setButtonActive('#btn-showGoodAnswers' + second, isShowing)
+    goodAnswersShownByQuestion[second][effectiveQuestionIndex(second)] = isShowing
     if (!isShowing) {
       container.querySelectorAll('.markerid.hasgood').forEach(el => { el.classList.remove('hasgood') })
       return
@@ -421,6 +484,7 @@ function setPlayButtonState (second: string, running: boolean, disabled = false)
   function displayStatsOfAnswers (second = ''): void {
     const isShowing = !statsShown[second]
     statsShown[second] = isShowing
+    statsShownByQuestion[second][effectiveQuestionIndex(second)] = isShowing
     // btn-slide-stats1 est un doublon de btn-slide-stats (même côté '')
     setButtonActive(second === '' ? '#btn-slide-stats, #btn-slide-stats1' : '#btn-slide-stats0', isShowing)
     if (!isShowing) {
@@ -434,6 +498,19 @@ function setPlayButtonState (second: string, running: boolean, disabled = false)
       setPlayButtonState(second, false)
     }
     refreshStatsOfAnswers(second)
+  }
+  // réapplique "qui a juste"/"réponses données"/stats si c'était affiché sur cette
+  // diapo la dernière fois qu'on l'a quittée (cf les 3 dicos *ByQuestion, tenus à
+  // jour par les fonctions ci-dessus) — appelé en tout dernier par
+  // nextQuestion()/previousQuestion(), une fois la transition d'affichage/scan
+  // terminée : afficher les stats arrête le scan et pose #btn-slide-stop sur
+  // "en pause" (cf displayStatsOfAnswers), un appel plus tôt se ferait écraser
+  // par le startSlideActivity()/setPlayButtonState() qui suit dans nextQuestion.
+  function restoreSlideToggleState (second: string): void {
+    const q = effectiveQuestionIndex(second)
+    if (goodAnswersShownByQuestion[second][q] === true) showGoodAnswersOfStudents(second)
+    if (answersShownByQuestion[second][q] === true) showAnswersOfStudents(second)
+    if (statsShownByQuestion[second][q] === true) displayStatsOfAnswers(second)
   }
   function clearAutoStopTimer (second: string): void {
     const timer = autoStopTimers[second]
@@ -676,6 +753,10 @@ function setPlayButtonState (second: string, running: boolean, disabled = false)
   function stopDetection (second = '', force = false): boolean {
     if (!detection.isStarted() && !force) {
       startDetection(second)
+      if (scanPaused[second]) {
+        scanPaused[second] = false
+        sendSessionToScanner(second)
+      }
       return false
     }
     function getResults (group: Group, answers: Record<number, Record<number, voteRecord>>): Array<[number, number, string]> {
@@ -1050,6 +1131,11 @@ function setPlayButtonState (second: string, running: boolean, disabled = false)
         currentQcm.set(qcm1)
         setStyleSheetColor('1')
         currentQuestionIndex = 1
+        // nouvelle session : pas de mémoire d'un précédent diaporama (cf
+        // goodAnswersShownByQuestion et ses jumeaux, restaurés par slideMarkersReset)
+        goodAnswersShownByQuestion[''] = {}
+        answersShownByQuestion[''] = {}
+        statsShownByQuestion[''] = {}
         const isColored = qcmparams.coloredAnswers
         const questions = await qcm1.loadQuestions()
         currentQuestions.set(questions)
@@ -1080,6 +1166,9 @@ function setPlayButtonState (second: string, running: boolean, disabled = false)
           currentQcm2.set(qcm2)
           setStyleSheetColor('0')
           currentQuestionIndex2 = 1
+          goodAnswersShownByQuestion['0'] = {}
+          answersShownByQuestion['0'] = {}
+          statsShownByQuestion['0'] = {}
           const isColored = getqcm.coloredAnswers
           let addCache = false
           if (howTostart === 'hidden') addCache = true
@@ -1338,6 +1427,7 @@ function setPlayButtonState (second: string, running: boolean, disabled = false)
     // bouton "montrer/cacher" : un second clic retire les lettres affichées
     const isShowing = container.classList.toggle('showingAnswers')
     setButtonActive('#btn-showAnswers' + second, isShowing)
+    answersShownByQuestion[second][effectiveQuestionIndex(second)] = isShowing
     if (!isShowing) {
       container.querySelectorAll('.markerid.showsAnswer').forEach(el => {
         el.classList.remove('showsAnswer', 'answerIsGood')
@@ -1458,6 +1548,7 @@ function setPlayButtonState (second: string, running: boolean, disabled = false)
       setButtonDisabled('#btn-showGoodAnswers' + second, false)
       setButtonDisabled('#btn-showAnswers' + second, false)
       setButtonDisabled(second === '' ? '#btn-slide-next, #btn-slide-next1' : '#btn-slide-next0', false)
+      updatePrevButtonState(second)
       setButtonDisabled(second === '' ? '#btn-slide-hide, #btn-slide-hide1' : '#btn-slide-hide0', false)
       setButtonDisabled(second === '' ? '#btn-slide-goodAnswer, #btn-slide-goodAnswer1' : '#btn-slide-goodAnswer0', false)
       setButtonDisabled(second === '' ? '#btn-slide-stats, #btn-slide-stats1' : '#btn-slide-stats0', false)
@@ -1714,13 +1805,33 @@ function setPlayButtonState (second: string, running: boolean, disabled = false)
           currentQuestionIndex2++
         }
         slideMarkersReset(second)
-        startSlideActivity(second)
+        const newIndex = second === '0' ? currentQuestionIndex2 : currentQuestionIndex
+        // déjà au moins un vote enregistré pour cette question (on y revient après
+        // un ou plusieurs "précédente") : ne relance pas tout seul, comme
+        // previousQuestion() — sinon on risquait d'écraser par erreur des votes déjà
+        // enregistrés en repassant dessus. Si personne n'a encore répondu (diapo
+        // déjà visitée mais jamais votée), le scan redémarre normalement.
+        const alreadyScanned = questionHasVotes(second, newIndex)
+        if (alreadyScanned) {
+          pauseScan(second, newIndex)
+        } else {
+          startSlideActivity(second)
+          sendSessionToScanner(second)
+        }
         updateVotesQuestion(second)
-        sendSessionToScanner(second)
-        // icône démarrer/stop : "en cours" pour cette nouvelle question,
-        // et réactivé si la diapo précédente était FIN (slideMarkersReset
-        // ne s'occupe que des autres boutons, cf setButtonDisabled ci-dessus)
-        setPlayButtonState(second, true)
+        // réaffiche qui a déjà répondu si cette question a déjà été traitée
+        // (on peut y revenir plusieurs fois via btn-slide-prev) — sinon les
+        // numéros restaient blancs jusqu'au prochain vote reçu
+        slideMarkerSetAnswerState()
+        // icône démarrer/stop : "en cours" pour cette nouvelle question (ou "en
+        // pause" si déjà scannée, cf ci-dessus), et réactivé si la diapo
+        // précédente était FIN (slideMarkersReset ne s'occupe que des autres
+        // boutons, cf setButtonDisabled ci-dessus)
+        setPlayButtonState(second, !alreadyScanned)
+        // tout en dernier (cf restoreSlideToggleState) : réaffiche "qui a
+        // juste"/"réponses données"/stats si actifs sur cette diapo la
+        // dernière fois qu'on l'a quittée
+        for (const s of session.mode === 'duel' ? ['', '0'] : [second]) restoreSlideToggleState(s)
       } else {
         // TODO : gestion du 2e QCM. Ne pas arrêter si pas tout fini
         // arrêt de la camera si tout fini (webcam éteinte dès qu'elle ne sert
@@ -1784,6 +1895,7 @@ function setPlayButtonState (second: string, running: boolean, disabled = false)
           // ci-dessus) ; les autres (cacher/bonne réponse/stats) n'ont plus
           // de question courante à quoi s'appliquer.
           setButtonDisabled(disabledSide === '' ? '#btn-slide-next, #btn-slide-next1' : '#btn-slide-next0', true)
+          setButtonDisabled(disabledSide === '' ? '#btn-slide-prev, #btn-slide-prev1' : '#btn-slide-prev0', true)
           setButtonDisabled(disabledSide === '' ? '#btn-slide-hide, #btn-slide-hide1' : '#btn-slide-hide0', true)
           setButtonDisabled(disabledSide === '' ? '#btn-slide-goodAnswer, #btn-slide-goodAnswer1' : '#btn-slide-goodAnswer0', true)
           setButtonDisabled(disabledSide === '' ? '#btn-slide-stats, #btn-slide-stats1' : '#btn-slide-stats0', true)
@@ -1797,6 +1909,60 @@ function setPlayButtonState (second: string, running: boolean, disabled = false)
         if (session.mode === 'duel') showDuelFinale()
       }
     }
+  }
+  // Symétrique de nextQuestion(), mais sans jamais relancer le scan tout seul :
+  // ré-affiche la diapo précédente et les votes déjà reçus pour elle (webcam
+  // locale ET téléphone appairé, cf onMessage 'votes'), rien de plus tant que le
+  // prof n'a pas re-cliqué sur #btn-slide-stop (cf stopDetection). Ignore toute
+  // diapo FIN (déjà désactivé côté bouton par nextQuestion, cf disabledSides —
+  // mais la télécommande téléphone peut envoyer 'prev' sans le savoir).
+  function previousQuestion (second = '') {
+    const current = second === '0' ? currentQuestionIndex2 : currentQuestionIndex
+    if (current <= 1) return
+    if (document.getElementById('slideEnd' + second)?.classList.contains('slidein') === true) return
+    const numero = second === '0' ? document.querySelectorAll('#qcm-numero0') : document.querySelectorAll('#qcm-numero, #qcm-numero1')
+    const questions = second === '0' ? $currentQuestions2 : $currentQuestions
+    // arrête webcam + téléphone sans les relancer (cf pauseScan) : on quitte
+    // toujours une diapo déjà scannée en revenant en arrière
+    pauseScan(second, current - 1)
+    const $divChrono = document.querySelector('#qcm-container' + second + ' .chrono') as HTMLDivElement
+    if ($divChrono !== null) $divChrono.remove()
+    const actualSlide = document.querySelector('#qcm-container' + second + ' .question:nth-of-type(' + String(current) + ')')
+    if (actualSlide !== null) {
+      // redevient "pas encore atteinte" (état initial posé par slidePopulate),
+      // pour que nextQuestion() la retraite normalement si on ré-avance
+      actualSlide.classList.remove('slidein', 'slideout', 'is-hidden')
+      actualSlide.classList.add('minus100')
+    }
+    const prevSlide = document.querySelector('#qcm-container' + second + ' .question:nth-of-type(' + String(current - 1) + ')')
+    if (prevSlide !== null) {
+      prevSlide.classList.remove('slideout', 'is-hidden', 'minus100')
+      prevSlide.classList.add('slidein')
+    }
+    numero.forEach(el => {
+      el.innerHTML = computeQuestionNumero(questions, current - 1)
+    })
+    if (second === '') {
+      currentQuestionIndex--
+    } else if (session.mode === 'duel' || second === '0') {
+      currentQuestionIndex2--
+    }
+    // efface l'état marqueurs (hasVoted/showsAnswer/hasgood...) de la question
+    // qu'on quitte avant de repeindre celui de la question antérieure ci-dessous —
+    // sans ça, un participant ayant voté sur la question quittée mais pas sur
+    // celle-ci restait affiché comme ayant répondu (même geste que nextQuestion,
+    // qui l'appelle aussi à chaque transition) ; met aussi à jour le bouton
+    // "précédente" (cf updatePrevButtonState) avec le nouvel index.
+    slideMarkersReset(second)
+    updateVotesQuestion(second)
+    // réaffiche qui a déjà répondu pour cette question (webcam + téléphone
+    // confondus, déjà accumulés dans Votes) sans démarrer la moindre détection
+    slideMarkerSetAnswerState()
+    setPlayButtonState(second, false)
+    // tout en dernier (cf restoreSlideToggleState) : réaffiche "qui a
+    // juste"/"réponses données"/stats si actifs sur cette diapo la dernière
+    // fois qu'on l'a quittée
+    for (const s of session.mode === 'duel' ? ['', '0'] : [second]) restoreSlideToggleState(s)
   }
   function showGoodAnswer (second = '') {
     let qcmIndex, current
@@ -1900,6 +2066,7 @@ function detectionInterval (thisQuestion: Question, second: string, timeZero: nu
   {displayStatsOfAnswers}
   {slideAddCache}
   {nextQuestion}
+  {previousQuestion}
   {showGoodAnswer}
   {stopDetection}
   {cancelShow}

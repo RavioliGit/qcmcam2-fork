@@ -398,6 +398,10 @@
 
   {#if phase === 'connected' && started}
     <div class="scan-controls">
+      <button class="scan-control-btn" on:click={() => { sendCommand('prev') }}>
+        <i class="ri-skip-left-line"></i>
+        <span>{t('scan.prev')}</span>
+      </button>
       <button class="scan-control-btn" on:click={() => { sendCommand('goodAnswer') }}>
         <i class="ri-check-line"></i>
         <span>{t('scan.goodAnswer')}</span>
