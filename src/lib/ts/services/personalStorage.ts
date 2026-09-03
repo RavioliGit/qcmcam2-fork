@@ -135,7 +135,7 @@ export function forgetPassword (): void {
 
 export type ConnectionTestResult =
   | { ok: true, writable: boolean }
-  | { ok: false, reason: 'unauthorized' | 'not-found' | 'network' }
+  | { ok: false, reason: 'unauthorized' | 'not-found' | 'network', message?: string }
 
 // PROPFIND racine pour valider lien/compte + mot de passe, puis PUT/DELETE
 // d'un fichier témoin pour détecter un accès en lecture seule — cf. parcours
@@ -151,7 +151,12 @@ export async function testConnection (access: WebdavAccess): Promise<ConnectionT
       // saisie).
       return { ok: false, reason: (access.password ?? '') !== '' ? 'unauthorized' : 'not-found' }
     }
-    return { ok: false, reason: 'network' }
+    // listFolder distingue déjà "hébergeur non autorisé" d'une vraie panne
+    // réseau (voir webdav.ts) : un LibraryError porte un message localisé
+    // précis, à afficher tel quel plutôt que de tout aplatir sur le message
+    // générique "proxy injoignable" (qui masquait par ex. un hôte non
+    // reconnu par proxy/webdavhosts.php derrière un faux problème réseau).
+    return { ok: false, reason: 'network', message: e instanceof LibraryError ? e.message : undefined }
   }
   try {
     await putFile(access, WITNESS_FILE, 'test')

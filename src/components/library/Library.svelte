@@ -90,10 +90,10 @@
     }
   }
 
-  function reasonToMessage (reason: 'unauthorized' | 'not-found' | 'network'): string {
+  function reasonToMessage (reason: 'unauthorized' | 'not-found' | 'network', message?: string): string {
     if (reason === 'unauthorized') return t('library.error.wrongPassword')
     if (reason === 'not-found') return t('library.error.shareNotFound')
-    return t('library.error.network')
+    return message ?? t('library.error.network')
   }
 
   async function onConnectPersonalStorage (): Promise<void> {
@@ -103,7 +103,7 @@
       const config = await savePersonalStorage(personalUrlInput.trim(), personalUsernameInput.trim())
       const result = await testConnection(withPassword(config.access, personalPasswordInput))
       if (!result.ok) {
-        personalError = reasonToMessage(result.reason)
+        personalError = reasonToMessage(result.reason, result.message)
         testingConnection = false
         return
       }
@@ -128,7 +128,7 @@
     try {
       const result = await testConnection(withPassword(personalStorage.access, personalPasswordInput))
       if (!result.ok) {
-        personalError = reasonToMessage(result.reason)
+        personalError = reasonToMessage(result.reason, result.message)
         testingConnection = false
         return
       }
