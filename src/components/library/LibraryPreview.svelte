@@ -1,12 +1,12 @@
 <script lang="ts">
-  import { createEventDispatcher, onMount, tick } from 'svelte'
+  import { createEventDispatcher, onDestroy, onMount, tick } from 'svelte'
   import QRCode from 'qrcode'
   import type { BrowsableLibrary } from '../../lib/ts/services/libraries'
   import { validateQcmContent } from '../../lib/ts/services/library/qcmContent'
   import { getFile, shareAccess } from '../../lib/ts/services/library/webdav'
   import { providerFor } from '../../lib/ts/services/library/registry'
   import { LibraryError, type LibraryEntry, type LibrarySource, type WebdavAccess } from '../../lib/ts/services/library/types'
-  import { renderQuestionsPreview, parseQcmV1ToPreview, type PreviewQuestion } from '../../lib/ts/services/qcm'
+  import { renderQuestionsPreview, parseQcmV1ToPreview, textToQuestionWidthFactor, type PreviewQuestion } from '../../lib/ts/services/qcm'
   import { renderLatex } from '../../lib/ts/services/katex'
   import { buildEleveLinkUrl } from '../../lib/ts/models/eleveLink'
   import { qcms, config, sections } from '../../lib/ts/services/store'
@@ -44,7 +44,24 @@
   let eleveQrDataUrl = ''
   let eleveLinkCopied = false
 
-  onMount(() => { void load() })
+  onMount(() => {
+    void load()
+    window.addEventListener('resize', adjustPreviewFontSize)
+  })
+  onDestroy(() => { window.removeEventListener('resize', adjustPreviewFontSize) })
+
+  // Même technique que setQCMCardsFontSize() (QCMSelection.svelte) et
+  // setQCMQuestionFontSize() (services/qcm.ts) : .question (question.css) ne
+  // fixe qu'un font-size:1em, relatif au conteneur — sans ce calcul, l'aperçu
+  // hérite du corps de texte ambiant de l'appli (~1rem) au lieu de la taille
+  // large utilisée partout ailleurs pour une question (édition, diaporama,
+  // vignettes), d'où un texte minuscule dans cet aperçu (bug constaté).
+  function adjustPreviewFontSize (): void {
+    const container = document.getElementById(PREVIEW_ID)
+    if (container === null) return
+    const width = container.getBoundingClientRect().width
+    if (width > 0) container.style.fontSize = String(width / textToQuestionWidthFactor) + 'px'
+  }
 
   // Invariant interne : le dossier personnel fournit toujours un `access`
   // authentifié (voir LibraryBrowser.svelte), donc `library` n'y porte
@@ -96,6 +113,7 @@
       // spans math-tex restaient tels quels, jamais rendus par KaTeX).
       loading = false
       await tick()
+      adjustPreviewFontSize()
       renderLatex(PREVIEW_ID, { sansSerif: $config.katexSansSerif })
     } catch (e) {
       previewQuestions = []
