@@ -1,8 +1,9 @@
 <script lang="ts">
-  import { onMount, tick } from 'svelte'
+  import { onDestroy, onMount, tick } from 'svelte'
   import Qcm from '../../lib/ts/models/qcm'
   import { currentQcm, qcms, config } from '../../lib/ts/services/store'
   import { renderMarkdownPreview, compileMarkdownQcm } from '../../lib/ts/services/markdownQcm'
+  import { textToQuestionWidthFactor } from '../../lib/ts/services/qcm'
   import { syncMarkdownQcm } from '../../lib/ts/services/markdownQcmSync'
   import { renderLatex } from '../../lib/ts/services/katex'
   import { goToView } from '../../lib/ts/services/navigation'
@@ -61,12 +62,28 @@ disposition: classic imageAbove imageAside imagesInAnswers answerWithoutContent
     source = qcm.markdownSource !== '' ? qcm.markdownSource : buildPlaceholder()
     lastSavedSource = qcm.markdownSource
     await updatePreview()
+    window.addEventListener('resize', adjustPreviewFontSize)
   })
+  onDestroy(() => { window.removeEventListener('resize', adjustPreviewFontSize) })
+
+  // Même technique que setQCMCardsFontSize() (QCMSelection.svelte),
+  // setQCMQuestionFontSize() (services/qcm.ts) et LibraryPreview.svelte : .question
+  // (question.css) ne fixe qu'un font-size:1em, relatif au conteneur - sans ce
+  // calcul, l'aperçu hérite du corps de texte ambiant de l'appli (~1rem) au lieu de
+  // la taille large utilisée partout ailleurs pour une question (édition, diaporama,
+  // vignettes), d'où un texte minuscule dans cet aperçu (bug constaté, cf CLAUDE.md).
+  function adjustPreviewFontSize (): void {
+    const container = document.getElementById(PREVIEW_ID)
+    if (container === null) return
+    const width = container.getBoundingClientRect().width
+    if (width > 0) container.style.fontSize = String(width / textToQuestionWidthFactor) + 'px'
+  }
 
   async function updatePreview (): Promise<void> {
     coloredAnswers = compileMarkdownQcm(source).coloredAnswers
     previewHtml = renderMarkdownPreview(source)
     await tick()
+    adjustPreviewFontSize()
     renderLatex(PREVIEW_ID, { sansSerif: $config.katexSansSerif })
   }
 
