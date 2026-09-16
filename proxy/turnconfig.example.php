@@ -19,10 +19,16 @@ return [
     'secret' => 'REMPLACER-PAR-LE-SECRET-DE-TURNSERVER-CONF',
     // Plusieurs URLs pour maximiser les chances d'aboutir selon le réseau :
     // UDP en premier (le plus efficace), puis TCP, puis TLS sur 5349 qui
-    // passe là où les réseaux filtrés bloquent le reste.
+    // passe là où les réseaux filtrés bloquent le reste, et enfin TLS sur 443
+    // — dernier recours pour les réseaux d'établissement scolaire qui ne
+    // laissent sortir que le port HTTPS standard. Cette dernière URL exige le
+    // multiplexage nginx/coturn décrit dans docs/deploiement-vps.md, section
+    // 5 bis : sans lui, rien n'écoute sur turn.example.net:443 et coturn ne
+    // sert à rien de plus qu'avec les trois lignes précédentes.
     'urls' => [
         'turn:turn.example.net:3478?transport=udp',
         'turn:turn.example.net:3478?transport=tcp',
         'turns:turn.example.net:5349?transport=tcp',
+        'turns:turn.example.net:443?transport=tcp',
     ],
 ];

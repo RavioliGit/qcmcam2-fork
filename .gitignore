@@ -31,3 +31,4 @@ pnpm-lock.yaml
 qcms/
 CLAUDE.back.md
 campagne-info-aout-2026.md
+tools/__pycache__/turn-check.cpython-314.pyc

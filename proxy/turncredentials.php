@@ -89,9 +89,15 @@ if ($secret === '' || !is_array($urls) || $urls === []) {
 }
 
 $expiry = time() + CREDENTIAL_TTL_SECONDS;
-// L'étiquette après les deux-points est libre et n'identifie personne :
-// coturn ne s'en sert pas pour authentifier, seul le HMAC compte.
-$username = $expiry . ':qcmcam';
+// L'étiquette après les deux-points n'identifie personne et coturn ne s'en
+// sert pas pour authentifier (seul le HMAC compte) — mais c'est sur elle, et
+// non sur le username complet, qu'il décompte `user-quota`
+// (get_real_username() dans src/apps/relay/userdb.c). Une étiquette fixe
+// ferait partager ce quota à tous les utilisateurs de l'appli : un seul poste
+// et son smartphone (≈ 2 allocations par URL et par famille d'adresses)
+// suffisent à l'épuiser, et toute séance suivante reçoit 486. D'où une
+// étiquette aléatoire par émission.
+$username = $expiry . ':qcmcam-' . bin2hex(random_bytes(6));
 $credential = base64_encode(hash_hmac('sha1', $username, $secret, true));
 
 header('Content-Type: application/json; charset=utf-8');

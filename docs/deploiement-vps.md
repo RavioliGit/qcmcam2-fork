@@ -20,6 +20,7 @@ Le VPS lève les deux limites d'un coup. On y installe :
 |---|---|---|
 | `peer-server/` | Signalisation WebRTC (SDP/ICE) | 3000, sur 127.0.0.1 |
 | coturn | Relais TURN, quand le P2P direct échoue | 3478 / 5349 |
+| coturn-443 (option, étape 5 bis) | Même relais, pour les clients arrivés par le 443 | 3479, sur 127.0.0.1 |
 | nginx | Terminaison TLS et reverse proxy | 80 / 443 |
 
 `ws-relay/` n'est **pas** déployé : avec un TURN qui fonctionne, le WebRTC aboutit dans
@@ -348,25 +349,35 @@ renouvellement silencieux de certbot :
 ```sh
 cat > /etc/letsencrypt/renewal-hooks/deploy/coturn-certs.sh <<'EOF'
 #!/bin/sh
-# Recopie le certificat de turn.qcmcam.net à l'usage exclusif de coturn, puis
-# recharge le service. Volontairement limité à ce domaine : coturn n'a aucune
-# raison d'accéder aux autres certificats de la machine.
+# Après renouvellement du certificat de turn.qcmcam.net :
+# - recopie à l'usage exclusif de coturn (TLS du 5349), puis rechargement de
+#   coturn. Volontairement limité à ce domaine : coturn n'a aucune raison
+#   d'accéder aux autres certificats de la machine ;
+# - rechargement de nginx, qui sert lui-même ce certificat sur le 443 si
+#   l'étape 5 bis est en place (sans effet gênant sinon).
 set -e
 SRC=/etc/letsencrypt/live/turn.qcmcam.net
 DEST=/etc/coturn/certs
-[ -d "$SRC" ] || exit 0
+
+# certbot lance les hooks de déploiement pour CHAQUE certificat renouvelé
+# (peer.qcmcam.net compris) : n'agir que pour celui du TURN.
+[ "$RENEWED_LINEAGE" = "$SRC" ] || exit 0
+
 install -o root -g turnserver -m 640 "$SRC/fullchain.pem" "$DEST/fullchain.pem"
 install -o root -g turnserver -m 640 "$SRC/privkey.pem" "$DEST/privkey.pem"
 systemctl reload-or-restart coturn
+# Un reload ne coupe aucune connexion en cours (scans, broker PeerJS).
+systemctl reload nginx
 EOF
 chmod +x /etc/letsencrypt/renewal-hooks/deploy/coturn-certs.sh
 ```
 
 Ce hook ne se déclenchant qu'au renouvellement, il faut le lancer une fois à la main pour
-la copie initiale :
+la copie initiale, en lui fournissant la variable que certbot positionne d'ordinaire :
 
 ```sh
-/etc/letsencrypt/renewal-hooks/deploy/coturn-certs.sh
+RENEWED_LINEAGE=/etc/letsencrypt/live/turn.qcmcam.net \
+  /etc/letsencrypt/renewal-hooks/deploy/coturn-certs.sh
 ls -l /etc/coturn/certs
 ```
 
@@ -426,7 +437,12 @@ denied-peer-ip=fe80::-febf:ffff:ffff:ffff:ffff:ffff:ffff:ffff
 # Garde-fous de charge. Le DataChannel de QCMCam ne transporte que des votes
 # (quelques dizaines d'octets), jamais de vidéo : ces plafonds sont très larges
 # pour l'usage réel et ne servent qu'à contenir un éventuel détournement.
-total-quota=100
+# user-quota est décompté sur l'étiquette qui suit « : » dans le username, pas
+# sur le username entier : proxy/turncredentials.php en tire une aléatoire à
+# chaque émission, sans quoi toute l'appli partagerait ces 12 allocations.
+# Un couple poste + smartphone en consomme jusqu'à ~16 (≈ 2 par URL TURN), et
+# total-quota borne le nombre de séances simultanées.
+total-quota=2500
 user-quota=12
 bps-capacity=0
 
@@ -443,13 +459,328 @@ systemctl status coturn
 ### Renouvellement du certificat
 
 Rien de plus à faire : le hook `coturn-certs.sh` créé plus haut recopie le certificat et
-recharge coturn à chaque renouvellement.
+recharge coturn et nginx à chaque renouvellement.
 
-Pour s'en assurer sans attendre trois mois :
+`certbot renew --dry-run` valide la méthode de renouvellement, mais **n'exécute pas les
+hooks de déploiement** : il ne prouve rien sur ce dernier. Pour le hook, le lancer à la
+main comme certbot le ferait, puis vérifier qu'il ignore les autres certificats :
 
 ```sh
-certbot renew --dry-run
+RENEWED_LINEAGE=/etc/letsencrypt/live/turn.qcmcam.net \
+  /etc/letsencrypt/renewal-hooks/deploy/coturn-certs.sh && echo OK
+systemctl status coturn nginx --no-pager | grep Active
+
+# Doit s'arrêter sur « exit 0 », sans aucun install ni systemctl.
+RENEWED_LINEAGE=/etc/letsencrypt/live/peer.qcmcam.net \
+  sh -x /etc/letsencrypt/renewal-hooks/deploy/coturn-certs.sh
 ```
+
+Après un renouvellement réel, la date d'expiration servie doit être celle qu'annonce
+`certbot certificates` pour `turn.qcmcam.net`, sur le 5349 comme sur le 443 :
+
+```sh
+for p in 5349 443; do
+  echo | openssl s_client -connect turn.qcmcam.net:$p -servername turn.qcmcam.net 2>/dev/null \
+    | openssl x509 -noout -enddate
+done
+```
+
+## 5 bis. TURNS sur le port 443 (réseaux d'établissement filtrés)
+
+Optionnel : à faire seulement si le TURN sur 3478/5349 ne suffit pas déjà (cas d'un
+réseau scolaire qui ne laisse sortir que le port 443, HTTP/HTTPS mis à part). Un
+navigateur en scan smartphone ne fait aucune différence entre « HTTPS classique » et
+« TLS vers un serveur TURN » : les deux sont juste une connexion TLS vers un port 443,
+distingués côté serveur uniquement par le nom du serveur demandé pendant la poignée de
+main TLS (SNI, en clair même avant le chiffrement). C'est ce qui permet de faire cohabiter
+deux services sur le même 443 sans qu'ils se marchent dessus : nginx regarde le SNI sans
+déchiffrer, et aiguille le flux vers l'un ou l'autre.
+
+Contrainte qui dicte tout le montage : **coturn doit connaître l'adresse réelle du
+client**. Derrière un simple relais nginx, il voit `127.0.0.1` et le renvoie dans
+`XOR-MAPPED-ADDRESS` ; Firefox rejette alors la réponse d'allocation (aucun candidat
+`relay`, erreur ICE `701` au bout d'environ 13 s), quand Chromium, lui, l'accepte. La seule
+voie offerte par coturn est le PROXY protocol, mais son `tcp-proxy-port` (vérifié dans les
+sources, de la 4.6.1 à la branche principale) n'accepte que du TCP **en clair**, et
+s'applique à **tous** les ports TCP de l'instance. D'où trois étages :
+
+1. nginx, sur le 443 public, aiguille par SNI sans déchiffrer et préfixe chaque flux d'un
+   en-tête PROXY portant l'adresse du client ;
+2. pour `turn.qcmcam.net`, un second bloc nginx termine le TLS et retransmet en clair à
+   coturn, précédé d'un nouvel en-tête PROXY ;
+3. une **seconde instance coturn**, dédiée, lit cet en-tête. L'instance principale
+   (3478/5349) n'est pas touchée.
+
+Or le 443 public est déjà pris par le bloc HTTPS de `peer.qcmcam.net` (ajouté par certbot
+à l'étape 4). Le partage se fait donc en deux temps : le bloc existant recule sur un port
+interne, et un bloc `stream` prend sa place sur le 443 public pour aiguiller par SNI.
+
+### Le module stream de nginx
+
+```sh
+nginx -V 2>&1 | tr ' ' '\n' | grep stream
+```
+
+- Rien de listé : réinstaller avec `apt install -y nginx-full` (remplace `nginx-light`
+  sans perdre la configuration, le module y est compilé en dur).
+- `--with-stream=dynamic` : ajouter en toute première ligne de `/etc/nginx/nginx.conf`
+  (avant tout `http {}`) :
+
+  ```conf
+  load_module modules/ngx_stream_module.so;
+  ```
+
+- `--with-stream` (sans `=dynamic`) : rien à faire, déjà compilé en dur.
+
+Le montage exige aussi `--with-stream_realip_module` et `--with-stream_ssl_module` dans
+cette même liste. Si `stream_realip` manque, le paquet Debian ne suffit pas : passer au
+paquet `nginx` du dépôt officiel nginx.org, qui compile tous les modules stream.
+
+### Reculer le bloc HTTPS de peer.qcmcam.net
+
+Dans `/etc/nginx/sites-available/peer.qcmcam.net`, le bloc ajouté par certbot à l'étape 4
+ressemble à ceci — seules les lignes `listen` changent, tout le reste (`location`,
+`proxy_pass`, en-têtes) reste identique :
+
+```nginx
+server {
+    server_name peer.qcmcam.net;
+
+    # proxy_protocol : l'étage stream préfixe chaque flux de l'adresse du client.
+    listen 127.0.0.1:8443 ssl proxy_protocol;
+    listen [::1]:8443 ssl proxy_protocol;
+    # … que ces deux lignes restituent : les journaux et $remote_addr montrent le
+    # vrai client, et plus 127.0.0.1.
+    set_real_ip_from 127.0.0.1;
+    set_real_ip_from ::1;
+    real_ip_header proxy_protocol;
+
+    ssl_certificate /etc/letsencrypt/live/peer.qcmcam.net/fullchain.pem;
+    ssl_certificate_key /etc/letsencrypt/live/peer.qcmcam.net/privkey.pem;
+    include /etc/letsencrypt/options-ssl-nginx.conf;
+    ssl_dhparam /etc/letsencrypt/ssl-dhparams.pem;
+
+    location / {
+        # … inchangé
+    }
+}
+```
+
+Le bloc `listen 80` (redirection HTTP→HTTPS + défi ACME) reste public, inchangé : seul le
+443 est contesté, pas le 80.
+
+`proxy_protocol` sur `listen` est **obligatoire** : l'étage stream envoie l'en-tête à tous
+ses destinataires sans distinction, et un bloc qui ne l'attend pas répond
+`400 Bad Request` à chaque requête. Il en va de même pour **tout autre site HTTPS** de ce
+nginx : chacun recule sur son propre port local (`127.0.0.1:8444`, …), avec
+`proxy_protocol` et les trois lignes `real_ip`, et reçoit sa ligne dans les `map`
+ci-dessous. Un seul `listen 443` public oublié ailleurs suffit à faire échouer le `bind`
+du bloc stream, et nginx refuse alors de redémarrer entièrement.
+
+### La seconde instance coturn
+
+Même secret, même realm et mêmes interdictions que l'instance principale ; elle n'écoute
+qu'en TCP clair sur `127.0.0.1:3479`, derrière nginx. coturn ne sait pas inclure un
+fichier dans un autre : la configuration est complète, et **le secret doit rester
+identique** à celui de `/etc/turnserver.conf` (et de `proxy/turnconfig.php`).
+
+```sh
+install -o root -g turnserver -m 640 /dev/null /etc/turnserver-443.conf
+```
+
+```conf
+# /etc/turnserver-443.conf — instance dédiée aux clients arrivés par le 443.
+# Tous ses flux passent par nginx, qui termine le TLS et transmet l'adresse réelle
+# du client dans un en-tête PROXY : sans elle, Firefox rejette les allocations.
+
+listening-ip=127.0.0.1
+# Active le PROXY protocol. Chez coturn, il vaut pour tous les ports TCP de
+# l'instance et n'accepte que du TCP en clair : c'est la raison d'être de cette
+# seconde instance.
+tcp-proxy-port=3479
+# Aucun autre écouteur : 3478/udp et 5349 appartiennent à l'instance principale.
+no-udp
+no-dtls
+no-tls
+
+use-auth-secret
+static-auth-secret=REMPLACER-PAR-LE-SECRET-DE-TURNSERVER-CONF
+realm=turn.qcmcam.net
+fingerprint
+
+# L'instance n'écoute que sur 127.0.0.1 : sans relay-ip, elle ouvrirait ses relais
+# sur cette adresse et annoncerait un XOR-RELAYED-ADDRESS inutilisable.
+# Adresse publique du VPS (enregistrement A de turn.qcmcam.net).
+relay-ip=137.74.167.105
+
+# Plage distincte de l'instance principale (49152-65535), pour que les deux ne se
+# disputent jamais un port. À garder cohérente avec la règle ufw ci-dessous.
+min-port=40000
+max-port=49151
+
+# --- Cloisonnement : identique à l'instance principale, à ne surtout pas alléger ---
+no-multicast-peers
+no-loopback-peers
+denied-peer-ip=0.0.0.0-0.255.255.255
+denied-peer-ip=10.0.0.0-10.255.255.255
+denied-peer-ip=127.0.0.0-127.255.255.255
+denied-peer-ip=169.254.0.0-169.254.255.255
+denied-peer-ip=172.16.0.0-172.31.255.255
+denied-peer-ip=192.168.0.0-192.168.255.255
+denied-peer-ip=::1
+denied-peer-ip=fc00::-fdff:ffff:ffff:ffff:ffff:ffff:ffff:ffff
+denied-peer-ip=fe80::-febf:ffff:ffff:ffff:ffff:ffff:ffff:ffff
+
+total-quota=2500
+user-quota=12
+bps-capacity=0
+
+no-cli
+# Journal dans journald, distinct de l'instance principale : journalctl -u coturn-443
+syslog
+```
+
+Le service se calque sur celui du paquet Debian, pour en garder l'utilisateur, le type
+et le cloisonnement ; seuls changent le fichier de configuration et, s'ils y figurent, le
+fichier PID et le dossier d'exécution (partagés, l'arrêt d'une instance effacerait ceux de
+l'autre) :
+
+```sh
+sed -e 's|/etc/turnserver.conf|/etc/turnserver-443.conf|g' \
+    -e 's|/run/turnserver/|/run/turnserver-443/|g' \
+    -e 's|^RuntimeDirectory=turnserver$|RuntimeDirectory=turnserver-443|' \
+    -e 's|turnserver\.pid|turnserver-443.pid|g' \
+    "$(systemctl show -P FragmentPath coturn)" > /etc/systemd/system/coturn-443.service
+cat /etc/systemd/system/coturn-443.service   # relire : plus aucune mention de turnserver.conf
+systemctl daemon-reload
+systemctl enable --now coturn-443
+ss -ltnp | grep 3479                         # doit montrer 127.0.0.1:3479, turnserver
+```
+
+### Le bloc stream
+
+Nouveau fichier `/etc/nginx/stream.conf.d/qcmcam-443.conf` (créer le dossier), inclus
+depuis `/etc/nginx/nginx.conf` par un bloc `stream {}` ajouté au même niveau que `http {}`
+(jamais à l'intérieur) :
+
+```conf
+# /etc/nginx/nginx.conf, en dehors de http {}
+stream {
+    include /etc/nginx/stream.conf.d/*.conf;
+}
+```
+
+```conf
+# /etc/nginx/stream.conf.d/qcmcam-443.conf
+
+# --- Étage 1 : le 443 public, aiguillage par SNI sans déchiffrer ---
+#
+# IPv4 et IPv6 sont aiguillés séparément, chacun vers une adresse locale de sa
+# famille. Raison : à l'étage 2, le module realip remplace l'adresse du client
+# mais pas l'adresse locale, et nginx écrit les deux dans l'en-tête PROXY. Un
+# client IPv6 arrivé sur 127.0.0.1 produirait « PROXY TCP6 <IPv6> 127.0.0.1 »,
+# que coturn rejette (« proxy protocol violated »).
+map $ssl_preread_server_name $qcmcam_443_v4 {
+    turn.qcmcam.net 127.0.0.1:4443;   # étage 2, ci-dessous
+    default         127.0.0.1:8443;   # nginx http, reculé plus haut
+}
+map $ssl_preread_server_name $qcmcam_443_v6 {
+    turn.qcmcam.net [::1]:4443;
+    default         [::1]:8443;
+}
+
+server {
+    listen 443;
+    ssl_preread on;
+    proxy_pass $qcmcam_443_v4;
+    # Préfixe chaque flux de l'adresse du client, pour TOUS les destinataires :
+    # chacun doit donc l'attendre (listen … proxy_protocol).
+    proxy_protocol on;
+    # Une session de scan dure une heure, comme le proxy_read_timeout du bloc
+    # HTTPS d'origine — sans lui le flux TURN serait coupé bien avant la fin
+    # d'un cours.
+    proxy_timeout 3600s;
+}
+
+server {
+    listen [::]:443 ipv6only=on;
+    ssl_preread on;
+    proxy_pass $qcmcam_443_v6;
+    proxy_protocol on;
+    proxy_timeout 3600s;
+}
+
+# --- Étage 2 : TLS de turn.qcmcam.net terminé ici, TCP clair vers coturn-443 ---
+server {
+    listen 127.0.0.1:4443 ssl proxy_protocol;
+    listen [::1]:4443 ssl proxy_protocol;
+
+    # Adresse du client = celle de l'en-tête PROXY reçu de l'étage 1 ; c'est elle
+    # que proxy_protocol, plus bas, transmet à coturn.
+    set_real_ip_from 127.0.0.1;
+    set_real_ip_from ::1;
+
+    # nginx (root) lit directement le certificat certbot ; la copie de
+    # /etc/coturn/certs reste réservée à l'instance principale.
+    ssl_certificate     /etc/letsencrypt/live/turn.qcmcam.net/fullchain.pem;
+    ssl_certificate_key /etc/letsencrypt/live/turn.qcmcam.net/privkey.pem;
+    ssl_protocols       TLSv1.2 TLSv1.3;
+
+    proxy_pass 127.0.0.1:3479;
+    proxy_protocol on;
+    proxy_timeout 3600s;
+}
+```
+
+```sh
+nginx -t && systemctl reload nginx
+```
+
+nginx sert désormais lui-même le certificat de `turn.qcmcam.net` sur le 443 : il doit
+être rechargé à chaque renouvellement, faute de quoi le 443 servirait un certificat
+expiré trois mois plus tard. Le hook `coturn-certs.sh` de l'étape 5 s'en charge
+(`systemctl reload nginx` en dernière ligne) — à vérifier sur une installation antérieure
+à cette section, dont le hook ne rechargeait que coturn.
+
+### Pare-feu
+
+Le 443 est déjà autorisé (étape 2), et `4443`, `8443`, `3479` restent locaux. Seule la
+plage de relais de la seconde instance est à ouvrir :
+
+```sh
+ufw allow 40000:49151/udp         # Relais de coturn-443
+```
+
+### Vérifier
+
+`tools/turn-check.py` en mode `tls` teste le chemin complet (SNI, certificat, allocation)
+et affiche les réponses déchiffrées :
+
+```sh
+python3 tools/turn-check.py turn.qcmcam.net '<username>' '<credential>' 443 tls
+```
+
+- `XOR-MAPPED-ADDRESS` doit porter l'**adresse publique du poste de test** — jamais
+  `127.0.0.1` (sinon l'en-tête PROXY est perdu en route, et Firefox échouera) ;
+- `XOR-RELAYED-ADDRESS` doit porter l'IP publique du VPS, sur un port de 40000 à 49151
+  (preuve que c'est bien `coturn-443` qui a répondu).
+
+En cas d'échec, `journalctl -u coturn-443` : `proxy protocol violated` désigne un en-tête
+PROXY mal formé ou absent (cf. la séparation IPv4/IPv6 de l'étage 1).
+
+Lancé aussi sur `5349 tls`, le script permet de comparer les deux trajets champ par champ.
+Il libère son allocation en fin de test ; ce n'est pas le cas d'un navigateur fermé
+brutalement ni d'un script interrompu, dont les allocations occupent `total-quota` et
+`user-quota` jusqu'à expiration (600 s). Des essais répétés finissent donc en
+`486 Allocation Quota Reached` : attendre, ou redémarrer l'instance concernée sur une
+machine sans séance en cours.
+
+Puis confirmer que `https://peer.qcmcam.net/health` répond toujours (branche `default` des
+`map` : un `400 Bad Request` signale un `listen` sans `proxy_protocol`). Enfin, tester
+dans **Firefox** — le navigateur qui a imposé ce montage — la page
+[Trickle ICE](https://webrtc.github.io/samples/src/content/peerconnection/trickle-ice/)
+avec l'URI `turns:turn.qcmcam.net:443?transport=tcp` et les identifiants de l'étape 6 :
+un candidat `relay` doit apparaître en moins d'une seconde.
 
 ## 6. Côté q2.qcmcam.net : les identifiants éphémères
 
@@ -469,9 +800,14 @@ return [
         'turn:turn.qcmcam.net:3478?transport=udp',
         'turn:turn.qcmcam.net:3478?transport=tcp',
         'turns:turn.qcmcam.net:5349?transport=tcp',
+        'turns:turn.qcmcam.net:443?transport=tcp',
     ],
 ];
 ```
+
+La dernière ligne suppose le multiplexage nginx/coturn de l'étape 5 bis fait ; sans lui,
+retirer cette URL (coturn n'écoute alors sur rien en 443, la négociation TLS y échouerait
+pour rien au lieu de simplement ne pas être tentée).
 
 `turnconfig.php` n'est **jamais** versionné (exclu par `proxy/.gitignore`). Son extension
 `.php` fait qu'il ne peut pas être lu en clair par un visiteur, même déposé dans le
@@ -545,6 +881,10 @@ refusés ou d'une URI mal saisie. À réserver à une confirmation depuis un vra
 
 Les identifiants expirant au bout d'une heure, en redemander de frais avant chaque test.
 
+**Le TURN sur 443**, si l'étape 5 bis a été faite — même script, en TLS (`… 443 tls`) ;
+voir la vérification de cette étape pour les champs à contrôler, et tester aussi dans
+Firefox.
+
 **En conditions réelles** — le cas qui motive tout ce chantier est le poste filaire au
 collège avec le téléphone en 4G. C'est celui à vérifier en priorité, une fois l'étape 7
 faite.
@@ -554,6 +894,7 @@ faite.
 ```sh
 journalctl -u qcmcam-peer -f     # journal du broker
 journalctl -u coturn -f          # journal de coturn
+journalctl -u coturn-443 -f      # journal de la seconde instance (étape 5 bis)
 ```
 
 - Les mises à jour de sécurité Debian méritent d'être automatisées :
