@@ -110,22 +110,40 @@ export interface HostSession {
 export async function hostSession (code: string): Promise<HostSession> {
   const peer = await newPeer(PEER_ID_PREFIX + code)
   let activeLink: ScanLink | null = null
+  // Réservation synchrone du slot dès l'événement 'connection', avant même
+  // l'ouverture du DataChannel (asynchrone, cf conn.on('open') ci-dessous) :
+  // sans elle, deux connexions entrantes arrivant avant que la première n'ait
+  // fini de s'ouvrir passaient toutes les deux le test `activeLink !== null`
+  // (encore null pour les deux), ce qui aboutissait à deux scanners actifs
+  // simultanément malgré l'invariant "un seul scanner à la fois" (v1, cf
+  // commentaire plus bas). `peer.on('connection', ...)` s'exécute de façon
+  // synchrone et séquentielle (JS mono-thread) : poser le verrou ici, avant
+  // tout point d'attente, suffit à rendre le test atomique vis-à-vis d'un
+  // événement 'connection' suivant.
+  let reserved = false
   let connectedCallback: ((link: ScanLink) => void) | null = null
   let rejectedCallback: (() => void) | null = null
 
   peer.on('connection', (conn) => {
-    if (activeLink !== null) {
+    if (activeLink !== null || reserved) {
       conn.close()
       rejectedCallback?.()
       return
     }
+    reserved = true
     conn.on('open', () => {
+      reserved = false
       activeLink = new ScanLink(conn)
       activeLink.onStatus((status) => {
         if (status === 'disconnected') activeLink = null
       })
       connectedCallback?.(activeLink)
     })
+    // Libère la réservation si le DataChannel ne s'ouvre jamais (pair distant
+    // disparu entre 'connection' et 'open') : sinon plus aucun scanner ne
+    // pourrait jamais s'appairer sur ce côté.
+    conn.on('close', () => { reserved = false })
+    conn.on('error', () => { reserved = false })
   })
 
   return {

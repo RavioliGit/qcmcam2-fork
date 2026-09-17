@@ -121,10 +121,12 @@ async function startScanSession (second = ''): Promise<void> {
           // désormais le diaporama, cf syncPreShowScanSessions) : appelle
           // startQCM() comme le bouton play des réglages plutôt qu'une des
           // fonctions ci-dessus, qui supposent une session déjà démarrée.
-          // Garde-fou sur `session` : un double clic quasi simultané
-          // (ordinateur + téléphone) ne doit pas relancer startQCM() une 2e
-          // fois — une fois démarrée, la 1re session message reçue par
-          // Scan.svelte fait de toute façon disparaître son bouton "Démarrer".
+          // `session === undefined` : évite un appel inutile si le diaporama a
+          // déjà démarré (une fois démarrée, la 1re session message reçue par
+          // Scan.svelte fait de toute façon disparaître son bouton "Démarrer").
+          // Le verrou anti-réentrance qui empêche un double clic quasi simultané
+          // (ordinateur + téléphone) de lancer startQCMImpl() deux fois en
+          // parallèle vit dans startQCM() lui-même (cf `startingQCM` ci-dessus).
           if (session === undefined) {
             void startQCM($groups).then(() => {
               // startQCM() a refusé de démarrer (aucun QCM sélectionné, trop de
@@ -813,7 +815,28 @@ const statsShownByQuestion: Record<string, Record<number, boolean>> = { '': {}, 
     if (statsShown[second]) refreshStatsOfAnswers(second)
     return true
   }
-  async function startQCM (groups: Group[], rollCallIsOver = false) {
+  // Verrou anti-réentrance : `session` (le signal utilisé par le déclencheur
+  // téléphone, cf onScannerConnected/msg.command === 'start' plus haut) n'est
+  // assigné que très tard dans startQCMImpl, après plusieurs `await` (chargement
+  // QCM/questions/élèves) — un clic sur le bouton "Démarrer" de ShowSettings.svelte
+  // (aucune garde de son côté) presque simultané à une commande 'start' reçue du
+  // téléphone passerait tous les deux avant cette assignation et lancerait
+  // startQCMImpl() deux fois en parallèle. Le verrou couvre tous les appelants
+  // (bouton poste, commande téléphone, ModalCallRoll) sans dépendre du moment où
+  // `session` finit par être renseigné.
+  let startingQCM = false
+
+  async function startQCM (groups: Group[], rollCallIsOver = false): Promise<void> {
+    if (startingQCM) return
+    startingQCM = true
+    try {
+      await startQCMImpl(groups, rollCallIsOver)
+    } finally {
+      startingQCM = false
+    }
+  }
+
+  async function startQCMImpl (groups: Group[], rollCallIsOver = false) {
     // liste des groupes sélectionnés ou créés via l'appel
     const mode = utils.forms.getRadioValue('qcm-mode-choice') ?? 'normal'
     const shuffleAnswersMode: boolean[] = [false]
