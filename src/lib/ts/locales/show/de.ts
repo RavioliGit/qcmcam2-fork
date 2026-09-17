@@ -136,6 +136,8 @@ export default {
   'scan.missingListPlural': 'Fehlen: {list}',
   'scan.waitingStart': 'Warten auf den Start der Diashow…',
   'scan.disconnectedReconnecting': 'Verbindung verloren, Wiederverbindung…',
+  'scan.rescanQrCode': 'Neuen QR-Code scannen',
+  'scan.startFailed': 'Start am Computer nicht möglich (prüfen Sie, ob in den Einstellungen ein QCM ausgewählt ist).',
   'scan.closeHint': 'Diesen Hinweis schließen',
   'scan.hintPrefix': 'Tipp: {instructions}',
   'scan.start': 'Starten',

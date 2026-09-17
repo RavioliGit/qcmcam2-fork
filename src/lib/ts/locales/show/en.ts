@@ -136,6 +136,8 @@ export default {
   'scan.missingListPlural': 'Missing: {list}',
   'scan.waitingStart': 'Waiting for the slideshow to start…',
   'scan.disconnectedReconnecting': 'Connection lost, reconnecting…',
+  'scan.rescanQrCode': 'Scan a new QR code',
+  'scan.startFailed': 'Could not start on the host computer (check that a QCM is selected in the settings).',
   'scan.closeHint': 'Close this tip',
   'scan.hintPrefix': 'Tip: {instructions}',
   'scan.start': 'Start',

@@ -21,7 +21,11 @@
   // 'scanning-qr' : page ouverte sans code de session dans le hash (raccourci
   // d'écran d'accueil pointant vers ?view=scan tout court, ou lien générique) — on
   // scanne nous-mêmes le QR affiché sur le poste plutôt que d'exiger un lien pré-rempli.
-  type Phase = 'scanning-qr' | 'connecting' | 'connected' | 'rejected' | 'error' | 'disconnected'
+  // 'cameraError' distinct de 'error' : la caméra qui échoue (getUserMedia refusé/absent,
+  // cf start()) n'a rien à voir avec une connexion au poste ratée (connectToHost) — la
+  // seconde propose un bouton "rescanner le QR code" (rescanQrCode ci-dessous), la
+  // première non (rescanner ne réglerait rien, aucune caméra à utiliser pour ça).
+  type Phase = 'scanning-qr' | 'connecting' | 'connected' | 'rejected' | 'error' | 'cameraError' | 'disconnected'
 
   let phase: Phase = 'connecting'
   let errorMessage = ''
@@ -44,6 +48,13 @@
   // téléphone n'affiche que le bouton "Démarrer" plutôt que des compteurs de vote
   // qui n'auraient encore aucun sens (aucune session de détection active).
   let started = false
+  // Réponse à un 'command'/'start' refusé côté poste (cf scanProtocol.ts,
+  // CommandFailedMessage) : reste affiché quelques secondes sous le bouton
+  // "Démarrer", qui lui ne disparaît pas puisque `started` ne passe jamais à
+  // true dans ce cas (aucun message `session` ne suivra).
+  let startFailedMessage = ''
+  let startFailedTimer: ReturnType<typeof setTimeout> | undefined
+  const START_FAILED_DISPLAY_MS = 6000
 
   let videoElement: HTMLVideoElement
   let stream: MediaStream | undefined
@@ -123,7 +134,7 @@
     try {
       stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' }, audio: false })
     } catch (e) {
-      phase = 'error'
+      phase = 'cameraError'
       errorMessage = t('scan.cameraError')
       return
     }
@@ -212,6 +223,30 @@
     }, QR_SCAN_INTERVAL_MS)
   }
 
+  // Bouton manuel proposé sur les phases 'disconnected'/'rejected'/'error' (cf
+  // template) : la reconnexion automatique (scheduleReconnect) réutilise indéfiniment
+  // sessionCode, ce qui échoue si le poste a été relancé avec un nouveau QR entre-temps
+  // (regenerateScanSession côté poste, cf Show.svelte/ScanPairingStatus.svelte — celui-ci
+  // a déjà un bouton "Nouveau QR code" pour le même problème vu du poste, symétrique
+  // manquant côté téléphone jusqu'ici) — seul un rechargement complet de la page
+  // permettait jusqu'ici de revenir à la phase de scan du QR.
+  function rescanQrCode (): void {
+    if (reconnectTimer !== undefined) {
+      clearTimeout(reconnectTimer)
+      reconnectTimer = undefined
+    }
+    reconnectAttempt = 0
+    link?.destroy()
+    link = undefined
+    started = false
+    votesAccumulator = undefined
+    sentValues = new Map()
+    sessionCode = ''
+    window.history.replaceState({}, '', '?view=scan')
+    phase = 'scanning-qr'
+    scanQrCodeLoop()
+  }
+
   function scheduleReconnect (): void {
     if (reconnectTimer !== undefined) return
     const delay = Math.min(RECONNECT_BASE_DELAY_MS * (2 ** reconnectAttempt), RECONNECT_MAX_DELAY_MS)
@@ -249,6 +284,13 @@
         } else if (msg.type === 'sessionEnd') {
           detection.stopSession()
           votesAccumulator = undefined
+        } else if (msg.type === 'commandFailed') {
+          if (startFailedTimer !== undefined) clearTimeout(startFailedTimer)
+          startFailedMessage = t('scan.startFailed')
+          startFailedTimer = setTimeout(() => {
+            startFailedMessage = ''
+            startFailedTimer = undefined
+          }, START_FAILED_DISPLAY_MS)
         }
       })
       if (detectInterval === undefined) {
@@ -316,6 +358,7 @@
     if (detectInterval !== undefined) clearInterval(detectInterval)
     if (qrScanInterval !== undefined) clearInterval(qrScanInterval)
     if (reconnectTimer !== undefined) clearTimeout(reconnectTimer)
+    if (startFailedTimer !== undefined) clearTimeout(startFailedTimer)
     document.removeEventListener('visibilitychange', resumeVideoIfPaused)
     detection.stop()
     detection.stopSession()
@@ -376,6 +419,13 @@
       <p class="scan-status-bad">{errorMessage}</p>
     {:else if phase === 'error'}
       <p class="scan-status-bad">{errorMessage}</p>
+    {:else if phase === 'cameraError'}
+      <p class="scan-status-bad">{errorMessage}</p>
+    {/if}
+    {#if phase === 'disconnected' || phase === 'rejected' || phase === 'error'}
+      <button class="scan-rescan-btn" on:click={rescanQrCode}>
+        <i class="ri-qr-code-line"></i> {t('scan.rescanQrCode')}
+      </button>
     {/if}
     {#if showShortcutHint}
       <div class="scan-shortcut-hint">
@@ -393,6 +443,9 @@
         <i class="ri-play-circle-line"></i>
         <span>{t('scan.start')}</span>
       </button>
+      {#if startFailedMessage !== ''}
+        <p class="scan-start-failed">{startFailedMessage}</p>
+      {/if}
     </div>
   {/if}
 
@@ -525,6 +578,22 @@
     color: #cfcfcf;
     text-align: left;
   }
+  .scan-rescan-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.4em;
+    margin: 0.6em auto 0;
+    padding: 0.5em 1em;
+    border: 1px solid rgba(255, 255, 255, 0.4);
+    border-radius: 6px;
+    background: rgba(255, 255, 255, 0.12);
+    color: white;
+    font-size: 0.9em;
+  }
+  .scan-rescan-btn:active {
+    background: rgba(255, 255, 255, 0.25);
+  }
   .scan-shortcut-hint-close {
     flex-shrink: 0;
     border: none;
@@ -538,8 +607,19 @@
     position: absolute;
     inset: 0;
     display: flex;
+    flex-direction: column;
     align-items: center;
     justify-content: center;
+    gap: 0.75em;
+  }
+  .scan-start-failed {
+    max-width: 80vw;
+    padding: 0.5em 0.9em;
+    border-radius: 6px;
+    background: rgba(0, 0, 0, 0.55);
+    color: #ff6b6b;
+    text-align: center;
+    font-size: 0.95em;
   }
   /* Même famille visuelle que .scan-control-btn (fond translucide, coins
      arrondis, pas de couleur saturée qui tranche) plutôt qu'un gros bouton

@@ -42,6 +42,12 @@ export interface PongMessage { v: 1, type: 'pong' }
 // révèle la bonne réponse sur la diapo elle-même, autre fonction).
 export type ScanCommand = 'next' | 'stats' | 'goodAnswer' | 'start' | 'prev' | 'showGoodAnswers' | 'showAnswers'
 export interface CommandMessage { v: 1, type: 'command', command: ScanCommand }
+// Réponse à 'start' quand startQCM() a refusé de démarrer (aucun QCM sélectionné, trop
+// de groupes, groupe sans sous-groupes en duel...) : le poste se contente aujourd'hui
+// d'un alert() natif pour ces cas côté ShowSettings.svelte/Show.svelte, invisible à un
+// professeur qui a déjà le nez sur son téléphone au fond de la salle (cf Show.svelte,
+// msg.command === 'start') — ce message lui donne un retour là où il regarde vraiment.
+export interface CommandFailedMessage { v: 1, type: 'commandFailed' }
 
 export type ScanMessage =
   | HelloMessage
@@ -51,6 +57,7 @@ export type ScanMessage =
   | PingMessage
   | PongMessage
   | CommandMessage
+  | CommandFailedMessage
 
 const ANSWER_LETTERS: AnswerLetter[] = ['A', 'B', 'C', 'D']
 
@@ -88,6 +95,7 @@ export function isScanMessage (obj: unknown): obj is ScanMessage {
         msg.command === 'showGoodAnswers' || msg.command === 'showAnswers'
     case 'ping':
     case 'pong':
+    case 'commandFailed':
       return true
     default:
       return false

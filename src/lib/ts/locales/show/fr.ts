@@ -138,6 +138,8 @@ export default {
   'scan.missingListPlural': 'Manquent : {list}',
   'scan.waitingStart': 'En attente du lancement du diaporama…',
   'scan.disconnectedReconnecting': 'Connexion perdue, reconnexion…',
+  'scan.rescanQrCode': 'Scanner un nouveau QR code',
+  'scan.startFailed': "Démarrage impossible côté poste (vérifiez qu'un QCM est sélectionné dans les réglages).",
   'scan.closeHint': 'Fermer cette astuce',
   'scan.hintPrefix': 'Astuce : {instructions}',
   'scan.start': 'Démarrer',

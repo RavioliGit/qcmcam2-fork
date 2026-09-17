@@ -136,6 +136,8 @@ export default {
   'scan.missingListPlural': 'Faltan: {list}',
   'scan.waitingStart': 'Esperando el inicio de la presentación…',
   'scan.disconnectedReconnecting': 'Conexión perdida, reconectando…',
+  'scan.rescanQrCode': 'Escanear un nuevo código QR',
+  'scan.startFailed': 'No se pudo iniciar en el ordenador (compruebe que hay un QCM seleccionado en los ajustes).',
   'scan.closeHint': 'Cerrar este consejo',
   'scan.hintPrefix': 'Consejo: {instructions}',
   'scan.start': 'Empezar',

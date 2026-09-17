@@ -125,7 +125,18 @@ async function startScanSession (second = ''): Promise<void> {
           // (ordinateur + téléphone) ne doit pas relancer startQCM() une 2e
           // fois — une fois démarrée, la 1re session message reçue par
           // Scan.svelte fait de toute façon disparaître son bouton "Démarrer".
-          if (session === undefined) void startQCM($groups)
+          if (session === undefined) {
+            void startQCM($groups).then(() => {
+              // startQCM() a refusé de démarrer (aucun QCM sélectionné, trop de
+              // groupes...) : elle alerte alors le poste via un alert() natif et
+              // revient sans jamais assigner `session` (cf startQCM, "C'est
+              // parti" plus bas) — seul moyen de le détecter d'ici sans dupliquer
+              // ses propres validations. Le professeur ayant déclenché ce
+              // démarrage depuis son téléphone ne voit pas cet alert() sur le
+              // poste : le prévenir là où il regarde vraiment.
+              if (session === undefined) scannerLinks[second]?.send({ v: 1, type: 'commandFailed' })
+            })
+          }
         }
         return
       }
