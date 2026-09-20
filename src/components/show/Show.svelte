@@ -151,11 +151,13 @@ async function startScanSession (second = ''): Promise<void> {
       // d'attendre un nouveau tick de detectionInterval(), qui ne tourne de
       // toute façon que côté webcam locale. Un changement d'avis (téléphone qui
       // renvoie une nouvelle lettre pour un marqueur déjà validé, cf Scan.svelte)
-      // passe par ce même chemin : analyseAnswers()/setAnswer() n'accepte le
-      // remplacement que si $config.changeOpinion est vrai (même règle que la
-      // webcam locale), donc rien de spécifique à faire ici pour ça.
+      // passe par ce même chemin et respecte $config.changeOpinion comme la webcam
+      // locale, mais avec trusted=true (cf votes.ts) : sans ça, la garde temporelle
+      // _simpleInterval ne peut jamais s'écouler puisque ces 5 appels sont
+      // synchrones (aucun vrai délai entre eux) — le téléphone a déjà attendu ce
+      // délai lui-même sur son propre accumulateur avant d'envoyer la nouvelle valeur.
       for (let i = 0; i < 5; i++) {
-        thisvotes.analyseAnswers(msg.votes, $config.changeOpinion)
+        thisvotes.analyseAnswers(msg.votes, $config.changeOpinion, true)
       }
       slideMarkerSetAnswerState()
     })

@@ -26,9 +26,9 @@ export default class Votes {
     this._question = question
   }
 
-  analyseAnswers (answers: Record<number, string>, changeOpinion: boolean): Record<number, Record<number, voteRecord>> {
+  analyseAnswers (answers: Record<number, string>, changeOpinion: boolean, trusted = false): Record<number, Record<number, voteRecord>> {
     for (const id in answers) {
-      this.setAnswer(Number(id) + 1, answers[id], changeOpinion)
+      this.setAnswer(Number(id) + 1, answers[id], changeOpinion, trusted)
     }
     return this._markerAnswers
   }
@@ -46,7 +46,14 @@ export default class Votes {
     } return false
   }
 
-  setAnswer (id: number, value: string, changeOpinion: boolean): void {
+  // trusted : la valeur arrive déjà validée par un autre accumulateur (relais scan
+  // smartphone, cf Show.svelte "onMessage 'votes'") qui a lui-même attendu le temps
+  // réel nécessaire — la rejouer ici en rafale synchrone (boucle sans délai) ne
+  // laisse jamais _simpleInterval/_multiInterval s'écouler, donc un changement
+  // d'avis ne serait jamais accepté sans ce contournement. Le seuil _minVues (bruit
+  // de détection) reste lui appliqué normalement : seule la garde temporelle est
+  // ignorée, pas l'autorisation changeOpinion elle-même.
+  setAnswer (id: number, value: string, changeOpinion: boolean, trusted = false): void {
     if (this._markerAnswers[id] === undefined) {
       return
     }
@@ -69,7 +76,7 @@ export default class Votes {
             // vote non encore pris en compte, on l'ajoute
             markerAnswers.value.push(value)
             markerAnswers.history.push([ value, '+' ])
-          } else if (markerAnswers.timestamp + this._simpleInterval < timestamp && changeOpinion) {
+          } else if ((trusted || markerAnswers.timestamp + this._simpleInterval < timestamp) && changeOpinion) {
             // un vote existait, on le remplace et on annonce que c'est un nouveau vote (historique +)
             markerAnswers.value[0] = value
             markerAnswers.timestamp = timestamp
@@ -80,7 +87,7 @@ export default class Votes {
             markerAnswers.value.push(value)
             markerAnswers.timestamp = timestamp
             markerAnswers.history.push([ value, '+' ])
-          } else if (markerAnswers.timestamp + this._multiInterval < timestamp) {
+          } else if (trusted || markerAnswers.timestamp + this._multiInterval < timestamp) {
             markerAnswers.vues = 1
             markerAnswers.timestamp = timestamp
             if (!markerAnswers.value.includes(value)) {
