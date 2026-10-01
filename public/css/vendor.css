@@ -9,7 +9,7 @@
  * src/styles/ et dans les <style> des composants, bundlés par Vite.
  */
 
-/* ===== bulma.css — élagué : 712.7 Ko -> 135.7 Ko ===== */
+/* ===== bulma.css — élagué : 712.7 Ko -> 135.8 Ko ===== */
 @charset "UTF-8";
 /*! bulma.io v1.0.0 | MIT License | github.com/jgthms/bulma */
 /* Bulma Utilities */
@@ -4217,6 +4217,10 @@ button.has-text-danger:active {
   margin-right: 0.5rem !important;
 }
 
+.mt-3 {
+  margin-top: 0.75rem !important;
+}
+
 .mb-3 {
   margin-bottom: 0.75rem !important;
 }
@@ -4249,6 +4253,10 @@ button.has-text-danger:active {
 .mx-6 {
   margin-left: 3rem !important;
   margin-right: 3rem !important;
+}
+
+.ml-auto {
+  margin-left: auto !important;
 }
 
 .px-1 {
@@ -5462,7 +5470,7 @@ body {
   counter-reset: katexEqnNo mmlEqnNo;
 }
 
-/* ===== remixicon.css — élagué : 135.5 Ko -> 5.2 Ko ===== */
+/* ===== remixicon.css — élagué : 135.5 Ko -> 5.3 Ko ===== */
 /*
 * Remix Icon v4.2.0
 * https://remixicon.com
@@ -5534,6 +5542,8 @@ body {
 .ri-group-line:before { content: "\ede3"; }
 .ri-image-line:before { content: "\ee4b"; }
 .ri-indent-decrease:before { content: "\ee54"; }
+.ri-insert-row-bottom:before { content: "\ee63"; }
+.ri-insert-row-top:before { content: "\ee64"; }
 .ri-list-check:before { content: "\eeba"; }
 .ri-list-settings-line:before { content: "\eebd"; }
 .ri-lock-line:before { content: "\eece"; }
@@ -5556,6 +5566,7 @@ body {
 .ri-scissors-line:before { content: "\f0c3"; }
 .ri-settings-3-line:before { content: "\f0e6"; }
 .ri-share-forward-line:before { content: "\f0fd"; }
+.ri-shopping-basket-line:before { content: "\f11c"; }
 .ri-smartphone-line:before { content: "\f15a"; }
 .ri-spy-line:before { content: "\f17f"; }
 .ri-star-fill:before { content: "\f186"; }

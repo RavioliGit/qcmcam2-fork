@@ -9,6 +9,7 @@
   import Question from '../../lib/ts/models/question'
   import { goToView } from '../../lib/ts/services/navigation'
   import { t, currentLocale } from '../../lib/ts/services/i18n'
+  import { questionBasket, addToBasket, removeFromBasket, emptyBasket, getBasketItem, type BasketItem } from '../../lib/ts/services/questionBasket'
   // Rendu du markup de question fabriqué par services/qcm.ts ; feuille partagée
   // car plusieurs vues affichent la même structure (cf. son en-tête).
   import '../../styles/question.css'
@@ -28,6 +29,10 @@
   let inlineEditor: InlineEditor
   let nameEditor: InlineEditor
   let isQCMColored: boolean = false
+
+  // Les commandes de collage du panier sont fabriquées en JS avec chaque
+  // question : on resynchronise leurs listes à chaque changement du panier.
+  $: updateBasketControls($questionBasket)
 
   function saveQcmName () {
     if (nameEditor === undefined || qcm === undefined) return
@@ -96,6 +101,7 @@
             container.appendChild(displayQuestionEditor(newQuestion, qcm.questionsList.length - 1, qcm, $qcms, ''))
           }
           dom.appendChild(divImageInCenter)
+          dom.appendChild(createBasketPasteAtEnd(qcm, $qcms, qcm.name))
           // TODO : à revoir !!! ckeditor enregistre la taille des images et les restitue après le changement :(
           setTimeout(() => {
           /** utils.image.calculateSizeInEm('questions-list')
@@ -188,6 +194,7 @@
         container.appendChild(displayQuestionEditor(newQuestion, qcm.questionsList.length - 1, qcm, qcms, ''))
       }
       dom.appendChild(divImageInCenter)
+      dom.appendChild(createBasketPasteAtEnd(qcm, qcms, name))
       /** setTimeout(() => {
         utils.image.calculateSizeInEm('questions-list')
         utils.image.makeEditable('qm-qcm-editor')
@@ -238,6 +245,13 @@
       questionToCut = { question: question.id, QCMfrom: qcm.id, index }
     }
     questionNumero.appendChild(buttonCut)
+    const buttonBasket = utils.DOM.createButton({ class: 'button ml-4 is-pulled-right copy-btn', html: '<i class="ri-shopping-basket-line"></i>' })
+    buttonBasket.title = t('qcm.edition.basket.addTitle')
+    buttonBasket.onclick = () => {
+      addToBasket(question, questionLabel(question))
+    }
+    questionNumero.appendChild(buttonBasket)
+    questionNumero.appendChild(createBasketPaste(index, qcm, qcms, name))
     const buttonPasteBefore = utils.DOM.createButton({ class: 'button ml-4 is-pulled-right paste-btn is-hidden', html: '<i class="ri-file-upload-line"></i>' })
     buttonPasteBefore.title = t('qcm.edition.pasteBeforeTitle')
     buttonPasteBefore.onclick = async () => {
@@ -737,6 +751,78 @@
     return container
   }
 
+  function questionLabel (question: Question): string {
+    const text = utils.text.extractTextFromTags(question.content).replace(/\s+/g, ' ').trim()
+    return text.length > 60 ? text.slice(0, 57) + '…' : text
+  }
+
+  function basketOptionText (item: BasketItem, rank: number): string {
+    return String(rank + 1) + (item.label !== '' ? ' – ' + item.label : '')
+  }
+
+  function fillBasketSelect (select: HTMLSelectElement, items: BasketItem[]): void {
+    const previous = select.value
+    select.innerHTML = ''
+    for (const [rank, item] of items.entries()) {
+      select.appendChild(new Option(basketOptionText(item, rank), item.key))
+    }
+    if (items.some(item => item.key === previous)) select.value = previous
+  }
+
+  function updateBasketControls (items: BasketItem[]): void {
+    if (typeof document === 'undefined') return
+    document.querySelectorAll<HTMLSelectElement>('#questions-list .basket-paste select').forEach(select => { fillBasketSelect(select, items) })
+  }
+
+  /** Liste de choix + insérer avant/après : colle un élément du panier sous forme de nouvelle question en base. */
+  function createBasketPaste (index: number, qcm: Qcm, qcms: QcmList, name: string): HTMLElement {
+    const group = utils.DOM.create('span', { class: 'basket-paste ml-4 is-pulled-right' })
+    const selectWrapper = utils.DOM.create('span', { class: 'select' })
+    const select = document.createElement('select')
+    select.title = t('qcm.edition.basket.chooseTitle')
+    fillBasketSelect(select, $questionBasket)
+    selectWrapper.appendChild(select)
+    const buttonBefore = utils.DOM.createButton({ class: 'button', html: '<i class="ri-insert-row-top"></i>' })
+    buttonBefore.title = t('qcm.edition.basket.insertBeforeTitle')
+    buttonBefore.onclick = async () => { await pasteFromBasket(select.value, index, qcm, qcms, name) }
+    const buttonAfter = utils.DOM.createButton({ class: 'button', html: '<i class="ri-insert-row-bottom"></i>' })
+    buttonAfter.title = t('qcm.edition.basket.insertAfterTitle')
+    buttonAfter.onclick = async () => { await pasteFromBasket(select.value, index + 1, qcm, qcms, name) }
+    group.appendChild(selectWrapper)
+    group.appendChild(buttonBefore)
+    group.appendChild(buttonAfter)
+    return group
+  }
+
+  /** Variante en fin de liste : seul point d'insertion d'un QCM sans question. */
+  function createBasketPasteAtEnd (qcm: Qcm, qcms: QcmList, name: string): HTMLElement {
+    const wrapper = utils.DOM.create('div', { class: 'basket-paste-end has-text-centered mt-3' })
+    const group = utils.DOM.create('span', { class: 'basket-paste' })
+    const selectWrapper = utils.DOM.create('span', { class: 'select' })
+    const select = document.createElement('select')
+    select.title = t('qcm.edition.basket.chooseTitle')
+    fillBasketSelect(select, $questionBasket)
+    selectWrapper.appendChild(select)
+    const buttonInsert = utils.DOM.createButton({ class: 'button is-link is-light', html: '<i class="ri-shopping-basket-line mr-2"></i>' })
+    buttonInsert.appendChild(document.createTextNode(t('qcm.edition.basket.insertAtEnd')))
+    buttonInsert.onclick = async () => { await pasteFromBasket(select.value, qcm.questionsList.length, qcm, qcms, name) }
+    group.appendChild(selectWrapper)
+    group.appendChild(buttonInsert)
+    wrapper.appendChild(group)
+    return wrapper
+  }
+
+  async function pasteFromBasket (key: string, position: number, qcm: Qcm, qcms: QcmList, name: string): Promise<void> {
+    const item = getBasketItem(key)
+    if (item === undefined) return
+    const newQuestion = await Question.createFromData(item.data)
+    qcm.questionsList.splice(position, 0, newQuestion.id)
+    $currentQuestions?.splice(position, 0, newQuestion)
+    await qcm.save()
+    qcms.updateQcm(qcm)
+    refreshQuestions(qcm, qcms, name)
+  }
+
   function updateQCMColors () {
     if ($currentQcm === undefined) return
     for (let i = 1; i < 5; i++) {
@@ -775,6 +861,21 @@
         </button>
         <h4 id="question-list-name" class="title p-3 mb-0">{t('qcm.edition.selectQcmPlaceholder')}</h4>
       </div>
+      {#if $questionBasket.length > 0}
+        <div id="question-basket" class="box p-2 mb-3">
+          <span class="icon" title={t('qcm.edition.basket.label')}><i class="ri-shopping-basket-line"></i></span>
+          <span class="basket-label">{t('qcm.edition.basket.label')}</span>
+          {#each $questionBasket as item, rank (item.key)}
+            <span class="basket-tile" title={item.label}>
+              {rank + 1}
+              <button class="delete is-small" title={t('qcm.edition.basket.removeTitle')} on:click={() => { removeFromBasket(item.key) }}></button>
+            </span>
+          {/each}
+          <button class="button is-small is-danger is-light ml-auto" on:click={emptyBasket}>
+            <i class="ri-delete-bin-line mr-1"></i>{t('qcm.edition.basket.empty')}
+          </button>
+        </div>
+      {/if}
       <div id="questions-list-general-commands">
         <input
           id="switchShowCorrectAnswers"
@@ -816,7 +917,7 @@
           </div>
         </div>
       </div>
-      <div id="questions-list">
+      <div id="questions-list" class:has-basket={$questionBasket.length > 0}>
         <div class="py-6 is-size-3 has-text-grey-light has-text-weight-bold is-flex">
           <div class="is-flex is-justify-content-center is-flex-direction-column mx-4"><i
               class="ri-arrow-left-s-line"></i></div>
@@ -906,6 +1007,52 @@
 
   :global(#questions-list .question-commands) {
     font-size: 1rem;
+  }
+
+  /* panier de questions : barre collante en haut, mini tuiles numérotées */
+  #question-basket {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.4em;
+  }
+
+  .basket-tile {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 2em;
+    height: 2em;
+    padding: 0 0.3em;
+    border-radius: 4px;
+    background-color: hsl(217, 71%, 53%);
+    color: white;
+    font-weight: bold;
+    cursor: default;
+  }
+
+  .basket-tile .delete {
+    position: absolute;
+    top: -0.5em;
+    right: -0.5em;
+  }
+
+  :global(#questions-list .basket-paste) {
+    display: none;
+    font-size: 1rem;
+  }
+
+  :global(#questions-list.has-basket .basket-paste) {
+    display: inline-flex;
+    gap: 0.25em;
+  }
+
+  :global(#questions-list .basket-paste select) {
+    max-width: 14em;
   }
 
   :global(#questions-list.copy-mode .paste-btn) {

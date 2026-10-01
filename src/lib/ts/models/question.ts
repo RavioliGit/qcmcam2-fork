@@ -213,6 +213,15 @@ export default class Question {
     return newQuestion
   }
 
+  /** Nouvelle entrée en base à partir de données brutes (panier de questions) :
+   * nouvel id Dexie et nouvel identifiant unique, la question source reste intacte. */
+  static async createFromData (question: Question): Promise<Question> {
+    const newQuestion = Question.remake(question)
+    newQuestion._uniqueId = uuidv4()
+    await newQuestion.save()
+    return newQuestion
+  }
+
   private exportAnswers (): object[] {
     const answers = []
     for (const answer of this._answers) {
