@@ -4,6 +4,8 @@
 // répond par des `votes` incrémentaux (uniquement les votes nouvellement validés par
 // son propre accumulateur local), heartbeat `ping`/`pong` des deux côtés.
 
+import { isArucoSet, type ArucoSet } from './arucoSet'
+
 export type AnswerLetter = 'A' | 'B' | 'C' | 'D'
 
 export interface HelloMessage { v: 1, type: 'hello', role: 'scanner' }
@@ -18,7 +20,12 @@ export interface HelloMessage { v: 1, type: 'hello', role: 'scanner' }
 // acceptait toujours un changement de vote localement (valeur codée en dur) même
 // quand l'enseignant l'a désactivé, ce que le poste finissait certes par rejeter à
 // la réception mais de façon incohérente avec ce que le téléphone affichait/traitait.
-export interface SessionMessage { v: 1, type: 'session', expectedIds: number[], question: number, multipleAnswerMode: boolean, changeOpinion: boolean }
+// arucoSet : jeu de cartes (QCMCam ou live-quiz, cf. arucoSet.ts) choisi sur le poste. Le
+// téléphone est un autre navigateur, donc un autre localStorage : sans ce champ il
+// détecterait avec son propre réglage et ne lirait aucune carte du poste si les deux
+// divergent. Optionnel : un poste plus ancien ne l'envoie pas, le téléphone garde alors
+// son jeu.
+export interface SessionMessage { v: 1, type: 'session', expectedIds: number[], question: number, multipleAnswerMode: boolean, changeOpinion: boolean, arucoSet?: ArucoSet }
 export interface VotesMessage { v: 1, type: 'votes', question: number, votes: Record<number, AnswerLetter> }
 export interface SessionEndMessage { v: 1, type: 'sessionEnd', question: number }
 export interface PingMessage { v: 1, type: 'ping' }
@@ -84,7 +91,8 @@ export function isScanMessage (obj: unknown): obj is ScanMessage {
     case 'session':
       return Array.isArray(msg.expectedIds) && msg.expectedIds.every((id) => typeof id === 'number') &&
         typeof msg.question === 'number' && typeof msg.multipleAnswerMode === 'boolean' &&
-        typeof msg.changeOpinion === 'boolean'
+        typeof msg.changeOpinion === 'boolean' &&
+        (msg.arucoSet === undefined || isArucoSet(msg.arucoSet))
     case 'votes':
       return typeof msg.question === 'number' && isVotesRecord(msg.votes)
     case 'sessionEnd':

@@ -10,6 +10,9 @@
     "target": "ESNext",
     "module": "ESNext",
     "moduleDetection": "force",
+    // arucoSet.test.ts importe aruco.js (vendored, @ts-nocheck) via markerdetection.ts
+    "allowJs": true,
+    "checkJs": false,
     "noEmit": true
   },
   "include": ["src/**/*.test.ts"]

@@ -77,6 +77,7 @@ export default {
   'anonyme.scan.btn.newQuestion': 'Nouvelle question',
   'anonyme.scan.btn.back': 'Retour aux réglages',
   'anonyme.scan.language': 'Langue',
+  'anonyme.scan.arucoSet': 'Cartes',
   'anonyme.scan.hint': 'Astuce : {instructions}',
   'anonyme.scan.hint.ios': 'Partager ▸ Sur l’écran d’accueil pour retrouver cette page en un geste.',
   'anonyme.scan.hint.android': 'Menu ⋮ ▸ Ajouter à l’écran d’accueil pour retrouver cette page en un geste.',

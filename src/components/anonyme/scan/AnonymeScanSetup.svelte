@@ -4,6 +4,8 @@
   // sondage autonome avec ses propres réglages.
   import { t, currentLocale, LOCALES, type Locale } from '../../../lib/ts/services/i18n'
   import { PARTICIPANTS_MIN, PARTICIPANTS_MAX, QUESTIONS_MIN, QUESTIONS_MAX } from '../../../lib/ts/services/anonymeSettings'
+  import detection from '../../../lib/ts/services/markerdetection'
+  import { ARUCO_SETS, ARUCO_SET_NAMES, getArucoSet, isArucoSet, setArucoSet } from '../../../lib/ts/services/arucoSet'
   import { shortcutInstructions } from '../../../lib/ts/services/homeScreenShortcut'
 
   export let permissionGranted: boolean
@@ -28,6 +30,17 @@
     if (!(target instanceof HTMLInputElement)) return undefined
     const value = Number(target.value)
     return Number.isFinite(value) ? Math.round(value) : undefined
+  }
+
+  // Jeu de cartes du sondage autonome. Appairé à un poste, le jeu du poste prend le
+  // dessus à chaque question (message `session`).
+  let arucoSet = getArucoSet()
+  function handleArucoSet (event: Event): void {
+    const target = event.target
+    if (!(target instanceof HTMLSelectElement) || !isArucoSet(target.value)) return
+    arucoSet = target.value
+    setArucoSet(arucoSet)
+    detection.setArucoSet(arucoSet)
   }
 
   function handleLocale (event: Event): void {
@@ -85,6 +98,14 @@
         value={questionCount}
         on:change={(e) => { const v = numberValue(e); if (v !== undefined) onQuestionCountChange(v) }}
       >
+    </label>
+    <label>
+      <span>{t('anonyme.scan.arucoSet')}</span>
+      <select value={arucoSet} on:change={handleArucoSet}>
+        {#each ARUCO_SETS as set (set)}
+          <option value={set}>{ARUCO_SET_NAMES[set]}</option>
+        {/each}
+      </select>
     </label>
   </div>
 
@@ -186,6 +207,8 @@
   }
   .anon-setup-fields {
     display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
     gap: 1em;
   }
   .anon-setup-fields label {
@@ -195,7 +218,8 @@
     color: #cfd8dc;
     font-size: 0.85em;
   }
-  .anon-setup-fields input {
+  .anon-setup-fields input,
+  .anon-setup-fields select {
     width: 6em;
     padding: 0.4em 0.5em;
     border: 1px solid #3c474d;

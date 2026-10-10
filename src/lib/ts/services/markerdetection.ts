@@ -1,16 +1,23 @@
 import utils from './utils.js'
 import AR from '../../js/aruco.js'
+import { ARUCO_DICTIONARY_NAMES, ARUCO_MAX_HAMMING, getArucoSet, type ArucoSet } from './arucoSet'
 
 /**
  * maxHammingDistance: 2 → accepte les lectures avec 1 bit d'erreur (distance < 2).
  * Sans risque d'ambiguïté avec le dictionnaire 90h4 (distance min 4 entre codes),
  * raisonnable avec le 157h3 (distance min 3). C'est le levier principal pour
  * les marqueurs du fond de salle, légèrement flous ou petits à l'image.
+ * Même valeur pour le jeu live-quiz (distance min 4). Voir arucoSet.ts.
  */
-const detector = new AR.Detector({
-  dictionaryName: 'QCMCAM_4X4_157h3',
-  maxHammingDistance: 2
-})
+function createDetector (set: ArucoSet) {
+  return new AR.Detector({
+    dictionaryName: ARUCO_DICTIONARY_NAMES[set],
+    maxHammingDistance: ARUCO_MAX_HAMMING[set]
+  })
+}
+
+let currentSet: ArucoSet = getArucoSet()
+let detector = createDetector(currentSet)
 
 let videoReady = false
 let videoSource: HTMLVideoElement
@@ -80,7 +87,7 @@ function voteWeight (hammingDistance: number): number {
  */
 const DEAD_ZONE_DEG = 8
 
-function answerFromCorners (corners: MarkerCorner[]): Answer {
+export function answerFromCorners (corners: MarkerCorner[]): Answer {
   const dx = corners[0].x - corners[2].x
   const dy = corners[0].y - corners[2].y
   const angle = Math.atan2(dy, dx) * 180 / Math.PI // -180..180
@@ -108,6 +115,20 @@ const detection = {
    * (diaporama, scan smartphone) : comportement inchangé.
    */
   showMarkerIds: true,
+
+  /**
+   * Change le jeu de cartes détecté. Sans effet si c'est déjà le jeu courant.
+   * Les votes en cours sont conservés : à appeler entre deux sessions de vote.
+   */
+  setArucoSet (set: ArucoSet): void {
+    if (set === currentSet) return
+    currentSet = set
+    detector = createDetector(set)
+  },
+
+  getArucoSet (): ArucoSet {
+    return currentSet
+  },
 
   /** Votes de la session courante, par id de marqueur */
   _votes: new Map<number, MarkerVotes>(),

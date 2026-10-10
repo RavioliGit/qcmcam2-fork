@@ -189,7 +189,8 @@ function sendSessionToScanner (second = ''): void {
     expectedIds: thisvotes.markers.map((markerId) => markerId - 1),
     question: questionIndex,
     multipleAnswerMode: thisQuestion.multipleAnswerMode,
-    changeOpinion: $config.changeOpinion
+    changeOpinion: $config.changeOpinion,
+    arucoSet: detection.getArucoSet()
   })
 }
 

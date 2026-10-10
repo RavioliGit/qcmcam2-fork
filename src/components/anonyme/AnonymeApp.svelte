@@ -318,7 +318,8 @@
       // Sans QCM ni bonne réponse : une seule lettre par carte, et un
       // changement d'avis est toujours accepté.
       multipleAnswerMode: false,
-      changeOpinion: true
+      changeOpinion: true,
+      arucoSet: detection.getArucoSet()
     })
   }
 

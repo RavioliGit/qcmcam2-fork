@@ -68,6 +68,7 @@ export default {
   'anonyme.scan.btn.newQuestion': 'Neue Frage',
   'anonyme.scan.btn.back': 'Zurück zu den Einstellungen',
   'anonyme.scan.language': 'Sprache',
+  'anonyme.scan.arucoSet': 'Karten',
   'anonyme.scan.hint': 'Tipp: {instructions}',
   'anonyme.scan.hint.ios': 'Teilen ▸ Zum Home-Bildschirm, um diese Seite mit einem Tipp zu öffnen.',
   'anonyme.scan.hint.android': 'Menü ⋮ ▸ Zum Startbildschirm hinzufügen, um diese Seite mit einem Tipp zu öffnen.',

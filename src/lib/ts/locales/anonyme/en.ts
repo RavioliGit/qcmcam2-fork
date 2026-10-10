@@ -68,6 +68,7 @@ export default {
   'anonyme.scan.btn.newQuestion': 'New question',
   'anonyme.scan.btn.back': 'Back to settings',
   'anonyme.scan.language': 'Language',
+  'anonyme.scan.arucoSet': 'Cards',
   'anonyme.scan.hint': 'Tip: {instructions}',
   'anonyme.scan.hint.ios': 'Share ▸ Add to Home Screen to find this page in one tap.',
   'anonyme.scan.hint.android': 'Menu ⋮ ▸ Add to Home screen to find this page in one tap.',

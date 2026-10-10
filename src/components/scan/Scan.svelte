@@ -273,6 +273,7 @@
       link.onMessage((msg) => {
         if (msg.type === 'session') {
           started = true
+          if (msg.arucoSet !== undefined) detection.setArucoSet(msg.arucoSet)
           const question = new Question('')
           question.multipleAnswerMode = msg.multipleAnswerMode
           votesAccumulator = new Votes(msg.expectedIds.map((id) => id + 1))

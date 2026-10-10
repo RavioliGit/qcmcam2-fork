@@ -3,7 +3,7 @@ import Group from './models/group.js'
 import Student from './models/student.js'
 import storage from './services/storage.js'
 import type { SerializableGroup } from './services/storage.js'
-import { generateMarker, dicLength } from './services/marker.js'
+import { generateMarker, getDicLength } from './services/marker.js'
 import { t } from './services/i18n'
 
 let lettersColor = '#E0E0E0'
@@ -114,13 +114,19 @@ function initializeForms (): void {
   if (markersperpage !== null) markersperpage.checked = true
   const eltColor: null | HTMLElement = utils.DOM.getById('colorsetter')
   if (eltColor !== null) { (eltColor as HTMLInputElement).value = lettersColor }
+  updateIdLimits()
+}
+
+/** Borne les champs numéro de carte au nombre de cartes du jeu choisi dans les réglages */
+function updateIdLimits (): void {
   const minId = document.getElementById('minid') as HTMLInputElement
   const maxId = document.getElementById('maxid') as HTMLInputElement
   const mId = document.getElementById('mid') as HTMLInputElement
   if (minId !== null && maxId !== null && mId !== null) {
-    minId.max = String(dicLength)
-    maxId.max = String(dicLength)
-    mId.max = String(dicLength)
+    const dicLength = String(getDicLength())
+    minId.max = dicLength
+    maxId.max = dicLength
+    mId.max = dicLength
   }
 }
 
@@ -256,6 +262,8 @@ function setLettersColor (HTMLHexColor: string): void {
 }
 
 function generateRange (): void {
+  // Le jeu de cartes a pu être changé dans les réglages depuis l'ouverture de la page
+  updateIdLimits()
   if (utils.forms.getRadioValue('markers') !== 'no') {
     if (pngContainer !== null) {
       pngContainer.innerHTML = ''
@@ -271,7 +279,8 @@ function generateRange (): void {
     if (pngContainer !== null) {
       pngContainer.innerHTML = ''
     }
-    for (let i = Number(min); i <= Number(max); i++) {
+    const last = Math.min(Number(max), getDicLength())
+    for (let i = Number(min); i <= last; i++) {
       appendPNG(generateMarker(groups, lettersColor, i))
     }
   }

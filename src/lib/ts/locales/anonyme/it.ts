@@ -68,6 +68,7 @@ export default {
   'anonyme.scan.btn.newQuestion': 'Nuova domanda',
   'anonyme.scan.btn.back': 'Torna alle impostazioni',
   'anonyme.scan.language': 'Lingua',
+  'anonyme.scan.arucoSet': 'Carte',
   'anonyme.scan.hint': 'Suggerimento: {instructions}',
   'anonyme.scan.hint.ios': 'Condividi ▸ Aggiungi a Home per ritrovare questa pagina con un tocco.',
   'anonyme.scan.hint.android': 'Menu ⋮ ▸ Aggiungi a schermata Home per ritrovare questa pagina con un tocco.',

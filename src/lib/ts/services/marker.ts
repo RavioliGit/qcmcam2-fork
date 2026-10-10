@@ -3,13 +3,22 @@ import utils from './utils.js'
 import AR from '../../js/aruco.js'
 import { t } from './i18n.js'
 
-const dictionary = new AR.Dictionary('QCMCAM_4X4_157h3')
-export const dicLength = dictionary.codeList.length
+import { ARUCO_DICTIONARY_NAMES, getArucoSet } from './arucoSet'
+
+/** Dictionnaire du jeu de cartes choisi dans les réglages (lu à chaque appel : le réglage peut changer sans recharger) */
+function currentDictionary () {
+  return new AR.Dictionary(ARUCO_DICTIONARY_NAMES[getArucoSet()])
+}
+
+/** Nombre de cartes du jeu courant */
+export function getDicLength (): number {
+  return currentDictionary().codeList.length
+}
 
 export function generateMarker (groups: Group[], lettersColor: string, markerId: number | undefined = undefined, forceGroup: boolean = false): HTMLCanvasElement {
   emptyLog()
   markerId = formatMarkerId(markerId)
-  const canvas = dictionary.generateCANVAS(markerId - 1, 720)
+  const canvas = currentDictionary().generateCANVAS(markerId - 1, 720)
   if (markerId === 0) return canvas
   addLettersAndStudentsNames(canvas, markerId, lettersColor, groups, forceGroup)
   return canvas
@@ -24,8 +33,8 @@ function formatMarkerId (markerId: number | undefined): number {
   const mid = document.getElementById('mid') as HTMLFormElement
   if (typeof markerId !== 'number') return 0
   if (markerId === undefined && mid !== null) markerId = Number(mid.value)
+  const dicLength = getDicLength()
   if (Number(markerId) > dicLength || Number(markerId) <= 0) {
-    // todo : à revoir en fonction du max du modèle choisi
     alert(t('marker.invalidNumber', { max: dicLength }))
     return 0
   } else {

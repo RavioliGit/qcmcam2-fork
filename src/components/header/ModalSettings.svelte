@@ -7,6 +7,8 @@
   import { config } from '../../lib/ts/services/store'
   import storage from '../../lib/ts/services/storage'
   import { renderLatex } from '../../lib/ts/services/katex'
+  import detection from '../../lib/ts/services/markerdetection'
+  import { ARUCO_SETS, getArucoSet, setArucoSet, type ArucoSet } from '../../lib/ts/services/arucoSet'
   import { t, currentLocale, setLocale, LOCALES, type Locale } from '../../lib/ts/services/i18n'
 
   let modal: HTMLElement
@@ -74,6 +76,14 @@
     saveSettings()
   }
 
+  // Jeu de cartes ArUco : mémorisé en localStorage (pas dans $config/Dexie), cf. arucoSet.ts
+  let arucoSet: ArucoSet = getArucoSet()
+  function changeArucoSet (set: ArucoSet) {
+    arucoSet = set
+    setArucoSet(set)
+    detection.setArucoSet(set)
+  }
+
   async function clearDatabase (): Promise<void> {
     if (!confirm(t('settings.reset.confirm1'))) return
     if (!confirm(t('settings.reset.confirm2'))) return
@@ -107,6 +117,14 @@
           </div>
         </div>
       </div>
+      <div class="is-title">{t('settings.arucoSet.title')}</div>
+      {#each ARUCO_SETS as set (set)}
+        <div>
+          <input type="radio" name="arucoset" id={'arucoset-' + set} class="is-checkradio" value={set} checked={arucoSet === set} on:click={() => { changeArucoSet(set) }}>
+          <label for={'arucoset-' + set}>{t('settings.arucoSet.' + set)}</label>
+        </div>
+      {/each}
+      <p class="help">{t('settings.arucoSet.help')}</p>
       <div class="is-title">{t('settings.changeOpinion.title')}</div>
       <div>
         <input type="radio" name="changevote" id="changeopinionyes" class="is-checkradio" value="yes" checked on:click={() => { changeOpinion('yes') }}>

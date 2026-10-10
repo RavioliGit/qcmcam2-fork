@@ -75,7 +75,8 @@ ws-relay/                (Relais WebSocket de secours — inexploitable sur o2sw
 ## Feats
 1. **MD Syntax :** `# Titre`, `## Q {timer=30 shuffle=false}`, `- [x] Vrai`, `- [ ] Faux`[cite: 4].
 2. **Imports :** Auto-detect `qcmcam2`, `qcmcam1`, `Markdown`, `Aiken`[cite: 4].
-3. **ArUco :** `camera.ts` (res max), `markerdetection.ts` (scan realtime, mode Duel). `detection.showMarkerIds = false` masque les numéros dessinés sur l'image (mode anonyme)[cite: 4].
+3. **ArUco :** `camera.ts` (res max), `markerdetection.ts` (scan realtime, mode Duel). `detection.showMarkerIds = false` masque les numéros dessinés sur l'image (mode anonyme).
+   * **Jeu de cartes :** deux jeux interchangeables, QCMCam (`QCMCAM_4X4_157h3`, 157 cartes) et Live-quiz (`LIVEQUIZ_4X4_50`, 50 cartes, projet forge.apps.education.fr ; codes = matrices d'origine à bits inversés, ici 1 = blanc). Choix dans les réglages (`ModalSettings.svelte`), mémorisé en `localStorage` `qcmcam2-aruco-set` (`services/arucoSet.ts`, pas Dexie : lu par toutes les pages). `marker.ts` lit le jeu à chaque appel ; `markerdetection.ts` recrée son détecteur via `detection.setArucoSet()`. Le poste impose son jeu au smartphone via le champ optionnel `arucoSet` du message `session` (`scanProtocol.ts`) ; le sondage autonome du téléphone a son propre sélecteur (`AnonymeScanSetup.svelte`).
 4. **Scan Phone :** `Scan.svelte` (WebRTC / PeerJS + QR Code)[cite: 4].
 5. **Bibliothèques distantes :** trois familles de fournisseurs interchangeables, voir `src/lib/ts/services/library/` — WebDAV (Nextcloud/Apps Éducation et tout autre serveur autorisé, partage ou compte) via le proxy `proxy/nextcloud.php`, dont la liste blanche d'hôtes se complète dans `proxy/webdavhosts.php` (non versionné, modèle : `proxy/webdavhosts.php.exemple`) ; dépôts publics GitHub et GitLab (dont `forge.apps.education.fr`) en appel direct depuis le navigateur, sans passer par le proxy[cite: 4].
 

@@ -68,6 +68,7 @@ export default {
   'anonyme.scan.btn.newQuestion': 'Nueva pregunta',
   'anonyme.scan.btn.back': 'Volver a los ajustes',
   'anonyme.scan.language': 'Idioma',
+  'anonyme.scan.arucoSet': 'Tarjetas',
   'anonyme.scan.hint': 'Consejo: {instructions}',
   'anonyme.scan.hint.ios': 'Compartir ▸ Añadir a inicio para volver a esta página con un toque.',
   'anonyme.scan.hint.android': 'Menú ⋮ ▸ Añadir a pantalla de inicio para volver a esta página con un toque.',

@@ -293,6 +293,7 @@
   function handleHostMessage (msg: ScanMessage): void {
     if (msg.type === 'session') {
       questionIndex = msg.question
+      if (msg.arucoSet !== undefined) detection.setArucoSet(msg.arucoSet)
       // expectedIds.length porte déjà le nombre de participants : rien à
       // ajouter au protocole pour l'afficher côté téléphone.
       settings.participants = msg.expectedIds.length
