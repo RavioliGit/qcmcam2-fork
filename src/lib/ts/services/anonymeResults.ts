@@ -11,7 +11,7 @@
 //   - son seuil _minVues = 4 est calibré pour une boucle à 97 ms, d'où le
 //     rejeu ×5 des votes reçus par le réseau dans Show.svelte ; or
 //     markerdetection.getResults() rend déjà des réponses seuillées
-//     (minVotes: 3) avec gestion du changement d'avis, donc toute la
+//     (fenêtre glissante, minVotes: 6) avec gestion du changement d'avis, donc toute la
 //     validation nécessaire ici est faite en amont ;
 //   - réponses multiples, historique +/-, indexation 1-based : sans usage ici
 //     (une seule lettre par carte, aucune bonne réponse).

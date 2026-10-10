@@ -117,7 +117,20 @@ AR.Dictionary.prototype.find = function (bits) {
       }
     }
   }
+  // Lecture corrigée d'un bit : on indique QUELLE cellule il a fallu corriger, pour que
+  // l'appelant juge si cette correction est plausible (cf. Detector.getMarker)
+  if (minFound && minFound.distance === 1) {
+    minFound.cell = this._firstDifference(val, this.codeList[minFound.id])
+  }
   return minFound
+}
+
+// Indice (ligne par ligne) de la première cellule qui diffère entre deux séquences de bits
+AR.Dictionary.prototype._firstDifference = function (str1, str2) {
+  for (let i = 0; i < str1.length; i++) {
+    if (str1[i] !== str2[i]) return i
+  }
+  return -1
 }
 
 AR.Dictionary.prototype._hex2bin = function (hex, nBits) {
@@ -206,14 +219,35 @@ AR.Detector = function (config) {
   config = config || {}
   this.grey = new CV.Image()
   this.thres = new CV.Image()
+  this.half = new CV.Image()
+  this.halfThres = new CV.Image()
   this.homography = new CV.Image()
   this.binary = []
+  this.halfBinary = []
   this.contours = []
   this.polys = []
   this.candidates = []
   config.dictionaryName = config.dictionaryName || 'QCMCAM_4X4_157h3'
   this.dictionary = new AR.Dictionary(config.dictionaryName)
   this.dictionary.tau = config.maxHammingDistance != null ? config.maxHammingDistance : this.dictionary.tau
+  // Pixels ignorés de chaque côté d'une cellule (sur 8 dans le carré redressé de 49 px) :
+  // une carte petite, floue ou mal calée déborde sur les cellules voisines, le centre reste fiable.
+  // 0 = cellule entière (comportement d'origine).
+  this.cellMargin = config.cellMargin != null ? config.cellMargin : 2
+  // Une lecture à 1 bit d'erreur n'est acceptée que si la cellule à corriger est proche du seuil
+  // noir/blanc : 0 = pile au seuil, 1 = franchement noire ou blanche. Une carte floue a bien une
+  // cellule douteuse ; un panneau clair à bordure sombre, lui, est net partout, y compris à
+  // l'endroit où il « diffère » du code de la carte 1. Infinity = toute correction acceptée.
+  this.maxCorrectionConfidence = config.maxCorrectionConfidence != null ? config.maxCorrectionConfidence : 0.5
+  // ... et seulement si cette cellule est parmi les plus douteuses des 16 : une vraie carte floue se
+  // trompe sur l'une d'elles, un décor qui se trouve à un bit d'un code (la lettre « B » de
+  // l'interface, une étiquette à chiffres) se trompe sur une cellule quelconque. Nombre maximal de
+  // cellules plus douteuses que celle qu'on corrige (0 = la plus douteuse seulement). Infinity = pas de limite.
+  this.maxCorrectionRank = config.maxCorrectionRank != null ? config.maxCorrectionRank : 1
+  // ... et seulement si le quadrilatère est presque carré (rapport du plus grand au plus petit côté) :
+  // un bandeau ou un badge trois fois plus large que haut n'est pas une carte vue de face. Une
+  // lecture exacte, elle, n'est jamais refusée pour sa forme. Infinity = pas de limite.
+  this.maxCorrectionAspect = config.maxCorrectionAspect != null ? config.maxCorrectionAspect : 2
 }
 
 AR.Detector.prototype.detectImage = function (width, height, data) {
@@ -289,7 +323,27 @@ AR.Detector.prototype.detectMJPEGStream = function (chunk) {
   }
 }
 
+// Tampons typés, alloués une fois par résolution et réutilisés d'une image à l'autre :
+// les tableaux JS que CV.Image crée par défaut rendent grayscale + seuillage + contours
+// environ 30 % plus lents (mesuré en 1080p : 26 ms contre 18 ms ; 4K : 112 ms contre 66 ms).
+// `binary` reçoit des identifiants de contours négatifs, d'où Int32Array. Les tampons « half »
+// sont ceux du second passage, sur l'image réduite de moitié (cf. findCoarseCandidates).
+AR.Detector.prototype.allocateBuffers = function (width, height) {
+  if (this.bufferWidth === width && this.bufferHeight === height) return
+  const halfWidth = width >> 1
+  const halfHeight = height >> 1
+  this.bufferWidth = width
+  this.bufferHeight = height
+  this.grey = new CV.Image(width, height, new Uint8Array(width * height))
+  this.thres = new CV.Image(width, height, new Uint8Array(width * height))
+  this.binary = new Int32Array((width + 2) * (height + 2))
+  this.half = new CV.Image(halfWidth, halfHeight, new Uint8Array(halfWidth * halfHeight))
+  this.halfThres = new CV.Image(halfWidth, halfHeight, new Uint8Array(halfWidth * halfHeight))
+  this.halfBinary = new Int32Array((halfWidth + 2) * (halfHeight + 2))
+}
+
 AR.Detector.prototype.detect = function (image) {
+  this.allocateBuffers(image.width, image.height)
   CV.grayscale(image, this.grey)
   CV.adaptiveThreshold(this.grey, this.thres, 2, 7)
 
@@ -301,7 +355,56 @@ AR.Detector.prototype.detect = function (image) {
   this.candidates = this.clockwiseCorners(this.candidates)
   this.candidates = this.notTooNear(this.candidates, 10)
 
-  return this.findMarkers(this.grey, this.candidates, 49)
+  const markers = this.findMarkers(this.grey, this.candidates, 49)
+  // cartes grosses ou floues, que la recherche ci-dessus manque
+  const coarseMarkers = this.findMarkers(this.grey, this.findCoarseCandidates(), 49)
+  return this.mergeMarkers(markers.concat(coarseMarkers))
+}
+
+// Second passage de recherche de carrés, sur l'image réduite de moitié avec une fenêtre de
+// seuillage de 7x7 (14x14 en pleine résolution) au lieu de 5x5. Le seuillage adaptatif ne retient
+// que les pixels nettement plus sombres que leur voisinage : sur une carte grosse (bordure noire
+// épaisse) ou floue, aucun pixel de la bordure ne l'est avec une fenêtre de 5x5, le contour est
+// brisé ou absent et la carte n'est jamais trouvée (rappel de 8 à 28 % pour des cartes de 42 à
+// 90 px dans une image floue et bruitée, 0 % pour 80 px et un flou de 2 px). Les coordonnées
+// rendues sont celles de l'image d'origine.
+AR.Detector.prototype.findCoarseCandidates = function () {
+  if (this.half.width < 16 || this.half.height < 16) return []
+
+  this.halve()
+  CV.adaptiveThreshold(this.half, this.halfThres, 3, 7)
+  const contours = CV.findContours(this.halfThres, this.halfBinary)
+  let candidates = this.findCandidates(contours, 8, 0.05, 5)
+  candidates = this.clockwiseCorners(candidates)
+  candidates = this.notTooNear(candidates, 5)
+
+  // le centre du pixel (x, y) de l'image réduite est entre les pixels 2x et 2x + 1 de l'image d'origine
+  for (const candidate of candidates) {
+    for (const corner of candidate) {
+      corner.x = corner.x * 2 + 0.5
+      corner.y = corner.y * 2 + 0.5
+    }
+  }
+
+  return candidates
+}
+
+// Image réduite de moitié : moyenne de chaque bloc de 2x2 pixels
+AR.Detector.prototype.halve = function () {
+  const src = this.grey.data
+  const width = this.grey.width
+  const dst = this.half.data
+  const halfWidth = this.half.width
+  const halfHeight = this.half.height
+  let x; let y; let s; let d
+
+  for (y = 0; y < halfHeight; ++y) {
+    s = 2 * y * width
+    d = y * halfWidth
+    for (x = 0; x < halfWidth; ++x, s += 2) {
+      dst[d++] = (src[s] + src[s + 1] + src[s + width] + src[s + width + 1] + 2) >> 2
+    }
+  }
 }
 
 AR.Detector.prototype.findCandidates = function (contours, minSize, epsilon, minLength) {
@@ -321,13 +424,77 @@ AR.Detector.prototype.findCandidates = function (contours, minSize, epsilon, min
 
       if ((poly.length === 4) && (CV.isContourConvex(poly))) {
         if (CV.minEdgeLength(poly) >= minLength) {
-          candidates.push(poly)
+          candidates.push(this.refineCorners(contour, poly))
         }
       }
     }
   }
 
   return candidates
+}
+
+// Droite ajustée (moindres carrés totaux) sur une suite de points : un point et une direction unitaire
+function fitLine (points) {
+  let meanX = 0; let meanY = 0
+  for (const point of points) { meanX += point.x; meanY += point.y }
+  meanX /= points.length
+  meanY /= points.length
+  let sxx = 0; let sxy = 0; let syy = 0
+  for (const point of points) {
+    const dx = point.x - meanX
+    const dy = point.y - meanY
+    sxx += dx * dx
+    sxy += dx * dy
+    syy += dy * dy
+  }
+  const angle = 0.5 * Math.atan2(2 * sxy, sxx - syy)
+  return { x: meanX, y: meanY, dx: Math.cos(angle), dy: Math.sin(angle) }
+}
+
+// Point d'intersection de deux droites de fitLine, null si elles sont presque parallèles
+function intersectLines (a, b) {
+  const det = a.dx * b.dy - a.dy * b.dx
+  if (Math.abs(det) < 1e-6) return null
+  const t = ((b.x - a.x) * b.dy - (b.y - a.y) * b.dx) / det
+  return { x: a.x + t * a.dx, y: a.y + t * a.dy }
+}
+
+// Coins au sous-pixel. approxPolyDP ne retient que des pixels du contour : ses coins sont faux de
+// près d'un pixel (arrondis par la binarisation), donc la grille de lecture est décalée, ce qui
+// compte pour une petite carte ou pour le second passage (1 pixel de l'image réduite = 2 pixels).
+// Ici chaque côté est une droite ajustée sur tout son arc de contour (les 15 % de chaque bout,
+// arrondis, sont écartés) et chaque coin est l'intersection de deux côtés voisins. Rend le polygone
+// d'origine quand l'ajustement n'est pas fiable (arc trop court, côtés parallèles, coin déplacé de
+// plus de 3 px + 10 % de la diagonale).
+AR.Detector.prototype.refineCorners = function (contour, poly) {
+  const index = poly.map(vertex => contour.findIndex(point => point.x === vertex.x && point.y === vertex.y))
+  if (index.some(i => i < 0)) return poly
+
+  // les sommets du polygone ne sont pas rendus dans l'ordre du contour
+  const order = [0, 1, 2, 3].sort((a, b) => index[a] - index[b])
+  const total = contour.length
+  const lines = []
+  for (let k = 0; k < 4; ++k) {
+    const from = index[order[k]]
+    const length = (index[order[(k + 1) % 4]] - from + total) % total
+    const trim = Math.max(1, Math.floor(length * 0.15))
+    if (length < 6 || length - 2 * trim < 3) return poly
+    const points = []
+    for (let t = trim; t < length - trim; ++t) points.push(contour[(from + t) % total])
+    lines.push(fitLine(points))
+  }
+
+  const diagonal = Math.hypot(poly[0].x - poly[2].x, poly[0].y - poly[2].y)
+  const refined = []
+  for (let k = 0; k < 4; ++k) {
+    // le sommet order[k] est à la jonction du côté k - 1 et du côté k
+    const corner = intersectLines(lines[(k + 3) % 4], lines[k])
+    const original = poly[order[k]]
+    if (corner === null || Math.hypot(corner.x - original.x, corner.y - original.y) > 3 + 0.1 * diagonal) return poly
+    refined[order[k]] = corner
+  }
+
+  return refined
 }
 
 AR.Detector.prototype.clockwiseCorners = function (candidates) {
@@ -393,11 +560,10 @@ AR.Detector.prototype.findMarkers = function (imageSrc, candidates, warpSize) {
   for (i = 0; i < len; ++i) {
     candidate = candidates[i]
 
+    // carré redressé en niveaux de gris : getMarker en juge les cellules avec le seuil d'Otsu
     CV.warp(imageSrc, this.homography, candidate, warpSize)
 
-    CV.threshold(this.homography, this.homography, CV.otsu(this.homography))
-
-    marker = this.getMarker(this.homography, candidate)
+    marker = this.getMarker(this.homography, candidate, CV.otsu(this.homography))
     if (marker) {
       markers.push(marker)
     }
@@ -406,65 +572,150 @@ AR.Detector.prototype.findMarkers = function (imageSrc, candidates, warpSize) {
   return markers
 }
 
-AR.Detector.prototype.getMarker = function (imageSrc, candidate) {
+// Un carré trouvé par les deux passages ne doit sortir qu'une fois : on garde la lecture la moins
+// corrigée, la première (pleine résolution) à égalité.
+AR.Detector.prototype.mergeMarkers = function (markers) {
+  const kept = []
+
+  for (const marker of markers) {
+    const index = kept.findIndex(other => this.isSameSquare(other.corners, marker.corners))
+    if (index < 0) {
+      kept.push(marker)
+    } else if (marker.hammingDistance < kept[index].hammingDistance) {
+      kept[index] = marker
+    }
+  }
+
+  return kept
+}
+
+// Deux quadrilatères sont le même carré s'ils ont presque le même périmètre et que leurs centres
+// sont à moins d'un quart de côté l'un de l'autre (des cartes voisines sont à plus d'un côté).
+AR.Detector.prototype.isSameSquare = function (a, b) {
+  const perimeterA = CV.perimeter(a)
+  const perimeterB = CV.perimeter(b)
+  const ratio = perimeterA / perimeterB
+  if (ratio < 0.8 || ratio > 1.25) return false
+
+  let dx = 0; let dy = 0
+  for (let k = 0; k < 4; ++k) {
+    dx += a[k].x - b[k].x
+    dy += a[k].y - b[k].y
+  }
+  // (la somme des différences est la différence des sommes : l'ordre des sommets n'y change rien)
+  return Math.hypot(dx / 4, dy / 4) < Math.min(perimeterA, perimeterB) / 16
+}
+
+/**
+ * Lit un candidat redressé (carré de niveaux de gris, `threshold` = seuil noir/blanc).
+ * Chaque cellule est jugée sur sa zone centrale (cf. cellMargin) : pixels plus clairs que le
+ * seuil pour son bit, gris moyen pour la confiance de ce bit.
+ */
+AR.Detector.prototype.getMarker = function (imageSrc, candidate, threshold) {
   const markSize = this.dictionary.markSize
   const width = (imageSrc.width / markSize) >>> 0
-  const minZero = (width * width) >> 1
+  const margin = this.cellMargin
+  const side = width - 2 * margin
+  const minZero = (side * side) >> 1
+  const light = []
+  const mean = []
   const bits = []
+  const confidence = []
   const rotations = []
-  let square; let inc; let i; let j
+  let i; let j; let x; let y
+  let lowest = 255
+  let highest = 0
   let borderErrors = 0
   const maxBorderErrors = 1
 
   for (i = 0; i < markSize; ++i) {
-    inc = (i === 0 || (markSize - 1) === i) ? 1 : (markSize - 1)
-
-    for (j = 0; j < markSize; j += inc) {
-      square = {
-        x: j * width,
-        y: i * width,
-        width,
-        height: width
+    light[i] = []
+    mean[i] = []
+    for (j = 0; j < markSize; ++j) {
+      let count = 0
+      let sum = 0
+      for (y = i * width + margin; y < (i + 1) * width - margin; ++y) {
+        for (x = j * width + margin; x < (j + 1) * width - margin; ++x) {
+          const value = imageSrc.data[y * imageSrc.width + x]
+          sum += value
+          if (value > threshold) count++
+        }
       }
-      if (CV.countNonZero(imageSrc, square) > minZero) {
+      light[i][j] = count > minZero ? 1 : 0
+      mean[i][j] = sum / (side * side)
+      lowest = Math.min(lowest, mean[i][j])
+      highest = Math.max(highest, mean[i][j])
+      // la bordure du marqueur doit être noire (une cellule claire tolérée)
+      if (light[i][j] === 1 && (i === 0 || j === 0 || i === markSize - 1 || j === markSize - 1)) {
         borderErrors++
         if (borderErrors > maxBorderErrors) return null
       }
     }
   }
 
+  // Confiance dans chaque bit : écart du gris moyen au milieu noir/blanc du motif, ramené à
+  // [0, 1] par la dynamique du motif (0 = cellule pile entre noir et blanc, 1 = franche).
+  const middle = (lowest + highest) / 2
+  const range = Math.max(1, highest - lowest)
   for (i = 0; i < markSize - 2; ++i) {
     bits[i] = []
-
+    confidence[i] = []
     for (j = 0; j < markSize - 2; ++j) {
-      square = {
-        x: (j + 1) * width,
-        y: (i + 1) * width,
-        width,
-        height: width
-      }
-
-      bits[i][j] = CV.countNonZero(imageSrc, square) > minZero ? 1 : 0
+      bits[i][j] = light[i + 1][j + 1]
+      confidence[i][j] = Math.min(1, 2 * Math.abs(mean[i + 1][j + 1] - middle) / range)
     }
   }
 
+  // les confiances suivent les bits à chaque rotation
   rotations[0] = bits
+  const rotatedConfidence = [confidence]
 
   let foundMin = null
   let rot = 0
   for (i = 0; i < 4; i++) {
-    const found = this.dictionary.find(rotations[i])
+    let found = this.dictionary.find(rotations[i])
+    if (found && found.distance === 1 && !this.isCorrectionPlausible(rotatedConfidence[i], found.cell, candidate)) {
+      found = null
+    }
     if (found && (foundMin === null || found.distance < foundMin.distance)) {
       foundMin = found
       rot = i
       if (foundMin.distance === 0) { break }
     }
     rotations[i + 1] = this.rotate(rotations[i])
+    rotatedConfidence[i + 1] = this.rotate(rotatedConfidence[i])
   }
 
   if (foundMin) { return new AR.Marker(foundMin.id, this.rotate2(candidate, 4 - rot), foundMin.distance) }
 
   return null
+}
+
+/**
+ * Corriger un bit est un pari, qu'on ne prend que si les indices s'y prêtent : la cellule `cell`
+ * (ligne par ligne, 0..15) doit être douteuse, parmi les plus douteuses des 16 (`confidences` :
+ * matrice 4x4 de ses confiances), et le quadrilatère `candidate` presque carré. Cf. le constructeur.
+ */
+AR.Detector.prototype.isCorrectionPlausible = function (confidences, cell, candidate) {
+  const confidence = confidences[(cell / 4) | 0][cell % 4]
+  if (confidence > this.maxCorrectionConfidence) return false
+
+  let moreDoubtful = 0
+  for (const row of confidences) {
+    for (const other of row) {
+      if (other < confidence) moreDoubtful++
+    }
+  }
+  if (moreDoubtful > this.maxCorrectionRank) return false
+
+  let shortest = Infinity
+  let longest = 0
+  for (let k = 0; k < 4; ++k) {
+    const side = Math.hypot(candidate[k].x - candidate[(k + 1) % 4].x, candidate[k].y - candidate[(k + 1) % 4].y)
+    shortest = Math.min(shortest, side)
+    longest = Math.max(longest, side)
+  }
+  return longest / shortest <= this.maxCorrectionAspect
 }
 
 AR.Detector.prototype.rotate = function (src) {

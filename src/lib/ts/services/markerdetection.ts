@@ -33,37 +33,65 @@ interface DetectedMarker {
   hammingDistance: number
 }
 
+/** Lecture d'un marqueur dans une image : numéro de l'image, réponse ('' = zone morte) et poids de la lecture */
+interface MarkerRead {
+  frame: number
+  answer: Answer
+  weight: number
+}
+
 /** État d'un marqueur au sein d'une session de vote */
 interface MarkerVotes {
-  /** Poids cumulés par réponse */
-  weights: Record<string, number>
-  /** Dernière réponse vue (pour le feedback visuel immédiat) */
-  lastAnswer: Answer
-  /** Timestamp de dernière détection (ms) */
-  lastSeen: number
-  /** Réponse vue lors des lectures consécutives les plus récentes (peut différer
-   *  de la réponse actuellement en tête des poids cumulés, cf. _accumulate) */
+  /** Lectures de la fenêtre glissante : les plus anciennes sont oubliées (VOTE_WINDOW_FRAMES) */
+  reads: MarkerRead[]
+  /** Réponse validée, verrouillée jusqu'à un changement d'avis confirmé ('' = pas encore validée) */
+  validated: Answer
+  /** Marqueur validé comme présent, quelle que soit sa réponse (verrouillé comme validated) */
+  present: boolean
+  /** Réponse vue lors des lectures consécutives les plus récentes */
   consecutiveAnswer: Answer
   /** Nombre de lectures consécutives de consecutiveAnswer */
   consecutiveCount: number
 }
 
-/** Réponse dont le poids cumulé est le plus élevé, '' si aucune */
-function leadingAnswer (weights: Record<string, number>): Answer {
-  let best: Answer = ''
-  let bestWeight = 0
-  for (const [answer, weight] of Object.entries(weights)) {
-    if (weight > bestWeight) {
-      bestWeight = weight
-      best = answer as Answer
-    }
+/**
+ * Nombre d'images pendant lesquelles une lecture compte pour valider un marqueur (environ 4 s
+ * à 5 images par seconde). L'ancien cumul sans oubli finissait par valider n'importe quel
+ * parasite, même vu une image sur cent, à force d'additionner ses lectures sur toute la session
+ * (simulé : 70 % des minutes à 1 % des images). Une vraie carte, elle, est lue en continu tant
+ * qu'elle est levée. Compté en images et non en secondes : sur un poste lent, qui analyse moins
+ * d'images par seconde, une fenêtre en temps contiendrait trop peu d'images pour valider une
+ * carte lointaine, lue une image sur deux.
+ */
+const VOTE_WINDOW_FRAMES = 20
+
+/** Réponse qui totalise le plus de points parmi les lectures données ('' si aucune) */
+function leadingAnswer (reads: MarkerRead[]): { answer: Answer, score: number } {
+  const scores = new Map<Answer, number>()
+  for (const read of reads) {
+    if (read.answer === '') continue
+    scores.set(read.answer, (scores.get(read.answer) ?? 0) + read.weight)
+  }
+  let best = { answer: '' as Answer, score: 0 }
+  for (const [answer, score] of scores) {
+    if (score > best.score) best = { answer, score }
   }
   return best
 }
 
+/** Une seule lecture par id dans une image (la meilleure : distance de Hamming la plus faible, la première en cas d'égalité) */
+export function dedupeById (markers: DetectedMarker[]): DetectedMarker[] {
+  const best = new Map<number, DetectedMarker>()
+  for (const marker of markers) {
+    const known = best.get(marker.id)
+    if (known === undefined || marker.hammingDistance < known.hammingDistance) best.set(marker.id, marker)
+  }
+  return [...best.values()]
+}
+
 /**
  * Nombre de lectures consécutives d'une orientation différente de celle
- * actuellement en tête avant de considérer qu'il s'agit d'un changement d'avis
+ * actuellement validée avant de considérer qu'il s'agit d'un changement d'avis
  * volontaire et durable plutôt que du bruit ponctuel (marqueur mal lu une frame).
  */
 const CHANGE_STREAK_THRESHOLD = 3
@@ -104,8 +132,12 @@ export function answerFromCorners (corners: MarkerCorner[]): Answer {
 }
 
 const detection = {
-  /** Nombre de points de vote requis pour valider une réponse (configurable) */
-  minVotes: 3,
+  /**
+   * Points de vote à réunir dans la fenêtre pour valider une réponse (configurable) : une
+   * lecture exacte vaut 2, une lecture corrigée d'un bit vaut 1. Soit au moins trois lectures
+   * exactes, ou six lectures corrigées, sur les VOTE_WINDOW_FRAMES dernières images.
+   */
+  minVotes: 6,
 
   /**
    * false : drawMarkers() n'écrit pas le numéro imprimé sur l'image. Utilisé par
@@ -132,6 +164,8 @@ const detection = {
 
   /** Votes de la session courante, par id de marqueur */
   _votes: new Map<number, MarkerVotes>(),
+  /** Nombre d'images analysées depuis startSession() */
+  _frame: 0,
   /** Ids attendus pour cette session (vide = pas de liste d'attendus) */
   _expected: new Set<number>(),
   _sessionActive: false,
@@ -160,6 +194,7 @@ const detection = {
    */
   startSession (expectedIds: number[] = []): void {
     this._votes.clear()
+    this._frame = 0
     this._expected = new Set(expectedIds)
     this._sessionActive = true
   },
@@ -173,16 +208,14 @@ const detection = {
   },
 
   /**
-   * Réponses validées : pour chaque marqueur, la réponse majoritaire
-   * si son poids cumulé atteint minVotes.
+   * Réponses validées : pour chaque marqueur, la réponse qui a réuni minVotes points dans la
+   * fenêtre glissante. Une réponse validée reste acquise quand la carte est baissée ; seul
+   * un changement d'avis confirmé la remplace.
    */
   getResults (): Record<number, Answer> {
     const results: Record<number, Answer> = {}
     this._votes.forEach((votes, id) => {
-      const best = leadingAnswer(votes.weights)
-      if (best !== '' && (votes.weights[best] ?? 0) >= this.minVotes) {
-        results[id] = best
-      }
+      if (votes.validated !== '') results[id] = votes.validated
     })
     return results
   },
@@ -207,47 +240,63 @@ const detection = {
   },
 
   /**
-   * Ids de tous les marqueurs vus au moins une fois depuis startSession(),
-   * indépendamment de l'orientation (donc de la réponse). Utile pour l'appel :
-   * la présence ne dépend pas de la lettre pointée par la carte.
+   * Ids des marqueurs présents dans la salle, indépendamment de l'orientation (donc de la
+   * réponse) : lus assez souvent dans la fenêtre pour être validés. Utile pour l'appel :
+   * la présence ne dépend pas de la lettre pointée par la carte. Un marqueur lu une seule
+   * image (parasite) n'est pas présent.
    */
   getSeenIds (): number[] {
-    return [...this._votes.keys()]
+    const seen: number[] = []
+    this._votes.forEach((votes, id) => {
+      if (votes.present) seen.push(id)
+    })
+    return seen
   },
 
   /**
-   * Enregistre les détections d'une frame dans la session courante.
+   * Enregistre les détections d'une image dans la session courante. À appeler à chaque image
+   * analysée, même sans marqueur : c'est ce qui fait avancer la fenêtre glissante.
    */
   _accumulate (markers: DetectedMarker[]): void {
-    const now = Date.now()
-    for (const marker of markers) {
+    this._frame++
+    // un poids de vote par id et par image, même si le marqueur est vu par deux quadrilatères
+    for (const marker of dedupeById(markers)) {
       if (marker.id === undefined) continue
       const answer = answerFromCorners(marker.corners)
       let entry = this._votes.get(marker.id)
       if (entry === undefined) {
-        entry = { weights: {}, lastAnswer: '', lastSeen: 0, consecutiveAnswer: '', consecutiveCount: 0 }
+        entry = { reads: [], validated: '', present: false, consecutiveAnswer: '', consecutiveCount: 0 }
         this._votes.set(marker.id, entry)
       }
-      entry.lastSeen = now
+      entry.reads.push({ frame: this._frame, answer, weight: voteWeight(marker.hammingDistance) })
+      while (entry.reads.length > 0 && entry.reads[0].frame <= this._frame - VOTE_WINDOW_FRAMES) entry.reads.shift()
       if (answer !== '') {
         entry.consecutiveCount = entry.consecutiveAnswer === answer ? entry.consecutiveCount + 1 : 1
         entry.consecutiveAnswer = answer
-        // Les poids cumulés (voteWeight) ne s'effacent jamais tout seuls au sein
-        // d'une session : sans ce garde-fou, une réponse déjà bien établie agit
-        // comme un capital acquis que l'orientation suivante ne peut plus jamais
-        // rattraper, même si l'élève tient sa nouvelle carte durablement — un
-        // changement d'avis ("changeOpinion") ne se voyait donc jamais remonté
-        // jusqu'à Votes.setAnswer, qui ne recevait toujours que l'ancienne
-        // lettre. Une fois l'orientation différente confirmée sur plusieurs
-        // lectures consécutives (pas un artefact d'une seule frame), on repart
-        // de zéro pour ce marqueur plutôt que de laisser l'ancien poids peser.
-        const currentBest = leadingAnswer(entry.weights)
-        if (currentBest !== '' && currentBest !== answer && entry.consecutiveCount >= CHANGE_STREAK_THRESHOLD) {
-          entry.weights = {}
+        // Sans ce garde-fou, les lectures de la réponse validée pèseraient dans la fenêtre
+        // pendant 20 images encore et la nouvelle réponse ne pourrait pas la rattraper : un
+        // changement d'avis ("changeOpinion") ne remonterait jamais jusqu'à Votes.setAnswer.
+        // Une fois l'orientation différente confirmée sur plusieurs lectures consécutives
+        // (pas un artefact d'une seule frame), les lectures de l'ancienne réponse sont oubliées.
+        if (entry.validated !== '' && entry.validated !== answer && entry.consecutiveCount >= CHANGE_STREAK_THRESHOLD) {
+          entry.reads = entry.reads.filter(read => read.answer === answer)
         }
-        entry.lastAnswer = answer
-        entry.weights[answer] = (entry.weights[answer] ?? 0) + voteWeight(marker.hammingDistance)
       }
+      this._refresh(entry)
+    }
+  },
+
+  /** Met à jour la présence et la réponse validée d'un marqueur d'après les lectures de sa fenêtre */
+  _refresh (entry: MarkerVotes): void {
+    const readsScore = entry.reads.reduce((sum, read) => sum + read.weight, 0)
+    if (readsScore >= this.minVotes) entry.present = true
+    const leader = leadingAnswer(entry.reads)
+    if (leader.answer === '' || leader.score < this.minVotes) return
+    if (entry.validated === '') {
+      entry.validated = leader.answer
+    } else if (leader.answer !== entry.validated && entry.consecutiveAnswer === leader.answer && entry.consecutiveCount >= CHANGE_STREAK_THRESHOLD) {
+      // l'ancienne réponse reste validée jusqu'ici : pas de trou pendant le changement d'avis
+      entry.validated = leader.answer
     }
   },
 
@@ -336,7 +385,7 @@ const detection = {
     if (!ok) return undefined
 
     const imageData = context.getImageData(0, 0, canvas.width, canvas.height)
-    const markers: DetectedMarker[] = detector.detect(imageData)
+    const markers: DetectedMarker[] = dedupeById(detector.detect(imageData))
     if (this._sessionActive) {
       this._accumulate(markers)
     }

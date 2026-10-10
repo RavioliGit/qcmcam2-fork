@@ -749,7 +749,8 @@ const statsShownByQuestion: Record<string, Record<number, boolean>> = { '': {}, 
       throttledDetect()
       // l'appel ne dépend que de la présence du marqueur dans l'image, pas de
       // l'orientation/réponse pointée : getResults() (réponses validées) ne convient
-      // pas ici, on utilise getSeenIds() (tout marqueur vu au moins une fois).
+      // pas ici, on utilise getSeenIds() (marqueur lu assez souvent pour être présent,
+      // quelle que soit sa lettre : une lecture isolée n'est pas une présence).
       const seenIds = detection.getSeenIds()
       if (seenIds.length > 0) {
         const mks: Record<number, string> = {}
