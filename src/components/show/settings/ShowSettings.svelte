@@ -39,6 +39,8 @@
   // (deviceId, libellé, index) : conservé pour retrouver le deviceId d'une caméra
   // choisie par index (cf. anonymeCamera.ts, même besoin côté sondage anonyme).
   let cameraDevices: Array<[string, string, number]> = []
+  // Aperçu caméra agrandi (plein écran) pour repérer un défaut de vision
+  let cameraZoomed = false
 
   let mounted = false
   onMount(() => {
@@ -804,7 +806,9 @@
           </select>
         </div>
         <div class="is-flex is-align-items-center">
-          <video autoplay muted playsinline id="videotest" class="is-hidden" style="width:150px;margin: 1em 0 0 3em;"></video>
+          <!-- svelte-ignore a11y-click-events-have-key-events a11y-no-noninteractive-element-interactions -->
+          <video autoplay muted playsinline id="videotest" class="is-hidden" class:zoomed={cameraZoomed}
+            title={t('show.settings.camera.enlargeTitle')} on:click={() => { cameraZoomed = !cameraZoomed }}></video>
           <span id="camera-stream-info" class="ml-3 has-text-grey"></span>
         </div>
       </div>
@@ -824,3 +828,25 @@
   {displaySubgroups}
 />
 {/key}
+
+<svelte:window on:keydown={(e) => { if (e.key === 'Escape') cameraZoomed = false }} />
+
+<style>
+  #videotest {
+    width: 150px;
+    margin: 1em 0 0 3em;
+    cursor: zoom-in;
+  }
+  #videotest.zoomed {
+    position: fixed;
+    inset: 0;
+    margin: auto;
+    width: 96vw;
+    height: 96vh;
+    object-fit: contain;
+    background: rgba(0, 0, 0, 0.9);
+    box-shadow: 0 0 0 100vmax rgba(0, 0, 0, 0.9);
+    z-index: 1000;
+    cursor: zoom-out;
+  }
+</style>

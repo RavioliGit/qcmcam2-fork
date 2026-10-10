@@ -83,6 +83,7 @@ export default {
   'show.settings.camera.bothHelpDuelSuffix': ' (non disponibile in modalità duello)',
   'show.settings.camera.inlineLabel': 'Fotocamera:',
   'show.settings.camera.refreshTitle': "Aggiorna l'elenco delle fotocamere",
+  'show.settings.camera.enlargeTitle': "Ingrandisci l'immagine per verificare eventuali difetti (clic per ridurre)",
   'show.settings.camera.resolutionLabel': 'Risoluzione/i:',
   'show.settings.camera.resolutionMax': 'massima (nativa)',
   'show.settings.camera.resolutionMaxNamed': 'massima ({name} nativa)',
