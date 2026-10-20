@@ -89,8 +89,8 @@
         groupNames.push(group.name)
       }
     }
-    const defaultGroupName = 'import'
-    const markersId: Record<string, number> = { import: 0 }
+    const defaultGroupName = t('group.import.defaultGroupName')
+    const markersId: Record<string, number> = {}
     // afficher les données d'une ligne pour effectuer les rapprochements de champs
     const selectIndexes: Record<number, string> = { 1: 'prenom', 2: 'nom', 3: 'groupe', 4: 'marqueur' }
     const correspondances: Record<number, number> = {}
@@ -233,7 +233,7 @@
         let recordGroups: string[]
         if (row.groupe === undefined) {
           if (importGroup === undefined) {
-            importGroup = new Group(t('group.import.defaultGroupName'))
+            importGroup = new Group(defaultGroupName)
             await importGroup.init()
           }
           targetGroup = importGroup
