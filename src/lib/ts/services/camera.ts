@@ -95,7 +95,20 @@ const camera = {
 
   async detect (): Promise<string | Array<[string, string, number]>> {
     try {
-      const devices = await navigator.mediaDevices.enumerateDevices()
+      let devices = await navigator.mediaDevices.enumerateDevices()
+      // Sans autorisation d'accès à la caméra (jamais accordée, ou réinitialisée), certains
+      // navigateurs ne listent aucune caméra, et rien d'autre ne déclenche la demande
+      // d'autorisation : on l'ouvre brièvement pour la provoquer, puis on relit la liste.
+      if (!devices.some(device => device.kind === 'videoinput')) {
+        try {
+          const stream = await navigator.mediaDevices.getUserMedia({ video: true, audio: false })
+          stream.getTracks().forEach(track => { track.stop() })
+          devices = await navigator.mediaDevices.enumerateDevices()
+        } catch (e) {
+          // Refus ou aucune caméra : la liste reste vide, signalé par getVideoDevices
+          console.log('Demande d\'autorisation caméra :', e)
+        }
+      }
       return this.getVideoDevices(devices)
     } catch (error) {
       return this.handleError(error)
