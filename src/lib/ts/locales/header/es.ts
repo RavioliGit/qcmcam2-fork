@@ -69,6 +69,7 @@ export default {
   'settings.katexStyle.sansSerif': 'Sin serifa',
   'settings.arucoSet.title': 'Juego de tarjetas',
   'settings.arucoSet.qcmcam': 'Tarjetas QCMCam (hasta 157 tarjetas)',
+  'settings.arucoSet.qcmcam1': 'Tarjetas de la primera versión de QCMCam (125 tarjetas)',
   'settings.arucoSet.livequiz': 'Tarjetas Live-quiz (50 tarjetas)',
   'settings.arucoSet.help': 'Las tarjetas impresas deben corresponder al juego elegido. El smartphone emparejado sigue esta elección.',
   'settings.defaultTime.label': 'Tiempo de <b>visualización de las preguntas</b> por defecto',

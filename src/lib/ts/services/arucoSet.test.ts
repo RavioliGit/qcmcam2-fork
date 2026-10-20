@@ -72,6 +72,34 @@ describe('jeu live-quiz', () => {
   })
 })
 
+describe('jeu QCMCam 1 (première version)', () => {
+  // Motifs de ligne de l'ancien générateur (qcmcam/generateur/markers4x4.js, 0 = noir) ;
+  // le numéro de carte en base 4 (4 chiffres) choisit le motif de chaque ligne.
+  const ROW_PATTERNS = [[0, 0, 1, 0], [0, 0, 1, 1], [1, 1, 1, 0], [1, 0, 1, 1]]
+  // carte -> code de l'ancien lecteur (detector-aruco.js, correspondances.p4)
+  const OLD_CODES: Array<[number, number]> = [[1, 106], [8, 127], [16, 142], [45, 251], [47, 43], [91, 38], [125, 228]]
+
+  function oldInner (code: number): boolean[][] {
+    return [0, 1, 2, 3].map(row => ROW_PATTERNS[(code >> (6 - 2 * row)) & 3].map(bit => bit === 1))
+  }
+
+  it('contient 125 codes distincts', () => {
+    const dictionary = new AR.Dictionary('QCMCAM1_4X4_125')
+    expect(dictionary.codeList).toHaveLength(125)
+    expect(new Set(dictionary.codeList).size).toBe(125)
+  })
+
+  it.each(OLD_CODES)('lit la carte %i (code %i de l’ancien lecteur) et son orientation', (card, code) => {
+    const expected = ['A', 'D', 'C', 'B']
+    for (let turns = 0; turns < 4; turns++) {
+      const markers = detect('qcmcam1', oldInner(code).map(row => row.map(white => !white)), turns)
+      expect(markers, `carte ${card} tours ${turns}`).toHaveLength(1)
+      expect(markers[0].id).toBe(card - 1)
+      expect(answerFromCorners(markers[0].corners)).toBe(expected[turns])
+    }
+  })
+})
+
 describe('jeu QCMCam (référence)', () => {
   it('même convention d’orientation que le jeu live-quiz', () => {
     const dictionary = new AR.Dictionary('QCMCAM_4X4_157h3')
