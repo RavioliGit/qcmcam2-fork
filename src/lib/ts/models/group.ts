@@ -2,6 +2,7 @@ import Student from './student.js'
 import { storage } from '../services/storage.js'
 import type { StoreGroups, SerializableGroup } from '../services/storage.js'
 import { askImportChoice } from '../services/importConfirm.js'
+import { remapSubgroups } from '../services/subgroups.js'
 
 interface StudentJson {
   _name: string;
@@ -280,14 +281,21 @@ export default class Group {
       const newGroup = new Group(group._name)
       await newGroup.init()
       newGroup.size = group._size
-      newGroup._subgroups = group._subgroups
       newGroup._students = {}
       await newGroup.save()
-      for (const student of Object.values(group._students)) {
+      // Les clés de _students sont les identifiants des élèves sur le poste
+      // d'origine : on garde la correspondance pour traduire les sous-groupes.
+      const idMap = new Map<number, number>()
+      for (const [oldId, student] of Object.entries(group._students)) {
         const newStudent = new Student(student._name, student._firstname, student._groups, student._markerId)
         const studentId = await newStudent.init(newGroup.id)
         newGroup._students[studentId] = newStudent
+        if (studentId > 0) idMap.set(Number(oldId), studentId)
       }
+      const { subgroups, missing } = remapSubgroups(group._subgroups, idMap)
+      if (missing.length > 0) console.warn('Import du groupe ' + group._name + ' : élèves de sous-groupe introuvables', missing)
+      newGroup._subgroups = subgroups
+      await newGroup.save()
       importedGroups.push(newGroup)
     }
     return importedGroups
