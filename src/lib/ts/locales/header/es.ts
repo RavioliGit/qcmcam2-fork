@@ -72,7 +72,7 @@ export default {
   'settings.arucoSet.qcmcam1': 'Tarjetas de la primera versión de QCMCam (125 tarjetas)',
   'settings.arucoSet.livequiz': 'Tarjetas Live-quiz (50 tarjetas)',
   'settings.arucoSet.grid5': 'Tarjetas compatibles con Plickers (63 tarjetas)',
-  'settings.arucoSet.help': 'Las tarjetas impresas deben corresponder al juego elegido. El smartphone emparejado sigue esta elección. La aplicación siempre genera las tarjetas QCMCam.',
+  'settings.arucoSet.help': 'Las tarjetas impresas deben corresponder al juego elegido. El smartphone emparejado sigue esta elección. Para un juego que no sabe imprimir, la aplicación genera las tarjetas QCMCam.',
   'settings.defaultTime.label': 'Tiempo de <b>visualización de las preguntas</b> por defecto',
   'settings.defaultTime.unlimited': '0 = ilimitado',
   'settings.startMessage.title': 'Mensaje de introducción de la presentación',

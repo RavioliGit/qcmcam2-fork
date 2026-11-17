@@ -279,9 +279,18 @@ AR.Detector = function (config) {
   // les côtés du carré trouvé, en fraction du côté. Une cellule de coin cachée ou fausse coupe un
   // coin de la tache : le carré se décale, le redressement lit une grille décalée, et le résultat
   // peut tomber pile sur le code d'une autre carte (constaté : carte 29, cellule 1 inversée, lue
-  // comme la 25). Mesuré au banc : 0,05 refuse ces lectures dès 40 px de côté, en perdant ~1 % des lectures
-  // franches d'une carte de 40 px, rien au-delà ; une carte de 30 px y échappe encore. Infinity = pas de contrôle.
+  // comme la 25). Mesuré au banc : 0,05 refuse les coins coupés, en perdant ~1 % des lectures franches d'une
+  // carte de 40 px, rien au-delà ; il ne suffit pas seul (écart des vraies cartes de 0,01 à 0,09, des lectures
+  // fausses de 0,01 à 0,06, plages qui se recouvrent) : voir aussi minCellConfidence. Infinity = pas de contrôle.
   this.maxHullDeviation = config.maxHullDeviation != null ? config.maxHullDeviation : 0.05
+  // Jeu sans bordure seulement : confiance minimale de la cellule la plus douteuse (0 = cellule pile
+  // au seuil noir/blanc, 1 = franche) pour accepter une lecture. Le contrôle de l'enveloppe ne
+  // sépare pas un coin masqué d'une carte inclinée : la grille lue est alors décalée, des cellules
+  // sont à cheval sur deux couleurs, et le résultat peut être exactement le code d'une autre carte
+  // (carte 8, cellule 20 inversée, tournée d'un quart de tour, lue comme la 7). Mesuré au banc : les
+  // lectures fausses ont une cellule à 0,002-0,28, les vraies cartes de 40 px à 0,25 ou plus pour
+  // 99 % d'entre elles, de 60 px et plus à 0,5 ou plus sauf rare exception. 0 = pas de contrôle.
+  this.minCellConfidence = config.minCellConfidence != null ? config.minCellConfidence : 0.3
 }
 
 AR.Detector.prototype.detectImage = function (width, height, data) {
@@ -763,6 +772,13 @@ AR.Detector.prototype.getMarker = function (imageSrc, candidate, threshold) {
       bits[i][j] = light[i + offset][j + offset]
       confidence[i][j] = Math.min(1, 2 * Math.abs(mean[i + offset][j + offset] - middle) / range)
     }
+  }
+
+  // jeu sans bordure : une cellule douteuse trahit une grille décalée, pas de correction possible
+  if (!border) {
+    let doubtful = 1
+    for (i = 0; i < dataSize; ++i) for (j = 0; j < dataSize; ++j) doubtful = Math.min(doubtful, confidence[i][j])
+    if (doubtful < this.minCellConfidence) return null
   }
 
   // les confiances suivent les bits à chaque rotation

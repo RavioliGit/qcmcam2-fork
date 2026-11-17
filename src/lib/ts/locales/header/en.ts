@@ -72,7 +72,7 @@ export default {
   'settings.arucoSet.qcmcam1': 'Cards from the first QCMCam version (125 cards)',
   'settings.arucoSet.livequiz': 'Live-quiz cards (50 cards)',
   'settings.arucoSet.grid5': 'Cards compatible with Plickers (63 cards)',
-  'settings.arucoSet.help': 'Printed cards must match the chosen set. A paired smartphone follows this choice. The app always generates QCMCam cards.',
+  'settings.arucoSet.help': 'Printed cards must match the chosen set. A paired smartphone follows this choice. For a set it cannot print, the app generates QCMCam cards.',
   'settings.defaultTime.label': 'Default <b>question display time</b>',
   'settings.defaultTime.unlimited': '0 = unlimited',
   'settings.startMessage.title': 'Slideshow introduction message',
