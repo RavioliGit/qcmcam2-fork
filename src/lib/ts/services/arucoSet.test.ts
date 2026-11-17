@@ -240,7 +240,19 @@ describe('jeu 5x5 sans bordure', () => {
   // Casse détectée : une cellule de bord inversée coupe un coin de la tache noire (la carte 29 avec
   // la cellule 1 inversée) ; l'enveloppe se décale, le redressement lit une grille décalée et
   // l'ensemble tombe pile sur le code d'une autre carte (la 25), distance 0.
-  it('refuse toute carte dont une seule cellule est fausse, aucune des 63', () => {
+  it('ne lit jamais une carte à une cellule fausse comme une autre carte, aucune des 63', () => {
+    const detector = newGrid5Detector()
+    for (const cell of [8, 12, 20]) {
+      for (let id = 0; id < 63; id++) {
+        for (let flip = 0; flip < 25; flip++) {
+          const markers = detector.detect(renderGrid5(dictionary.codeList[id], 0, { flip, cell }))
+          for (const marker of markers) expect(marker.id, `carte ${id} cellule ${flip} côté ${5 * cell}`).toBe(id)
+        }
+      }
+    }
+  })
+
+  it('refuse toute carte dont une seule cellule est fausse (côté 60 px)', () => {
     const detector = newGrid5Detector()
     for (let id = 0; id < 63; id++) {
       for (let flip = 0; flip < 25; flip++) {

@@ -275,12 +275,13 @@ AR.Detector = function (config) {
   // un bandeau ou un badge trois fois plus large que haut n'est pas une carte vue de face. Une
   // lecture exacte, elle, n'est jamais refusée pour sa forme. Infinity = pas de limite.
   this.maxCorrectionAspect = config.maxCorrectionAspect != null ? config.maxCorrectionAspect : 2
-  // Jeu sans bordure seulement : le carré trouvé doit remplir son enveloppe convexe (rapport des
-  // aires). Une cellule de coin cachée ou fausse coupe un coin de la tache noire : le carré
-  // approché se décale, le redressement lit une grille décalée, et le résultat peut tomber pile
-  // sur le code d'une autre carte (constaté : carte 29, cellule 1 inversée, lue comme la 25).
-  // 0 = pas de contrôle.
-  this.minHullFill = config.minHullFill != null ? config.minHullFill : 0.985
+  // Jeu sans bordure seulement : écart maximal toléré entre l'enveloppe convexe de la tache noire et
+  // les côtés du carré trouvé, en fraction du côté. Une cellule de coin cachée ou fausse coupe un
+  // coin de la tache : le carré se décale, le redressement lit une grille décalée, et le résultat
+  // peut tomber pile sur le code d'une autre carte (constaté : carte 29, cellule 1 inversée, lue
+  // comme la 25). Mesuré au banc : 0,05 refuse ces lectures dès 40 px de côté, en perdant ~1 % des lectures
+  // franches d'une carte de 40 px, rien au-delà ; une carte de 30 px y échappe encore. Infinity = pas de contrôle.
+  this.maxHullDeviation = config.maxHullDeviation != null ? config.maxHullDeviation : 0.05
 }
 
 AR.Detector.prototype.detectImage = function (width, height, data) {
@@ -468,9 +469,16 @@ AR.Detector.prototype.findCandidates = function (contours, minSize, epsilon, min
       this.polys.push(poly)
 
       if ((poly.length === 4) && (CV.isContourConvex(poly))) {
-        if (CV.minEdgeLength(poly) >= minLength && (!hullMode || polygonArea(poly) >= this.minHullFill * polygonArea(outline))) {
-          // les côtés de l'enveloppe, densifiés, portent l'ajustement au sous-pixel (le contour encoché le fausserait)
-          candidates.push(this.refineCorners(hullMode ? densifyPolygon(outline) : outline, poly))
+        if (CV.minEdgeLength(poly) >= minLength) {
+          if (hullMode) {
+            // les côtés de l'enveloppe, densifiés, portent l'ajustement au sous-pixel (le contour encoché le fausserait)
+            const dense = densifyPolygon(outline)
+            const quad = this.refineCorners(dense, poly)
+            quad.hullDeviation = hullDeviation(dense, quad)
+            if (quad.hullDeviation <= this.maxHullDeviation) candidates.push(quad)
+          } else {
+            candidates.push(this.refineCorners(outline, poly))
+          }
         }
       }
     }
@@ -479,15 +487,28 @@ AR.Detector.prototype.findCandidates = function (contours, minSize, epsilon, min
   return candidates
 }
 
-// Aire d'un polygone (formule du lacet), toujours positive
-function polygonArea (polygon) {
-  let sum = 0
-  for (let i = 0; i < polygon.length; ++i) {
-    const a = polygon[i]
-    const b = polygon[(i + 1) % polygon.length]
-    sum += a.x * b.y - b.x * a.y
+// Distance d'un point au plus proche des 4 côtés d'un quadrilatère
+function distanceToQuad (point, quad) {
+  let nearest = Infinity
+  for (let k = 0; k < 4; ++k) {
+    const a = quad[k]
+    const b = quad[(k + 1) % 4]
+    const dx = b.x - a.x
+    const dy = b.y - a.y
+    const t = Math.max(0, Math.min(1, ((point.x - a.x) * dx + (point.y - a.y) * dy) / (dx * dx + dy * dy)))
+    nearest = Math.min(nearest, Math.hypot(point.x - a.x - t * dx, point.y - a.y - t * dy))
   }
-  return Math.abs(sum) / 2
+  return nearest
+}
+
+// Écart maximal des points d'une enveloppe (densifiée, cf. densifyPolygon) aux côtés d'un
+// quadrilatère, en fraction du côté moyen : ~0 pour une tache carrée, grand si un coin est coupé.
+function hullDeviation (points, quad) {
+  let side = 0
+  for (let k = 0; k < 4; ++k) side += Math.hypot(quad[k].x - quad[(k + 1) % 4].x, quad[k].y - quad[(k + 1) % 4].y) / 4
+  let worst = 0
+  for (const point of points) worst = Math.max(worst, distanceToQuad(point, quad))
+  return worst / side
 }
 
 // Polygone fermé dont chaque côté est complété de points intermédiaires espacés d'environ un pixel,
@@ -764,7 +785,11 @@ AR.Detector.prototype.getMarker = function (imageSrc, candidate, threshold) {
     rotatedConfidence[i + 1] = this.rotate(rotatedConfidence[i])
   }
 
-  if (foundMin) { return new AR.Marker(foundMin.id, this.rotate2(candidate, 4 - rot), foundMin.distance) }
+  if (foundMin) {
+    const marker = new AR.Marker(foundMin.id, this.rotate2(candidate, 4 - rot), foundMin.distance)
+    marker.hullDeviation = candidate.hullDeviation
+    return marker
+  }
 
   return null
 }
