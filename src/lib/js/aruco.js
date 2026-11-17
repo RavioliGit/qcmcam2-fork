@@ -61,6 +61,16 @@ AR.DICTIONARIES = {
     nBits: 16,
     tau: 1,
     codeList: [16110,  16107,  16062,  16059,  15342,  15339,  15294,  15291,  58350,  58347,  58302,  58299,  60990,  60987,  61155,  58046,  61163,  61107,  61118,  61115,  60222,  60219,  60387,  60398,  60395,  60339,  60350,  60347,  46062,  46059,  46014,  46011,  48702,  48699,  48867,  48878,  48875,  48819,  48830,  48827,  47934,  47931,  48099,  48110,  48107,  48062,  12011,  11966,  11963,  11246,  11243,  11198,  13291,  13246,  15934,  15931,  16099,  16051,  15166,  15331,  12014,  11195,  13294,  13243,  15163,  15283,  58094,  58091,  46051,  58043,  58174,  58171,  58339,  58291,  60974,  60971,  60979,  61154,  61106,  60206,  60203,  60211,  60386,  60338,  45806,  45803,  45758,  45755,  45886,  45883,  11838,  46003,  48686,  48683,  48691,  48866,  48818,  47918,  47915,  47923,  48098,  48050,  12990,  15918,  15915,  16050,  15150,  15147,  15330,  57915,  58083,  58035,  58158,  58155,  58338,  58290,  60978,  60195,  60210,  45630,  45747,  45867,  46050,  46002,  48690]
+  },
+  // Jeu de 63 cartes 5x5 SANS bordure noire (1 = cellule blanche, ligne par ligne, carte tenue droite,
+  // A en haut). 18 cellules de gabarit communes à toutes les cartes, 7 cellules variables, nombre
+  // pair de cellules noires. Distance de Hamming minimale de 2 rotations comprises : une erreur se
+  // détecte mais ne se corrige pas, lecture exacte seulement (tau 1). Pas de bordure : `border: false`.
+  GRID5X5_63: {
+    nBits: 25,
+    border: false,
+    tau: 1,
+    codeList: [4106, 20482, 20494, 528386, 528398, 544774, 544778, 4198402, 4198414, 4214790, 4214794, 4722694, 4722698, 4739074, 4739086, 2101250, 2101262, 2117638, 2117642, 2625542, 2625546, 2641922, 2641934, 6295558, 6295562, 6311938, 6311950, 6819842, 6819854, 6836230, 6836234, 5122, 5134, 21510, 21514, 529414, 529418, 545794, 545806, 4199430, 4199434, 4215810, 4215822, 4723714, 4723726, 4740102, 4740106, 2102278, 2102282, 2118658, 2118670, 2626562, 2626574, 2642950, 2642954, 6296578, 6296590, 6312966, 6312970, 6820870, 6820874, 6837250, 6837262]
   }
 }
 
@@ -68,6 +78,9 @@ AR.Dictionary = function (dicName) {
   this.codes = {}
   this.codeList = []
   this.tau = 0
+  this.nBits = 0
+  this.markSize = 0
+  this.border = true
   this._initialize(dicName)
 }
 
@@ -82,7 +95,9 @@ AR.Dictionary.prototype._initialize = function (dicName) {
   if (!dictionary) { throw 'The dictionary "' + dicName + '" is not recognized.' }
 
   this.nBits = dictionary.nBits
-  this.markSize = Math.sqrt(dictionary.nBits) + 2
+  // Un jeu sans bordure (`border: false`) est lu en entier : la grille de données est la carte.
+  this.border = dictionary.border !== false
+  this.markSize = Math.sqrt(dictionary.nBits) + (this.border ? 2 : 0)
   for (let i = 0; i < dictionary.codeList.length; i++) {
     let code = null
     if (typeof dictionary.codeList[i] === 'number') { code = this._hex2bin(dictionary.codeList[i], dictionary.nBits) }
@@ -177,6 +192,7 @@ AR.Dictionary.prototype._calculateTau = function () {
 }
 
 AR.Dictionary.prototype.generateSVG = function (id) {
+  if (!this.border) { throw 'The dictionary "' + this.dicName + '" has no printable cards.' }
   const code = this.codeList[id]
   if (code == null) { throw 'The id "' + id + '" is not valid for the dictionary "' + this.dicName + '". ID must be between 0 and ' + (this.codeList.length - 1) + ' included.' }
   const size = this.markSize - 2
@@ -193,6 +209,7 @@ AR.Dictionary.prototype.generateSVG = function (id) {
 }
 
 AR.Dictionary.prototype.generateCANVAS = function (id, dimension) {
+  if (!this.border) { throw 'The dictionary "' + this.dicName + '" has no printable cards.' }
   const code = this.codeList[id]
   if (dimension === undefined) dimension = 200
   if (code == null) {
