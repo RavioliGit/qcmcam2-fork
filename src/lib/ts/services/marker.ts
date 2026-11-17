@@ -3,11 +3,15 @@ import utils from './utils.js'
 import AR from '../../js/aruco.js'
 import { t } from './i18n.js'
 
-import { ARUCO_DICTIONARY_NAMES, getArucoSet } from './arucoSet'
+import { ARUCO_DICTIONARY_NAMES, generationSet, getArucoSet } from './arucoSet'
 
-/** Dictionnaire du jeu de cartes choisi dans les réglages (lu à chaque appel : le réglage peut changer sans recharger) */
+/**
+ * Dictionnaire des cartes que l'appli génère : celui du jeu choisi dans les réglages, ou celui de
+ * QCMCam si ce jeu n'est pas imprimable par l'appli (cf. generationSet). Lu à chaque appel : le
+ * réglage peut changer sans recharger.
+ */
 function currentDictionary () {
-  return new AR.Dictionary(ARUCO_DICTIONARY_NAMES[getArucoSet()])
+  return new AR.Dictionary(ARUCO_DICTIONARY_NAMES[generationSet(getArucoSet())])
 }
 
 /** Nombre de cartes du jeu courant */

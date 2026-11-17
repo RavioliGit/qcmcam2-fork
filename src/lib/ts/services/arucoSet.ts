@@ -45,6 +45,15 @@ export const ARUCO_MAX_HAMMING: Record<ArucoSet, number> = {
   grid5: 1
 }
 
+/**
+ * Jeu dont l'appli génère (et propose au téléchargement) les cartes : seuls les jeux imprimables
+ * par l'appli, donc jamais `grid5`, dont les cartes sont celles de l'utilisateur. Avec `grid5`
+ * choisi, les vues de génération proposent les cartes QCMCam.
+ */
+export function generationSet (set: ArucoSet): ArucoSet {
+  return set === 'grid5' ? 'qcmcam' : set
+}
+
 export function isArucoSet (value: unknown): value is ArucoSet {
   return typeof value === 'string' && (ARUCO_SETS as string[]).includes(value)
 }

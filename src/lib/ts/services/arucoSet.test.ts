@@ -3,7 +3,7 @@ import AR from '../../js/aruco.js'
 import { answerFromCorners } from './markerdetection'
 import {
   ARUCO_DICTIONARY_NAMES, ARUCO_MAX_HAMMING, ARUCO_SETS, ARUCO_SET_KEY, ARUCO_SET_NAMES,
-  getArucoSet, isArucoSet, setArucoSet, type ArucoSet
+  generationSet, getArucoSet, isArucoSet, setArucoSet, type ArucoSet
 } from './arucoSet'
 import { isScanMessage } from './scanProtocol'
 
@@ -303,6 +303,14 @@ describe('jeu 5x5 sans bordure', () => {
     for (const data of [blank, black, noise]) {
       expect(detector.detect({ width: size, height: size, data })).toHaveLength(0)
     }
+  })
+})
+
+describe('génération des cartes', () => {
+  it('les vues de génération proposent les cartes QCMCam pour grid5', () => {
+    expect(generationSet('grid5')).toBe('qcmcam')
+    for (const set of ['qcmcam', 'qcmcam1', 'livequiz'] as ArucoSet[]) expect(generationSet(set)).toBe(set)
+    expect(new AR.Dictionary(ARUCO_DICTIONARY_NAMES[generationSet('grid5')]).codeList).toHaveLength(157)
   })
 })
 
