@@ -4,8 +4,8 @@
   // aruco.js) : c'est elle qui porte "le même accumulateur" que le poste, exécutée
   // ici sur le flux caméra du téléphone. camera.ts n'est PAS réutilisé (câblé sur un
   // modèle desktop par sélection de deviceId, sans notion de facingMode — voir
-  // CLAUDE.md) : acquisition minimale directe via getUserMedia({facingMode:
-  // 'environment'}) à la place.
+  // CLAUDE.md) : acquisition directe via getUserMedia avec phoneCameraConstraints()
+  // (caméra arrière, 1920x1080 demandé : sans taille, le téléphone ouvre en 640x480).
   import { onDestroy, onMount } from 'svelte'
   import jsQR from 'jsqr'
   import detection from '../../lib/ts/services/markerdetection'
@@ -17,6 +17,7 @@
   import { config } from '../../lib/ts/services/store'
   import { saveSettings } from '../../lib/ts/services/settings'
   import { isLaunchedFromHomeScreen, shortcutInstructions } from '../../lib/ts/services/homeScreenShortcut'
+  import { phoneCameraConstraints, resolutionLabel, startDetectLoop } from '../../lib/ts/services/phoneCamera'
 
   // 'scanning-qr' : page ouverte sans code de session dans le hash (raccourci
   // d'écran d'accueil pointant vers ?view=scan tout court, ou lien générique) — on
@@ -59,7 +60,10 @@
   let videoElement: HTMLVideoElement
   let stream: MediaStream | undefined
   let link: ScanLink | undefined
-  let detectInterval: ReturnType<typeof setInterval> | undefined
+  /** Arrêt de la boucle d'analyse (cf. startDetectLoop), undefined tant qu'elle ne tourne pas */
+  let stopDetectLoop: (() => void) | undefined
+  /** Résolution réelle du flux caméra, affichée pour diagnostiquer une lecture de loin ratée */
+  let resolution = ''
   let wakeLock: WakeLockSentinel | undefined
 
   let votesAccumulator: Votes | undefined
@@ -89,7 +93,7 @@
 
   // Scan du QR code affiché sur le poste, directement dans la page (pas besoin de
   // l'appareil photo natif du téléphone) : tourne sur son propre minuteur pendant la
-  // phase 'scanning-qr', indépendant de detectInterval (marqueurs ArUco), qui ne
+  // phase 'scanning-qr', indépendant de la boucle d'analyse des marqueurs (stopDetectLoop), qui ne
   // démarre qu'une fois réellement connecté (cf connectToHost).
   let qrScanInterval: ReturnType<typeof setInterval> | undefined
   const QR_SCAN_INTERVAL_MS = 250
@@ -132,7 +136,7 @@
 
   async function start (): Promise<void> {
     try {
-      stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' }, audio: false })
+      stream = await navigator.mediaDevices.getUserMedia(phoneCameraConstraints())
     } catch (e) {
       phase = 'cameraError'
       errorMessage = t('scan.cameraError')
@@ -294,8 +298,8 @@
           }, START_FAILED_DISPLAY_MS)
         }
       })
-      if (detectInterval === undefined) {
-        detectInterval = setInterval(() => { tick() }, DETECT_INTERVAL_MS)
+      if (stopDetectLoop === undefined) {
+        stopDetectLoop = startDetectLoop(tick, DETECT_INTERVAL_MS)
       }
     } catch (e) {
       phase = e instanceof Error && e.message === 'closed-before-open' ? 'rejected' : 'error'
@@ -308,6 +312,7 @@
 
   function tick (): void {
     resumeVideoIfPaused()
+    resolution = resolutionLabel(videoElement)
     const mks = detection.detect()
     // getMissing() renvoie des ids ArUco bruts (0-based) : +1 pour le numéro imprimé
     // sur la carte (convention 1-based utilisée partout ailleurs, cf CLAUDE.md) — un
@@ -356,7 +361,8 @@
   }
 
   function cleanup (): void {
-    if (detectInterval !== undefined) clearInterval(detectInterval)
+    stopDetectLoop?.()
+    stopDetectLoop = undefined
     if (qrScanInterval !== undefined) clearInterval(qrScanInterval)
     if (reconnectTimer !== undefined) clearTimeout(reconnectTimer)
     if (startFailedTimer !== undefined) clearTimeout(startFailedTimer)
@@ -399,6 +405,7 @@
       <p class="scan-status-ok">
         <i class="ri-checkbox-circle-line"></i> {t('scan.connected')}
         {#if wakeLockActive}<i class="ri-eye-line" title={t('scan.wakeLockTitle')}></i>{/if}
+        {#if resolution !== ''}<span class="scan-resolution">{resolution}</span>{/if}
       </p>
       {#if started}
         <p>
@@ -562,6 +569,11 @@
   }
   .scan-status-bad {
     color: #ff6b6b;
+  }
+  .scan-resolution {
+    margin-left: 0.5em;
+    font-size: 0.8em;
+    color: #c0c8cc;
   }
   .scan-missing-list {
     font-size: 0.9em;

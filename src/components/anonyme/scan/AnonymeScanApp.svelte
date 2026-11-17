@@ -25,6 +25,7 @@
     CAMERA_GRANTED_KEY, SHORTCUT_HINT_DISMISSED_KEY, type AnonymeSettings
   } from '../../../lib/ts/services/anonymeSettings'
   import { isLaunchedFromHomeScreen } from '../../../lib/ts/services/homeScreenShortcut'
+  import { phoneCameraConstraints, resolutionLabel, startDetectLoop } from '../../../lib/ts/services/phoneCamera'
   import {
     AnonymeResults, emptyCounts, expectedIdsFor,
     ANONYME_SCAN_INTERVAL_MS, type LetterCounts
@@ -74,7 +75,10 @@
   // que Scan.svelte).
   let sentValues = new Map<number, AnswerLetter>()
 
-  let detectInterval: number | null = null
+  /** Arrêt de la boucle d'analyse (cf. startDetectLoop), null tant qu'elle ne tourne pas */
+  let stopDetectLoop: (() => void) | null = null
+  /** Résolution réelle du flux caméra, affichée pour diagnostiquer une lecture de loin ratée */
+  let resolution = ''
   let qrScanInterval: number | null = null
   let reconnectTimer: number | null = null
   let reconnectAttempt = 0
@@ -179,7 +183,7 @@
   async function openCamera (): Promise<boolean> {
     if (stream !== undefined) return true
     try {
-      stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' }, audio: false })
+      stream = await navigator.mediaDevices.getUserMedia(phoneCameraConstraints())
     } catch (e) {
       errorKey = 'anonyme.scan.cameraError'
       phase = 'setup'
@@ -388,8 +392,8 @@
   // --- Boucle de détection --------------------------------------------------
 
   function startTicking (): void {
-    if (detectInterval !== null) return
-    detectInterval = window.setInterval(tick, ANONYME_SCAN_INTERVAL_MS)
+    if (stopDetectLoop !== null) return
+    stopDetectLoop = startDetectLoop(tick, ANONYME_SCAN_INTERVAL_MS)
   }
 
   function refreshDerived (): void {
@@ -398,6 +402,7 @@
 
   function tick (): void {
     resumeVideoIfPaused()
+    resolution = resolutionLabel(videoElement)
     if (detection.detect() === undefined || !started) return
     // Les numéros des cartes qui MANQUENT, eux, ne trahissent aucun vote (c'est
     // au contraire l'inverse de l'information dessinée sur l'image, que
@@ -463,9 +468,9 @@
   }
 
   function stopTicking (): void {
-    if (detectInterval === null) return
-    window.clearInterval(detectInterval)
-    detectInterval = null
+    if (stopDetectLoop === null) return
+    stopDetectLoop()
+    stopDetectLoop = null
   }
 
   function cleanup (): void {
@@ -527,6 +532,7 @@
       showStats={mode === 'standalone' && started}
       {counts}
       participants={settings.participants}
+      {resolution}
     />
 
     {#if mode === 'connected' && phase === 'connected'}

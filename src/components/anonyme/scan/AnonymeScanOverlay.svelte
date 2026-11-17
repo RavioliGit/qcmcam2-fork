@@ -19,6 +19,8 @@
   export let showStats: boolean
   export let counts: LetterCounts
   export let participants: number
+  /** Résolution réelle du flux caméra (« 1920×1080 »), vide si inconnue */
+  export let resolution = ''
 
   // En fin de question il ne manque plus que quelques cartes : les numéroter
   // vaut alors mieux qu'un simple compte, on voit d'un coup d'œil qui relancer.
@@ -36,7 +38,10 @@
 {#if statusText !== '' || showMissing || showStats}
 <div class="anon-scan-banner">
   {#if statusText !== ''}
-    <p class:anon-scan-ok={statusOk} class:anon-scan-bad={!statusOk}>{statusText}</p>
+    <p class:anon-scan-ok={statusOk} class:anon-scan-bad={!statusOk}>
+      {statusText}
+      {#if resolution !== ''}<span class="anon-scan-resolution">{resolution}</span>{/if}
+    </p>
   {/if}
   {#if showMissing}
     <p class="anon-scan-missing">
@@ -81,6 +86,11 @@
   }
   .anon-scan-bad {
     color: #ffd166;
+  }
+  .anon-scan-resolution {
+    margin-left: 0.5em;
+    font-size: 0.8em;
+    color: #c0c8cc;
   }
   .anon-scan-missing {
     font-size: 0.95em;
