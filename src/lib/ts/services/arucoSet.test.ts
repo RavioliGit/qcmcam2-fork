@@ -177,6 +177,121 @@ describe('jeu 5x5 sans bordure', () => {
     expect(isScanMessage({ v: 1, type: 'session', expectedIds: [1], question: 0, multipleAnswerMode: false, changeOpinion: true, arucoSet: 'grid5' })).toBe(true)
     expect(() => new AR.Detector({ dictionaryName: ARUCO_DICTIONARY_NAMES.grid5, maxHammingDistance: ARUCO_MAX_HAMMING.grid5 })).not.toThrow()
   })
+
+  /**
+   * Image RGBA d'une carte 5x5 (bit 1 = blanc), marge blanche de `margin` cellules, tournée de
+   * `quarterTurns` quarts de tour horaires ; `flip` inverse la cellule d'indice donné.
+   */
+  function renderGrid5 (
+    code: string,
+    quarterTurns: number,
+    options: { cell?: number, margin?: number, flip?: number } = {}
+  ): { width: number, height: number, data: Uint8ClampedArray } {
+    const cell = options.cell ?? 12
+    const margin = options.margin ?? 1
+    let bits = code
+    if (options.flip !== undefined) {
+      bits = bits.slice(0, options.flip) + (bits[options.flip] === '1' ? '0' : '1') + bits.slice(options.flip + 1)
+    }
+    for (let r = 0; r < quarterTurns; r++) bits = rotateGrid5(bits)
+    const size = (5 + 2 * margin) * cell
+    const data = new Uint8ClampedArray(size * size * 4).fill(255)
+    for (let y = 0; y < size; y++) {
+      for (let x = 0; x < size; x++) {
+        const gy = Math.floor(y / cell) - margin
+        const gx = Math.floor(x / cell) - margin
+        if (gy < 0 || gx < 0 || gy >= 5 || gx >= 5) continue
+        if (bits[gy * 5 + gx] === '0') {
+          const o = (y * size + x) * 4
+          data[o] = data[o + 1] = data[o + 2] = 0
+        }
+      }
+    }
+    return { width: size, height: size, data }
+  }
+
+  const newGrid5Detector = () => new AR.Detector({ dictionaryName: ARUCO_DICTIONARY_NAMES.grid5, maxHammingDistance: ARUCO_MAX_HAMMING.grid5 })
+
+  it('lit les 63 cartes aux 4 orientations', () => {
+    const detector = newGrid5Detector()
+    const expected = ['A', 'D', 'C', 'B'] // quarterTurns horaires 0..3, même convention que les autres jeux
+    for (let id = 0; id < 63; id++) {
+      for (let turns = 0; turns < 4; turns++) {
+        const markers = detector.detect(renderGrid5(dictionary.codeList[id], turns))
+        expect(markers, `carte ${id} tours ${turns}`).toHaveLength(1)
+        expect(markers[0].id).toBe(id)
+        expect(markers[0].hammingDistance).toBe(0)
+        expect(answerFromCorners(markers[0].corners)).toBe(expected[turns])
+      }
+    }
+  })
+
+  it('lit une carte de 40 px de côté', () => {
+    const detector = newGrid5Detector()
+    for (const id of [0, 31, 62]) {
+      for (let turns = 0; turns < 4; turns++) {
+        const markers = detector.detect(renderGrid5(dictionary.codeList[id], turns, { cell: 8 }))
+        expect(markers, `carte ${id} tours ${turns}`).toHaveLength(1)
+        expect(markers[0].id).toBe(id)
+      }
+    }
+  })
+
+  // Casse détectée : une cellule de bord inversée coupe un coin de la tache noire (la carte 29 avec
+  // la cellule 1 inversée) ; l'enveloppe se décale, le redressement lit une grille décalée et
+  // l'ensemble tombe pile sur le code d'une autre carte (la 25), distance 0.
+  it('refuse toute carte dont une seule cellule est fausse, aucune des 63', () => {
+    const detector = newGrid5Detector()
+    for (let id = 0; id < 63; id++) {
+      for (let flip = 0; flip < 25; flip++) {
+        expect(detector.detect(renderGrid5(dictionary.codeList[id], 0, { flip })), `carte ${id} cellule ${flip}`).toHaveLength(0)
+      }
+    }
+  })
+
+  /** Matrice 4x4 (true = noir) du code d'une carte d'un jeu à bordure */
+  function blackInner (name: string, id: number): boolean[][] {
+    const code = new AR.Dictionary(name).codeList[id]
+    return [0, 1, 2, 3].map(i => [...code.slice(i * 4, i * 4 + 4)].map(bit => bit === '0'))
+  }
+  const BORDERED: ArucoSet[] = ['qcmcam', 'qcmcam1', 'livequiz']
+
+  it('ne lit pas les cartes des trois jeux à bordure', () => {
+    const detector = newGrid5Detector()
+    for (const set of BORDERED) {
+      for (const id of [0, 1, 7, 20, 49]) {
+        const image = renderMarker(withBorder(blackInner(ARUCO_DICTIONARY_NAMES[set], id)), 0)
+        expect(detector.detect(image), `${set} carte ${id}`).toHaveLength(0)
+      }
+    }
+  })
+
+  it('les cartes grid5 ne sont lues par aucun des trois jeux à bordure', () => {
+    for (const set of BORDERED) {
+      const detector = new AR.Detector({ dictionaryName: ARUCO_DICTIONARY_NAMES[set], maxHammingDistance: ARUCO_MAX_HAMMING[set] })
+      for (const id of [0, 1, 7, 20, 62]) {
+        expect(detector.detect(renderGrid5(dictionary.codeList[id], 0)), `${set} carte ${id}`).toHaveLength(0)
+      }
+    }
+  })
+
+  it('image vide, entièrement noire ou bruitée : aucun marqueur', () => {
+    const detector = newGrid5Detector()
+    const size = 120
+    const blank = new Uint8ClampedArray(size * size * 4).fill(255)
+    const black = new Uint8ClampedArray(size * size * 4).fill(0)
+    for (let i = 3; i < black.length; i += 4) black[i] = 255
+    const noise = new Uint8ClampedArray(size * size * 4).fill(255)
+    let seed = 12345
+    for (let i = 0; i < size * size; i++) {
+      seed = (seed * 1103515245 + 12345) & 0x7fffffff
+      const value = (seed >> 16) & 1 ? 255 : 0
+      noise[i * 4] = noise[i * 4 + 1] = noise[i * 4 + 2] = value
+    }
+    for (const data of [blank, black, noise]) {
+      expect(detector.detect({ width: size, height: size, data })).toHaveLength(0)
+    }
+  })
 })
 
 describe('arucoSet', () => {

@@ -275,6 +275,12 @@ AR.Detector = function (config) {
   // un bandeau ou un badge trois fois plus large que haut n'est pas une carte vue de face. Une
   // lecture exacte, elle, n'est jamais refusée pour sa forme. Infinity = pas de limite.
   this.maxCorrectionAspect = config.maxCorrectionAspect != null ? config.maxCorrectionAspect : 2
+  // Jeu sans bordure seulement : le carré trouvé doit remplir son enveloppe convexe (rapport des
+  // aires). Une cellule de coin cachée ou fausse coupe un coin de la tache noire : le carré
+  // approché se décale, le redressement lit une grille décalée, et le résultat peut tomber pile
+  // sur le code d'une autre carte (constaté : carte 29, cellule 1 inversée, lue comme la 25).
+  // 0 = pas de contrôle.
+  this.minHullFill = config.minHullFill != null ? config.minHullFill : 0.985
 }
 
 AR.Detector.prototype.detectImage = function (width, height, data) {
@@ -382,9 +388,11 @@ AR.Detector.prototype.detect = function (image) {
   this.candidates = this.clockwiseCorners(this.candidates)
   this.candidates = this.notTooNear(this.candidates, 10)
 
-  const markers = this.findMarkers(this.grey, this.candidates, 49)
+  // 10 px par cellule pour un jeu sans bordure (5x5), 49 px inchangé pour les jeux à bordure
+  const warpSize = this.dictionary.border ? 49 : 50
+  const markers = this.findMarkers(this.grey, this.candidates, warpSize)
   // cartes grosses ou floues, que la recherche ci-dessus manque
-  const coarseMarkers = this.findMarkers(this.grey, this.findCoarseCandidates(), 49)
+  const coarseMarkers = this.findMarkers(this.grey, this.findCoarseCandidates(), warpSize)
   return this.mergeMarkers(markers.concat(coarseMarkers))
 }
 
@@ -437,7 +445,10 @@ AR.Detector.prototype.halve = function () {
 AR.Detector.prototype.findCandidates = function (contours, minSize, epsilon, minLength) {
   const candidates = []
   const len = contours.length
-  let contour; let poly; let i
+  // Sans bordure noire, le contour de la carte est encoché : on cherche le carré sur son enveloppe
+  // convexe (les 4 coins des cartes sont toujours noirs, l'enveloppe est le carré entier).
+  const hullMode = !this.dictionary.border
+  let contour; let poly; let outline; let i
 
   this.polys = []
 
@@ -445,19 +456,55 @@ AR.Detector.prototype.findCandidates = function (contours, minSize, epsilon, min
     contour = contours[i]
 
     if (contour.length >= minSize) {
-      poly = CV.approxPolyDP(contour, contour.length * epsilon)
+      if (hullMode) {
+        outline = CV.convexHull(contour)
+        if (outline.length < 4) continue
+        poly = CV.approxPolyDP(outline, CV.perimeter(outline) * epsilon)
+      } else {
+        outline = contour
+        poly = CV.approxPolyDP(contour, contour.length * epsilon)
+      }
 
       this.polys.push(poly)
 
       if ((poly.length === 4) && (CV.isContourConvex(poly))) {
-        if (CV.minEdgeLength(poly) >= minLength) {
-          candidates.push(this.refineCorners(contour, poly))
+        if (CV.minEdgeLength(poly) >= minLength && (!hullMode || polygonArea(poly) >= this.minHullFill * polygonArea(outline))) {
+          // les côtés de l'enveloppe, densifiés, portent l'ajustement au sous-pixel (le contour encoché le fausserait)
+          candidates.push(this.refineCorners(hullMode ? densifyPolygon(outline) : outline, poly))
         }
       }
     }
   }
 
   return candidates
+}
+
+// Aire d'un polygone (formule du lacet), toujours positive
+function polygonArea (polygon) {
+  let sum = 0
+  for (let i = 0; i < polygon.length; ++i) {
+    const a = polygon[i]
+    const b = polygon[(i + 1) % polygon.length]
+    sum += a.x * b.y - b.x * a.y
+  }
+  return Math.abs(sum) / 2
+}
+
+// Polygone fermé dont chaque côté est complété de points intermédiaires espacés d'environ un pixel,
+// sommets d'origine conservés (mêmes coordonnées), dans l'ordre. refineCorners juge ses côtés au
+// nombre de points du contour : un côté d'enveloppe n'a que ses deux extrémités.
+function densifyPolygon (polygon) {
+  const dense = []
+  for (let i = 0; i < polygon.length; ++i) {
+    const a = polygon[i]
+    const b = polygon[(i + 1) % polygon.length]
+    const steps = Math.max(1, Math.round(Math.hypot(b.x - a.x, b.y - a.y)))
+    dense.push(a)
+    for (let t = 1; t < steps; ++t) {
+      dense.push({ x: a.x + (b.x - a.x) * t / steps, y: a.y + (b.y - a.y) * t / steps })
+    }
+  }
+  return dense
 }
 
 // Droite ajustée (moindres carrés totaux) sur une suite de points : un point et une direction unitaire
@@ -640,6 +687,10 @@ AR.Detector.prototype.isSameSquare = function (a, b) {
  */
 AR.Detector.prototype.getMarker = function (imageSrc, candidate, threshold) {
   const markSize = this.dictionary.markSize
+  // jeu à bordure : la bordure noire entoure la grille de données ; sans bordure, tout est donnée
+  const border = this.dictionary.border
+  const offset = border ? 1 : 0
+  const dataSize = markSize - 2 * offset
   const width = (imageSrc.width / markSize) >>> 0
   const margin = this.cellMargin
   const side = width - 2 * margin
@@ -673,7 +724,7 @@ AR.Detector.prototype.getMarker = function (imageSrc, candidate, threshold) {
       lowest = Math.min(lowest, mean[i][j])
       highest = Math.max(highest, mean[i][j])
       // la bordure du marqueur doit être noire (une cellule claire tolérée)
-      if (light[i][j] === 1 && (i === 0 || j === 0 || i === markSize - 1 || j === markSize - 1)) {
+      if (border && light[i][j] === 1 && (i === 0 || j === 0 || i === markSize - 1 || j === markSize - 1)) {
         borderErrors++
         if (borderErrors > maxBorderErrors) return null
       }
@@ -684,12 +735,12 @@ AR.Detector.prototype.getMarker = function (imageSrc, candidate, threshold) {
   // [0, 1] par la dynamique du motif (0 = cellule pile entre noir et blanc, 1 = franche).
   const middle = (lowest + highest) / 2
   const range = Math.max(1, highest - lowest)
-  for (i = 0; i < markSize - 2; ++i) {
+  for (i = 0; i < dataSize; ++i) {
     bits[i] = []
     confidence[i] = []
-    for (j = 0; j < markSize - 2; ++j) {
-      bits[i][j] = light[i + 1][j + 1]
-      confidence[i][j] = Math.min(1, 2 * Math.abs(mean[i + 1][j + 1] - middle) / range)
+    for (j = 0; j < dataSize; ++j) {
+      bits[i][j] = light[i + offset][j + offset]
+      confidence[i][j] = Math.min(1, 2 * Math.abs(mean[i + offset][j + offset] - middle) / range)
     }
   }
 
@@ -720,11 +771,12 @@ AR.Detector.prototype.getMarker = function (imageSrc, candidate, threshold) {
 
 /**
  * Corriger un bit est un pari, qu'on ne prend que si les indices s'y prêtent : la cellule `cell`
- * (ligne par ligne, 0..15) doit être douteuse, parmi les plus douteuses des 16 (`confidences` :
- * matrice 4x4 de ses confiances), et le quadrilatère `candidate` presque carré. Cf. le constructeur.
+ * (ligne par ligne) doit être douteuse, parmi les plus douteuses de la grille (`confidences` :
+ * matrice carrée de ses confiances), et le quadrilatère `candidate` presque carré. Cf. le constructeur.
  */
 AR.Detector.prototype.isCorrectionPlausible = function (confidences, cell, candidate) {
-  const confidence = confidences[(cell / 4) | 0][cell % 4]
+  const gridSize = confidences.length
+  const confidence = confidences[(cell / gridSize) | 0][cell % gridSize]
   if (confidence > this.maxCorrectionConfidence) return false
 
   let moreDoubtful = 0
