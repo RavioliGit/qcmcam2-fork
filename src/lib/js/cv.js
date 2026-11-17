@@ -672,6 +672,51 @@ CV.perimeter = function(poly){
   return p;
 };
 
+// Enveloppe convexe (chaîne monotone d'Andrew) : sommets seulement, sans doublon ni point aligné
+// sur un côté, ce sont les objets de `points`. Sert aux cartes sans bordure, dont le contour est
+// encoché mais dont les 4 coins sont toujours noirs : l'enveloppe est le carré entier.
+CV.convexHull = function(points){
+  var sorted = points.slice().sort(function(a, b){ return a.x - b.x || a.y - b.y; }),
+      unique = [], hull = [], i, k, n, point, lowerSize;
+
+  for (i = 0; i < sorted.length; ++ i){
+    if (i === 0 || sorted[i].x !== sorted[i - 1].x || sorted[i].y !== sorted[i - 1].y){
+      unique.push(sorted[i]);
+    }
+  }
+  n = unique.length;
+  if (n < 3){
+    return unique;
+  }
+
+  function cross(o, a, b){
+    return (a.x - o.x) * (b.y - o.y) - (a.y - o.y) * (b.x - o.x);
+  }
+
+  for (i = 0; i < n; ++ i){
+    point = unique[i];
+    while (hull.length >= 2 && cross(hull[hull.length - 2], hull[hull.length - 1], point) <= 0){
+      hull.pop();
+    }
+    hull.push(point);
+  }
+  lowerSize = hull.length + 1;
+  for (k = n - 2; k >= 0; -- k){
+    point = unique[k];
+    while (hull.length >= lowerSize && cross(hull[hull.length - 2], hull[hull.length - 1], point) <= 0){
+      hull.pop();
+    }
+    hull.push(point);
+  }
+  hull.pop();
+
+  // points tous alignés : la chaîne se replie sur elle-même, il ne reste que les 2 extrémités
+  if (hull.length < 3){
+    return [unique[0], unique[n - 1]];
+  }
+  return hull;
+};
+
 CV.minEdgeLength = function(poly){
   var len = poly.length, i = 0, j = len - 1,
       min = Infinity, d, dx, dy;
