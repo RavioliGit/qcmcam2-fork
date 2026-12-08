@@ -324,3 +324,6 @@ html.fork-dark {
 }
 html.fork-dark .card-footer-item { color: #c3c8d2 !important; }
 html.fork-dark .card-footer-item:hover { color: var(--fd-accent) !important; background-color: var(--fd-surface-2); }
+
+/* Con Windows en oscuro, los controles nativos (desplegables) salían oscuros en modo claro */
+html:not(.fork-dark) { color-scheme: light; }

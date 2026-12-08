@@ -468,7 +468,7 @@
       </ul>
     </div>
     {#each sectionGroups as group (group.id)}
-      <section id="section-qcms-{group.id}" class="qcm-section" style="--section-depth: {group.depth}">
+      <section id="section-qcms-{group.id}" class="qcm-section" class:fork-cards={$config.isCardList} style="--section-depth: {group.depth}">
         {#if group.id !== 0}
           <h3 class="qcm-section-title">
             <button
@@ -593,6 +593,17 @@
     display: inline-block;
     vertical-align: top;
   }
+
+  /* [fork Primaria] tarjetas en rejilla que ocupa todo el ancho */
+  .qcm-section.fork-cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(270px, 1fr));
+    gap: 1rem;
+    padding: 1rem;
+    padding-left: calc(1rem + var(--section-depth, 0) * 1.5rem);
+  }
+  .qcm-section.fork-cards > :global(h3) { grid-column: 1 / -1; margin: 0.4rem 0 0; }
+  :global(#qcms-list) .qcm-section.fork-cards > :global(article) { width: auto; margin: 0; }
 
   :global(#qcms-list .media-content p) {
     font-size: 1em;

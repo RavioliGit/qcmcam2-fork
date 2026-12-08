@@ -9,6 +9,18 @@
   import { sectionFolderPath } from '../../../lib/ts/services/sections'
   import { LibraryError } from '../../../lib/ts/services/library/types'
   import { t, currentLocale } from '../../../lib/ts/services/i18n'
+  import { config } from '../../../lib/ts/services/store'
+  import { renderSlideThumb, watchThumb, type ThumbQuestion } from '../../../lib/ts/services/forkThumbs'
+  import type { Config } from '../../../lib/ts/models/config'
+
+  function slideThumb (node: HTMLElement, params: { question: ThumbQuestion | undefined, config: Config }): { update: (p: typeof params) => void, destroy: () => void } {
+    renderSlideThumb(node, params.question, params.config)
+    const stop = watchThumb(node)
+    return {
+      update (p) { renderSlideThumb(node, p.question, p.config) },
+      destroy: stop
+    }
+  }
 
   export let qcms
   export let index
@@ -31,12 +43,14 @@
   let questionContent: string
   let answersList: Answer[] = []
   let sendingToBackup = false
+  let nbQuestions = 0
 
   $: if (qcms) {
     id = qcms.list[index][0]
     title = qcms.list[index][1]
     sectionId = qcms.list[index][4] ?? 0
     isMarkdown = qcms.list[index][5] === 'markdown'
+    nbQuestions = Number(qcms.list[index][3] ?? 0)
     if (qcms.miniatures[index] !== undefined) {
       miniature = qcms.miniatures[index]
       questionContent = miniature.content
@@ -123,7 +137,7 @@
 </script>
 
 {#key $currentLocale}
-<article class="is-card m4">
+<article class="is-card m4 fork-qcm-card">
   <div class="is-media mb4">
     <div class="floatting">
       <input type="checkbox" value={id} id="qcm-selection-{index}" class="check-selection">
@@ -142,26 +156,11 @@
       </label>
     </div>
   </div>
-  <div class="is-card-content p4">
-    <div class="question-container">
-      {#if miniature}
-        <div class="question {miniature.displayMode}" style="font-size: {miniature.textSize}em">
-          <header class="question-content {miniature.type}">
-            <!-- eslint-disable-next-line svelte/no-at-html-tags -->
-            <div>{@html questionContent}</div>
-          </header>
-          <ol class="answers {miniature.type}">
-            {#each answersList as answer}
-              <li class="answer {miniature.type}" class:is-correct={answer.isCorrect}>
-                <!-- eslint-disable-next-line svelte/no-at-html-tags -->
-                <div>{@html answer.content}</div>
-              </li>
-            {/each}
-          </ol>
-        </div>
-      {/if}
-    </div>
-  </div>
+  <!-- [fork Primaria] miniatura real de la primera diapositiva (mismo tema que la presentación) -->
+  <button class="fork-card-thumb" title={t('qcm.selection.actions.edit')} on:click={editQcm}>
+    <div use:slideThumb={{ question: miniature, config: $config }}></div>
+    <span class="fork-card-count">{t('fork.cards.questions', { n: nbQuestions })}</span>
+  </button>
   <footer class="is-card-footer">
     <button class="card-footer-item" title={t('qcm.selection.actions.edit')} on:click={editQcm}>
       <i class="ri-edit-line"></i>
@@ -280,5 +279,42 @@
   }
   .qcm-section-select {
     width: 100%;
+  }
+  /* [fork Primaria] tarjeta con miniatura real */
+  .fork-card-thumb {
+    position: relative;
+    display: block;
+    width: calc(100% - 2rem);
+    margin: 0 1rem 0.6rem;
+    padding: 0;
+    border: 1px solid rgba(0, 0, 0, 0.08);
+    border-radius: 0.7rem;
+    background: none;
+    cursor: pointer;
+    overflow: hidden;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+    transition: transform 0.15s, box-shadow 0.15s;
+  }
+  .fork-card-thumb:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.14);
+  }
+  .fork-card-count {
+    position: absolute;
+    right: 0.4rem;
+    bottom: 0.4rem;
+    padding: 0.05rem 0.55rem;
+    border-radius: 999px;
+    background-color: rgba(20, 23, 29, 0.75);
+    color: #fff;
+    font-size: 0.75rem;
+    font-weight: 700;
+  }
+  .qcm-section-select {
+    padding: 0.3rem 0.5rem;
+    border-radius: 0.6rem;
+    border: 1px solid rgba(127, 127, 127, 0.35);
+    background-color: transparent;
+    color: inherit;
   }
 </style>
