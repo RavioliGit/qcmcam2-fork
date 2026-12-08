@@ -150,3 +150,44 @@
     background-color: var(--fork-ed-surface);
     color: var(--fork-ed-ink);
 }
+
+/* ---------- Mini barra de tamaño de fórmula ---------- */
+
+.fork-math-sizer {
+    position: absolute;
+    z-index: 1100;
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+    padding: 0.3rem 0.4rem;
+    background-color: #1d2028;
+    color: #f3f4f6;
+    border-radius: 0.4rem;
+    border: 1px solid #ffa14a;
+    font-size: 0.85rem;
+}
+
+.fork-math-sizer[hidden] {
+    display: none;
+}
+
+.fork-math-sizer span {
+    margin-right: 0.25rem;
+    opacity: 0.85;
+}
+
+.fork-math-sizer button {
+    background-color: #2b2f39;
+    color: #f3f4f6;
+    border: 1px solid #3a3f4b;
+    border-radius: 0.3rem;
+    padding: 0.1rem 0.5rem;
+    cursor: pointer;
+}
+
+.fork-math-sizer button.is-current {
+    background-color: #ffa14a;
+    border-color: #ffa14a;
+    color: #1a1000;
+    font-weight: 700;
+}

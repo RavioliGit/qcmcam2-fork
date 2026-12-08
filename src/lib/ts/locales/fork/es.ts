@@ -22,7 +22,7 @@ export default {
   'fork.editor.shortcuts.collapse': 'Plegar / desplegar la pregunta activa',
   'fork.editor.shortcuts.preview': 'Ver la pregunta activa como diapositiva',
   'fork.editor.shortcuts.close': 'Cerrar la vista previa',
-  'fork.editor.shortcuts.formula': 'Insertar fórmula (botón √ de la barra)',
+  'fork.editor.shortcuts.formula': 'Fórmulas: botón √ de la barra para insertar; clic en una fórmula para cambiar su tamaño',
   'fork.editor.insertImage': 'Insertar imagen en el enunciado (se reduce automáticamente)',
   'fork.editor.darkMode': 'Editor oscuro',
   // Vista previa
@@ -39,6 +39,10 @@ export default {
   'fork.slides.dark': 'Fondo oscuro en las diapositivas',
   'fork.slides.shapes': 'Mostrar formas ▲●■◆ junto a las letras (ayuda a alumnos daltónicos)',
   // Fórmulas y tamaño de texto (CKEditor)
+  'fork.font.tiny': 'Muy pequeño',
+  'fork.font.small': 'Pequeño',
+  'fork.font.big': 'Grande',
+  'fork.font.huge': 'Muy grande',
   'fork.math.size': 'Tamaño de la fórmula',
   'fork.math.size.small': 'Pequeña',
   'fork.math.size.normal': 'Normal',

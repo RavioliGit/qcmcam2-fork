@@ -234,3 +234,12 @@
     display: table;
     margin: 0 auto 0.3em;
 }
+
+/* ---------- Tamaños de texto de CKEditor (selector «Tamaño» de la barra) ----------
+   Se guardan con clase y estilo en em; estas reglas cubren el contenido que
+   solo trae la clase (por ejemplo, editado en la web oficial). */
+
+.text-tiny { font-size: 0.7em; }
+.text-small { font-size: 0.85em; }
+.text-big { font-size: 1.4em; }
+.text-huge { font-size: 1.8em; }

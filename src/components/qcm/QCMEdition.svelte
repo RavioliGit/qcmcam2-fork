@@ -16,6 +16,7 @@
   import QuestionPreview from './QuestionPreview.svelte'
   import { saveSettings } from '../../lib/ts/services/settings'
   import { installImageShrinker, pickImageFile, pasteImageInto } from '../../lib/ts/services/forkImages'
+  import { forkEditorConfig, installMathSizer } from '../../lib/ts/services/forkMath'
 
   // quand le plugin math sera implémenté pour un usage compatible import du package
   // sans erreur Uncaught CKEditorError: ckeditor-duplicated-modules
@@ -50,6 +51,7 @@
   let showShortcutsHelp = false
   let previewIndex: number | null = null
   let uninstallImageShrinker: (() => void) | undefined
+  let uninstallMathSizer: (() => void) | undefined
 
   function openPreview (index: number): void {
     flushActiveEditor()
@@ -166,6 +168,8 @@
     // [fork] réduction automatique des images collées ou glissées
     const questionsList = document.getElementById('questions-list')
     if (questionsList !== null) uninstallImageShrinker = installImageShrinker(questionsList)
+    // [fork] mini-barre de taille des formules
+    if (questionsList !== null) uninstallMathSizer = installMathSizer(questionsList)
     const module = await import('../../lib/js/ckeditor5/build/ckeditor')
     inlineEditor = module.default
     await tick()
@@ -176,6 +180,7 @@
   onDestroy(() => {
     window.removeEventListener('keydown', onEditorKeydown, true)
     uninstallImageShrinker?.()
+    uninstallMathSizer?.()
   })
 
   async function setup () {
@@ -791,7 +796,7 @@
     questionHeader.appendChild($divHeader)
     $divHeader.innerHTML = question.content
     let headerEditor: InlineEditor | undefined
-    inlineEditor.create($divHeader).then(
+    inlineEditor.create($divHeader, forkEditorConfig(inlineEditor)).then(
       (editor: InlineEditor) => {
         $inlineEditors.push(editor)
         headerEditor = editor
@@ -843,7 +848,7 @@
         else answerContent.classList.remove('is-correct')
         question.save()
       }
-      inlineEditor.create($divAnswerContent).then(
+      inlineEditor.create($divAnswerContent, forkEditorConfig(inlineEditor)).then(
         (editor: InlineEditor) => {
           $inlineEditors.push(editor)
           editor.editing.view.document.on('blur', () => {
@@ -905,7 +910,7 @@
         question.save()
       }
       if (answer.isCorrect) { answerContent.classList.add('is-correct') }
-      inlineEditor.create($divAnswerContent).then(
+      inlineEditor.create($divAnswerContent, forkEditorConfig(inlineEditor)).then(
         (editor: InlineEditor) => {
           $inlineEditors.push(editor)
           editor.editing.view.document.on('blur', () => {
@@ -1113,6 +1118,7 @@
               <li><kbd>Alt</kbd>+<kbd>↑</kbd> / <kbd>Alt</kbd>+<kbd>↓</kbd> — {t('fork.editor.shortcuts.move')}</li>
               <li><kbd>Alt</kbd>+<kbd>1</kbd>…<kbd>4</kbd> — {t('fork.editor.shortcuts.correct')}</li>
               <li><kbd>Alt</kbd>+<kbd>C</kbd> — {t('fork.editor.shortcuts.collapse')}</li>
+              <li>{t('fork.editor.shortcuts.formula')}</li>
               <li><kbd>Alt</kbd>+<kbd>P</kbd> — {t('fork.editor.shortcuts.preview')} (<kbd>←</kbd> <kbd>→</kbd>, <kbd>Espacio</kbd>, <kbd>Esc</kbd>)</li>
             </ul>
           </div>
