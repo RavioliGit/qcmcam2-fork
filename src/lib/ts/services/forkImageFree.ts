@@ -68,7 +68,12 @@ export const FORK_IMAGE_TOOLBAR = ['forkImageCrop', 'forkImageReset', '|']
 /** Plugin de CKEditor (se pasa en `extraPlugins`). */
 export function ForkImagePlugin (editor: AnyEditor): void {
   const schema = editor.model.schema
-  for (const name of IMAGE_NAMES) if (schema.isRegistered(name)) schema.extend(name, { allowAttributes: [MODEL_ATTR] })
+  // las imágenes se registran después que este plugin: una comprobación propia en
+  // lugar de schema.extend (que se saltaba y hacía perder el atributo al recargar)
+  schema.addAttributeCheck((context: AnyNode, attributeName: string) => {
+    if (attributeName === MODEL_ATTR && IMAGE_NAMES.includes(context.last?.name)) return true
+    return undefined
+  })
 
   editor.conversion.for('upcast').attributeToAttribute({
     view: { name: 'img', key: FREE_ATTR },
@@ -143,6 +148,7 @@ class Overlay {
   private dragging = false
   private listening = false
   private frame = 0
+  private pending: AnyEditor = null
 
   forget (editor: AnyEditor): void {
     if (this.editor === editor) this.hide()
@@ -153,12 +159,21 @@ class Overlay {
     const element = editor.model.document.selection.getSelectedElement()
     const focused: boolean = editor.ui.focusTracker.isFocused
     if (!focused || !isImage(element)) {
-      if (this.editor === editor) this.hide()
+      if (this.editor === editor || this.pending === editor) {
+        cancelAnimationFrame(this.frame)
+        this.pending = null
+        this.hide()
+      }
       return
     }
-    // se espera a que la vista esté pintada
+    // se espera a que la vista esté pintada (y se vuelve a comprobar: el foco
+    // puede haberse ido entretanto)
     cancelAnimationFrame(this.frame)
+    this.pending = editor
     this.frame = requestAnimationFrame(() => {
+      this.pending = null
+      const now = editor.model.document.selection.getSelectedElement()
+      if (!(editor.ui.focusTracker.isFocused as boolean) || now !== element) { if (this.editor === editor) this.hide(); return }
       const img = domImgOf(editor, element)
       if (img === null) { this.hide(); return }
       this.editor = editor
@@ -332,3 +347,13 @@ class Overlay {
 }
 
 const overlay = new Overlay()
+
+// Una imagen que sobresale por un lado no debe desplazar el editor de lado (con
+// la barra oculta, el navegador lo hacía al centrar algo y la diapositiva se
+// veía corrida respecto a la presentación).
+if (typeof window !== 'undefined') {
+  window.addEventListener('scroll', (event) => {
+    const el = event.target
+    if (el instanceof HTMLElement && el.scrollLeft !== 0 && el.closest('#questions-list') !== null && el.querySelector('img[' + FREE_ATTR + ']') !== null) el.scrollLeft = 0
+  }, { capture: true, passive: true })
+}

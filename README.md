@@ -40,12 +40,16 @@ Lista de modificaciones respecto al proyecto original (rama `fork-primaria`):
 - **Barra de imagen** (al seleccionar una imagen): botones de solo icono **Recortar**
   (recorta la imagen y la sustituye) y **Restablecer** (quita tamaño, posición y giro).
 - **Imágenes libres**: al seleccionar una imagen salen asas para **moverla** (se arrastra
-  la propia imagen; deja de ocupar sitio en el texto y flota por encima, anclada a la
-  línea donde estaba), **estirarla** (asas de los lados: ancho y alto por separado),
+  la propia imagen; deja de ocupar sitio en el texto y flota por encima), **estirarla** (asas de los lados: ancho y alto por separado),
   **cambiar su tamaño** (esquinas, manteniendo la proporción; con Mayús, libre) y
   **girarla** (asa de abajo; se ajusta sola a 0/90/180/270°, con Mayús de 15 en 15°).
   Se guarda en el propio `<img>` (`data-fork-free`, en em para que en la presentación
   conserve la proporción con el texto); la web oficial muestra la imagen normal.
+  La posición se mide desde el centro de la parte de arriba del enunciado (o de la
+  respuesta), así que es la misma en el editor, la vista previa, las miniaturas y la
+  presentación. Para que coincidan, el editor y la vista previa aplican a las imágenes
+  normales los mismos topes de tamaño que la presentación y dejan el mismo margen a
+  ambos lados de la barra de desplazamiento.
 - **Duración visible** en cada pregunta (⏱ 30 s; «∞» = sin límite). Antes el número no se
   veía y, al escribir rápido, a veces no se guardaba.
 - **Cambiar todas**: aplica de una vez a todas las preguntas la duración, el tamaño del
