@@ -4,6 +4,15 @@
   import HeaderItem from './HeaderItem.svelte'
   import ModalConnect from './ModalConnect.svelte'
   import ModalSettings from './ModalSettings.svelte'
+  import { config } from '../../lib/ts/services/store'
+  import { saveSettings } from '../../lib/ts/services/settings'
+
+  // [fork Primaria] modo oscuro de toda la web
+  $: document.documentElement.classList.toggle('fork-dark', $config.forkDark)
+  function toggleDark (): void {
+    $config.forkDark = !$config.forkDark
+    saveSettings()
+  }
 
 </script>
 
@@ -51,6 +60,9 @@
     >
       <i class="ri-spy-line"></i>
     </a>
+    <button class="fork-dark-toggle" title={t('fork.dark.toggle')} aria-label={t('fork.dark.toggle')} aria-pressed={$config.forkDark} on:click={toggleDark}>
+      <i class={$config.forkDark ? 'ri-sun-line' : 'ri-moon-line'}></i>
+    </button>
     <HeaderItem view="home" title={t('header.nav.settings')} callback={() => showModal('qm-settings')}>
       <i class="ri-settings-3-line"></i>
     </HeaderItem>

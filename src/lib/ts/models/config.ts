@@ -40,6 +40,7 @@ export interface Config {
   forkSlideDark: boolean
   forkSlideShapes: boolean
   forkEditorDark: boolean
+  forkDark: boolean
   forkResults: boolean
   forkAutoFraction: boolean
   forkTimerMusic: boolean
@@ -108,6 +109,7 @@ export const emptyConfig: Config = {
   forkSlideDark: false,
   forkSlideShapes: true,
   forkEditorDark: false,
+  forkDark: false,
   forkResults: true,
   forkAutoFraction: true,
   forkTimerMusic: true,

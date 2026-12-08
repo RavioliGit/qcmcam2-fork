@@ -176,7 +176,7 @@ disposition: classic imageAbove imageAside imagesInAnswers answerWithoutContent
 </script>
 
 {#key $currentLocale}
-<div class="qcm-edition-markdown" class:fork-editor-dark={$config.forkEditorDark}>
+<div class="qcm-edition-markdown" class:fork-editor-dark={$config.forkEditorDark || $config.forkDark}>
   <div class="qcm-edition-markdown-toolbar">
     <button class="button" on:click={(mouseEvent) => { goToView(mouseEvent, 'qcm') }}>
       <i class="ri-arrow-left-line mr-2"></i>{t('qcm.edition.backToList')}

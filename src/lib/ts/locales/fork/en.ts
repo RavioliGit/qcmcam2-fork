@@ -130,4 +130,5 @@ export default {
   'fork.ai.dupKeep': 'Add it anyway (duplicate)',
   'fork.ai.append': 'Add {n} question(s)',
   'fork.editor.aiAppend': 'Add with AI',
+  'fork.dark.toggle': 'Dark mode',
 } as Record<string, string>

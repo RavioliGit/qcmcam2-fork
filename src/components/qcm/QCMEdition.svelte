@@ -342,7 +342,7 @@
   }
 
   // [fork] la barra flotante de CKEditor vive en <body>: sigue el modo oscuro del editor
-  $: document.body.classList.toggle('fork-ck-dark', $config.forkEditorDark)
+  $: document.body.classList.toggle('fork-ck-dark', $config.forkEditorDark || $config.forkDark)
   // [fork] «Añadir con IA»: el cuestionario actual se pasa en Markdown a la IA
   let aiAppend: { name: string, markdown: string, images: string[], keys: string[] } | null = null
   function openAiAppend (): void {
@@ -1247,7 +1247,7 @@
 </script>
 
 {#key $currentLocale}
-<div id="qm-qcm-editor" class="tab is-flex" class:fork-editor-dark={$config.forkEditorDark}>
+<div id="qm-qcm-editor" class="tab is-flex" class:fork-editor-dark={$config.forkEditorDark || $config.forkDark}>
   <div class="p-3 is-flex-grow-1">
     <div class="p-3" id="questions-list-container">
       <div id="qcm-name-commands">

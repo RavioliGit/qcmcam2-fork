@@ -167,6 +167,7 @@
     if (typeof settings.forkSlideDark === 'boolean') $config.forkSlideDark = settings.forkSlideDark
     if (typeof settings.forkSlideShapes === 'boolean') $config.forkSlideShapes = settings.forkSlideShapes
     if (typeof settings.forkEditorDark === 'boolean') $config.forkEditorDark = settings.forkEditorDark
+    if (typeof settings.forkDark === 'boolean') $config.forkDark = settings.forkDark
     if (typeof settings.forkResults === 'boolean') $config.forkResults = settings.forkResults
     if (typeof settings.forkAutoFraction === 'boolean') $config.forkAutoFraction = settings.forkAutoFraction
     if (typeof settings.forkTimerMusic === 'boolean') $config.forkTimerMusic = settings.forkTimerMusic

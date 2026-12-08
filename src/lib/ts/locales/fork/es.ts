@@ -136,4 +136,5 @@ export default {
   'fork.ai.dupKeep': 'Añadirla igualmente (duplicada)',
   'fork.ai.append': 'Añadir {n} pregunta(s)',
   'fork.editor.aiAppend': 'Añadir con IA',
+  'fork.dark.toggle': 'Modo oscuro',
 } as Record<string, string>
