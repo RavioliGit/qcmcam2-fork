@@ -20,7 +20,7 @@ export default {
   'fork.editor.shortcuts.preview': 'Voir la question active comme diapositive',
   'fork.editor.shortcuts.close': "Fermer l'aperçu",
   'fork.editor.shortcuts.formula': 'Insérer une formule (bouton √ de la barre)',
-  'fork.editor.image.tooBig': 'Image réduite automatiquement pour alléger le QCM.',
+  'fork.editor.insertImage': "Insérer une image dans l'énoncé (réduite automatiquement)",
   'fork.editor.darkMode': 'Éditeur sombre',
   'fork.preview.close': 'Fermer',
   'fork.preview.showCorrect': 'Afficher la bonne réponse',

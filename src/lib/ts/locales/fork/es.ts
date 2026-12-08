@@ -23,7 +23,7 @@ export default {
   'fork.editor.shortcuts.preview': 'Ver la pregunta activa como diapositiva',
   'fork.editor.shortcuts.close': 'Cerrar la vista previa',
   'fork.editor.shortcuts.formula': 'Insertar fórmula (botón √ de la barra)',
-  'fork.editor.image.tooBig': 'Imagen reducida automáticamente para no inflar el cuestionario.',
+  'fork.editor.insertImage': 'Insertar imagen en el enunciado (se reduce automáticamente)',
   'fork.editor.darkMode': 'Editor oscuro',
   // Vista previa
   'fork.preview.close': 'Cerrar',

@@ -14,6 +14,7 @@
   // car plusieurs vues affichent la même structure (cf. son en-tête).
   import '../../styles/question.css'
   import QuestionPreview from './QuestionPreview.svelte'
+  import { installImageShrinker, pickImageFile, pasteImageInto } from '../../lib/ts/services/forkImages'
 
   // quand le plugin math sera implémenté pour un usage compatible import du package
   // sans erreur Uncaught CKEditorError: ckeditor-duplicated-modules
@@ -47,6 +48,7 @@
   let questionActions: QuestionActions[] = []
   let showShortcutsHelp = false
   let previewIndex: number | null = null
+  let uninstallImageShrinker: (() => void) | undefined
 
   function openPreview (index: number): void {
     flushActiveEditor()
@@ -160,6 +162,9 @@
   onMount(async () => {
     // [fork] raccourcis clavier, en phase de capture pour passer avant CKEditor
     window.addEventListener('keydown', onEditorKeydown, true)
+    // [fork] réduction automatique des images collées ou glissées
+    const questionsList = document.getElementById('questions-list')
+    if (questionsList !== null) uninstallImageShrinker = installImageShrinker(questionsList)
     const module = await import('../../lib/js/ckeditor5/build/ckeditor')
     inlineEditor = module.default
     await tick()
@@ -169,6 +174,7 @@
 
   onDestroy(() => {
     window.removeEventListener('keydown', onEditorKeydown, true)
+    uninstallImageShrinker?.()
   })
 
   async function setup () {
@@ -670,6 +676,15 @@
     div.appendChild(zoomOut)
     div.appendChild(zoom1)
     div.appendChild(zoomIn)
+    // [fork] insérer une image dans l'énoncé (réduite automatiquement)
+    const buttonImageInsert = utils.DOM.createButton({ class: 'button is-white px-2', html: '<i class="ri-image-add-line is-size-5"></i>' })
+    buttonImageInsert.title = t('fork.editor.insertImage')
+    buttonImageInsert.onclick = async () => {
+      const file = await pickImageFile()
+      const editable = questionHeader.querySelector('.ck-editor__editable')
+      if (file !== null && editable instanceof HTMLElement) pasteImageInto(editable, file)
+    }
+    div.appendChild(buttonImageInsert)
     /* div inclusion */
     const divDropDownMoveActions = utils.DOM.create('div', { class: 'dropdown ml-3 is-float-right' })
     div.appendChild(divDropDownMoveActions)

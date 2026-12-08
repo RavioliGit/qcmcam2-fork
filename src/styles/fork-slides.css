@@ -206,3 +206,31 @@
     background-color: #fff;
     border-radius: 0.2em;
 }
+
+/* ---------- Imágenes: nunca desbordan la diapositiva ---------- */
+
+.fork-theme-primaria .question header img {
+    max-width: 100%;
+    max-height: 9em;
+    width: auto;
+    height: auto;
+    object-fit: contain;
+}
+
+.fork-theme-primaria .question.imageAbove header img,
+.fork-theme-primaria .question.imageAside header img {
+    max-height: 11em;
+}
+
+.fork-theme-primaria .question .answers img {
+    max-width: 100%;
+    max-height: 4.5em;
+    width: auto;
+    height: auto;
+    object-fit: contain;
+}
+
+.fork-theme-primaria .question header figure.image:not(.image-style-align-left):not(.image-style-align-right):not(.image-style-side) {
+    display: table;
+    margin: 0 auto 0.3em;
+}

@@ -20,7 +20,7 @@ export default {
   'fork.editor.shortcuts.preview': 'View the active question as a slide',
   'fork.editor.shortcuts.close': 'Close the preview',
   'fork.editor.shortcuts.formula': 'Insert formula (√ button in the toolbar)',
-  'fork.editor.image.tooBig': 'Image automatically reduced to keep the quiz small.',
+  'fork.editor.insertImage': 'Insert image in the question (automatically reduced)',
   'fork.editor.darkMode': 'Dark editor',
   'fork.preview.close': 'Close',
   'fork.preview.showCorrect': 'Show correct answer',
