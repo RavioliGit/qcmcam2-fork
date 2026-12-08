@@ -139,4 +139,6 @@ export default {
   'fork.image.applyCrop': 'Rogner l’image',
   'fork.image.selectFirst': 'Cliquez d’abord sur l’image à rogner.',
   'fork.image.cropUnavailable': 'Impossible de rogner cette image (son site ne le permet pas). Téléchargez-la puis insérez-la avec « Image ».',
+  'fork.show.stopTimer': 'Arrêter le chrono',
+  'fork.show.stopTimerShort': 'Stop chrono',
 } as Record<string, string>

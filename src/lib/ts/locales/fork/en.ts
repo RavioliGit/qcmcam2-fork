@@ -139,4 +139,6 @@ export default {
   'fork.image.applyCrop': 'Crop image',
   'fork.image.selectFirst': 'Click the image you want to crop first.',
   'fork.image.cropUnavailable': 'This image cannot be cropped (its website does not allow it). Download it and insert it with «Image».',
+  'fork.show.stopTimer': 'Stop the timer',
+  'fork.show.stopTimerShort': 'Stop timer',
 } as Record<string, string>

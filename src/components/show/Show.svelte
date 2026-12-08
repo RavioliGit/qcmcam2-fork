@@ -117,6 +117,7 @@ async function startScanSession (second = ''): Promise<void> {
         else if (msg.command === 'prev') previousQuestion(second)
         else if (msg.command === 'stats') displayStatsOfAnswers(second)
         else if (msg.command === 'goodAnswer') showGoodAnswer(second)
+        else if (msg.command === 'stopTimer') stopTimer(second)
         else if (msg.command === 'showGoodAnswers') showGoodAnswersOfStudents(second)
         else if (msg.command === 'showAnswers') showAnswersOfStudents(second)
         else if (msg.command === 'start') {
@@ -679,6 +680,12 @@ const statsShownByQuestion: Record<string, Record<number, boolean>> = { '': {}, 
       timeZero = Date.now()
       if ($config.forkTimerMusic && thisQuestion.answers.length > 0) startTimerMusic(thisQuestion.duration)
       $tictoc[tictocId] = setInterval(() => {
+        if (forkTimerStopped[second]) {
+          const id = $tictoc[tictocId]
+          if (id !== null) clearInterval(id)
+          $tictoc[tictocId] = null
+          return
+        }
         const $divChrono = document.querySelector('#qcm-container' + second + ' .chrono') as HTMLDivElement
         if (Date.now() - timeZero > thisQuestion.duration * 1000) {
           if ($divChrono !== null) {
@@ -711,6 +718,7 @@ const statsShownByQuestion: Record<string, Record<number, boolean>> = { '': {}, 
   // webcam ni le scan smartphone ne sont sollicités pour elle, seul un minutage
   // éventuel reste actif (startCountDown est déjà un no-op silencieux sans minutage).
   function startSlideActivity (second = ''): void {
+    forkTimerStopped[second] = false
     const thisQuestion = second === '0' ? $currentQuestions2[currentQuestionIndex2 - 1] : $currentQuestions[currentQuestionIndex - 1]
     if (thisQuestion !== undefined && thisQuestion.answers.length === 0) {
       // Arrête toute détection héritée de la diapo précédente (webcam locale
@@ -2044,6 +2052,13 @@ const statsShownByQuestion: Record<string, Record<number, boolean>> = { '': {}, 
   }
   // [fork Primaria] fin del tiempo: no se aceptan más respuestas (scan en pausa,
   // como al volver a una pregunta ya votada) y se pasa a la corrección.
+  // [fork Primaria] «Detener tiempo»: la diapositiva actual se queda sin límite de
+  // tiempo (se siguen aceptando respuestas) hasta pasar a otra diapositiva.
+  function stopTimer (second = ''): void {
+    forkTimerStopped[second] = true
+    stopTimerMusic()
+    document.querySelector('#qcm-container' + second + ' > .chrono-container')?.remove()
+  }
   function onTimeUp (second = ''): void {
     stopTimerMusic()
     if ($config.forkTimerMusic) playTimeUp()
@@ -2119,6 +2134,8 @@ const statsShownByQuestion: Record<string, Record<number, boolean>> = { '': {}, 
 // question, appel) puisqu'il n'y a qu'une seule caméra/canvas physique
 // derrière detection.detect(), quel que soit le côté ('' / '0') qui appelle.
 let lastDetectTime = 0
+// [fork Primaria] cuenta atrás detenida a mano en la diapositiva actual (por lado)
+const forkTimerStopped: Record<string, boolean> = { '': false, '0': false }
 const DETECT_THROTTLE_MS = 200
 function throttledDetect (): Record<number, string> | undefined {
   const now = Date.now()
@@ -2127,7 +2144,7 @@ function throttledDetect (): Record<number, string> | undefined {
   return detection.detect()
 }
 function detectionInterval (thisQuestion: Question, second: string, timeZero: number, thisvotes: Votes) {
-  if (thisQuestion.timedMode) {
+  if (thisQuestion.timedMode && !forkTimerStopped[second]) {
     const $divChrono = document.querySelector('#qcm-container' + second + ' .chrono') as HTMLDivElement
     if (Date.now() - timeZero > thisQuestion.duration * 1000) {
       if ($divChrono !== null) {
@@ -2197,6 +2214,7 @@ function detectionInterval (thisQuestion: Question, second: string, timeZero: nu
   {previousQuestion}
   {showGoodAnswer}
   {stopDetection}
+  {stopTimer}
   {cancelShow}
   {selectOneUser}
   {selectUserHasGood}

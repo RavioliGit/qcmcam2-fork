@@ -47,7 +47,8 @@ export interface PongMessage { v: 1, type: 'pong' }
 // les boutons #btn-showGoodAnswers/#btn-showAnswers (statistiques par élève,
 // cf ShowPlay.svelte) — pas #btn-slide-goodAnswer (= 'goodAnswer' ci-dessus,
 // révèle la bonne réponse sur la diapo elle-même, autre fonction).
-export type ScanCommand = 'next' | 'stats' | 'goodAnswer' | 'start' | 'prev' | 'showGoodAnswers' | 'showAnswers'
+// [fork Primaria] 'stopTimer' : detiene la cuenta atrás de la diapositiva actual.
+export type ScanCommand = 'next' | 'stats' | 'goodAnswer' | 'start' | 'prev' | 'showGoodAnswers' | 'showAnswers' | 'stopTimer'
 export interface CommandMessage { v: 1, type: 'command', command: ScanCommand }
 // Réponse à 'start' quand startQCM() a refusé de démarrer (aucun QCM sélectionné, trop
 // de groupes, groupe sans sous-groupes en duel...) : le poste se contente aujourd'hui
@@ -100,7 +101,7 @@ export function isScanMessage (obj: unknown): obj is ScanMessage {
     case 'command':
       return msg.command === 'next' || msg.command === 'stats' || msg.command === 'goodAnswer' ||
         msg.command === 'start' || msg.command === 'prev' ||
-        msg.command === 'showGoodAnswers' || msg.command === 'showAnswers'
+        msg.command === 'showGoodAnswers' || msg.command === 'showAnswers' || msg.command === 'stopTimer'
     case 'ping':
     case 'pong':
     case 'commandFailed':

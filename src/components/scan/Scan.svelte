@@ -462,6 +462,9 @@
   {#if phase === 'connected' && started}
     <!-- [fork Primaria] mando sencillo: anterior, comprobar y siguiente -->
     <div class="scan-controls-wrap">
+      <button class="fork-scan-stoptimer" on:click={() => { sendCommand('stopTimer') }}>
+        <i class="ri-timer-flash-line"></i> {t('fork.show.stopTimer')}
+      </button>
       <div class="scan-controls fork-scan-controls">
         <button class="scan-control-btn" on:click={() => { sendCommand('prev') }}>
           <i class="ri-skip-left-line"></i>
@@ -502,6 +505,21 @@
   .fork-scan-count.is-complete { color: #5fe08a; }
 
   .fork-scan-controls { gap: 0.6rem; }
+
+  .fork-scan-stoptimer {
+    display: block;
+    width: 100%;
+    margin-bottom: 0.6rem;
+    padding: 0.7rem;
+    border: 2px solid rgba(255, 255, 255, 0.35);
+    border-radius: 1.1rem;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    font-size: 1.05rem;
+    font-weight: 700;
+    cursor: pointer;
+  }
 
   .fork-scan-controls .scan-control-btn {
     flex: 1 1 0;
