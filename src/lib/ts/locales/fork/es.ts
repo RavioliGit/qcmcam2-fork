@@ -43,6 +43,8 @@ export default {
   'fork.slides.textScale': 'Tamaño del texto',
   'fork.slides.dark': 'Fondo oscuro en las diapositivas',
   'fork.slides.results': 'Resultados estilo concurso: gráfico de barras al mostrar la respuesta correcta y podio al final',
+  'fork.slides.timeUpReveal': 'Al acabar el tiempo, cerrar las respuestas y mostrar la correcta',
+  'fork.slides.timerMusic': 'Música de cuenta atrás en las preguntas con tiempo (se acelera al final)',
   'fork.results.noVotes': 'Todavía no hay respuestas',
   'fork.results.voters': '{n} respuestas',
   'fork.results.correct': 'ha acertado ({correct} de {n})',

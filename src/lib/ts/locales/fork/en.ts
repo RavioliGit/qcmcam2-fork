@@ -38,6 +38,8 @@ export default {
   'fork.slides.textScale': 'Text size',
   'fork.slides.dark': 'Dark background on slides',
   'fork.slides.results': 'Quiz-style results: bar chart when showing the correct answer and a podium at the end',
+  'fork.slides.timeUpReveal': 'When time runs out, close the answers and show the correct one',
+  'fork.slides.timerMusic': 'Countdown music on timed questions (speeds up at the end)',
   'fork.results.noVotes': 'No answers yet',
   'fork.results.voters': '{n} answers',
   'fork.results.correct': 'got it right ({correct} of {n})',

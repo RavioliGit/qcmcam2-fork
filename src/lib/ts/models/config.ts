@@ -42,6 +42,8 @@ export interface Config {
   forkEditorDark: boolean
   forkResults: boolean
   forkAutoFraction: boolean
+  forkTimerMusic: boolean
+  forkTimeUpReveal: boolean
 }
 export function isConfig (obj: unknown): obj is Config {
   if (obj == null || typeof obj !== 'object') return false
@@ -107,5 +109,7 @@ export const emptyConfig: Config = {
   forkSlideShapes: true,
   forkEditorDark: false,
   forkResults: true,
-  forkAutoFraction: true
+  forkAutoFraction: true,
+  forkTimerMusic: true,
+  forkTimeUpReveal: true
 }

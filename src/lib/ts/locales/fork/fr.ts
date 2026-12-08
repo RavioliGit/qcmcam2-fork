@@ -38,6 +38,8 @@ export default {
   'fork.slides.textScale': 'Taille du texte',
   'fork.slides.dark': 'Fond sombre pour les diapositives',
   'fork.slides.results': "Résultats façon jeu : histogramme à l'affichage de la bonne réponse et podium à la fin",
+  'fork.slides.timeUpReveal': 'À la fin du temps, fermer les réponses et montrer la bonne',
+  'fork.slides.timerMusic': 'Musique de compte à rebours sur les questions minutées (accélère à la fin)',
   'fork.results.noVotes': 'Pas encore de réponses',
   'fork.results.voters': '{n} réponses',
   'fork.results.correct': 'ont trouvé ({correct} sur {n})',

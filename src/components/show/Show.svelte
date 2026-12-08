@@ -19,6 +19,7 @@
   import { renderLatex } from '../../lib/ts/services/katex'
   import { applySlideTheme } from '../../lib/ts/services/forkSlides'
   import { answerDistribution, answerColors, buildResultsPanel, rankStudents, buildPodium } from '../../lib/ts/services/forkResults'
+  import { updateTimerNumber, startTimerMusic, stopTimerMusic, playTimeUp } from '../../lib/ts/services/forkTimer'
   import camera from '../../lib/ts/services/camera'
   import { hideQCMCamShow } from '../../lib/ts/services/modal'
   import { get } from 'svelte/store';
@@ -544,6 +545,7 @@ const statsShownByQuestion: Record<string, Record<number, boolean>> = { '': {}, 
   // résultat n'ait été enregistré (pendant l'appel, ou avant la fin de la
   // première question), on la supprime pour ne pas polluer la liste des stats.
   async function cancelShow (): Promise<void> {
+    stopTimerMusic()
     $tictoc.forEach((t, i) => {
       if (t !== null) {
         clearInterval(t)
@@ -645,6 +647,7 @@ const statsShownByQuestion: Record<string, Record<number, boolean>> = { '': {}, 
     utils.DOM.removeClass('cameraCopy', 'inactiv')
     setTimeout(() => {
       timeZero = Date.now()
+      if (thisQuestion.timedMode && $config.forkTimerMusic) startTimerMusic(thisQuestion.duration)
       $tictoc[tictocId] = setInterval(() => detectionInterval(thisQuestion, second, timeZero, thisvotes), 97)
     }, 500)
   }
@@ -674,23 +677,29 @@ const statsShownByQuestion: Record<string, Record<number, boolean>> = { '': {}, 
     }
     setTimeout(() => {
       timeZero = Date.now()
+      if ($config.forkTimerMusic && thisQuestion.answers.length > 0) startTimerMusic(thisQuestion.duration)
       $tictoc[tictocId] = setInterval(() => {
         const $divChrono = document.querySelector('#qcm-container' + second + ' .chrono') as HTMLDivElement
         if (Date.now() - timeZero > thisQuestion.duration * 1000) {
           if ($divChrono !== null) {
             $divChrono.style.width = '0'
           }
+          updateTimerNumber($divChrono?.parentElement ?? null, 0)
           const tictocTictocId = $tictoc[tictocId]
           if (tictocTictocId !== null) {
             clearInterval(tictocTictocId)
             $tictoc[tictocId] = null
           }
-          nextQuestion(second)
+          // [fork Primaria] al acabar el tiempo: se cierran las respuestas y se muestra la correcta
+          if ($config.forkTimeUpReveal && thisQuestion.answers.length > 0) onTimeUp(second)
+          else nextQuestion(second)
         } else {
+          const msLeft = thisQuestion.duration * 1000 - (Date.now() - timeZero)
           if ($divChrono !== null) {
-            const timeLeft = Math.floor((thisQuestion.duration * 1000 - (Date.now() - timeZero)) * 100 / (thisQuestion.duration * 1000))
+            const timeLeft = Math.floor(msLeft * 100 / (thisQuestion.duration * 1000))
             $divChrono.style.width = String(timeLeft) + '%'
           }
+          updateTimerNumber($divChrono?.parentElement ?? null, msLeft / 1000)
         }
       }, 97)
     }, 1000)
@@ -799,6 +808,7 @@ const statsShownByQuestion: Record<string, Record<number, boolean>> = { '': {}, 
       }
       return results
     }
+    stopTimerMusic()
     detection.stop()
     detection.stopSession()
     clearAutoStopTimer(second)
@@ -1833,10 +1843,8 @@ const statsShownByQuestion: Record<string, Record<number, boolean>> = { '': {}, 
       questions = $currentQuestions
     }
     // on retire le chrono s'il y en a un
-    const $divChrono = document.querySelector('#qcm-container' + second + ' .chrono') as HTMLDivElement
-    if ($divChrono !== null) {
-      $divChrono.remove()
-    }
+    stopTimerMusic()
+    document.querySelector('#qcm-container' + second + ' .chrono-container')?.remove()
     if (qcm !== undefined) {
       const total = qcm.questionsList.length
       if (total > current) {
@@ -2022,6 +2030,17 @@ const statsShownByQuestion: Record<string, Record<number, boolean>> = { '': {}, 
     // fois qu'on l'a quittée
     for (const s of session.mode === 'duel' ? ['', '0'] : [second]) restoreSlideToggleState(s)
   }
+  // [fork Primaria] fin del tiempo: no se aceptan más respuestas (scan en pausa,
+  // como al volver a una pregunta ya votada) y se pasa a la corrección.
+  function onTimeUp (second = ''): void {
+    stopTimerMusic()
+    if ($config.forkTimerMusic) playTimeUp()
+    const questionIndex = second === '0' ? currentQuestionIndex2 : currentQuestionIndex
+    pauseScan(second, questionIndex)
+    setPlayButtonState(second, false)
+    const slide = document.querySelector('#qcm-container' + second + ' #questionContainer' + String(questionIndex - 1))
+    if (slide !== null && !slide.classList.contains('showCorrectAnswers')) showGoodAnswer(second)
+  }
   function showGoodAnswer (second = '') {
     let qcmIndex, current
     if (second === '') {
@@ -2102,13 +2121,17 @@ function detectionInterval (thisQuestion: Question, second: string, timeZero: nu
       if ($divChrono !== null) {
         $divChrono.style.width = '0'
       }
-      stopDetection(second)
+      updateTimerNumber($divChrono?.parentElement ?? null, 0)
+      if ($config.forkTimeUpReveal && thisQuestion.answers.length > 0) onTimeUp(second)
+      else { stopTimerMusic(); stopDetection(second) }
       return
     } else {
+      const msLeft = thisQuestion.duration * 1000 - (Date.now() - timeZero)
       if ($divChrono !== null) {
-        const timeLeft = Math.floor((thisQuestion.duration * 1000 - (Date.now() - timeZero)) * 100 / (thisQuestion.duration * 1000))
+        const timeLeft = Math.floor(msLeft * 100 / (thisQuestion.duration * 1000))
         $divChrono.style.width = String(timeLeft) + '%'
       }
+      updateTimerNumber($divChrono?.parentElement ?? null, msLeft / 1000)
     }
   }
   const mks: Record<number, string> | undefined = throttledDetect()

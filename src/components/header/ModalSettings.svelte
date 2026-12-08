@@ -171,6 +171,14 @@
           <label for="forkresults">{t('fork.slides.results')}</label>
         </div>
         <div>
+          <input type="checkbox" id="forktimeupreveal" class="is-checkradio" checked={$config.forkTimeUpReveal} on:change={(e) => { $config.forkTimeUpReveal = e.currentTarget.checked; saveSettings() }}>
+          <label for="forktimeupreveal">{t('fork.slides.timeUpReveal')}</label>
+        </div>
+        <div>
+          <input type="checkbox" id="forktimermusic" class="is-checkradio" checked={$config.forkTimerMusic} on:change={(e) => { $config.forkTimerMusic = e.currentTarget.checked; saveSettings() }}>
+          <label for="forktimermusic">{t('fork.slides.timerMusic')}</label>
+        </div>
+        <div>
           <input type="checkbox" id="forkautofraction" class="is-checkradio" checked={$config.forkAutoFraction} on:change={(e) => { $config.forkAutoFraction = e.currentTarget.checked; saveSettings() }}>
           <label for="forkautofraction">{t('fork.editor.autoFraction')}</label>
         </div>

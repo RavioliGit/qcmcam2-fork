@@ -281,3 +281,59 @@
     --fork-ans: var(--fork-qcm-color, #888);
     --fork-ans-ink: #15171c;
 }
+
+/* ---------- Temporizador: barra por encima de la diapositiva + segundos ---------- */
+.qcm-container#qcm-container > .chrono-container, .qcm-container#qcm-container0 > .chrono-container, .qcm-container#qcm-container1 > .chrono-container {
+    position: absolute;
+    top: 0.9rem;
+    left: 50%;
+    transform: translateX(-50%);
+    width: min(70%, 900px);
+    height: 0.9rem;
+    z-index: 150;
+    border-radius: 999px;
+    background-color: rgba(0, 0, 0, 0.18);
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
+    overflow: visible;
+}
+
+.qcm-container > .chrono-container .chrono.chrono {
+    border-radius: 999px;
+    background-color: #ffa14a;
+    transition: width 0.1s linear, background-color 0.3s;
+}
+
+.qcm-container > .chrono-container:has(.is-hurry) .chrono.chrono { background-color: #f39c12; }
+.qcm-container > .chrono-container:has(.is-last) .chrono.chrono { background-color: #e74c3c; }
+
+.fork-timer-number {
+    position: absolute;
+    right: -3.2rem;
+    top: 50%;
+    transform: translateY(-50%);
+    min-width: 2.5rem;
+    height: 2.5rem;
+    padding: 0 0.4rem;
+    border-radius: 999px;
+    background-color: #ffa14a;
+    color: #1a1000;
+    font-weight: 800;
+    font-size: 1.3rem;
+    line-height: 2.5rem;
+    text-align: center;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+    font-variant-numeric: tabular-nums;
+}
+
+.fork-timer-number.is-hurry { background-color: #f39c12; }
+
+.fork-timer-number.is-last {
+    background-color: #e74c3c;
+    color: #fff;
+    animation: forkTimerPulse 0.5s ease-in-out infinite alternate;
+}
+
+@keyframes forkTimerPulse {
+    from { transform: translateY(-50%) scale(1); }
+    to { transform: translateY(-50%) scale(1.15); }
+}
