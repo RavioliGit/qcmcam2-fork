@@ -148,4 +148,12 @@ export default {
   'fork.ss.start': 'Start',
   'fork.picker.add': 'Add or remove (to play several in a row)',
   'fork.picker.questions': '{n} Q',
+  'fork.cards.questions': '{n} questions',
+  'fork.slidePanel.title': 'Slides',
+  'fork.slidePanel.show': 'Show slides',
+  'fork.slidePanel.hide': 'Hide slides',
+  'fork.slidePanel.selected': '{n} selected',
+  'fork.slidePanel.moving': 'Moving {n} questions',
+  'fork.slidePanel.movingOne': 'Moving #{n}',
+  'fork.slidePanel.hint': 'Click: go · Ctrl/Shift+click: select several · Drag: move',
 } as Record<string, string>

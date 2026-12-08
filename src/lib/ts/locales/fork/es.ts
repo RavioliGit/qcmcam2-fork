@@ -154,4 +154,12 @@ export default {
   'fork.ss.start': 'Empezar',
   'fork.picker.add': 'Añadir o quitar (para jugar varios seguidos)',
   'fork.picker.questions': '{n} preg.',
+  'fork.cards.questions': '{n} preguntas',
+  'fork.slidePanel.title': 'Diapositivas',
+  'fork.slidePanel.show': 'Mostrar las diapositivas',
+  'fork.slidePanel.hide': 'Ocultar las diapositivas',
+  'fork.slidePanel.selected': '{n} seleccionadas',
+  'fork.slidePanel.moving': 'Moviendo {n} preguntas',
+  'fork.slidePanel.movingOne': 'Moviendo la {n}',
+  'fork.slidePanel.hint': 'Clic: ir · Ctrl/Mayús+clic: elegir varias · Arrastrar: mover',
 } as Record<string, string>

@@ -14,6 +14,7 @@
   // car plusieurs vues affichent la même structure (cf. son en-tête).
   import '../../styles/question.css'
   import QuestionPreview from './QuestionPreview.svelte'
+  import ForkSlidePanel from './ForkSlidePanel.svelte'
   import ForkImageTools from './ForkImageTools.svelte'
   import ForkAiCreator from './ForkAiCreator.svelte'
   import Answer from '../../lib/ts/models/answer'
@@ -100,25 +101,155 @@
     }, 50)
   }
 
+  // [fork Primaria] panel lateral de diapositivas
+  let panelQuestions: Question[] = []
+  let panelSelected: number[] = []
+  let panelVersion = 0
+  let panelOpen = localStorage.getItem('forkSlidePanel') !== 'closed'
+  $: localStorage.setItem('forkSlidePanel', panelOpen ? 'open' : 'closed')
+  let panelTimer: number | undefined
+  // pregunta resaltada en el panel: la enfocada o, al desplazarse, la que está a la vista
+  let panelActive = -1
+  $: panelActive = activeQuestionIndex
+  let scrollTicking = false
+  function onEditorScroll (): void {
+    if (scrollTicking || draggingIndex !== null) return
+    scrollTicking = true
+    requestAnimationFrame(() => {
+      scrollTicking = false
+      const articles = document.querySelectorAll<HTMLElement>('#questions-list article[data-index]')
+      for (const article of Array.from(articles)) {
+        const r = article.getBoundingClientRect()
+        if (r.bottom > window.innerHeight * 0.3) { panelActive = Number(article.dataset.index); break }
+      }
+    })
+  }
+  /** Copia la lista de preguntas al panel (las mutaciones con splice no son reactivas). */
+  function syncPanel (): void {
+    window.clearTimeout(panelTimer)
+    panelTimer = window.setTimeout(() => {
+      panelQuestions = [...$currentQuestions]
+      panelSelected = panelSelected.filter(i => i < panelQuestions.length)
+      panelVersion++
+    }, 120)
+  }
+
+  // [fork Primaria] los editores CKEditor se crean solo cuando su pregunta se acerca
+  // a la pantalla: con muchas preguntas, reconstruir la lista (al mover, duplicar…)
+  // pasaba de varios segundos a ser instantáneo.
+  let editorObserver: IntersectionObserver | undefined
+  const pendingEditors = new Map<Element, () => void>()
+  function lazyEditor (element: HTMLElement, create: () => Promise<InlineEditor | undefined>): () => Promise<InlineEditor | undefined> {
+    let created: Promise<InlineEditor | undefined> | undefined
+    const ensure = (): Promise<InlineEditor | undefined> => {
+      if (created === undefined) {
+        pendingEditors.delete(element)
+        editorObserver?.unobserve(element)
+        created = create()
+      }
+      return created
+    }
+    if (typeof IntersectionObserver === 'undefined') { void ensure(); return ensure }
+    editorObserver ??= new IntersectionObserver(entries => {
+      for (const entry of entries) {
+        if (entry.isIntersecting) pendingEditors.get(entry.target)?.()
+      }
+    }, { rootMargin: '900px 0px' })
+    pendingEditors.set(element, () => { void ensure() })
+    editorObserver.observe(element)
+    // por si se pulsa antes de que el observador lo haya creado
+    element.addEventListener('pointerdown', () => {
+      if (created !== undefined) return
+      void ensure().then(editor => { editor?.editing.view.focus() })
+    }, { once: true })
+    return ensure
+  }
+  /** Destruye los editores de la lista antes de reconstruirla (antes se acumulaban). */
+  function resetQuestionEditors (dom: HTMLElement): void {
+    editorObserver?.disconnect()
+    pendingEditors.clear()
+    const keep: InlineEditor[] = []
+    for (const editor of $inlineEditors) {
+      const element = editor?.sourceElement as HTMLElement | undefined
+      if (element !== undefined && dom.contains(element)) {
+        try { void editor.destroy() } catch { /* ya destruido */ }
+      } else keep.push(editor)
+    }
+    $inlineEditors = keep
+  }
+
   // [fork Primaria] reordenar preguntas arrastrando (asa ⠿ en la cabecera)
   let draggingIndex: number | null = null
+  let dragPointerY = -1
+  let dragScrollFrame = 0
+  function scrollParentOf (element: HTMLElement): HTMLElement {
+    let node: HTMLElement | null = element.parentElement
+    while (node !== null && node !== document.body) {
+      const style = getComputedStyle(node)
+      if (/(auto|scroll)/.test(style.overflowY) && node.scrollHeight > node.clientHeight) return node
+      node = node.parentElement
+    }
+    return (document.scrollingElement as HTMLElement | null) ?? document.documentElement
+  }
+  function onDragOverWindow (event: DragEvent): void { dragPointerY = event.clientY }
+  /** Desplaza la página al acercar la pregunta arrastrada al borde superior o inferior. */
+  function dragAutoScroll (): void {
+    if (draggingIndex === null) return
+    const list = document.getElementById('questions-list')
+    if (list !== null && dragPointerY >= 0) {
+      const scroller = scrollParentOf(list)
+      const isPage = scroller === document.scrollingElement || scroller === document.documentElement
+      const top = isPage ? 0 : scroller.getBoundingClientRect().top
+      const bottom = isPage ? window.innerHeight : scroller.getBoundingClientRect().bottom
+      const zone = Math.min(120, (bottom - top) / 4)
+      let speed = 0
+      if (dragPointerY < top + zone) speed = -Math.ceil(((top + zone - dragPointerY) / zone) * 22)
+      else if (dragPointerY > bottom - zone) speed = Math.ceil(((dragPointerY - (bottom - zone)) / zone) * 22)
+      if (speed !== 0) scroller.scrollTop += speed
+    }
+    dragScrollFrame = requestAnimationFrame(dragAutoScroll)
+  }
   function endQuestionDrag (): void {
     draggingIndex = null
+    dragPointerY = -1
+    cancelAnimationFrame(dragScrollFrame)
+    window.removeEventListener('dragover', onDragOverWindow, true)
     const list = document.getElementById('questions-list')
     list?.classList.remove('fork-dragging')
     list?.querySelectorAll('.fork-drop-before, .fork-drop-after').forEach(el => { el.classList.remove('fork-drop-before', 'fork-drop-after') })
   }
   function moveQuestionTo (qcm: Qcm, qcms: QcmList, name: string, from: number, to: number): void {
     if (from === to || to < 0 || to >= qcm.questionsList.length) return
-    const [questionId] = qcm.questionsList.splice(from, 1)
-    qcm.questionsList.splice(to, 0, questionId)
+    moveQuestionsTo(qcm, qcms, name, [from], to > from ? to + 1 : to)
+  }
+  /**
+   * Mueve varias preguntas juntas (en su orden) delante de la posición `insertAt`
+   * (índice en la lista actual; length = al final).
+   */
+  function moveQuestionsTo (qcm: Qcm, qcms: QcmList, name: string, indices: number[], insertAt: number): void {
+    const sorted = [...new Set(indices)].filter(i => i >= 0 && i < qcm.questionsList.length).sort((a, b) => a - b)
+    if (sorted.length === 0) return
+    flushActiveEditor()
+    const movingIds = sorted.map(i => qcm.questionsList[i])
+    const movingQuestions = sorted.map(i => $currentQuestions[i])
+    const restIds = qcm.questionsList.filter((_, i) => !sorted.includes(i))
+    const restQuestions = $currentQuestions.filter((_, i) => !sorted.includes(i))
+    const position = Math.max(0, Math.min(restIds.length, insertAt - sorted.filter(i => i < insertAt).length))
+    restIds.splice(position, 0, ...movingIds)
+    restQuestions.splice(position, 0, ...movingQuestions)
+    if (restIds.every((id, i) => id === qcm.questionsList[i])) return
+    qcm.questionsList.splice(0, qcm.questionsList.length, ...restIds)
     qcm.save()
     const qcmId = qcms.getQcmIndex(qcm.id)
     if (qcmId !== undefined && qcms.list[qcmId] !== undefined) qcms.list[qcmId][2] = qcm.questionsList[0]
-    const [moved] = $currentQuestions.splice(from, 1)
-    $currentQuestions.splice(to, 0, moved)
+    $currentQuestions.splice(0, $currentQuestions.length, ...restQuestions)
     refreshQuestions(qcm, qcms, name)
-    scrollToQuestion(to)
+    panelSelected = movingIds.map((_, k) => position + k)
+    scrollToQuestion(position)
+  }
+  function moveSelectedFromPanel (indices: number[], to: number): void {
+    if (shownQcm === null) return
+    moveQuestionsTo(shownQcm.qcm, shownQcm.qcms, shownQcm.name, indices, to)
   }
 
   async function addQuestion (qcm: Qcm, qcms: QcmList, container: HTMLElement): Promise<void> {
@@ -134,6 +265,7 @@
     $currentQuestions.push(newQuestion)
     const index = qcm.questionsList.length - 1
     container.appendChild(displayQuestionEditor(newQuestion, index, qcm, qcms, qcm.name))
+    syncPanel()
     scrollToQuestion(index)
     setTimeout(() => { questionActions[index]?.focus() }, 400)
   }
@@ -209,6 +341,7 @@
   onMount(async () => {
     // [fork] raccourcis clavier, en phase de capture pour passer avant CKEditor
     window.addEventListener('keydown', onEditorKeydown, true)
+    window.addEventListener('scroll', onEditorScroll, { passive: true })
     // [fork] réduction automatique des images collées ou glissées
     const questionsList = document.getElementById('questions-list')
     if (questionsList !== null) uninstallImageShrinker = installImageShrinker(questionsList)
@@ -224,6 +357,7 @@
 
   onDestroy(() => {
     window.removeEventListener('keydown', onEditorKeydown, true)
+    window.removeEventListener('scroll', onEditorScroll)
     uninstallImageShrinker?.()
     uninstallMathSizer?.()
     uninstallAutoFraction?.()
@@ -250,6 +384,7 @@
     }
     const dom = utils.DOM.getById('questions-list')
     if (dom !== null) {
+      resetQuestionEditors(dom)
       dom.innerHTML = ''
       if (qcm !== undefined) {
         currentQcm.set(qcm)
@@ -270,6 +405,8 @@
           divImageInCenter.onclick = async () => { await addQuestion(qcm, $qcms, container) }
           dom.appendChild(divImageInCenter)
           dom.appendChild(createBasketPasteAtEnd(qcm, $qcms, qcm.name))
+          panelSelected = []
+          syncPanel()
           // TODO : à revoir !!! ckeditor enregistre la taille des images et les restitue après le changement :(
           setTimeout(() => {
           /** utils.image.calculateSizeInEm('questions-list')
@@ -484,6 +621,7 @@
     shownQcm = { qcm, qcms, name }
     const dom = utils.DOM.getById('questions-list')
     if (dom !== null) {
+      resetQuestionEditors(dom)
       dom.innerHTML = ''
       const container = utils.DOM.create('div', { class: 'container' })
       questionActions = []
@@ -497,6 +635,7 @@
       divImageInCenter.onclick = async () => { await addQuestion(qcm, qcms, container) }
       dom.appendChild(divImageInCenter)
       dom.appendChild(createBasketPasteAtEnd(qcm, qcms, name))
+      syncPanel()
       /** setTimeout(() => {
         utils.image.calculateSizeInEm('questions-list')
         utils.image.makeEditable('qm-qcm-editor')
@@ -544,7 +683,17 @@
         event.dataTransfer.setData('application/x-fork-question', String(index))
         event.dataTransfer.setDragImage(questionNumero, 24, 16)
       }
-      setTimeout(() => { document.getElementById('questions-list')?.classList.add('fork-dragging') }, 0)
+      // al plegar todas, la pregunta arrastrada se queda donde estaba en pantalla
+      const topBefore = container.getBoundingClientRect().top
+      setTimeout(() => {
+        const list = document.getElementById('questions-list')
+        if (list === null) return
+        list.classList.add('fork-dragging')
+        const delta = container.getBoundingClientRect().top - topBefore
+        if (delta !== 0) scrollParentOf(list).scrollTop += delta
+        window.addEventListener('dragover', onDragOverWindow, true)
+        dragAutoScroll()
+      }, 0)
     })
     dragHandle.addEventListener('dragend', endQuestionDrag)
     questionNumero.appendChild(dragHandle)
@@ -564,10 +713,11 @@
       if (draggingIndex === null) return
       event.preventDefault()
       const from = draggingIndex
-      let to = index + (container.classList.contains('fork-drop-after') ? 1 : 0)
-      if (to > from) to--
+      const insertAt = index + (container.classList.contains('fork-drop-after') ? 1 : 0)
       endQuestionDrag()
-      moveQuestionTo(qcm, qcms, name, from, to)
+      // si la pregunta arrastrada está entre las seleccionadas en el panel, se mueven todas
+      const group = panelSelected.length > 1 && panelSelected.includes(from) ? panelSelected : [from]
+      moveQuestionsTo(qcm, qcms, name, group, insertAt)
     })
     questionNumero.appendChild(document.createTextNode(t('qcm.edition.questionNumber', { number: index + 1 })))
     const summary = utils.DOM.create('span', { class: 'fork-question-summary' })
@@ -1029,7 +1179,7 @@
     questionHeader.appendChild($divHeader)
     $divHeader.innerHTML = question.content
     let headerEditor: InlineEditor | undefined
-    inlineEditor.create($divHeader, forkEditorConfig(inlineEditor)).then(
+    const ensureHeaderEditor = lazyEditor($divHeader, async () => await inlineEditor.create($divHeader, forkEditorConfig(inlineEditor)).then(
       (editor: InlineEditor) => {
         $inlineEditors.push(editor)
         headerEditor = editor
@@ -1039,8 +1189,9 @@
             question.save()
           }
         })
+        return editor
       }
-    ).catch((error: unknown) => { console.error('Pb création éditeur', error) })
+    ).catch((error: unknown) => { console.error('Pb création éditeur', error); return undefined }))
     const answersContainer = utils.DOM.create('ol', { class: 'answers ' + question.type + ' is-relative' }) as HTMLOListElement
     const addAnswerButton = utils.DOM.create('div', { class: 'has-text-centered pointer is-hidden btn-add-answer', title: t('qcm.edition.addAnswer') })
     addAnswerButton.innerHTML = '<i class="ri-play-list-add-line"></i>'
@@ -1143,7 +1294,7 @@
         question.save()
       }
       if (answer.isCorrect) { answerContent.classList.add('is-correct') }
-      inlineEditor.create($divAnswerContent, forkEditorConfig(inlineEditor)).then(
+      lazyEditor($divAnswerContent, async () => await inlineEditor.create($divAnswerContent, forkEditorConfig(inlineEditor)).then(
         (editor: InlineEditor) => {
           $inlineEditors.push(editor)
           editor.editing.view.document.on('blur', () => {
@@ -1153,8 +1304,9 @@
               question.save()
             }
           })
+          return editor
         })
-        .catch((error: unknown) => { console.error('Problème initialisation éditeur.', error) })
+        .catch((error: unknown) => { console.error('Problème initialisation éditeur.', error); return undefined }))
       answersContainer.appendChild(answerContent)
       answerContent.appendChild(answerIsGood)
       answerContent.appendChild(answerDestroy)
@@ -1166,7 +1318,7 @@
     container.appendChild(questionContainer)
     // [fork] avertissements et résumé recalculés après chaque modification
     // (les sauvegardes CKEditor ont lieu au blur, d'où le léger délai)
-    const refreshIndicators = (): void => { setTimeout(() => { updateWarnings(); updateSummary() }, 80) }
+    const refreshIndicators = (): void => { setTimeout(() => { updateWarnings(); updateSummary(); syncPanel() }, 80) }
     container.addEventListener('click', refreshIndicators)
     container.addEventListener('focusout', refreshIndicators)
     questionActions[index] = {
@@ -1180,9 +1332,11 @@
       toggleCollapse,
       focus: () => {
         if (container.classList.contains('is-collapsed')) toggleCollapse()
-        headerEditor?.editing.view.focus()
-        // sélectionne le texte provisoire pour pouvoir taper directement par-dessus
-        try { headerEditor?.execute('selectAll') } catch { /* commande absente du build */ }
+        void ensureHeaderEditor().then(editor => {
+          editor?.editing.view.focus()
+          // sélectionne le texte provisoire pour pouvoir taper directement par-dessus
+          try { editor?.execute('selectAll') } catch { /* commande absente du build */ }
+        })
       }
     }
     return container
@@ -1437,6 +1591,18 @@
       </div>
     </div>
   </div>
+  {#if panelQuestions.length > 0}
+    <ForkSlidePanel
+      questions={panelQuestions}
+      active={panelActive}
+      colored={isQCMColored}
+      version={panelVersion}
+      bind:selected={panelSelected}
+      bind:open={panelOpen}
+      on:goto={(e) => { scrollToQuestion(e.detail) }}
+      on:move={(e) => { moveSelectedFromPanel(e.detail.indices, e.detail.to) }}
+    />
+  {/if}
 </div>
 {#if aiAppend !== null}
   <ForkAiCreator existing={aiAppend} on:close={() => { aiAppend = null }} on:create={(e) => { void appendFromAi(e.detail.parsed) }} />
