@@ -46,13 +46,17 @@ Lista de modificaciones respecto al proyecto original (rama `fork-primaria`):
   la propia imagen; deja de ocupar sitio en el texto y flota por encima), **estirarla** (asas de los lados: ancho y alto por separado),
   **cambiar su tamaño** (esquinas, manteniendo la proporción; con Mayús, libre) y
   **girarla** (asa de abajo; se ajusta sola a 0/90/180/270°, con Mayús de 15 en 15°).
-  Se guarda en el propio `<img>` (`data-fork-free`, en em para que en la presentación
-  conserve la proporción con el texto); la web oficial muestra la imagen normal.
-  La posición se mide desde el centro de la parte de arriba del enunciado (o de la
-  respuesta), así que es la misma en el editor, la vista previa, las miniaturas y la
-  presentación. Para que coincidan, el editor y la vista previa aplican a las imágenes
-  normales los mismos topes de tamaño que la presentación y dejan el mismo margen a
-  ambos lados de la barra de desplazamiento.
+  Se guarda en el propio `<img>` (`data-fork-free="s x y ancho alto giro"`, en % del
+  ancho de la diapositiva); la web oficial muestra la imagen normal.
+  La posición se mide desde el centro de arriba de la diapositiva (en una respuesta,
+  desde la respuesta), no desde el texto: es la misma en el editor, la vista previa,
+  las miniaturas y la presentación, aunque cambie el tamaño del texto (Ajustes), las
+  fuentes o el navegador. La diapositiva del editor no reserva hueco para la barra de
+  desplazamiento (se desplaza con la rueda) y aplica a las imágenes normales los mismos
+  topes de tamaño que la presentación.
+  Las imágenes guardadas con el formato anterior (en em y medidas desde el texto, que
+  se descolocaban en otro navegador o con otro tamaño de texto) se convierten solas,
+  tal como se ven en el editor, al abrir el cuestionario en el editor.
   Al exportar el cuestionario a Markdown para la IA («Añadir con IA») cada imagen
   conserva sus atributos (posición, tamaño, giro, ancho) y los recupera al volver.
 - **Duración visible** en cada pregunta (⏱ 30 s; «∞» = sin límite). Antes el número no se

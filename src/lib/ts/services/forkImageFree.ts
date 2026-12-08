@@ -1,9 +1,10 @@
 // [fork Primaria] Imágenes «libres» en el editor: al seleccionar una imagen salen
 // asas para moverla, estirarla (ancho y alto por separado), escalarla y girarla.
-// Se guarda en el propio <img> como atributo `data-fork-free="x y ancho alto giro"`
-// (en em, para que en la presentación conserve la proporción con el texto) y unas
-// variables CSS en `style`; el dibujo lo hace styles/fork-images.css. La web oficial
-// ignora el atributo y muestra la imagen normal.
+// Se guarda en el propio <img> como atributo `data-fork-free="s x y ancho alto giro"`
+// (en % del ancho de la diapositiva: no depende del tamaño del texto ni del navegador) y unas variables CSS en `style`; el dibujo lo hace
+// styles/fork-images.css. La web oficial ignora el atributo y muestra la imagen normal.
+// Formato antiguo (sin «s», en em y anclado al texto): se sigue mostrando como antes
+// y el editor lo convierte al abrir la pregunta.
 // También añade a la barra de imagen de CKEditor los botones «Recortar» y «Restablecer».
 import { t } from './i18n'
 
@@ -14,27 +15,32 @@ export const FREE_ATTR = 'data-fork-free'
 const MODEL_ATTR = 'forkFree'
 const IMAGE_NAMES = ['imageBlock', 'imageInline']
 
-export interface FreeBox { x: number, y: number, w: number, h: number, r: number }
+/** `s`: % del ancho de la diapositiva; sin `s`, formato antiguo en em. */
+export interface FreeBox { x: number, y: number, w: number, h: number, r: number, s?: boolean }
 
 const round = (n: number, d = 2): number => Math.round(n * 10 ** d) / 10 ** d
 
 export function parseFree (value: unknown): FreeBox | null {
   if (typeof value !== 'string') return null
-  const n = value.trim().split(/\s+/).map(Number)
+  const parts = value.trim().split(/\s+/)
+  const s = parts[0] === 's'
+  const n = (s ? parts.slice(1) : parts).map(Number)
   if (n.length !== 5 || n.some(v => !isFinite(v)) || n[2] <= 0 || n[3] <= 0) return null
-  return { x: n[0], y: n[1], w: n[2], h: n[3], r: n[4] }
+  return s ? { x: n[0], y: n[1], w: n[2], h: n[3], r: n[4], s } : { x: n[0], y: n[1], w: n[2], h: n[3], r: n[4] }
 }
 
 export function formatFree (f: FreeBox): string {
-  return [round(f.x), round(f.y), round(Math.max(0.5, f.w)), round(Math.max(0.5, f.h)), round(((f.r % 360) + 360) % 360, 1)].join(' ')
+  return [...(f.s === true ? ['s'] : []), round(f.x), round(f.y), round(Math.max(0.5, f.w)), round(Math.max(0.5, f.h)), round(((f.r % 360) + 360) % 360, 1)].join(' ')
 }
 
 export function freeStyles (f: FreeBox): Record<string, string> {
+  // formato nuevo: números sin unidad; el CSS los pasa a % de la diapositiva
+  const u = f.s === true ? '' : 'em'
   return {
-    '--fork-x': String(round(f.x)) + 'em',
-    '--fork-y': String(round(f.y)) + 'em',
-    '--fork-w': String(round(Math.max(0.5, f.w))) + 'em',
-    '--fork-h': String(round(Math.max(0.5, f.h))) + 'em',
+    '--fork-x': String(round(f.x)) + u,
+    '--fork-y': String(round(f.y)) + u,
+    '--fork-w': String(round(Math.max(0.5, f.w))) + u,
+    '--fork-h': String(round(Math.max(0.5, f.h))) + u,
     '--fork-r': String(round(f.r, 1)) + 'deg'
   }
 }
@@ -127,6 +133,102 @@ export function ForkImagePlugin (editor: AnyEditor): void {
   editor.ui.focusTracker.on('change:isFocused', refresh)
   editor.ui.on('update', refresh)
   editor.on('destroy', () => { overlay.forget(editor) })
+  editor.on('ready', () => { scheduleMigration(editor) })
+}
+
+/** px de una unidad: en el enunciado, 1 % del ancho de la diapositiva (.question,
+    sin borde); en las respuestas, 1 cqw (1 % de su ancho de contenido). */
+function slideUnit (img: HTMLElement): number {
+  const q = img.closest('.question')
+  if (!(q instanceof HTMLElement) || q.clientWidth === 0) return 0
+  if (img.closest('header') !== null) return q.clientWidth / 100
+  const cs = getComputedStyle(q)
+  return (q.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight)) / 100
+}
+
+/** Pasa las imágenes a unidades de diapositiva sin que se muevan en pantalla. Todas
+    a la vez: mientras quede alguna en formato antiguo, el enunciado sigue siendo su
+    referencia y las ya convertidas se medirían mal. */
+function toSlideBoxes (imgs: HTMLImageElement[]): FreeBox[] {
+  const units = imgs.map(slideUnit)
+  const before = imgs.map(img => img.getBoundingClientRect())
+  const boxes = imgs.map((img, i): FreeBox => {
+    const f: FreeBox = { s: true, x: 0, y: 0, w: img.offsetWidth / units[i], h: img.offsetHeight / units[i], r: parseFree(img.getAttribute(FREE_ATTR))?.r ?? 0 }
+    applyToDom(img, f)
+    return f
+  })
+  return boxes.map((f, i) => {
+    const rb = before[i]
+    const ra = imgs[i].getBoundingClientRect()
+    const g = { ...f, x: (rb.left + rb.width / 2 - ra.left - ra.width / 2) / units[i], y: (rb.top + rb.height / 2 - ra.top - ra.height / 2) / units[i] }
+    applyToDom(imgs[i], g)
+    return g
+  })
+}
+
+/** Imágenes guardadas con el formato antiguo (em, ancladas al texto): se convierten
+    tal como se ven en el editor y se avisa para guardar (evento `forkFreeMigrated`). */
+function migrateLegacy (editor: AnyEditor): boolean {
+  if (editor.state !== 'ready') return true
+  const items: AnyNode[] = []
+  for (const item of editor.model.createRangeIn(editor.model.document.getRoot()).getItems()) {
+    if (!isImage(item)) continue
+    const f = parseFree(item.getAttribute(MODEL_ATTR))
+    if (f !== null && f.s !== true) items.push(item)
+  }
+  if (items.length === 0) return true
+  const imgs = items.map(item => domImgOf(editor, item))
+  if (imgs.some(img => img === null || !img.isConnected || slideUnit(img) <= 0)) return false
+  const boxes = toSlideBoxes(imgs as HTMLImageElement[])
+  editor.model.change((writer: AnyNode) => {
+    items.forEach((item, i) => { writer.setAttribute(MODEL_ATTR, formatFree(boxes[i]), item) })
+  })
+  editor.fire('forkFreeMigrated')
+  return true
+}
+
+const isLegacy = (img: Element): boolean => { const f = parseFree(img.getAttribute(FREE_ATTR)); return f !== null && f.s !== true }
+const LEGACY_IMG = /<img\b[^>]*\bdata-fork-free="(?!s )[^"]*"[^>]*>/g
+
+/** Nº de imágenes libres en formato antiguo dentro de un HTML guardado. */
+export function countLegacyFree (html: string): number {
+  return (html.match(LEGACY_IMG) ?? []).filter(tag => parseFree(/data-fork-free="([^"]*)"/.exec(tag)?.[1]) !== null).length
+}
+
+/** Convierte (en pantalla) las imágenes antiguas de una diapositiva ya pintada,
+    en orden de documento. null si no se pueden medir o no son las esperadas. */
+export function convertLegacyFreeIn (root: HTMLElement, expected: number): FreeBox[] | null {
+  const imgs = [...root.querySelectorAll('img[' + FREE_ATTR + ']')].filter(isLegacy) as HTMLImageElement[]
+  if (imgs.length !== expected || imgs.some(img => slideUnit(img) <= 0)) return null
+  return toSlideBoxes(imgs)
+}
+
+/** Sustituye, en orden, los valores de las imágenes antiguas de un HTML guardado. */
+export function patchLegacyFree (html: string, boxes: FreeBox[]): string {
+  let i = 0
+  return html.replace(LEGACY_IMG, tag => {
+    const f = boxes[i]
+    if (f === undefined || parseFree(/data-fork-free="([^"]*)"/.exec(tag)?.[1]) === null) return tag
+    i++
+    const vars = Object.entries(freeStyles(f)).map(([k, v]) => k + ':' + v + ';').join('')
+    const out = tag.replace(/\bdata-fork-free="[^"]*"/, 'data-fork-free="' + formatFree(f) + '"')
+    if (!/\bstyle="/.test(out)) return out.replace(/^<img\b/, '<img style="' + vars + '"')
+    return out.replace(/\bstyle="([^"]*)"/, (_m: string, style: string) => {
+      let rest = style.replace(/--fork-[xywhr]\s*:[^;"]*;?/g, '').trim()
+      if (rest !== '' && !rest.endsWith(';')) rest += ';'
+      return 'style="' + rest + vars + '"'
+    })
+  })
+}
+
+function scheduleMigration (editor: AnyEditor, tries = 0): void {
+  // tras cargar las fuentes y fijar el tamaño de letra del editor
+  const wait = tries === 0 ? document.fonts.ready.then(() => undefined) : Promise.resolve()
+  void wait.then(() => {
+    window.setTimeout(() => {
+      if (!migrateLegacy(editor) && tries < 20) scheduleMigration(editor, tries + 1)
+    }, tries === 0 ? 500 : 1500)
+  })
 }
 
 /** Elemento <img> del DOM de edición para la imagen del modelo. */
@@ -220,11 +322,6 @@ class Overlay {
     }
   }
 
-  private current (img: HTMLImageElement): FreeBox {
-    const fs = parseFloat(getComputedStyle(img).fontSize) || 16
-    return parseFree(img.getAttribute(FREE_ATTR)) ?? { x: 0, y: 0, w: img.offsetWidth / fs, h: img.offsetHeight / fs, r: 0 }
-  }
-
   private place (): void {
     const box = this.box
     const img = this.img
@@ -250,19 +347,13 @@ class Overlay {
     event.preventDefault()
     event.stopPropagation()
     const target = event.currentTarget as HTMLElement
+    const fs = slideUnit(img)
+    if (fs <= 0) return
     target.setPointerCapture(event.pointerId)
     this.dragging = true
-    const fs = parseFloat(getComputedStyle(img).fontSize) || 16
-    const wasFree = img.hasAttribute(FREE_ATTR)
-    const rb = img.getBoundingClientRect()
-    let start = this.current(img)
-    applyToDom(img, start)
-    if (!wasFree) {
-      // al soltarse del texto la imagen no debe saltar: se queda donde estaba
-      const ra = img.getBoundingClientRect()
-      start = { ...start, x: start.x + (rb.left + rb.width / 2 - ra.left - ra.width / 2) / fs, y: start.y + (rb.top + rb.height / 2 - ra.top - ra.height / 2) / fs }
-      applyToDom(img, start)
-    }
+    const old = parseFree(img.getAttribute(FREE_ATTR))
+    // al soltarse del texto (o venir del formato antiguo) la imagen no debe saltar
+    const start = old?.s === true ? old : toSlideBoxes([img])[0]
     let moved = false
     const r0 = img.getBoundingClientRect()
     const c0 = { x: r0.left + r0.width / 2, y: r0.top + r0.height / 2 }
@@ -325,10 +416,10 @@ class Overlay {
       this.dragging = false
       if (!moved) {
         // simple clic: todo queda como estaba
-        if (!wasFree) {
+        if (old === null) {
           img.removeAttribute(FREE_ATTR)
           for (const k of Object.keys(freeStyles(f))) img.style.removeProperty(k)
-        }
+        } else if (old.s !== true) applyToDom(img, old)
         this.update(editor)
         return
       }

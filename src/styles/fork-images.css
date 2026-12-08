@@ -3,10 +3,12 @@
    variables CSS (donde se limpia el style, p. ej. vista de alumno, se ve normal).
    El selector repetido gana a los topes de tamaño de la presentación y miniaturas.
 
-   La imagen flota encima del texto sin ocupar sitio y se coloca respecto al
-   centro de la parte de arriba del enunciado (o de la respuesta), no respecto a
-   la línea donde está: así no depende del tamaño de las demás imágenes ni del
-   corte de líneas, que cambian entre el editor y la presentación. */
+   La imagen flota encima del texto sin ocupar sitio. Formato actual
+   (data-fork-free="s …", variables sin unidad): % del ancho de la diapositiva,
+   colocada respecto al centro de arriba de la diapositiva (en una respuesta, de la
+   respuesta y en cqw); así no depende del tamaño del texto, de las fuentes ni del
+   navegador. Formato antiguo (em): anclada al enunciado, como antes; el editor lo
+   convierte al abrir el cuestionario. */
 img[data-fork-free][data-fork-free][style*="--fork-w"] {
     position: absolute !important;
     left: 50% !important;
@@ -21,7 +23,27 @@ img[data-fork-free][data-fork-free][style*="--fork-w"] {
     object-fit: fill;
     transform: translate(calc(-50% + var(--fork-x, 0em)), var(--fork-y, 0em)) rotate(var(--fork-r, 0deg)) !important;
 }
-:is(header > div, li.answer, .ck-editor__editable):has(img[data-fork-free][style*="--fork-w"]) {
+img[data-fork-free^="s "][data-fork-free][style*="--fork-w"] {
+    width: calc(var(--fork-w) * 1cqw) !important;
+    height: calc(var(--fork-h) * 1cqw) !important;
+    transform: translate(calc(-50% + var(--fork-x, 0) * 1cqw), calc(var(--fork-y, 0) * 1cqw)) rotate(var(--fork-r, 0deg)) !important;
+}
+/* en el enunciado, % de la diapositiva (los márgenes horizontales se refieren al
+   ancho del bloque contenedor, también el de arriba) */
+header img[data-fork-free^="s "][data-fork-free][style*="--fork-w"] {
+    left: calc(50% + var(--fork-x, 0) * 1%) !important;
+    margin-top: calc(var(--fork-y, 0) * 1%) !important;
+    width: calc(var(--fork-w) * 1%) !important;
+    height: auto !important;
+    aspect-ratio: var(--fork-w) / var(--fork-h);
+    transform: translateX(-50%) rotate(var(--fork-r, 0deg)) !important;
+}
+.question:has(img[data-fork-free^="s "][style*="--fork-w"]) {
+    container-type: inline-size !important;
+    position: relative;
+}
+li.answer:has(img[data-fork-free][style*="--fork-w"]),
+:is(header > div, .ck-editor__editable):has(img[data-fork-free]:not([data-fork-free^="s "])[style*="--fork-w"]) {
     position: relative !important;
 }
 /* el contenedor de la imagen deja de ocupar sitio */
@@ -42,7 +64,10 @@ figure.fork-free > .ck-widget__type-around { display: none; }
 
 /* El editor imita la diapositiva (4:3, misma proporción de letra): las imágenes
    normales llevan los mismos topes que en la presentación (34 % y 16 % del alto). */
-#questions-list .question { container-type: inline-size; scrollbar-gutter: stable both-edges; }
+/* sin hueco de barra de desplazamiento (se desplaza igual con la rueda): las
+   imágenes libres se miden en % de la diapositiva y el hueco lo descuadraba */
+#questions-list .question { container-type: inline-size; scrollbar-width: none; }
+#questions-list .question::-webkit-scrollbar { display: none; }
 #questions-list .question header .ck-editor__editable { scrollbar-gutter: stable both-edges; }
 #questions-list .question header img:not([data-fork-free]) { max-height: 25.5cqw; width: auto; }
 #questions-list .question .answers img:not([data-fork-free]) { max-height: 12cqw; width: auto; }

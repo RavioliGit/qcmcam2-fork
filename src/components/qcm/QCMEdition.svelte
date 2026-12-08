@@ -23,7 +23,7 @@
   import { saveSettings } from '../../lib/ts/services/settings'
   import { installImageShrinker, pickImageFile } from '../../lib/ts/services/forkImages'
   import { forkEditorConfig, installMathSizer, installAutoFraction } from '../../lib/ts/services/forkMath'
-  import { parseFree, formatFree, setForkImageCropHandler } from '../../lib/ts/services/forkImageFree'
+  import { parseFree, formatFree, setForkImageCropHandler, countLegacyFree, convertLegacyFreeIn, patchLegacyFree } from '../../lib/ts/services/forkImageFree'
 
   // quand le plugin math sera implémenté pour un usage compatible import du package
   // sans erreur Uncaught CKEditorError: ckeditor-duplicated-modules
@@ -417,6 +417,7 @@
             hideModal(document.getElementById('waitAction'))
           }, 1200)
           setQuestionFontSize()
+          migrateLegacyFreeImages()
         }).catch(err => { console.error('Erreur de chargement des questions', err) })
       // renderLatex('questions-list')
       } else dom.appendChild(document.createTextNode(t('qcm.edition.qcmNotFound')))
@@ -637,6 +638,8 @@
   // ese cambio no llegaba a guardarse.
   function onEditorLeave (editor: InlineEditor, save: () => void): void {
     editor.editing.view.document.on('blur', save)
+    // imágenes libres antiguas convertidas al abrir (ver forkImageFree.ts)
+    editor.on('forkFreeMigrated', save)
     editor.ui.focusTracker.on('change:isFocused', (_evt: unknown, _name: string, focused: boolean) => { if (!focused) save() })
   }
 
@@ -664,7 +667,38 @@
         utils.image.makeEditable('qm-qcm-editor')
       }, 300) */
       setQuestionFontSize()
+      migrateLegacyFreeImages()
     }
+  }
+
+  // [fork Primaria] Imágenes libres guardadas con el formato antiguo (en em y
+  // ancladas al texto, que cambiaba con el tamaño de letra o el navegador): se pasan
+  // a medidas de diapositiva tal como se ven en el editor y se guarda la pregunta.
+  function migrateLegacyFreeImages (tries = 0): void {
+    void document.fonts.ready.then(() => {
+      window.setTimeout(() => {
+        let pending = false
+        for (const [index, question] of $currentQuestions.entries()) {
+          const counts = [question.content, ...question.answers.map(a => a.content)].map(countLegacyFree)
+          const total = counts.reduce((a, b) => a + b, 0)
+          if (total === 0) continue
+          const el = document.getElementById('questionInList' + String(index))
+          // con el editor de texto abierto, lo convierte el propio editor
+          if (el === null || el.querySelector('.ck-editor__editable') !== null) continue
+          const boxes = convertLegacyFreeIn(el, total)
+          if (boxes === null) { pending = true; continue }
+          let k = counts[0]
+          question.content = patchLegacyFree(question.content, boxes.slice(0, k))
+          question.answers.forEach((answer, i) => {
+            if (counts[i + 1] === 0) return
+            answer.content = patchLegacyFree(answer.content, boxes.slice(k, k + counts[i + 1]))
+            k += counts[i + 1]
+          })
+          question.save()
+        }
+        if (pending && tries < 10) migrateLegacyFreeImages(tries + 1)
+      }, 600)
+    })
   }
   function displayQuestionEditor (question: Question, index: number, qcm: Qcm, qcms: QcmList, name: string) {
     shownQcm = { qcm, qcms, name }
