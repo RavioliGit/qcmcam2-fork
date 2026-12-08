@@ -144,6 +144,8 @@ export default {
   'fork.slides.voteSound': 'Play a sound each time a student’s answer is recorded',
   'fork.ss.what': 'Which group and which quiz?',
   'fork.ss.options': 'Options',
-  'fork.ss.cameraStart': 'Camera and start',
+  'fork.ss.cameraStart': 'Camera',
   'fork.ss.start': 'Start',
+  'fork.picker.add': 'Add or remove (to play several in a row)',
+  'fork.picker.questions': '{n} Q',
 } as Record<string, string>

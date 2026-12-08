@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { forkPicker } from '../../../lib/ts/services/forkPicker'
   import ModalCallRoll from './ModalCallRoll.svelte'
   import ModalGroupMaker from './ModalGroupMaker.svelte'
   import { onMount, onDestroy, tick } from 'svelte'
@@ -589,7 +590,13 @@
 
 {#key $currentLocale}
 <div id="show-settings" class="tab mx-6 fork-ss">
-  <h1 class="title is-3 has-text-centered">{t('show.settings.title')}</h1>
+  <div class="fork-ss-head">
+    <h1 class="title is-3">{t('show.settings.title')}</h1>
+    <button class="button is-light is-large fork-ss-play" on:click={() => { startQCM($groups).catch(err => { console.log(err) }) }}>
+      <img src="images/play-circle-line.svg" alt={t('show.settings.playButtonAlt')}>
+      <span>{t('fork.ss.start')}</span>
+    </button>
+  </div>
   <!-- [fork Primaria] página en cuatro tarjetas numeradas (mismos controles que antes) -->
   <div class="block fork-ss-card fork-ss-modes">
     <h2 class="fork-ss-title"><span>1</span>{t('show.settings.mode.label')}</h2>
@@ -627,7 +634,7 @@
       <div class="column has-text-centered">
         <b>{t('show.settings.group.label')}</b><br>{t('show.settings.group.twoPossible')}<br>
         <select name="group-choice" class="select is-primary is-multiple border border-gray-400" id="select-group-choice" size="5"
-          style="width: 50%; overflow: hidden;" multiple={true}>
+          style="width: 50%; overflow: hidden;" multiple={true} use:forkPicker>
         </select><br>
         <button class="button" on:click={() => {
           showModal('qm-gp-maker')
@@ -647,7 +654,7 @@
         </div>
         {t('show.settings.qcm.multiSelect')}<br>
         <select name="qcm-choice" class="select is-info is-multiple border border-gray-400" id="select-qcm-choice" size="5"
-          style="width: 95%;" multiple={true}>
+          style="width: 95%;" multiple={true} use:forkPicker={{ countKey: 'fork.picker.questions' }}>
         </select><br>
         <div id="groupqcmselect" class="{mode === 'double' ? '' : 'is-hidden'}">
           <input type="radio" name="groupqcmselect" class="is-checkradio is-info" id="groupqcmselect0" on:click={() => checkGroups(0,0)} checked>
@@ -672,7 +679,7 @@
         </div>
         {t('show.settings.qcm.multiSelect')}<br>
         <select name="qcm-choice0" class="select is-info is-multiple" id="select-qcm-choice0" size="5"
-          style="width: 95%;" multiple={true}>
+          style="width: 95%;" multiple={true} use:forkPicker={{ countKey: 'fork.picker.questions' }}>
         </select><br>
         <div id="groupqcmselect2">
           <input type="radio" name="groupqcmselect2" class="is-checkradio is-info" id="groupqcmselect20" on:click={() => checkGroups(1,0)}>
@@ -813,12 +820,6 @@
             title={t('show.settings.camera.enlargeTitle')} on:click={() => { cameraZoomed = !cameraZoomed }}></video>
           <span id="camera-stream-info" class="ml-3 has-text-grey"></span>
         </div>
-      </div>
-      <div class="column fork-ss-play-col">
-          <button class="button is-light is-large fork-ss-play" on:click={() => { startQCM($groups).catch(err => { console.log(err) }) }}>
-            <img src="images/play-circle-line.svg" alt={t('show.settings.playButtonAlt')}>
-            <span>{t('fork.ss.start')}</span>
-          </button>
       </div>
     </div>
   </div>

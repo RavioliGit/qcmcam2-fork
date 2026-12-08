@@ -150,6 +150,8 @@ export default {
   'fork.slides.voteSound': 'Sonido cada vez que se registra la respuesta de un alumno',
   'fork.ss.what': '¿Qué grupo y qué cuestionario?',
   'fork.ss.options': 'Opciones',
-  'fork.ss.cameraStart': 'Cámara y empezar',
+  'fork.ss.cameraStart': 'Cámara',
   'fork.ss.start': 'Empezar',
+  'fork.picker.add': 'Añadir o quitar (para jugar varios seguidos)',
+  'fork.picker.questions': '{n} preg.',
 } as Record<string, string>

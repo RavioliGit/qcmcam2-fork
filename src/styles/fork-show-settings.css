@@ -161,3 +161,158 @@ html.fork-dark .fork-ss select option { background-color: #1b1f27; color: #e6e8e
     color: #1a1000;
     font-weight: 700;
 }
+
+/* ── Compacto: todo en una pantalla ───────────────────────────────────────
+   Arriba los modos; debajo, a la izquierda grupo y cuestionario, y a la
+   derecha opciones y cámara con el botón «Empezar». */
+@media (min-width: 1000px) {
+    #show-settings.fork-ss {
+        display: grid;
+        grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+        grid-template-areas:
+            'title title'
+            'modes modes'
+            'pick options'
+            'pick camera';
+        grid-template-rows: auto auto auto 1fr;
+        gap: 0.7rem;
+        max-width: 1400px;
+        padding: 0.4rem 1rem 0.8rem;
+    }
+    .fork-ss .fork-ss-head { grid-area: title; }
+    .fork-ss .fork-ss-modes { grid-area: modes; }
+    .fork-ss .fork-ss-pick { grid-area: pick; }
+    .fork-ss .fork-ss-options { grid-area: options; }
+    .fork-ss .fork-ss-camera { grid-area: camera; }
+    .fork-ss .fork-ss-card { margin: 0 !important; }
+
+    /* Modos en una línea: la ficha elegida muestra su ayuda al lado */
+    .fork-ss .fork-ss-modes { display: flex; align-items: center; gap: 1rem; padding: 0.5rem 1rem; }
+    .fork-ss .fork-ss-modes .fork-ss-title { margin: 0; white-space: nowrap; }
+    .fork-ss .fork-ss-modes .columns { flex: 1; }
+    .fork-ss .fork-ss-modes .column { padding: 0.35rem 0.8rem; }
+}
+
+.fork-ss .fork-ss-card { padding: 0.7rem 1rem 0.5rem; }
+.fork-ss .fork-ss-title { font-size: 1.05rem; margin-bottom: 0.35rem; }
+.fork-ss .fork-ss-title > span { width: 1.6rem; height: 1.6rem; font-size: 0.9rem; }
+.fork-ss .columns { margin: 0 -0.4rem; }
+.fork-ss .columns:last-child { margin-bottom: 0; }
+.fork-ss .column { padding: 0.4rem; }
+.fork-ss .field { margin-bottom: 0.3rem; }
+.fork-ss .field p:not(.help) { margin-top: 0.15rem; font-size: 0.9rem; opacity: 0.8; }
+
+/* Ayuda: solo la de la opción marcada */
+.fork-ss .fork-ss-modes .help,
+.fork-ss .fork-ss-camera .help { display: none; margin: 0 0 0.2rem 1.9rem; font-size: 0.78rem; }
+.fork-ss .fork-ss-modes .column:has(input:checked) .help,
+.fork-ss .fork-ss-camera input:checked + label + .help { display: block; }
+
+/* Las opciones de radio de varias líneas se leen mejor con menos aire */
+.fork-ss .is-checkradio[type='radio'] + label { margin: 0.1rem 0.4rem 0.1rem 0; padding-top: 0.1rem; padding-bottom: 0.1rem; }
+
+/* Grupo y cuestionario: listas altas que aprovechan la tarjeta */
+.fork-ss .fork-ss-pick select[multiple] { min-height: 14rem; height: calc(100vh - 26.5rem); max-height: 26rem; }
+
+/* Cámara: radios a la izquierda, selección de cámara y botón a la derecha */
+.fork-ss .fork-ss-camera .columns { align-items: center; }
+.fork-ss .fork-ss-play.button { font-size: 1.35rem; padding: 0.7rem 1.8rem 0.7rem 1.2rem; }
+.fork-ss .fork-ss-play img { width: 2.2rem; height: 2.2rem; }
+
+/* ── Selector de grupo y cuestionario en fichas ─────────────────────────── */
+.fork-picker-native { display: none !important; }
+
+.fork-ss .fork-picker {
+    display: flex;
+    flex-direction: column;
+    gap: 0.3rem;
+    margin: 0.4rem 0;
+    padding: 0.35rem;
+    min-height: 10rem;
+    height: calc(100vh - 26.5rem);
+    max-height: 26rem;
+    overflow-y: auto;
+    border-radius: 0.9rem;
+    background-color: rgba(127, 127, 127, 0.08);
+    text-align: left;
+}
+
+.fork-ss .fork-picker-item {
+    display: flex;
+    align-items: center;
+    gap: 0.55rem;
+    padding: 0.4rem 0.6rem 0.4rem 0.4rem;
+    border-radius: 0.75rem;
+    border: 2px solid transparent;
+    background-color: #fff;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
+    cursor: pointer;
+    font-weight: 600;
+    transition: border-color 0.12s, background-color 0.12s, transform 0.12s;
+}
+
+.fork-ss .fork-picker-item:hover { border-color: rgba(255, 161, 74, 0.55); transform: translateX(2px); }
+.fork-ss .fork-picker-item:focus-visible { outline: 3px solid rgba(255, 161, 74, 0.6); }
+
+.fork-ss .fork-picker-item.is-selected {
+    border-color: #ffa14a;
+    background-color: #fff3e6;
+}
+
+.fork-ss .fork-picker-check {
+    flex-shrink: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 1.7rem;
+    height: 1.7rem;
+    border-radius: 50%;
+    border: 2px solid rgba(127, 127, 127, 0.35);
+    background: transparent;
+    color: rgba(127, 127, 127, 0.8);
+    cursor: pointer;
+    font-size: 1rem;
+    padding: 0;
+}
+
+.fork-ss .fork-picker-check:hover { border-color: #ffa14a; color: #e07d1f; }
+
+.fork-ss .fork-picker-item.is-selected .fork-picker-check {
+    background-color: #ffa14a;
+    border-color: #ffa14a;
+    color: #1a1000;
+}
+
+.fork-ss .fork-picker-label { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+.fork-ss .fork-picker-badge {
+    flex-shrink: 0;
+    font-size: 0.75rem;
+    font-weight: 700;
+    padding: 0.1rem 0.5rem;
+    border-radius: 999px;
+    background-color: rgba(127, 127, 127, 0.14);
+}
+
+.fork-ss .fork-picker-empty { padding: 0.6rem; opacity: 0.6; text-align: center; }
+
+html.fork-dark .fork-ss .fork-picker-item { background-color: #232833; box-shadow: none; }
+html.fork-dark .fork-ss .fork-picker-item.is-selected { background-color: rgba(255, 161, 74, 0.16); }
+
+/* Cabecera: título a la izquierda y «Empezar» siempre visible a la derecha */
+.fork-ss .fork-ss-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    flex-wrap: wrap;
+}
+.fork-ss .fork-ss-head > h1 { margin: 0 !important; font-size: 1.5rem; }
+.fork-ss .fork-ss-head .fork-ss-play.button { font-size: 1.2rem; padding: 0.45rem 1.6rem 0.45rem 0.9rem; box-shadow: 0 5px 16px rgba(255, 161, 74, 0.45); }
+.fork-ss .fork-ss-head .fork-ss-play img { width: 1.9rem; height: 1.9rem; }
+
+/* Opciones y cámara más bajas: radios en línea */
+.fork-ss .fork-ss-options .columns > .column:first-child { flex: 0 0 30%; }
+.fork-ss .fork-ss-camera .column > b { display: none; }
+.fork-ss .fork-ss-camera .field { display: flex; flex-wrap: wrap; align-items: center; }
+.fork-ss .fork-ss-camera .field .help { order: 10; width: 100%; margin-left: 0.3rem; }

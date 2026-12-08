@@ -144,6 +144,8 @@ export default {
   'fork.slides.voteSound': 'Son à chaque réponse d’élève enregistrée',
   'fork.ss.what': 'Quel groupe et quel QCM ?',
   'fork.ss.options': 'Options',
-  'fork.ss.cameraStart': 'Caméra et démarrage',
+  'fork.ss.cameraStart': 'Caméra',
   'fork.ss.start': 'Démarrer',
+  'fork.picker.add': 'Ajouter ou retirer (pour en jouer plusieurs à la suite)',
+  'fork.picker.questions': '{n} quest.',
 } as Record<string, string>
