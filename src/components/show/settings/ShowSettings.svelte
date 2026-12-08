@@ -588,13 +588,12 @@
 </script>
 
 {#key $currentLocale}
-<div id="show-settings" class="tab mx-6">
+<div id="show-settings" class="tab mx-6 fork-ss">
   <h1 class="title is-3 has-text-centered">{t('show.settings.title')}</h1>
-  <div class="block">
+  <!-- [fork Primaria] página en cuatro tarjetas numeradas (mismos controles que antes) -->
+  <div class="block fork-ss-card fork-ss-modes">
+    <h2 class="fork-ss-title"><span>1</span>{t('show.settings.mode.label')}</h2>
     <div class="columns">
-      <div class="column">
-        <b>{t('show.settings.mode.label')}</b>
-      </div>
       <div class="column">
         <input type="radio" class="is-checkradio is-success" value="normal" name="qcm-mode-choice"
           id="qcm-mode-choice0"
@@ -622,7 +621,8 @@
       </div>
     </div>
   </div>
-  <div class="block">
+  <div class="block fork-ss-card fork-ss-pick">
+    <h2 class="fork-ss-title"><span>2</span>{t('fork.ss.what')}</h2>
     <div class="columns">
       <div class="column has-text-centered">
         <b>{t('show.settings.group.label')}</b><br>{t('show.settings.group.twoPossible')}<br>
@@ -683,7 +683,8 @@
       </div>
     </div>
   </div>
-  <div class="block">
+  <div class="block fork-ss-card fork-ss-options">
+    <h2 class="fork-ss-title"><span>3</span>{t('fork.ss.options')}</h2>
     <div class="columns">
       <div class="column">
         <b>{t('show.settings.start.label')}</b>
@@ -776,7 +777,8 @@
       </div>
     </div>
   </div>
-  <div class="block">
+  <div class="block fork-ss-card fork-ss-camera">
+    <h2 class="fork-ss-title"><span>4</span>{t('fork.ss.cameraStart')}</h2>
     <div class="columns">
       <div class="column">
         <b>{t('show.settings.camera.label')}</b>
@@ -812,9 +814,10 @@
           <span id="camera-stream-info" class="ml-3 has-text-grey"></span>
         </div>
       </div>
-      <div class="column">
-          <button class="button is-light is-large" on:click={() => { startQCM($groups).catch(err => { console.log(err) }) }}>
+      <div class="column fork-ss-play-col">
+          <button class="button is-light is-large fork-ss-play" on:click={() => { startQCM($groups).catch(err => { console.log(err) }) }}>
             <img src="images/play-circle-line.svg" alt={t('show.settings.playButtonAlt')}>
+            <span>{t('fork.ss.start')}</span>
           </button>
       </div>
     </div>

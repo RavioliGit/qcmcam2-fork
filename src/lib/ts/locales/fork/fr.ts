@@ -142,4 +142,8 @@ export default {
   'fork.show.stopTimer': 'Arrêter le chrono',
   'fork.show.stopTimerShort': 'Stop chrono',
   'fork.slides.voteSound': 'Son à chaque réponse d’élève enregistrée',
+  'fork.ss.what': 'Quel groupe et quel QCM ?',
+  'fork.ss.options': 'Options',
+  'fork.ss.cameraStart': 'Caméra et démarrage',
+  'fork.ss.start': 'Démarrer',
 } as Record<string, string>

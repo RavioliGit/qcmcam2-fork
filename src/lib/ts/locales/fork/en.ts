@@ -142,4 +142,8 @@ export default {
   'fork.show.stopTimer': 'Stop the timer',
   'fork.show.stopTimerShort': 'Stop timer',
   'fork.slides.voteSound': 'Play a sound each time a student’s answer is recorded',
+  'fork.ss.what': 'Which group and which quiz?',
+  'fork.ss.options': 'Options',
+  'fork.ss.cameraStart': 'Camera and start',
+  'fork.ss.start': 'Start',
 } as Record<string, string>

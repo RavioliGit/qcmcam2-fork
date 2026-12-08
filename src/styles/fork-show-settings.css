@@ -1,0 +1,163 @@
+/* [fork Primaria] Página «Iniciar presentación»: cuatro tarjetas numeradas
+   (modo · grupo y cuestionario · opciones · cámara y empezar). Solo cambia el
+   aspecto: los controles, ids y acciones son los mismos que en el original. */
+
+#show-settings.fork-ss {
+    max-width: 1180px;
+    margin: 0 auto !important;
+    padding: 0.6rem 1rem 2rem;
+}
+
+#show-settings.fork-ss > h1 { margin: 0.4rem 0 1rem; }
+
+.fork-ss .fork-ss-card {
+    background-color: #fff;
+    border: 1px solid rgba(0, 0, 0, 0.07);
+    border-radius: 1.2rem;
+    box-shadow: 0 4px 18px rgba(0, 0, 0, 0.06);
+    padding: 1rem 1.2rem 0.6rem;
+    margin-bottom: 1rem !important;
+}
+
+.fork-ss .fork-ss-title {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    font-size: 1.2rem;
+    font-weight: 800;
+    margin-bottom: 0.6rem;
+}
+
+.fork-ss .fork-ss-title > span {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 1.9rem;
+    height: 1.9rem;
+    border-radius: 50%;
+    background-color: #ffa14a;
+    color: #1a1000;
+    font-size: 1rem;
+}
+
+/* Sub-bloques que el original pintaba con has-background-light */
+.fork-ss .fork-ss-card .column.has-background-light {
+    background-color: rgba(127, 127, 127, 0.07) !important;
+    border-radius: 0.9rem;
+}
+
+/* 1 · Modo: tres fichas seleccionables */
+.fork-ss .fork-ss-modes .columns { gap: 0.7rem; margin: 0; }
+
+.fork-ss .fork-ss-modes .column {
+    border: 2px solid rgba(127, 127, 127, 0.22);
+    border-radius: 1rem;
+    padding: 0.8rem 1rem;
+    transition: border-color 0.15s, background-color 0.15s;
+}
+
+.fork-ss .fork-ss-modes .column:has(input:checked) {
+    border-color: #ffa14a;
+    background-color: rgba(255, 161, 74, 0.1);
+}
+
+.fork-ss .fork-ss-modes .column label { font-weight: 700; font-size: 1.05rem; }
+
+/* 2 · Grupo y cuestionario: listas anchas y redondeadas */
+.fork-ss .fork-ss-pick select[multiple] {
+    width: 100% !important;
+    min-height: 8.5rem;
+    margin-top: 0.4rem;
+    padding: 0.3rem;
+    border-radius: 0.8rem;
+    border: 1px solid rgba(127, 127, 127, 0.35) !important;
+    background-color: transparent;
+    color: inherit;
+    font-size: 1rem;
+}
+
+.fork-ss .fork-ss-pick select[multiple] option {
+    padding: 0.3rem 0.5rem;
+    border-radius: 0.5rem;
+}
+
+.fork-ss .fork-ss-pick .column > .button { margin-top: 0.5rem; border-radius: 999px; }
+
+.fork-ss .fork-ss-pick #icon-filter {
+    margin-left: 0.4rem;
+    border: none;
+    background: none;
+    color: inherit;
+    cursor: pointer;
+}
+
+/* 3 · Opciones */
+.fork-ss .fork-ss-options .column { border-radius: 0.9rem; }
+.fork-ss .fork-ss-options input[type='number'] {
+    width: 4rem;
+    padding: 0.15rem 0.4rem;
+    border-radius: 0.5rem;
+    border: 1px solid rgba(127, 127, 127, 0.4);
+    background: transparent;
+    color: inherit;
+}
+
+/* 4 · Cámara y empezar */
+.fork-ss .fork-ss-camera select {
+    padding: 0.2rem 0.5rem;
+    border-radius: 0.5rem;
+    border: 1px solid rgba(127, 127, 127, 0.4);
+    background: transparent;
+    color: inherit;
+}
+
+.fork-ss .fork-ss-camera .column > div > button {
+    border: none;
+    background: none;
+    color: inherit;
+    cursor: pointer;
+}
+
+.fork-ss .fork-ss-play-col {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.fork-ss .fork-ss-play.button {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    height: auto;
+    padding: 0.9rem 2.2rem 0.9rem 1.4rem;
+    border-radius: 999px;
+    background-color: #ffa14a !important;
+    border: none;
+    color: #1a1000 !important;
+    font-size: 1.5rem;
+    font-weight: 800;
+    box-shadow: 0 8px 22px rgba(255, 161, 74, 0.45);
+    transition: transform 0.12s;
+}
+
+.fork-ss .fork-ss-play.button:hover { transform: translateY(-2px) scale(1.03); }
+.fork-ss .fork-ss-play img { width: 2.6rem; height: 2.6rem; }
+
+/* Modo oscuro */
+html.fork-dark .fork-ss .fork-ss-card {
+    background-color: #1b1f27;
+    border-color: rgba(255, 255, 255, 0.07);
+    box-shadow: 0 4px 18px rgba(0, 0, 0, 0.35);
+}
+
+html.fork-dark .fork-ss .fork-ss-card .column.has-background-light {
+    background-color: rgba(255, 255, 255, 0.04) !important;
+}
+
+html.fork-dark .fork-ss select option { background-color: #1b1f27; color: #e6e8ec; }
+
+.fork-ss .fork-ss-pick select[multiple] option:checked {
+    background: #ffa14a linear-gradient(0deg, #ffa14a 0%, #ffa14a 100%);
+    color: #1a1000;
+    font-weight: 700;
+}

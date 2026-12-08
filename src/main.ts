@@ -14,6 +14,7 @@ import './styles/fork-slides.css'
 import './styles/fork-results.css'
 import './styles/fork-icons.css'
 import './styles/fork-show.css'
+import './styles/fork-show-settings.css'
 import './styles/fork-dark.css'
 import './styles/fork-editor.css'
 // Tailwind en dernier : il arrivait déjà après qcmcam.css dans l'ancien
