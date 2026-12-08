@@ -34,6 +34,15 @@ Lista de modificaciones respecto al proyecto original (rama `fork-primaria`):
   diapositivas (título centrado, colores, insignias). Selector **«Estilo de
   diapositiva»** (Primaria / Clásico) y botón **«Diapositivas oscuras»** en la barra
   del editor.
+- **Reordenar arrastrando**: asa ⠿ en la cabecera de cada pregunta; al arrastrar,
+  todas se pliegan para ver la lista entera.
+- **Fracción automática**: al escribir `4/16` y un espacio o signo de puntuación se
+  convierte en la fórmula de fracción (Ctrl+Z lo deshace; las fechas no se tocan).
+  Desactivable en Ajustes ⚙ → Diapositivas.
+- **Crear con IA (sin conexión)**: botón «Crear con IA» en la lista de cuestionarios.
+  Prepara unas instrucciones con el formato QCMCam-Markdown para copiarlas en
+  cualquier IA (ChatGPT, Claude, Gemini…); al pegar su respuesta se crea un
+  cuestionario normal. QCMCam no se conecta a ninguna IA ni envía nada.
 - **Modo oscuro del editor** (botón «Editor oscuro»), independiente del fondo de las
   diapositivas: con el editor oscuro y las diapositivas claras, las preguntas siguen claras.
 
@@ -51,14 +60,24 @@ Lista de modificaciones respecto al proyecto original (rama `fork-primaria`):
     clase que ha acertado y un **gráfico de barras** con cuántos han elegido cada
     respuesta (la correcta marcada con ✓);
   - en la diapositiva FIN, un **podio** con los tres primeros puestos (nombre e inicial
-    del apellido, aciertos) y el porcentaje de aciertos de la clase. Solo se muestran los
+    del apellido, aciertos) bajo «¡Enhorabuena!» y el porcentaje de aciertos de la clase. Solo se muestran los
     tres primeros, para no exponer a quien ha acertado menos. Modo normal; el modo duelo
     conserva su podio por equipos.
 - **Fondo oscuro** opcional para las diapositivas.
 - **Escala de texto** global (70 %–160 %).
 - La vista previa del editor Markdown usa el mismo tema.
 
+**Grupos**
+- Una sola columna **«Nombre»** (si se quiere, se escribe también el apellido).
+- **Alta rápida**: se escribe un nombre y se pulsa Intro, y el siguiente; cada alumno se
+  guarda al momento con la primera tarjeta libre (1, 2, 3…). Pegar una lista añade un
+  alumno por línea.
+
 **Correcciones de errores del original**
+- Los colores de respuesta cambiados en el editor no se usaban al presentar (el
+  diaporama mostraba siempre los colores por defecto).
+- «Por defecto» en los colores enlazaba el cuestionario con los colores globales:
+  cambiar después un color del cuestionario cambiaba también los colores por defecto.
 - Borrar la respuesta B, C o D en el editor clásico no se guardaba.
 - Una pregunta recién añadida desaparecía de la lista al mover otra.
 - El idioma detectado (p. ej. español) se perdía al guardar el primer ajuste y la

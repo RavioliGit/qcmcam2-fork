@@ -273,7 +273,8 @@
 
   function setQCMDefaultColors () {
     if ($currentQcm !== undefined) {
-      $currentQcm.colors = $config.defaultColors
+      // [fork] copia: si no, cambiar luego un color del cuestionario cambiaba también los colores por defecto
+      $currentQcm.colors = [...$config.defaultColors]
       updateQCMColors()
       $currentQcm.save()
     }

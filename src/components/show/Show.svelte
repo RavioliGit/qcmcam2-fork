@@ -1175,6 +1175,10 @@ const statsShownByQuestion: Record<string, Record<number, boolean>> = { '': {}, 
         qcm1.questionsList.push(Number(questionconf[0]))
       }
       // TODO : deux qcm possibles, en parallèle
+      // [fork] la copia de trabajo no traía los colores elegidos en el editor:
+      // el diaporama mostraba siempre los colores por defecto
+      qcm1.colors = [...qcmparams.colors]
+      qcm1.coloredAnswers = qcmparams.coloredAnswers
       if (qcmparams.name !== 'QCM vide') {
         currentQcm.set(qcm1)
         setStyleSheetColor('1')
@@ -1210,6 +1214,8 @@ const statsShownByQuestion: Record<string, Record<number, boolean>> = { '': {}, 
         for (const questionconf of session.questions[1]) {
           qcm2.questionsList.push(Number(questionconf[0]))
         }
+        qcm2.colors = [...getqcm.colors]
+        qcm2.coloredAnswers = getqcm.coloredAnswers
         if (getqcm.name !== 'QCM vide') {
           currentQcm2.set(qcm2)
           setStyleSheetColor('0')
