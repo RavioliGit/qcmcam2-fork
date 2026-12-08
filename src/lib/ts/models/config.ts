@@ -39,11 +39,13 @@ export interface Config {
   forkSlideTextScale: number
   forkSlideDark: boolean
   forkSlideShapes: boolean
+  forkShapesV2: boolean
   forkEditorDark: boolean
   forkDark: boolean
   forkResults: boolean
   forkAutoFraction: boolean
   forkTimerMusic: boolean
+  forkTimerMusicStyle: 'calm' | 'musicbox' | 'adventure' | 'clock' | 'show'
   forkTimeUpReveal: boolean
   forkVoteSound: boolean
 }
@@ -108,12 +110,16 @@ export const emptyConfig: Config = {
   forkSlideTheme: 'primaria',
   forkSlideTextScale: 1,
   forkSlideDark: false,
-  forkSlideShapes: true,
+  // [fork] formas ▲●■◆ desactivadas por defecto; forkShapesV2 marca que el valor
+  // guardado ya es de después de este cambio (el antiguo «true» por defecto se ignora)
+  forkSlideShapes: false,
+  forkShapesV2: true,
   forkEditorDark: false,
   forkDark: false,
   forkResults: true,
   forkAutoFraction: true,
   forkTimerMusic: true,
+  forkTimerMusicStyle: 'calm',
   forkTimeUpReveal: true,
   forkVoteSound: true
 }

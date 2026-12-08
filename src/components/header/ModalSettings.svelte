@@ -10,6 +10,7 @@
   import detection from '../../lib/ts/services/markerdetection'
   import { ARUCO_SETS, getArucoSet, setArucoSet, type ArucoSet } from '../../lib/ts/services/arucoSet'
   import { t, currentLocale, setLocale, LOCALES, type Locale } from '../../lib/ts/services/i18n'
+  import { TIMER_MUSIC_STYLES, isTimerMusicStyle, previewTimerMusic, stopTimerMusic } from '../../lib/ts/services/forkTimer'
 
   let modal: HTMLElement
 
@@ -178,6 +179,16 @@
           <input type="checkbox" id="forktimermusic" class="is-checkradio" checked={$config.forkTimerMusic} on:change={(e) => { $config.forkTimerMusic = e.currentTarget.checked; saveSettings() }}>
           <label for="forktimermusic">{t('fork.slides.timerMusic')}</label>
         </div>
+        <div class="fork-music-style">
+          <label for="forkmusicstyle">{t('fork.music.style')}</label>
+          <div class="select is-small">
+            <select id="forkmusicstyle" disabled={!$config.forkTimerMusic} value={$config.forkTimerMusicStyle} on:change={(e) => { const v = e.currentTarget.value; if (isTimerMusicStyle(v)) { $config.forkTimerMusicStyle = v; saveSettings(); previewTimerMusic(v) } }}>
+              {#each TIMER_MUSIC_STYLES as musicStyle}<option value={musicStyle}>{t('fork.music.' + musicStyle)}</option>{/each}
+            </select>
+          </div>
+          <button type="button" class="button is-small" disabled={!$config.forkTimerMusic} on:click={() => { previewTimerMusic($config.forkTimerMusicStyle) }}>▶ {t('fork.music.try')}</button>
+          <button type="button" class="button is-small" title={t('fork.music.stop')} aria-label={t('fork.music.stop')} on:click={() => { stopTimerMusic() }}>■</button>
+        </div>
         <div>
           <input type="checkbox" id="forkvotesound" class="is-checkradio" checked={$config.forkVoteSound} on:change={(e) => { $config.forkVoteSound = e.currentTarget.checked; saveSettings() }}>
           <label for="forkvotesound">{t('fork.slides.voteSound')}</label>
@@ -253,6 +264,14 @@
     align-items: center;
     gap: 0.6em;
     margin-top: 0.3em;
+  }
+
+  .fork-music-style {
+    display: flex;
+    align-items: center;
+    gap: 0.5em;
+    margin: 0.1em 0 0.3em 2.2em;
+    flex-wrap: wrap;
   }
 
   .fork-text-scale input {

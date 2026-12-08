@@ -660,7 +660,7 @@ const statsShownByQuestion: Record<string, Record<number, boolean>> = { '': {}, 
     startDelays[second] = window.setTimeout(() => {
       startDelays[second] = null
       timeZero = Date.now()
-      if (thisQuestion.timedMode && $config.forkTimerMusic && !forkTimerStopped[second]) startTimerMusic(thisQuestion.duration)
+      if (thisQuestion.timedMode && $config.forkTimerMusic && !forkTimerStopped[second]) startTimerMusic(thisQuestion.duration, $config.forkTimerMusicStyle)
       $tictoc[tictocId] = setInterval(() => detectionInterval(thisQuestion, second, timeZero, thisvotes), 97)
     }, 500)
   }
@@ -693,7 +693,7 @@ const statsShownByQuestion: Record<string, Record<number, boolean>> = { '': {}, 
       startDelays[second] = null
       if (forkTimerStopped[second]) return
       timeZero = Date.now()
-      if ($config.forkTimerMusic && thisQuestion.answers.length > 0) startTimerMusic(thisQuestion.duration)
+      if ($config.forkTimerMusic && thisQuestion.answers.length > 0) startTimerMusic(thisQuestion.duration, $config.forkTimerMusicStyle)
       $tictoc[tictocId] = setInterval(() => {
         if (forkTimerStopped[second]) {
           const id = $tictoc[tictocId]
@@ -2088,7 +2088,7 @@ const statsShownByQuestion: Record<string, Record<number, boolean>> = { '': {}, 
   }
   function onTimeUp (second = ''): void {
     stopTimerMusic()
-    if ($config.forkTimerMusic) playTimeUp()
+    if ($config.forkTimerMusic) playTimeUp($config.forkTimerMusicStyle)
     const questionIndex = second === '0' ? currentQuestionIndex2 : currentQuestionIndex
     pauseScan(second, questionIndex)
     setPlayButtonState(second, false)

@@ -39,6 +39,9 @@ Lista de modificaciones respecto al proyecto original (rama `fork-primaria`):
   desenfoque, oscura en modo oscuro, con botones **«Imagen»** y **«Figura»**.
 - **Barra de imagen** (al seleccionar una imagen): botones de solo icono **Recortar**
   (recorta la imagen y la sustituye) y **Restablecer** (quita tamaño, posición y giro).
+- **Guardado del editor**: además de al salir del texto, se guarda cuando el foco sale
+  del editor y de sus barras flotantes (antes, los cambios hechos con la barra de imagen
+  —Restablecer, alinear— no llegaban a guardarse).
 - **Imágenes libres**: al seleccionar una imagen salen asas para **moverla** (se arrastra
   la propia imagen; deja de ocupar sitio en el texto y flota por encima), **estirarla** (asas de los lados: ancho y alto por separado),
   **cambiar su tamaño** (esquinas, manteniendo la proporción; con Mayús, libre) y
@@ -50,6 +53,8 @@ Lista de modificaciones respecto al proyecto original (rama `fork-primaria`):
   presentación. Para que coincidan, el editor y la vista previa aplican a las imágenes
   normales los mismos topes de tamaño que la presentación y dejan el mismo margen a
   ambos lados de la barra de desplazamiento.
+  Al exportar el cuestionario a Markdown para la IA («Añadir con IA») cada imagen
+  conserva sus atributos (posición, tamaño, giro, ancho) y los recupera al volver.
 - **Duración visible** en cada pregunta (⏱ 30 s; «∞» = sin límite). Antes el número no se
   veía y, al escribir rápido, a veces no se guardaba.
 - **Cambiar todas**: aplica de una vez a todas las preguntas la duración, el tamaño del
@@ -114,7 +119,8 @@ Lista de modificaciones respecto al proyecto original (rama `fork-primaria`):
   grande y redondeada, respuestas A/B/C/D en azul, naranja, magenta y amarillo con
   insignia de letra, buen contraste; al revelar, la correcta en verde con ✓ y el resto
   atenuado; las imágenes nunca desbordan la diapositiva.
-- **Formas ▲●■◆** junto a las letras (opcional), útiles para alumnos daltónicos.
+- **Formas ▲●■◆** junto a las letras (opcional, desactivadas por defecto), útiles para
+  alumnos daltónicos.
 - **Respuestas coloreadas por defecto** en los cuestionarios nuevos, como tarjetas
   redondeadas con un trazo del mismo color.
 - **Resultados estilo concurso** (activado por defecto; Ajustes ⚙ → Diapositivas):
@@ -129,9 +135,10 @@ Lista de modificaciones respecto al proyecto original (rama `fork-primaria`):
   el número de segundos al lado (naranja → rojo y latiendo en los 5 últimos). Al pasar
   rápido de una diapositiva a otra, el arranque pendiente del cronómetro anterior se
   cancela (antes se ponía en marcha encima del nuevo y lo rompía).
-- **Música de cuenta atrás** estilo concurso, generada en el navegador (sin archivos ni
-  servicios externos), que se acelera a los 15 s y otra vez a los 5 s, y un aviso al
-  acabar. Desactivable en Ajustes ⚙ → Diapositivas.
+- **Música de cuenta atrás**, generada en el navegador (sin archivos ni servicios
+  externos), que se acelera a los 15 s y otra vez a los 5 s, y un aviso al acabar. Cinco
+  estilos suaves a elegir en Ajustes ⚙ → Diapositivas, con botón «Probar»: Tranquila
+  (por defecto), Caja de música, Aventura, Reloj (tic-tac) y Concurso. Desactivable.
 - **Al acabar el tiempo** (activado por defecto; Ajustes ⚙ → Diapositivas): se dejan de
   aceptar respuestas (el escaneo se pausa, igual que al volver a una pregunta ya votada)
   y se muestra la respuesta correcta con el gráfico. Antes, con el móvil, la

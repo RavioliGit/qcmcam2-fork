@@ -22,6 +22,7 @@
   import { updateColors } from '../lib/ts/services/colors'
   import type { Config } from '../lib/ts/models/config'
   import { setQCMQuestionFontSize, setQuestionFontSize } from '../lib/ts/services/qcm'
+  import { isTimerMusicStyle } from '../lib/ts/services/forkTimer'
 
   onMount(() => {
     // [fork] la langue détectée est aussi reportée dans $config : sinon le premier
@@ -165,12 +166,13 @@
     if (settings.forkSlideTheme === 'classic' || settings.forkSlideTheme === 'primaria') $config.forkSlideTheme = settings.forkSlideTheme
     if (typeof settings.forkSlideTextScale === 'number') $config.forkSlideTextScale = settings.forkSlideTextScale
     if (typeof settings.forkSlideDark === 'boolean') $config.forkSlideDark = settings.forkSlideDark
-    if (typeof settings.forkSlideShapes === 'boolean') $config.forkSlideShapes = settings.forkSlideShapes
+    if (typeof settings.forkSlideShapes === 'boolean' && settings.forkShapesV2 === true) $config.forkSlideShapes = settings.forkSlideShapes
     if (typeof settings.forkEditorDark === 'boolean') $config.forkEditorDark = settings.forkEditorDark
     if (typeof settings.forkDark === 'boolean') $config.forkDark = settings.forkDark
     if (typeof settings.forkResults === 'boolean') $config.forkResults = settings.forkResults
     if (typeof settings.forkAutoFraction === 'boolean') $config.forkAutoFraction = settings.forkAutoFraction
     if (typeof settings.forkTimerMusic === 'boolean') $config.forkTimerMusic = settings.forkTimerMusic
+    if (isTimerMusicStyle(settings.forkTimerMusicStyle)) $config.forkTimerMusicStyle = settings.forkTimerMusicStyle
     if (typeof settings.forkTimeUpReveal === 'boolean') $config.forkTimeUpReveal = settings.forkTimeUpReveal
     if (typeof settings.forkVoteSound === 'boolean') $config.forkVoteSound = settings.forkVoteSound
   }
