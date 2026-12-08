@@ -1,14 +1,14 @@
-/* [fork Primaria] Presentación (modo normal): la diapositiva ocupa casi toda la
-   pantalla, los controles van en una barra flotante abajo, la webcam es una
-   miniatura arriba a la derecha y los nombres se ven más grandes.
+/* [fork Primaria] Presentación (modo normal): la diapositiva ocupa toda la altura de
+   la pantalla; la columna derecha reúne la webcam en miniatura, los controles y
+   los nombres en grande.
    Los modos doble y duelo conservan su distribución original. */
 
 html body #QCMCamShow:not(.double):not(.duel) {
     grid-template-areas:
         'questions camera'
-        'questions names'
-        'commands names';
-    grid-template-rows: auto 1fr 4.2rem;
+        'questions commands'
+        'questions names';
+    grid-template-rows: auto auto minmax(0, 1fr);
     grid-template-columns: minmax(0, 1fr) clamp(240px, 22vw, 340px);
     column-gap: 0.9rem;
     row-gap: 0.6rem;
@@ -28,36 +28,44 @@ html body #QCMCamShow:not(.double):not(.duel) #qcm-container {
 }
 
 html body #QCMCamShow:not(.double):not(.duel) .qcm-container .question {
-    max-height: calc(100vh - 2.4rem);
+    max-height: calc(100vh - 2.6rem);
 }
 
-/* Barra de controles flotante */
+/* Controles en la columna derecha: fila de navegación + fila de acciones */
 html body #QCMCamShow:not(.double):not(.duel) #commands-container {
     grid-area: commands;
-    align-self: center;
-    justify-self: center;
-    padding: 0.4rem 0.7rem;
-    border-radius: 999px;
-    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.18);
+    height: auto;
+    padding: 0.5rem;
 }
 
 html body #QCMCamShow:not(.double):not(.duel) #qcm-commands {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.4rem;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 0.35rem;
 }
 
 html body #QCMCamShow:not(.double):not(.duel) #qcm-commands .button {
-    height: 2.7rem;
-    min-width: 2.7rem;
-    border-radius: 999px;
+    width: 100%;
+    height: 2.6rem;
+    margin: 0;
+    padding: 0 0.3rem;
+    border-radius: 0.8rem;
     font-size: 1.15rem;
 }
 
 html body #QCMCamShow:not(.double):not(.duel) #qcm-commands .qcm-numero {
-    min-width: 5.5rem;
+    grid-column: span 2;
     font-size: 1.05rem;
 }
+
+html body #QCMCamShow:not(.double):not(.duel) #qcm-commands .fork-stoptimer {
+    grid-column: span 4;
+    font-size: 0.95rem;
+    font-weight: 700;
+    gap: 0.35rem;
+}
+
+html body #QCMCamShow:not(.double):not(.duel) #qcm-commands .fork-stoptimer span { font-size: 0.95rem; }
 
 html body #QCMCamShow:not(.double):not(.duel) #btn-slide-next {
     background-color: #ffa14a;
@@ -161,3 +169,15 @@ html body #QCMCamShow:not(.double):not(.duel) .closeShowButton {
 /* Las imágenes no deben empujar las respuestas fuera de la diapositiva */
 html body #QCMCamShow .qcm-container .question header img { max-height: 34vh; width: auto; }
 html body #QCMCamShow .qcm-container .question .answers img { max-height: 16vh; width: auto; }
+
+/* Orden: anterior · número · siguiente arriba; el resto debajo */
+html body #QCMCamShow:not(.double):not(.duel) #qcm-commands > .button { order: 4; }
+html body #QCMCamShow:not(.double):not(.duel) #qcm-commands > #btn-slide-prev { order: 1; }
+html body #QCMCamShow:not(.double):not(.duel) #qcm-commands > #qcm-numero { order: 2; }
+html body #QCMCamShow:not(.double):not(.duel) #qcm-commands > #btn-slide-next { order: 3; }
+html body #QCMCamShow:not(.double):not(.duel) #qcm-commands > .fork-stoptimer { order: 5; }
+
+/* «Detener el tiempo» solo cuando la diapositiva tiene cuenta atrás */
+#QCMCamShow:not(:has(#qcm-container > .chrono-container)) #btn-slide-stoptimer,
+#QCMCamShow:not(:has(#qcm-container0 > .chrono-container)) #btn-slide-stoptimer0,
+#QCMCamShow:not(:has(#qcm-container > .chrono-container)) #btn-slide-stoptimer1 { display: none; }
