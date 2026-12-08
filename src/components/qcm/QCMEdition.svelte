@@ -59,7 +59,7 @@
   let uninstallMathSizer: (() => void) | undefined
   let uninstallAutoFraction: (() => void) | undefined
   // [fork Primaria] recorte de imágenes y figuras de fracciones (ForkImageTools)
-  let imageTool: { mode: 'crop' | 'figure', file: File | null, targets: Array<{ label: string, element: HTMLElement }>, targetIndex: number } | null = null
+  let imageTool: { mode: 'crop' | 'figure', file: File | null, targets: Array<{ label: string, element: HTMLElement }>, targetIndex: number, replace?: ((result: File) => Promise<void>) | null } | null = null
   function editorTargets (article: HTMLElement): Array<{ label: string, element: HTMLElement }> {
     const targets: Array<{ label: string, element: HTMLElement }> = []
     const header = article.querySelector('.question header .ck-editor__editable')
@@ -438,7 +438,46 @@
       void pickImageFile().then(file => { if (file !== null) openImageTool(article, 'crop', file, editable) })
     })
     make('ri-pie-chart-2-line', t('fork.ck.figure'), () => { openImageTool(article, 'figure', null, editable) })
+    make('ri-crop-line', t('fork.ck.crop'), () => { void cropSelectedImage(editor) })
     toolbar.prepend(group)
+  }
+
+  // [fork] «Recortar»: recorta la imagen seleccionada (o la única del campo) y la sustituye
+  async function cropSelectedImage (editor: any): Promise<void> { // eslint-disable-line @typescript-eslint/no-explicit-any
+    const isImage = (el: any): boolean => el !== null && el !== undefined && (el.name === 'imageBlock' || el.name === 'imageInline') // eslint-disable-line @typescript-eslint/no-explicit-any
+    let element = editor.model.document.selection.getSelectedElement()
+    if (!isImage(element)) {
+      const images: any[] = [] // eslint-disable-line @typescript-eslint/no-explicit-any
+      for (const item of editor.model.createRangeIn(editor.model.document.getRoot()).getItems()) if (isImage(item)) images.push(item)
+      element = images.length === 1 ? images[0] : null
+    }
+    if (!isImage(element)) { alert(t('fork.image.selectFirst')); return }
+    const src = String(element.getAttribute('src') ?? '')
+    let file: File
+    try {
+      const blob = await (await fetch(src)).blob()
+      file = new File([blob], 'imagen', { type: blob.type === 'image/jpeg' ? 'image/jpeg' : 'image/png' })
+    } catch {
+      alert(t('fork.image.cropUnavailable'))
+      return
+    }
+    const replace = async (result: File): Promise<void> => {
+      const dataUrl = await new Promise<string>(resolve => {
+        const reader = new FileReader()
+        reader.onload = () => { resolve(String(reader.result)) }
+        reader.readAsDataURL(result)
+      })
+      editor.model.change((writer: any) => { // eslint-disable-line @typescript-eslint/no-explicit-any
+        writer.setAttribute('src', dataUrl, element)
+        writer.removeAttribute('srcset', element)
+        writer.removeAttribute('width', element)
+        writer.removeAttribute('height', element)
+      })
+      editor.editing.view.focus()
+      editor.ui.focusTracker.isFocused = true
+      setTimeout(() => { (editor.ui.getEditableElement() as HTMLElement | null)?.blur() }, 30)
+    }
+    imageTool = { mode: 'crop', file, targets: [], targetIndex: 0, replace }
   }
 
   function refreshQuestions (qcm: Qcm, qcms: QcmList, name: string): void {
@@ -1403,7 +1442,7 @@
   <ForkAiCreator existing={aiAppend} on:close={() => { aiAppend = null }} on:create={(e) => { void appendFromAi(e.detail.parsed) }} />
 {/if}
 {#if imageTool !== null}
-  <ForkImageTools mode={imageTool.mode} file={imageTool.file} targets={imageTool.targets} targetIndex={imageTool.targetIndex} on:close={() => { imageTool = null }} />
+  <ForkImageTools mode={imageTool.mode} file={imageTool.file} targets={imageTool.targets} targetIndex={imageTool.targetIndex} replace={imageTool.replace ?? null} on:close={() => { imageTool = null }} />
 {/if}
 {#if previewIndex !== null}
   <QuestionPreview questions={$currentQuestions} index={previewIndex} colored={isQCMColored} on:close={() => { previewIndex = null }} />

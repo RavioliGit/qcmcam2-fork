@@ -135,4 +135,8 @@ export default {
   'fork.scan.allDone': 'Everyone has answered!',
   'fork.scan.remaining': '{n} to go',
   'fork.scan.check': 'Check',
+  'fork.ck.crop': 'Crop',
+  'fork.image.applyCrop': 'Crop image',
+  'fork.image.selectFirst': 'Click the image you want to crop first.',
+  'fork.image.cropUnavailable': 'This image cannot be cropped (its website does not allow it). Download it and insert it with «Image».',
 } as Record<string, string>

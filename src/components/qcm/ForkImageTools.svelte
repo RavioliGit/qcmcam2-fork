@@ -14,6 +14,8 @@
   export let file: File | null = null
   export let targets: Array<{ label: string, element: HTMLElement }> = []
   export let targetIndex = 0
+  // [fork] si se indica, el recorte sustituye a una imagen ya insertada
+  export let replace: ((result: File) => Promise<void>) | null = null
 
   const dispatch = createEventDispatcher<{ close: undefined }>()
   let busy = false
@@ -117,7 +119,8 @@
     try {
       const result = mode === 'crop' ? await cropToFile() : await figureToFile()
       const target = targets[targetIndex]?.element
-      if (result !== null && target !== undefined) void pasteImageInto(target, result)
+      if (result !== null && replace !== null) await replace(result)
+      else if (result !== null && target !== undefined) void pasteImageInto(target, result)
       dispatch('close')
     } finally {
       busy = false
@@ -189,17 +192,19 @@
     {/if}
 
     <div class="fork-it-footer">
-      <label>
-        {t('fork.image.insertIn')}
-        <select bind:value={targetIndex}>
-          {#each targets as target, i}<option value={i}>{target.label}</option>{/each}
-        </select>
-      </label>
+      {#if replace === null}
+        <label>
+          {t('fork.image.insertIn')}
+          <select bind:value={targetIndex}>
+            {#each targets as target, i}<option value={i}>{target.label}</option>{/each}
+          </select>
+        </label>
+      {/if}
       {#if mode === 'crop' && selection !== null}
         <button class="button" on:click={() => { selection = null }}>{t('fork.image.cropReset')}</button>
       {/if}
-      <button class="button is-success" disabled={busy || targets.length === 0} on:click={insert}>
-        {mode === 'crop' ? (selection === null ? t('fork.image.insertWhole') : t('fork.image.insertCropped')) : t('fork.figure.insert')}
+      <button class="button is-success" disabled={busy || (targets.length === 0 && replace === null) || (replace !== null && selection === null)} on:click={insert}>
+        {replace !== null ? t('fork.image.applyCrop') : mode === 'crop' ? (selection === null ? t('fork.image.insertWhole') : t('fork.image.insertCropped')) : t('fork.figure.insert')}
       </button>
     </div>
   </div>

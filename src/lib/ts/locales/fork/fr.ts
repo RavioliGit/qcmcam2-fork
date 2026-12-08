@@ -135,4 +135,8 @@ export default {
   'fork.scan.allDone': 'Tout le monde a répondu !',
   'fork.scan.remaining': 'Encore {n}',
   'fork.scan.check': 'Vérifier',
+  'fork.ck.crop': 'Rogner',
+  'fork.image.applyCrop': 'Rogner l’image',
+  'fork.image.selectFirst': 'Cliquez d’abord sur l’image à rogner.',
+  'fork.image.cropUnavailable': 'Impossible de rogner cette image (son site ne le permet pas). Téléchargez-la puis insérez-la avec « Image ».',
 } as Record<string, string>

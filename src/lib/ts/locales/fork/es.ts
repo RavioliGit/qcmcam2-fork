@@ -141,4 +141,8 @@ export default {
   'fork.scan.allDone': '¡Han respondido todos!',
   'fork.scan.remaining': 'Faltan {n}',
   'fork.scan.check': 'Comprobar',
+  'fork.ck.crop': 'Recortar',
+  'fork.image.applyCrop': 'Recortar imagen',
+  'fork.image.selectFirst': 'Haz clic primero en la imagen que quieres recortar.',
+  'fork.image.cropUnavailable': 'No se puede recortar esta imagen (la web de origen no lo permite). Descárgala e insértala con «Imagen».',
 } as Record<string, string>
