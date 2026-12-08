@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { onMount, tick } from 'svelte'
+  import { onMount, onDestroy, tick } from 'svelte'
   import type QcmList from '../../lib/ts/models/qcmsList'
   import { currentQcm, qcms, config, inlineEditors, currentQuestions } from '../../lib/ts/services/store'
   import utils from '../../lib/ts/services/utils'
@@ -30,6 +30,106 @@
   let nameEditor: InlineEditor
   let isQCMColored: boolean = false
 
+  // [fork Primaria] état de l'éditeur amélioré : question active (cible des
+  // raccourcis clavier), questions repliées (par id Dexie, conservé entre deux
+  // refreshQuestions) et actions de chaque question, appelées par les raccourcis.
+  interface QuestionActions {
+    duplicate: () => Promise<void>
+    moveUp: () => void
+    moveDown: () => void
+    toggleCorrect: (answerIndex: number) => void
+    toggleCollapse: () => void
+    focus: () => void
+  }
+  let activeQuestionIndex = -1
+  const collapsedQuestions = new Set<number>()
+  let questionActions: QuestionActions[] = []
+  let showShortcutsHelp = false
+
+  /** Force l'enregistrement du champ CKEditor en cours d'édition (sauvegarde au blur). */
+  function flushActiveEditor (): void {
+    const active = document.activeElement
+    if (active instanceof HTMLElement && active.closest('#questions-list') !== null) active.blur()
+  }
+
+  function scrollToQuestion (index: number): void {
+    activeQuestionIndex = index
+    setTimeout(() => {
+      const article = document.querySelector(`#questions-list article[data-index="${index}"]`)
+      if (article !== null) {
+        document.querySelectorAll('#questions-list article.is-active-question').forEach(el => { el.classList.remove('is-active-question') })
+        article.classList.add('is-active-question')
+        article.scrollIntoView({ behavior: 'smooth', block: 'start' })
+      }
+    }, 50)
+  }
+
+  async function addQuestion (qcm: Qcm, qcms: QcmList, container: HTMLElement): Promise<void> {
+    flushActiveEditor()
+    const newQuestion = await qcm.createQuestion('<h3>' + t('fork.editor.newQuestion') + '</h3>')
+    newQuestion.addAnwser('')
+    newQuestion.addAnwser('')
+    await newQuestion.save()
+    await qcm.save()
+    qcms.updateQcm(qcm)
+    // [fork] la question n'était pas ajoutée à $currentQuestions : elle
+    // disparaissait de l'affichage au premier déplacement d'une autre question.
+    $currentQuestions.push(newQuestion)
+    const index = qcm.questionsList.length - 1
+    container.appendChild(displayQuestionEditor(newQuestion, index, qcm, qcms, qcm.name))
+    scrollToQuestion(index)
+    setTimeout(() => { questionActions[index]?.focus() }, 400)
+  }
+
+  async function duplicateQuestion (question: Question, index: number, qcm: Qcm, qcms: QcmList, name: string): Promise<void> {
+    flushActiveEditor()
+    const copy = await Question.createFromData(question)
+    qcm.questionsList.splice(index + 1, 0, copy.id)
+    await qcm.save()
+    qcms.updateQcm(qcm)
+    $currentQuestions.splice(index + 1, 0, copy)
+    refreshQuestions(qcm, qcms, name)
+    scrollToQuestion(index + 1)
+  }
+
+  function setAllCollapsed (collapsed: boolean): void {
+    for (const question of $currentQuestions) {
+      if (collapsed) collapsedQuestions.add(question.id)
+      else collapsedQuestions.delete(question.id)
+    }
+    document.querySelectorAll('#questions-list article').forEach(el => { el.classList.toggle('is-collapsed', collapsed) })
+  }
+
+  function onEditorKeydown (event: KeyboardEvent): void {
+    if (document.getElementById('questions-list') === null) return
+    const ctrl = event.ctrlKey || event.metaKey
+    const actions = questionActions[activeQuestionIndex]
+    if (ctrl && !event.altKey && !event.shiftKey && event.key === 'Enter') {
+      event.preventDefault()
+      const container = document.querySelector('#questions-list > .container')
+      if (qcm !== undefined && container instanceof HTMLElement) addQuestion(qcm, $qcms, container).catch(console.error)
+    } else if (ctrl && !event.altKey && !event.shiftKey && (event.key === 'd' || event.key === 'D')) {
+      if (actions === undefined) return
+      event.preventDefault()
+      actions.duplicate().catch(console.error)
+    } else if (event.altKey && !ctrl && (event.key === 'ArrowUp' || event.key === 'ArrowDown')) {
+      if (actions === undefined) return
+      event.preventDefault()
+      flushActiveEditor()
+      if (event.key === 'ArrowUp') actions.moveUp()
+      else actions.moveDown()
+    } else if (event.altKey && !ctrl && ['1', '2', '3', '4'].includes(event.key)) {
+      if (actions === undefined) return
+      event.preventDefault()
+      actions.toggleCorrect(Number(event.key) - 1)
+    } else if (event.altKey && !ctrl && (event.code === 'KeyC')) {
+      if (actions === undefined) return
+      event.preventDefault()
+      flushActiveEditor()
+      actions.toggleCollapse()
+    }
+  }
+
   // Les commandes de collage du panier sont fabriquées en JS avec chaque
   // question : on resynchronise leurs listes à chaque changement du panier.
   $: updateBasketControls($questionBasket)
@@ -46,11 +146,17 @@
   }
 
   onMount(async () => {
+    // [fork] raccourcis clavier, en phase de capture pour passer avant CKEditor
+    window.addEventListener('keydown', onEditorKeydown, true)
     const module = await import('../../lib/js/ckeditor5/build/ckeditor')
     inlineEditor = module.default
     await tick()
     await setup()
     setColorEditor()
+  })
+
+  onDestroy(() => {
+    window.removeEventListener('keydown', onEditorKeydown, true)
   })
 
   async function setup () {
@@ -83,23 +189,15 @@
         isQCMColored = qcm.coloredAnswers
         qcm.loadQuestions().then(questions => {
           currentQuestions.set(questions)
+          questionActions = []
           for (const [index, question] of questions.entries()) {
             container.appendChild(displayQuestionEditor(question, index, qcm, $qcms, qcm.name))
           }
           dom.appendChild(container)
           const divImageInCenter = utils.DOM.create('div', { class: 'has-text-centered pointer btn-add-answer' })
-          const imagePlus = utils.DOM.createImage({ src: './images/plus-circle-1427-svgrepo-com.svg', title: t('qcm.edition.addQuestion'), class: 'is-inline-flex' })
+          const imagePlus = utils.DOM.createImage({ src: './images/plus-circle-1427-svgrepo-com.svg', title: t('qcm.edition.addQuestion') + ' (Ctrl+Enter)', class: 'is-inline-flex' })
           divImageInCenter.appendChild(imagePlus)
-          divImageInCenter.onclick = async () => {
-          // création des deux premières questions
-            const newQuestion = await qcm.createQuestion('<h3>Nouvelle question</h3>')
-            newQuestion.addAnwser('')
-            newQuestion.addAnwser('')
-            await newQuestion.save()
-            await qcm.save()
-            $qcms.updateQcm(qcm)
-            container.appendChild(displayQuestionEditor(newQuestion, qcm.questionsList.length - 1, qcm, $qcms, ''))
-          }
+          divImageInCenter.onclick = async () => { await addQuestion(qcm, $qcms, container) }
           dom.appendChild(divImageInCenter)
           dom.appendChild(createBasketPasteAtEnd(qcm, $qcms, qcm.name))
           // TODO : à revoir !!! ckeditor enregistre la taille des images et les restitue après le changement :(
@@ -177,22 +275,15 @@
     if (dom !== null) {
       dom.innerHTML = ''
       const container = utils.DOM.create('div', { class: 'container' })
+      questionActions = []
       for (const [index, question] of $currentQuestions.entries()) {
         container.appendChild(displayQuestionEditor(question, index, qcm, qcms, name))
       }
       dom.appendChild(container)
       const divImageInCenter = utils.DOM.create('div', { class: 'has-text-centered pointer btn-add-answer' })
-      const imagePlus = utils.DOM.createImage({ src: './images/plus-circle-1427-svgrepo-com.svg', title: t('qcm.edition.addQuestion') })
+      const imagePlus = utils.DOM.createImage({ src: './images/plus-circle-1427-svgrepo-com.svg', title: t('qcm.edition.addQuestion') + ' (Ctrl+Enter)' })
       divImageInCenter.appendChild(imagePlus)
-      divImageInCenter.onclick = async () => {
-        // création des deux premières questions
-        const newQuestion = await qcm.createQuestion('<h3>Nouvelle question</h3>')
-        newQuestion.addAnwser('')
-        newQuestion.addAnwser('')
-        await newQuestion.save()
-        await qcm.save()
-        container.appendChild(displayQuestionEditor(newQuestion, qcm.questionsList.length - 1, qcm, qcms, ''))
-      }
+      divImageInCenter.onclick = async () => { await addQuestion(qcm, qcms, container) }
       dom.appendChild(divImageInCenter)
       dom.appendChild(createBasketPasteAtEnd(qcm, qcms, name))
       /** setTimeout(() => {
@@ -207,7 +298,46 @@
     const qcmId = qcms.getQcmIndex(qcm.id)
     let timeOutTextSizer: undefined | number
     let timeOutSaveTimer: undefined | number
-    const questionNumero = utils.DOM.create('h2', { text: t('qcm.edition.questionNumber', { number: index + 1 }), class: 'title has-background-grey-light p-2' })
+    const questionNumero = utils.DOM.create('h2', { class: 'title has-background-grey-light p-2' })
+    // [fork] plier/déplier, résumé de la question repliée, avertissements
+    container.dataset.index = String(index)
+    if (collapsedQuestions.has(question.id)) container.classList.add('is-collapsed')
+    container.addEventListener('focusin', () => {
+      activeQuestionIndex = index
+      document.querySelectorAll('#questions-list article.is-active-question').forEach(el => { el.classList.remove('is-active-question') })
+      container.classList.add('is-active-question')
+    })
+    const buttonCollapse = utils.DOM.createButton({ class: 'button is-small is-white mr-2 fork-collapse-btn', html: '<i class="ri-arrow-down-s-line"></i>' })
+    buttonCollapse.title = t('fork.editor.collapseTitle')
+    function toggleCollapse (): void {
+      const collapsed = container.classList.toggle('is-collapsed')
+      if (collapsed) collapsedQuestions.add(question.id)
+      else collapsedQuestions.delete(question.id)
+      updateSummary()
+    }
+    buttonCollapse.onclick = toggleCollapse
+    questionNumero.appendChild(buttonCollapse)
+    questionNumero.appendChild(document.createTextNode(t('qcm.edition.questionNumber', { number: index + 1 })))
+    const summary = utils.DOM.create('span', { class: 'fork-question-summary' })
+    questionNumero.appendChild(summary)
+    const warnings = utils.DOM.create('span', { class: 'fork-question-warnings' })
+    questionNumero.appendChild(warnings)
+    function updateSummary (): void {
+      const text = utils.text.extractTextFromTags(question.content).trim()
+      summary.textContent = text === '' ? t('fork.editor.emptyQuestion') : text
+    }
+    function updateWarnings (): void {
+      const list: string[] = []
+      if (question.answers.length > 0) {
+        if (question.answers.length === 1) list.push(t('fork.editor.warning.oneAnswer'))
+        if (!question.answers.some(answer => answer.isCorrect)) list.push(t('fork.editor.warning.noCorrect'))
+        if (question.answers.some(answer => utils.text.extractTextFromTags(answer.content).trim() === '' && !answer.content.includes('<img'))) list.push(t('fork.editor.warning.emptyAnswer'))
+      }
+      warnings.innerHTML = ''
+      for (const text of list) warnings.appendChild(utils.DOM.create('span', { class: 'fork-warning', text: '⚠ ' + text }))
+    }
+    updateSummary()
+    updateWarnings()
     container.appendChild(questionNumero)
     const buttonDelete = utils.DOM.createButton({ class: 'button ml-4 is-pulled-right', html: '<i class="ri-delete-bin-line"></i>' })
     switchIsQCMColored(qcm.coloredAnswers)
@@ -237,6 +367,11 @@
       questionToCopy = question.id
     }
     questionNumero.appendChild(buttonCopy)
+    // [fork] duplication en un clic, insérée juste après
+    const buttonDuplicate = utils.DOM.createButton({ class: 'button ml-4 is-pulled-right copy-btn', html: '<i class="ri-file-copy-2-line"></i>' })
+    buttonDuplicate.title = t('fork.editor.duplicateTitle')
+    buttonDuplicate.onclick = async () => { await duplicateQuestion(question, index, qcm, qcms, name) }
+    questionNumero.appendChild(buttonDuplicate)
     const buttonCut = utils.DOM.createButton({ class: 'button ml-4 is-pulled-right copy-btn', html: '<i class="ri-scissors-line"></i>' })
     buttonCut.title = t('qcm.edition.cutQuestionTitle')
     buttonCut.onclick = () => {
@@ -541,6 +676,32 @@
     const divDropDownContent2 = utils.DOM.create('div', { class: 'dropdown-content' })
     divDropDownMenu2.appendChild(divDropDownContent2)
     const questionId = index
+    function moveUp (): void {
+      if (index === 0) return
+      qcm.moveQuestionUp(questionId)
+      qcm.save()
+      if (index === 1 && qcmId !== undefined) {
+        qcms.list[qcmId][2] = qcm.questionsList[0]
+      }
+      const thisQuestion = $currentQuestions[index]
+      $currentQuestions.splice(index, 1)
+      $currentQuestions.splice(index - 1, 0, thisQuestion)
+      refreshQuestions(qcm, qcms, name)
+      scrollToQuestion(index - 1)
+    }
+    function moveDown (): void {
+      if (index >= qcm.questionsList.length - 1) return
+      qcm.moveQuestionDown(questionId)
+      qcm.save()
+      if (index === 0 && qcmId !== undefined) {
+        qcms.list[qcmId][2] = qcm.questionsList[0]
+      }
+      const thisQuestion = $currentQuestions[index]
+      $currentQuestions.splice(index, 1)
+      $currentQuestions.splice(index + 1, 0, thisQuestion)
+      refreshQuestions(qcm, qcms, name)
+      scrollToQuestion(index + 1)
+    }
     if (index > 0) {
       const buttonMoveToTop = utils.DOM.createAnchor({ class: 'dropdown-item' })
       const itop = utils.DOM.create('i', { class: 'ri-skip-up-line' })
@@ -563,18 +724,7 @@
       const iup = utils.DOM.create('i', { class: 'ri-arrow-up-s-line' })
       buttonMoveUp.appendChild(iup)
       buttonMoveUp.appendChild(document.createTextNode(t('qcm.edition.move.up')))
-      buttonMoveUp.onclick = () => {
-        qcm.moveQuestionUp(questionId)
-        qcm.save()
-        if (index === 1 && qcmId !== undefined) {
-          qcms.list[qcmId][2] = qcm.questionsList[0]
-          // qcms.save()
-        }
-        const thisQuestion = $currentQuestions[index]
-        $currentQuestions.splice(index, 1)
-        $currentQuestions.splice(index - 1, 0, thisQuestion)
-        refreshQuestions(qcm, qcms, name)
-      }
+      buttonMoveUp.onclick = moveUp
       divDropDownContent2.appendChild(buttonMoveUp)
     }
     if (index < qcm.questionsList.length - 1) {
@@ -582,18 +732,7 @@
       const idown = utils.DOM.create('i', { class: 'ri-arrow-down-s-line' })
       buttonMoveDown.appendChild(idown)
       buttonMoveDown.appendChild(document.createTextNode(t('qcm.edition.move.down')))
-      buttonMoveDown.onclick = () => {
-        qcm.moveQuestionDown(questionId)
-        qcm.save()
-        if (index === 0 && qcmId !== undefined) {
-          qcms.list[qcmId][2] = qcm.questionsList[0]
-          // qcms.save()
-        }
-        const thisQuestion = $currentQuestions[index]
-        $currentQuestions.splice(index, 1)
-        $currentQuestions.splice(index + 1, 0, thisQuestion)
-        refreshQuestions(qcm, qcms, name)
-      }
+      buttonMoveDown.onclick = moveDown
       divDropDownContent2.appendChild(buttonMoveDown)
       const buttonMoveToBottom = utils.DOM.createAnchor({ class: 'dropdown-item' })
       const ibottom = utils.DOM.create('i', { class: 'ri-skip-down-line' })
@@ -618,9 +757,11 @@
     const $divHeader = utils.DOM.create('div')
     questionHeader.appendChild($divHeader)
     $divHeader.innerHTML = question.content
+    let headerEditor: InlineEditor | undefined
     inlineEditor.create($divHeader).then(
       (editor: InlineEditor) => {
         $inlineEditors.push(editor)
+        headerEditor = editor
         editor.editing.view.document.on('blur', () => {
           if (question.content !== editor.getData()) {
             question.content = editor.getData()
@@ -752,6 +893,27 @@
     questionContainer.appendChild(addAnswerButton)
     container.appendChild(questionCommands)
     container.appendChild(questionContainer)
+    // [fork] avertissements et résumé recalculés après chaque modification
+    // (les sauvegardes CKEditor ont lieu au blur, d'où le léger délai)
+    const refreshIndicators = (): void => { setTimeout(() => { updateWarnings(); updateSummary() }, 80) }
+    container.addEventListener('click', refreshIndicators)
+    container.addEventListener('focusout', refreshIndicators)
+    questionActions[index] = {
+      duplicate: async () => { await duplicateQuestion(question, index, qcm, qcms, name) },
+      moveUp,
+      moveDown,
+      toggleCorrect: (answerIndex: number) => {
+        const button = answersContainer.querySelectorAll('li.answer')[answerIndex]?.querySelector('.answer-is-good')
+        if (button instanceof HTMLElement) button.click()
+      },
+      toggleCollapse,
+      focus: () => {
+        if (container.classList.contains('is-collapsed')) toggleCollapse()
+        headerEditor?.editing.view.focus()
+        // sélectionne le texte provisoire pour pouvoir taper directement par-dessus
+        try { headerEditor?.execute('selectAll') } catch { /* commande absente du build */ }
+      }
+    }
     return container
   }
 
@@ -902,6 +1064,24 @@
           }}
         >
         <label for="switchIsQCMColored">{t('qcm.edition.coloredAnswers')}</label>
+        <!-- [fork] plier/déplier toutes les questions, aide des raccourcis -->
+        <span class="fork-editor-tools">
+          <button class="button is-small" on:click={() => { setAllCollapsed(true) }}><i class="ri-contract-up-down-line mr-1"></i>{t('fork.editor.collapseAll')}</button>
+          <button class="button is-small" on:click={() => { setAllCollapsed(false) }}><i class="ri-expand-up-down-line mr-1"></i>{t('fork.editor.expandAll')}</button>
+          <button class="button is-small" class:is-info={showShortcutsHelp} on:click={() => { showShortcutsHelp = !showShortcutsHelp }}><i class="ri-keyboard-line mr-1"></i>{t('fork.editor.shortcuts.button')}</button>
+        </span>
+        {#if showShortcutsHelp}
+          <div class="box p-3 my-2 fork-shortcuts-help">
+            <strong>{t('fork.editor.shortcuts.title')}</strong>
+            <ul>
+              <li><kbd>Ctrl</kbd>+<kbd>Enter</kbd> — {t('fork.editor.shortcuts.newQuestion')}</li>
+              <li><kbd>Ctrl</kbd>+<kbd>D</kbd> — {t('fork.editor.shortcuts.duplicate')}</li>
+              <li><kbd>Alt</kbd>+<kbd>↑</kbd> / <kbd>Alt</kbd>+<kbd>↓</kbd> — {t('fork.editor.shortcuts.move')}</li>
+              <li><kbd>Alt</kbd>+<kbd>1</kbd>…<kbd>4</kbd> — {t('fork.editor.shortcuts.correct')}</li>
+              <li><kbd>Alt</kbd>+<kbd>C</kbd> — {t('fork.editor.shortcuts.collapse')}</li>
+            </ul>
+          </div>
+        {/if}
         <div class="{isQCMColored ? 'is-inline-block' : 'is-hidden'}">
           <div class="field is-horizontal" id="defaultColorsEditor">
             <button class="button" id="defaultColorEditor0">{t('qcm.edition.defaultColor')}
@@ -1077,5 +1257,73 @@
   :global(.question.cutted) {
     border: 3px rgb(168, 168, 168) dashed;
     filter: opacity(0.5);
+  }
+
+  /* [fork Primaria] question repliée, question active, avertissements */
+  :global(#questions-list article.is-collapsed .question-commands),
+  :global(#questions-list article.is-collapsed .question) {
+    display: none;
+  }
+
+  :global(#questions-list article .fork-question-summary) {
+    display: none;
+    font-weight: normal;
+    font-size: 0.75em;
+    margin-left: 0.75em;
+    opacity: 0.8;
+    max-width: 40%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    vertical-align: middle;
+  }
+
+  :global(#questions-list article.is-collapsed .fork-question-summary) {
+    display: inline-block;
+  }
+
+  :global(#questions-list article .fork-collapse-btn i) {
+    display: inline-block;
+    transition: transform 0.15s;
+  }
+
+  :global(#questions-list article.is-collapsed .fork-collapse-btn i) {
+    transform: rotate(-90deg);
+  }
+
+  :global(#questions-list article.is-active-question > h2.title) {
+    box-shadow: inset 0.4rem 0 0 #ff8a00;
+  }
+
+  :global(.fork-question-warnings .fork-warning) {
+    display: inline-block;
+    font-size: 0.5em;
+    font-weight: 600;
+    vertical-align: middle;
+    margin-left: 0.6em;
+    padding: 0.15em 0.6em;
+    border-radius: 1em;
+    background: #ffe08a;
+    color: #4a3800;
+  }
+
+  :global(.fork-editor-tools) {
+    margin-left: 1em;
+    display: inline-flex;
+    gap: 0.3em;
+    vertical-align: middle;
+  }
+
+  :global(.fork-shortcuts-help ul) {
+    margin: 0.4em 0 0 1em;
+    list-style: disc;
+  }
+
+  :global(.fork-shortcuts-help kbd) {
+    border: 1px solid #bbb;
+    border-radius: 3px;
+    padding: 0 0.3em;
+    font-size: 0.85em;
+    background: #f5f5f5;
   }
 </style>

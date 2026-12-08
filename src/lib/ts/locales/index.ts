@@ -51,10 +51,15 @@ import anonyme_de from './anonyme/de'
 import anonyme_it from './anonyme/it'
 import anonyme_es from './anonyme/es'
 
+// [fork Primaria] textes ajoutés par le fork (de/it retombent sur l'anglais)
+import fork_fr from './fork/fr'
+import fork_en from './fork/en'
+import fork_es from './fork/es'
+
 export const dictionaries: Record<Locale, Dictionary> = {
-  fr: { ...header_fr, ...qcm_fr, ...group_fr, ...show_fr, ...stats_fr, ...library_fr, ...eleve_fr, ...anonyme_fr },
-  en: { ...header_en, ...qcm_en, ...group_en, ...show_en, ...stats_en, ...library_en, ...eleve_en, ...anonyme_en },
-  de: { ...header_de, ...qcm_de, ...group_de, ...show_de, ...stats_de, ...library_de, ...eleve_de, ...anonyme_de },
-  it: { ...header_it, ...qcm_it, ...group_it, ...show_it, ...stats_it, ...library_it, ...eleve_it, ...anonyme_it },
-  es: { ...header_es, ...qcm_es, ...group_es, ...show_es, ...stats_es, ...library_es, ...eleve_es, ...anonyme_es }
+  fr: { ...header_fr, ...qcm_fr, ...group_fr, ...show_fr, ...stats_fr, ...library_fr, ...eleve_fr, ...anonyme_fr, ...fork_fr },
+  en: { ...header_en, ...qcm_en, ...group_en, ...show_en, ...stats_en, ...library_en, ...eleve_en, ...anonyme_en, ...fork_en },
+  de: { ...header_de, ...qcm_de, ...group_de, ...show_de, ...stats_de, ...library_de, ...eleve_de, ...anonyme_de, ...fork_en },
+  it: { ...header_it, ...qcm_it, ...group_it, ...show_it, ...stats_it, ...library_it, ...eleve_it, ...anonyme_it, ...fork_en },
+  es: { ...header_es, ...qcm_es, ...group_es, ...show_es, ...stats_es, ...library_es, ...eleve_es, ...anonyme_es, ...fork_es }
 }
