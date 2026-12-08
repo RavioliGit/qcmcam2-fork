@@ -48,6 +48,11 @@
     font-weight: 700;
 }
 
+/* centrado también dentro del editor (CKEditor alinea a la izquierda) */
+.fork-theme-primaria .question header :is(h1, h2, h3, h4, p):not([style*="text-align"]) {
+    text-align: center;
+}
+
 .fork-theme-primaria .question header {
     font-size: 1.12em;
     text-align: center;
@@ -71,6 +76,25 @@
     border-radius: 0.5em;
     padding: 0.15em 0.4em;
     margin-top: 0.35em;
+}
+
+/* Respuestas coloreadas («Colorear las respuestas»): tarjeta redondeada con
+   un trazo del mismo color, más oscuro. --fork-qcm-color lo pone
+   setStyleSheetColor() (services/qcm.ts) junto al color de fondo. */
+.colored .question .answers > li.answer {
+    border: 0.12em solid rgba(0, 0, 0, 0.3);
+    border-color: color-mix(in srgb, var(--fork-qcm-color, #888) 50%, #000);
+    border-radius: 0.5em;
+    padding: 0.15em 0.4em;
+    margin-top: 0.35em;
+}
+
+/* Tema Primaria + coloreadas: la insignia toma el color del trazo */
+.fork-theme-primaria.colored .question .answers > li.answer,
+.colored .fork-theme-primaria .question .answers > li.answer,
+.fork-theme-primaria .colored .question .answers > li.answer {
+    --fork-ans: color-mix(in srgb, var(--fork-qcm-color, #888) 45%, #000);
+    --fork-ans-ink: #fff;
 }
 
 /* Insignia con la letra: lista clásica e imagen a la izquierda */

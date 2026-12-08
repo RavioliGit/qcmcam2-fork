@@ -23,7 +23,7 @@
   // (syntaxe technique du format, cf commentaire de LEGEND ci-dessous), seul
   // le texte d'exemple est traduit via t().
   function buildPlaceholder (): string {
-    return `# ${t('qcm.markdown.placeholder.qcmName')}
+    return `# ${t('qcm.markdown.placeholder.qcmName')} {colored}
 
 ## ${t('qcm.markdown.placeholder.question')}
 
@@ -325,15 +325,19 @@ disposition: classic imageAbove imageAside imagesInAnswers answerWithoutContent
      ici puisque chaque carte a en permanence la classe showCorrectAnswers. */
   .qcm-edition-markdown-preview.colored :global(.answer:not(.is-correct):nth-of-type(1)) {
     background-color: var(--color-a) !important;
+    --fork-qcm-color: var(--color-a);
   }
   .qcm-edition-markdown-preview.colored :global(.answer:not(.is-correct):nth-of-type(2)) {
     background-color: var(--color-b) !important;
+    --fork-qcm-color: var(--color-b);
   }
   .qcm-edition-markdown-preview.colored :global(.answer:not(.is-correct):nth-of-type(3)) {
     background-color: var(--color-c) !important;
+    --fork-qcm-color: var(--color-c);
   }
   .qcm-edition-markdown-preview.colored :global(.answer:not(.is-correct):nth-of-type(4)) {
     background-color: var(--color-d) !important;
+    --fork-qcm-color: var(--color-d);
   }
   .qcm-edition-markdown-preview :global(.md-qcm-preview-errors) {
     color: #c00;

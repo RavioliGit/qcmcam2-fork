@@ -251,6 +251,7 @@
 
   async function addQcm () {
     const qcm = new Qcm('Titre', 'qcmcam2')
+    qcm.coloredAnswers = true // [fork Primaria] respuestas coloreadas por defecto
     qcm.init()
     const question = await qcm.createQuestion('<h3>Question 1</h3>')
     question.addAnwser('')
@@ -271,6 +272,7 @@
   // démarre à 1, donc 0 n'existera jamais).
   async function addMarkdownQcm () {
     const qcm = new Qcm('Titre', 'markdown')
+    qcm.coloredAnswers = true // [fork Primaria] respuestas coloreadas por defecto
     await qcm.init()
     $qcms.list.push([qcm.id, qcm.name, 0, 0, qcm.sectionId, qcm.type])
     selectedQcmId = $qcms.list.length - 1
