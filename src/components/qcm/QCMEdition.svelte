@@ -337,6 +337,8 @@
     }
   }
 
+  // [fork] la barra flotante de CKEditor vive en <body>: sigue el modo oscuro del editor
+  $: document.body.classList.toggle('fork-ck-dark', $config.forkEditorDark)
   // [fork] cambios en bloque: se recuerda el cuestionario mostrado
   let shownQcm: { qcm: Qcm, qcms: QcmList, name: string } | null = null
   let showBulk = false
@@ -363,6 +365,30 @@
     refreshQuestions(shownQcm.qcm, shownQcm.qcms, shownQcm.name)
     bulkDone = kind
     setTimeout(() => { if (bulkDone === kind) bulkDone = '' }, 2000)
+  }
+
+  // [fork] botones «Imagen» y «Figura» dentro de la barra flotante de CKEditor
+  function addToolbarExtras (editable: HTMLElement, article: HTMLElement): void {
+    const editor = (editable as HTMLElement & { ckeditorInstance?: any }).ckeditorInstance // eslint-disable-line @typescript-eslint/no-explicit-any
+    const toolbar: HTMLElement | undefined = editor?.ui?.view?.toolbar?.element
+    if (toolbar === undefined || toolbar.querySelector('.fork-ck-extras') !== null) return
+    const group = document.createElement('div')
+    group.className = 'fork-ck-extras'
+    const make = (icon: string, label: string, action: () => void): void => {
+      const button = document.createElement('button')
+      button.type = 'button'
+      button.className = 'fork-ck-button'
+      button.title = label
+      button.innerHTML = '<i class="' + icon + '"></i><span>' + label + '</span>'
+      button.addEventListener('mousedown', e => { e.preventDefault() })
+      button.addEventListener('click', action)
+      group.appendChild(button)
+    }
+    make('ri-image-add-line', t('fork.ck.image'), () => {
+      void pickImageFile().then(file => { if (file !== null) openImageTool(article, 'crop', file, editable) })
+    })
+    make('ri-pie-chart-2-line', t('fork.ck.figure'), () => { openImageTool(article, 'figure', null, editable) })
+    toolbar.prepend(group)
   }
 
   function refreshQuestions (qcm: Qcm, qcms: QcmList, name: string): void {
@@ -795,7 +821,10 @@
     let lastEditable: HTMLElement | null = null
     container.addEventListener('focusin', event => {
       const editable = event.target instanceof Element ? event.target.closest('.ck-editor__editable') : null
-      if (editable instanceof HTMLElement) lastEditable = editable
+      if (editable instanceof HTMLElement) {
+        lastEditable = editable
+        addToolbarExtras(editable, container)
+      }
     })
     buttonImageInsert.onclick = async () => {
       const file = await pickImageFile()

@@ -111,4 +111,6 @@ export default {
   'fork.bulk.no': 'Non',
   'fork.bulk.apply': 'Appliquer à toutes',
   'fork.bulk.done': 'Fait',
+  'fork.ck.image': 'Image',
+  'fork.ck.figure': 'Figure',
 } as Record<string, string>

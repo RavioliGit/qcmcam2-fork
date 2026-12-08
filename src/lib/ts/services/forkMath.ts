@@ -44,11 +44,10 @@ export function withMathSize (equation: string, size: MathSize): string {
 /** Configuración común de los editores de pregunta y respuesta. */
 export function forkEditorConfig (editorClass: AnyEditor): Record<string, unknown> {
   const defaults: string[] = editorClass?.defaultConfig?.toolbar?.items ?? []
-  const items = [...defaults]
-  if (!items.includes('fontSize')) {
-    const at = items.indexOf('fontFamily')
-    items.splice(at === -1 ? items.length : at + 1, 0, 'fontSize')
-  }
+  // [fork] barra más sencilla: solo lo que se usa en un cuestionario de clase
+  const wanted = ['undo', 'redo', '|', 'bold', 'italic', 'fontSize', 'fontColor', 'fontBackgroundColor', '|', 'alignment', 'bulletedList', 'numberedList', '|', 'math', 'insertTable', 'link', 'heading']
+  const available = new Set([...defaults, 'fontSize', '|'])
+  const items = wanted.filter(item => available.has(item))
   const option = (model: string, em: string, title: string): Record<string, unknown> => ({
     model,
     title,

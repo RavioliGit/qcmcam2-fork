@@ -351,3 +351,93 @@ input.fork-duration-input::-webkit-outer-spin-button { -webkit-appearance: none;
 }
 
 .fork-bulk-grid > span { justify-self: start; }
+
+/* ===== [fork] Barra flotante de CKEditor: redondeada, translúcida y con desenfoque ===== */
+.ck.ck-balloon-panel.ck-toolbar-container,
+.ck.ck-balloon-panel {
+    border-radius: 1rem !important;
+    border: 1px solid rgba(0, 0, 0, 0.08) !important;
+    background-color: rgba(255, 255, 255, 0.72) !important;
+    -webkit-backdrop-filter: blur(14px) saturate(1.4);
+    backdrop-filter: blur(14px) saturate(1.4);
+    box-shadow: 0 8px 28px rgba(0, 0, 0, 0.18) !important;
+}
+
+.ck.ck-balloon-panel::before,
+.ck.ck-balloon-panel::after { display: none !important; }
+
+.ck.ck-balloon-panel .ck-toolbar {
+    background: transparent !important;
+    border: none !important;
+    border-radius: 1rem !important;
+    padding: 0.25rem 0.4rem !important;
+}
+
+.ck.ck-balloon-panel .ck-toolbar .ck-button,
+.ck.ck-balloon-panel .ck-toolbar .ck-dropdown__button {
+    border-radius: 0.6rem !important;
+}
+
+.ck-toolbar .fork-ck-extras {
+    display: flex;
+    gap: 0.25rem;
+    padding-right: 0.4rem;
+    margin-right: 0.3rem;
+    border-right: 1px solid rgba(0, 0, 0, 0.12);
+}
+
+.ck.ck-balloon-panel .ck.ck-toolbar.ck-toolbar_floating,
+.ck.ck-balloon-panel .ck.ck-toolbar {
+    max-width: min(46rem, 94vw) !important;
+    width: max-content;
+}
+
+.ck.ck-toolbar button.fork-ck-button {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    height: 2rem;
+    padding: 0 0.6rem;
+    border: none;
+    border-radius: 0.6rem;
+    background-color: #ffa14a !important;
+    color: #1a1000 !important;
+    font-size: 0.85rem !important;
+    font-weight: 600 !important;
+    line-height: 1 !important;
+    cursor: pointer !important;
+    white-space: nowrap;
+}
+
+.ck.ck-toolbar button.fork-ck-button:hover { background-color: #ff8f26 !important; }
+.ck.ck-toolbar button.fork-ck-button i { font-size: 1.05rem; }
+
+/* Oscuro (modo oscuro del editor o de toda la web) */
+body.fork-ck-dark .ck.ck-balloon-panel {
+    background-color: rgba(28, 31, 38, 0.72) !important;
+    border-color: rgba(255, 255, 255, 0.1) !important;
+    --ck-color-text: #e8e8e8;
+    --ck-color-base-text: #e8e8e8;
+    --ck-color-base-background: transparent;
+    --ck-color-button-default-hover-background: rgba(255, 255, 255, 0.1);
+    --ck-color-button-default-active-background: rgba(255, 255, 255, 0.16);
+    --ck-color-button-on-background: rgba(255, 161, 74, 0.25);
+    --ck-color-button-on-hover-background: rgba(255, 161, 74, 0.35);
+    --ck-color-button-on-color: #ffc48c;
+    --ck-color-dropdown-panel-background: #23262d;
+    --ck-color-dropdown-panel-border: #3a3f48;
+    --ck-color-list-background: #23262d;
+    --ck-color-list-button-hover-background: #2f333c;
+    --ck-color-list-button-on-background: #ffa14a;
+    --ck-color-list-button-on-text: #1a1000;
+    --ck-color-input-background: #15171c;
+    --ck-color-input-border: #3a3f48;
+    --ck-color-input-text: #e8e8e8;
+    --ck-color-labeled-field-label-background: #23262d;
+    --ck-color-toolbar-background: transparent;
+    --ck-color-panel-background: #23262d;
+    --ck-color-split-button-hover-background: rgba(255, 255, 255, 0.1);
+}
+
+body.fork-ck-dark .ck.ck-balloon-panel .ck-icon { color: #e8e8e8; }
+body.fork-ck-dark .ck-toolbar .fork-ck-extras { border-right-color: rgba(255, 255, 255, 0.15); }
