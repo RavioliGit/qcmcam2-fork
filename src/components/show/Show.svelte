@@ -535,6 +535,13 @@ const statsShownByQuestion: Record<string, Record<number, boolean>> = { '': {}, 
     if (answersShownByQuestion[second][q] === true) showAnswersOfStudents(second)
     if (statsShownByQuestion[second][q] === true) displayStatsOfAnswers(second)
   }
+  // [fork Primaria] el cronómetro arranca con un pequeño retraso; si se cambia de
+  // diapositiva antes, ese arranque pendiente debe anularse (si no, el cronómetro de
+  // la diapositiva anterior se pone en marcha encima de la nueva).
+  function clearStartDelay (second: string): void {
+    const id = startDelays[second]
+    if (id !== null) { clearTimeout(id); startDelays[second] = null }
+  }
   function clearAutoStopTimer (second: string): void {
     const timer = autoStopTimers[second]
     if (timer !== null) {
@@ -548,6 +555,8 @@ const statsShownByQuestion: Record<string, Record<number, boolean>> = { '': {}, 
   // première question), on la supprime pour ne pas polluer la liste des stats.
   async function cancelShow (): Promise<void> {
     stopTimerMusic()
+    clearStartDelay('')
+    clearStartDelay('0')
     $tictoc.forEach((t, i) => {
       if (t !== null) {
         clearInterval(t)
@@ -590,6 +599,7 @@ const statsShownByQuestion: Record<string, Record<number, boolean>> = { '': {}, 
     hideQCMCamShow()
   }
   function startDetection (second = ''): void {
+    clearStartDelay(second)
     const tictocId = second === '0' ? 0 : 1
     const tictocTictocId = $tictoc[tictocId]
     if (tictocTictocId !== null) {
@@ -647,13 +657,15 @@ const statsShownByQuestion: Record<string, Record<number, boolean>> = { '': {}, 
       }
     }
     utils.DOM.removeClass('cameraCopy', 'inactiv')
-    setTimeout(() => {
+    startDelays[second] = window.setTimeout(() => {
+      startDelays[second] = null
       timeZero = Date.now()
-      if (thisQuestion.timedMode && $config.forkTimerMusic) startTimerMusic(thisQuestion.duration)
+      if (thisQuestion.timedMode && $config.forkTimerMusic && !forkTimerStopped[second]) startTimerMusic(thisQuestion.duration)
       $tictoc[tictocId] = setInterval(() => detectionInterval(thisQuestion, second, timeZero, thisvotes), 97)
     }, 500)
   }
   function startCountDown (second = ''): void {
+    clearStartDelay(second)
     let timeZero = Infinity
     let thisQuestion = $currentQuestions[currentQuestionIndex - 1]
     if (second === '0') {
@@ -677,7 +689,9 @@ const statsShownByQuestion: Record<string, Record<number, boolean>> = { '': {}, 
       clearInterval(tictocTictocId)
       $tictoc[tictocId] = null
     }
-    setTimeout(() => {
+    startDelays[second] = window.setTimeout(() => {
+      startDelays[second] = null
+      if (forkTimerStopped[second]) return
       timeZero = Date.now()
       if ($config.forkTimerMusic && thisQuestion.answers.length > 0) startTimerMusic(thisQuestion.duration)
       $tictoc[tictocId] = setInterval(() => {
@@ -732,6 +746,7 @@ const statsShownByQuestion: Record<string, Record<number, boolean>> = { '': {}, 
       detection.stop()
       detection.stopSession()
       clearAutoStopTimer(second)
+      clearStartDelay(second)
       const tictocId = second === '0' ? 0 : 1
       const tictocTictocId = $tictoc[tictocId]
       if (tictocTictocId !== null) {
@@ -821,6 +836,7 @@ const statsShownByQuestion: Record<string, Record<number, boolean>> = { '': {}, 
     detection.stop()
     detection.stopSession()
     clearAutoStopTimer(second)
+    clearStartDelay(second)
     utils.DOM.addClass('cameraCopy', 'inactiv')
     const tictocId = second === '0' ? 0 : 1
     const tictocTictocId = $tictoc[tictocId]
@@ -2147,6 +2163,8 @@ const statsShownByQuestion: Record<string, Record<number, boolean>> = { '': {}, 
 let lastDetectTime = 0
 // [fork Primaria] cuenta atrás detenida a mano en la diapositiva actual (por lado)
 const forkTimerStopped: Record<string, boolean> = { '': false, '0': false }
+// [fork Primaria] arranque diferido pendiente del cronómetro (por lado)
+const startDelays: Record<string, number | null> = { '': null, '0': null }
 const DETECT_THROTTLE_MS = 200
 function throttledDetect (): Record<number, string> | undefined {
   const now = Date.now()
