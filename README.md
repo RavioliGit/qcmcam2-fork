@@ -1,3 +1,38 @@
+# QCMCam 2 — fork «Primaria»
+
+> **Aviso de fork.** Este repositorio es una versión modificada (fork) de
+> [QCMCam 2](https://forge.apps.education.fr/qcmcam/qcmcam2), obra de
+> **Sébastien COGEZ** (y colaboradores, ver «Auteurs» más abajo), publicada bajo
+> licencia **Apache 2.0**. Se conservan la licencia ([`LICENSE`](LICENSE)), los avisos
+> de copyright y los créditos originales. Los cambios de este fork están pensados para
+> el uso en aulas de **educación primaria** y se describen a continuación; no están
+> respaldados por el autor original.
+
+## Cambios en este fork
+
+Lista de modificaciones respecto al proyecto original (rama `fork-primaria`):
+
+- *(se irá completando con cada cambio)*
+
+### Lo que NO se ha modificado
+
+- El detector de tarjetas (`aruco.js`, `cv.js`, `markerdetection.ts`, `arucoSet.ts`) y los
+  cuatro juegos de tarjetas, incluido el compatible con Plickers (63 tarjetas).
+- El formato de los cuestionarios: se siguen importando y exportando QCMCam v2, v1,
+  Markdown y Aiken, intercambiables con la web oficial.
+- No se añade analítica ni servicios externos: los datos de alumnos no salen del navegador.
+
+### Dependencias de servidores de qcmcam.net
+
+El emparejamiento del móvil (`peer.qcmcam.net` y credenciales TURN de
+`q2.qcmcam.net`) y las bibliotecas Nextcloud/WebDAV (relé `q2.qcmcam.net/proxy/nextcloud.php`)
+siguen apuntando a los servidores del proyecto original, como en la versión oficial.
+Desde un alojamiento estático (GitHub/GitLab Pages) funcionarán solo si esos servidores
+aceptan peticiones desde el dominio del fork. Las bibliotecas de GitHub/GitLab y el resto
+de la aplicación no dependen de ningún servidor.
+
+---
+
 QCMCam 2 est un projet de réécriture de https://qcmcam.net
 
 QCMCam est un outil de sondage par QCM et carton de vote : les élèves répondent en montrant un carton imprimé (marqueur ArUco) orienté selon la réponse A/B/C/D, et la webcam de l'enseignant lit les votes en direct.
