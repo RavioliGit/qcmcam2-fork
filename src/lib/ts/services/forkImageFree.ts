@@ -180,18 +180,19 @@ class Overlay {
     if (this.box === null) {
       const box = document.createElement('div')
       box.className = 'fork-free-box'
+      box.title = t('fork.image.move')
       box.addEventListener('mousedown', e => { e.preventDefault() })
+      // arrastrar la propia imagen la mueve
+      box.addEventListener('pointerdown', e => { if (e.target === box) this.start(e, 'move') })
       const add = (handle: Handle, title: string): void => {
         const h = document.createElement('div')
         h.className = 'fork-free-handle is-' + handle
         h.dataset.handle = handle
         h.title = title
-        if (handle === 'move') h.innerHTML = '<svg viewBox="0 0 20 20" width="16" height="16" fill="currentColor"><path d="M10 1l3 3.2h-2.2v5h5V7L19 10l-3.2 3v-2.2h-5v5H13L10 19l-3-3.2h2.2v-5h-5V13L1 10l3.2-3v2.2h5v-5H7z"/></svg>'
         if (handle === 'rotate') h.innerHTML = '<i class="ri-refresh-line"></i>'
         h.addEventListener('pointerdown', e => { this.start(e, handle) })
         box.appendChild(h)
       }
-      add('move', t('fork.image.move'))
       add('rotate', t('fork.image.rotate'))
       for (const d of Object.keys(DIRS)) add(d as Handle, d.length === 2 ? t('fork.image.scale') : t('fork.image.stretch'))
       document.body.appendChild(box)
@@ -237,8 +238,17 @@ class Overlay {
     target.setPointerCapture(event.pointerId)
     this.dragging = true
     const fs = parseFloat(getComputedStyle(img).fontSize) || 16
-    const start = this.current(img)
+    const wasFree = img.hasAttribute(FREE_ATTR)
+    const rb = img.getBoundingClientRect()
+    let start = this.current(img)
     applyToDom(img, start)
+    if (!wasFree) {
+      // al soltarse del texto la imagen no debe saltar: se queda donde estaba
+      const ra = img.getBoundingClientRect()
+      start = { ...start, x: start.x + (rb.left + rb.width / 2 - ra.left - ra.width / 2) / fs, y: start.y + (rb.top + rb.height / 2 - ra.top - ra.height / 2) / fs }
+      applyToDom(img, start)
+    }
+    let moved = false
     const r0 = img.getBoundingClientRect()
     const c0 = { x: r0.left + r0.width / 2, y: r0.top + r0.height / 2 }
     const p0 = { x: event.clientX, y: event.clientY }
@@ -250,6 +260,8 @@ class Overlay {
     const move = (e: PointerEvent): void => {
       const dx = e.clientX - p0.x
       const dy = e.clientY - p0.y
+      if (!moved && Math.hypot(dx, dy) < 3) return
+      moved = true
       if (handle === 'move') {
         f = { ...start, x: start.x + dx / fs, y: start.y + dy / fs }
         applyToDom(img, f)
@@ -296,6 +308,15 @@ class Overlay {
       target.removeEventListener('pointerup', end)
       target.removeEventListener('pointercancel', end)
       this.dragging = false
+      if (!moved) {
+        // simple clic: todo queda como estaba
+        if (!wasFree) {
+          img.removeAttribute(FREE_ATTR)
+          for (const k of Object.keys(freeStyles(f))) img.style.removeProperty(k)
+        }
+        this.update(editor)
+        return
+      }
       const value = formatFree(f)
       editor.model.change((writer: AnyNode) => {
         writer.setAttribute(MODEL_ATTR, value, model)

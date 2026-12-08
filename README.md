@@ -39,8 +39,9 @@ Lista de modificaciones respecto al proyecto original (rama `fork-primaria`):
   desenfoque, oscura en modo oscuro, con botones **«Imagen»** y **«Figura»**.
 - **Barra de imagen** (al seleccionar una imagen): botones de solo icono **Recortar**
   (recorta la imagen y la sustituye) y **Restablecer** (quita tamaño, posición y giro).
-- **Imágenes libres**: al seleccionar una imagen salen asas para **moverla** (✥ del centro)
-  a cualquier sitio, **estirarla** (asas de los lados: ancho y alto por separado),
+- **Imágenes libres**: al seleccionar una imagen salen asas para **moverla** (se arrastra
+  la propia imagen; deja de ocupar sitio en el texto y flota por encima, anclada a la
+  línea donde estaba), **estirarla** (asas de los lados: ancho y alto por separado),
   **cambiar su tamaño** (esquinas, manteniendo la proporción; con Mayús, libre) y
   **girarla** (asa de abajo; se ajusta sola a 0/90/180/270°, con Mayús de 15 en 15°).
   Se guarda en el propio `<img>` (`data-fork-free`, en em para que en la presentación

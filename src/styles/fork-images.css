@@ -2,26 +2,64 @@
    (ver services/forkImageFree.ts). El selector repetido gana a los topes de tamaño
    de la presentación y de las miniaturas. */
 img[data-fork-free][data-fork-free][data-fork-free] {
+    position: absolute !important;
+    left: 50% !important;
+    top: 0 !important;
+    z-index: 5;
+    margin: 0 !important;
     width: var(--fork-w) !important;
     height: var(--fork-h) !important;
     min-width: 0 !important;
     max-width: none !important;
     max-height: none !important;
     object-fit: fill;
-    transform: translate(var(--fork-x, 0), var(--fork-y, 0)) rotate(var(--fork-r, 0deg));
-    position: relative;
-    z-index: 2;
+    transform: translate(calc(-50% + var(--fork-x, 0em)), var(--fork-y, 0em)) rotate(var(--fork-r, 0deg)) !important;
 }
-figure.image.fork-free, .image-inline.fork-free { max-width: none !important; width: auto !important; }
+/* El contenedor deja de ocupar sitio: la imagen flota encima del texto, anclada
+   al punto donde estaba (centro de esa línea). */
+figure.image.fork-free,
+figure.image:has(> img[data-fork-free]),
+figure:has(> img[data-fork-free]) {
+    position: relative !important;
+    display: block !important;
+    width: auto !important;
+    max-width: none !important;
+    height: 0 !important;
+    min-height: 0 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    overflow: visible !important;
+}
+.image-inline.fork-free,
+.image-inline:has(> img[data-fork-free]) {
+    position: relative !important;
+    display: inline-block !important;
+    width: 0 !important;
+    height: 0 !important;
+    max-width: none !important;
+    overflow: visible !important;
+    vertical-align: top;
+}
+/* <img> libre suelto (sin figure), p. ej. dentro de un párrafo */
+p:has(> img[data-fork-free]) { position: relative; }
+figure.fork-free > .ck-widget__type-around { display: none; }
 
 /* En el editor sustituyen a las asas de tamaño de CKEditor */
+/* La imagen flotante no debe crear barra horizontal (se recorta en el borde,
+   como en la diapositiva) ni dejar el marco de selección de altura 0 */
+#questions-list .ck-editor__editable:has(img[data-fork-free]),
+#questions-list .question:has(img[data-fork-free]) { overflow-x: hidden !important; }
+#questions-list .ck-widget.fork-free,
+#questions-list .ck-widget:has(> img[data-fork-free]) { outline: none !important; }
 #questions-list .ck-widget__resizer { display: none !important; }
 
 .fork-free-box {
     position: fixed;
     z-index: 30;
     display: none;
-    pointer-events: none;
+    pointer-events: auto;
+    cursor: move;
+    touch-action: none;
     outline: 2px dashed #ff8a00;
     outline-offset: 1px;
 }
@@ -45,7 +83,6 @@ figure.image.fork-free, .image-inline.fork-free { max-width: none !important; wi
 .fork-free-handle.is-s { left: 50%; top: 100%; cursor: ns-resize; }
 .fork-free-handle.is-sw { left: 0; top: 100%; cursor: nesw-resize; }
 .fork-free-handle.is-w { left: 0; top: 50%; cursor: ew-resize; }
-.fork-free-handle.is-move,
 .fork-free-handle.is-rotate {
     width: 26px;
     height: 26px;
@@ -60,7 +97,6 @@ figure.image.fork-free, .image-inline.fork-free { max-width: none !important; wi
     box-shadow: 0 1px 4px rgba(0, 0, 0, 0.35);
     font-size: 15px;
 }
-.fork-free-handle.is-move { left: 50%; top: 50%; cursor: move; }
 .fork-free-handle.is-rotate { left: 50%; top: calc(100% + 26px); cursor: grab; }
 .fork-free-handle.is-rotate::after {
     content: '';
