@@ -34,7 +34,8 @@ Lista de modificaciones respecto al proyecto original (rama `fork-primaria`):
   tarta o naranja (círculo); chocolate, bombones o huevos (barra y cuadrícula). Se inserta
   como imagen PNG en el enunciado o en una respuesta, así que la web oficial la muestra igual.
 - **Barra de CKEditor** más sencilla (solo lo útil en clase), redondeada y translúcida con
-  desenfoque, oscura en modo oscuro, con botones **«Imagen»** y **«Figura»**.
+  desenfoque, oscura en modo oscuro, con botones **«Imagen»**, **«Figura»** y **«Recortar»**
+  (recorta la imagen seleccionada —o la única del campo— y la sustituye).
 - **Duración visible** en cada pregunta (⏱ 30 s; «∞» = sin límite). Antes el número no se
   veía y, al escribir rápido, a veces no se guardaba.
 - **Cambiar todas**: aplica de una vez a todas las preguntas la duración, el tamaño del
@@ -106,12 +107,18 @@ Lista de modificaciones respecto al proyecto original (rama `fork-primaria`):
   aceptar respuestas (el escaneo se pausa, igual que al volver a una pregunta ya votada)
   y se muestra la respuesta correcta con el gráfico. Antes, con el móvil, la
   presentación saltaba a la siguiente pregunta sin corregir.
-- **Pantalla de presentación con más espacio** (modo normal): la diapositiva ocupa casi
-  toda la pantalla, los controles van en una barra flotante abajo, la webcam es una
-  miniatura y los nombres se ven en fichas grandes con el contador «Han respondido X / N».
-  Los modos doble y duelo no cambian.
+- **Pantalla de presentación con más espacio** (modo normal): la diapositiva ocupa toda
+  la altura; la columna derecha reúne la webcam en miniatura, los controles y los nombres
+  en fichas grandes con el contador «Han respondido X / N». Los modos doble y duelo no cambian.
+- **Detener el tiempo** (botón en la presentación y en el móvil): la diapositiva actual se
+  queda sin límite de tiempo, se siguen aceptando respuestas, hasta pasar a otra.
+- **Sonido al registrar cada respuesta** (en el ordenador y en el móvil), desactivable en
+  Ajustes ⚙ → Diapositivas.
 - **Mando del móvil más sencillo**: muestra en grande cuántos han respondido y cuántos
   faltan (o «¡Han respondido todos!») y solo tres botones: Anterior, Comprobar y Siguiente.
+- **Página «Iniciar» más clara**: cuatro tarjetas numeradas (modo · grupo y cuestionario ·
+  opciones · cámara y empezar), modos como fichas y un botón «Empezar» grande. Mismas
+  opciones que antes.
 - **Fondo oscuro** opcional para las diapositivas.
 - **Escala de texto** global (70 %–160 %).
 - La vista previa del editor Markdown usa el mismo tema.
