@@ -16,6 +16,8 @@
   import { loadPersonalStorage, loadPassword, fetchBackupPresence, sendQcmToPersonalStorage, slugifyFilename, withPassword } from '../../../lib/ts/services/personalStorage'
   import { flattenSections, sectionFolderPath, sectionLabel, descendantIds, canMoveSection } from '../../../lib/ts/services/sections'
   import { t, currentLocale } from '../../../lib/ts/services/i18n'
+  import ForkAiCreator from '../ForkAiCreator.svelte'
+  import type { ParsedQcm } from '../../../lib/ts/services/markdownQcm'
   // Rendu du markup de question fabriqué par services/qcm.ts ; feuille partagée
   // car plusieurs vues affichent la même structure (cf. son en-tête).
   import '../../../styles/question.css'
@@ -270,6 +272,16 @@
   // ferait planter Question.load) est traité par le reste du code comme
   // "aucune question chargeable" sans erreur (uid Dexie auto-incrémenté
   // démarre à 1, donc 0 n'existera jamais).
+  // [fork Primaria] «Crear con IA»: cuestionario clásico a partir del Markdown pegado
+  let showAiCreator = false
+  async function createFromAi (parsed: ParsedQcm): Promise<void> {
+    const qcm = await Qcm.fromAiMarkdown(parsed, t('fork.ai.defaultName'))
+    $qcms.list.push([qcm.id, qcm.name, qcm.questionsList[0] ?? 0, qcm.questionsList.length, qcm.sectionId, qcm.type])
+    selectedQcmId = $qcms.list.length - 1
+    showAiCreator = false
+    displayQcmEditor()
+  }
+
   async function addMarkdownQcm () {
     const qcm = new Qcm('Titre', 'markdown')
     qcm.coloredAnswers = true // [fork Primaria] respuestas coloreadas por defecto
@@ -416,6 +428,10 @@
           <i class="ri-markdown-line"></i>
           {t('qcm.selection.createMarkdownQcm')}
         </Button>
+        <Button on:click={() => { showAiCreator = true }}>
+          <i class="ri-sparkling-line"></i>
+          {t('fork.ai.button')}
+        </Button>
         <Button on:click={() => showModal('qm-import-qcm')}>
           <i class="ri-file-upload-line"></i>
           {t('qcm.selection.importQcm')}
@@ -529,6 +545,9 @@
     {/each}
   </div>
 </div>
+{#if showAiCreator}
+  <ForkAiCreator on:close={() => { showAiCreator = false }} on:create={(event) => { createFromAi(event.detail.parsed).catch(err => { console.error(err) }) }} />
+{/if}
 {/key}
 <ModalQcmImport
   {listQcms}

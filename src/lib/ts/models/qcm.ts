@@ -257,6 +257,12 @@ export default class Qcm {
     return new Qcm('Qcm Vide', 'qcmcam2')
   }
 
+  // [fork Primaria] cuestionario clásico (editable con el editor habitual) a
+  // partir del Markdown generado por una IA (services/forkAi.ts)
+  static async fromAiMarkdown (parsed: ParsedQcm, fallbackName: string): Promise<Qcm> {
+    return await Qcm.fromParsed(fallbackName, 'qcmcam2', { ...parsed, coloredAnswers: true })
+  }
+
   private static nameFromFilename (filename: string | undefined): string {
     if (filename === undefined || filename === '') return 'QCM importé'
     return filename.includes('.') ? filename.split('.').slice(0, -1).join('.') : filename
