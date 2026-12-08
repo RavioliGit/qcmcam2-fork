@@ -121,4 +121,13 @@ export default {
   'fork.figure.theme.chocolate': 'Chocolate',
   'fork.figure.theme.bonbons': 'Bonbons',
   'fork.figure.theme.eggs': 'Eggs',
+  'fork.ai.appendTitle': 'Add questions with AI',
+  'fork.ai.appendIntro': 'The instructions include your current questions so the AI does not repeat them. Paste its answer and the questions are added at the end.',
+  'fork.ai.copyMarkdown': 'Copy the quiz as Markdown',
+  'fork.ai.copyMarkdownHint': 'To paste it into an AI so it can review or improve it.',
+  'fork.ai.duplicates': '{n} question(s) are already in the quiz or repeated. What should I do with each?',
+  'fork.ai.dupSkip': 'Keep only one',
+  'fork.ai.dupKeep': 'Add it anyway (duplicate)',
+  'fork.ai.append': 'Add {n} question(s)',
+  'fork.editor.aiAppend': 'Add with AI',
 } as Record<string, string>

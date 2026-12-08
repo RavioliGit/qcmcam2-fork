@@ -15,6 +15,10 @@
   import '../../styles/question.css'
   import QuestionPreview from './QuestionPreview.svelte'
   import ForkImageTools from './ForkImageTools.svelte'
+  import ForkAiCreator from './ForkAiCreator.svelte'
+  import Answer from '../../lib/ts/models/answer'
+  import { qcmToMarkdown, questionKey } from '../../lib/ts/services/forkAi'
+  import type { ParsedQcm } from '../../lib/ts/services/markdownQcm'
   import { saveSettings } from '../../lib/ts/services/settings'
   import { installImageShrinker, pickImageFile } from '../../lib/ts/services/forkImages'
   import { forkEditorConfig, installMathSizer, installAutoFraction } from '../../lib/ts/services/forkMath'
@@ -339,6 +343,52 @@
 
   // [fork] la barra flotante de CKEditor vive en <body>: sigue el modo oscuro del editor
   $: document.body.classList.toggle('fork-ck-dark', $config.forkEditorDark)
+  // [fork] «Añadir con IA»: el cuestionario actual se pasa en Markdown a la IA
+  let aiAppend: { name: string, markdown: string, images: string[], keys: string[] } | null = null
+  function openAiAppend (): void {
+    if (shownQcm === null) return
+    flushActiveEditor()
+    setTimeout(() => {
+      if (shownQcm === null) return
+      const exported = qcmToMarkdown(shownQcm.qcm.name, shownQcm.qcm.coloredAnswers, $currentQuestions.map(q => ({
+        content: q.content,
+        answers: q.answers.map(a => ({ content: a.content, isCorrect: a.isCorrect })),
+        timedMode: q.timedMode,
+        duration: q.duration,
+        shuffleMode: q.shuffleMode,
+        displayMode: q.displayMode
+      })))
+      aiAppend = { name: shownQcm.qcm.name, ...exported, keys: $currentQuestions.map(q => questionKey(q.content)) }
+    }, 80)
+  }
+
+  async function appendFromAi (parsed: ParsedQcm): Promise<void> {
+    if (shownQcm === null) return
+    const { qcm, qcms: list, name } = shownQcm
+    const firstNew = $currentQuestions.length
+    for (const parsedQuestion of parsed.questions) {
+      const question = await qcm.createQuestion(parsedQuestion.content)
+      question.shuffleMode = parsedQuestion.shuffleMode
+      question.multipleAnswerMode = parsedQuestion.multipleAnswerMode
+      question.timedMode = parsedQuestion.timedMode
+      question.duration = parsedQuestion.duration
+      question.displayMode = parsedQuestion.displayMode
+      question.textSize = parsedQuestion.textSize
+      question.answers = parsedQuestion.answers.map(parsedAnswer => {
+        const answer = new Answer(parsedAnswer.content)
+        answer.isCorrect = parsedAnswer.isCorrect
+        return answer
+      })
+      await question.save()
+      $currentQuestions.push(question)
+    }
+    await qcm.save()
+    list.updateQcm(qcm)
+    aiAppend = null
+    refreshQuestions(qcm, list, name)
+    scrollToQuestion(firstNew)
+  }
+
   // [fork] cambios en bloque: se recuerda el cuestionario mostrado
   let shownQcm: { qcm: Qcm, qcms: QcmList, name: string } | null = null
   let showBulk = false
@@ -1265,6 +1315,7 @@
           </span>
           <button class="button is-small" class:is-dark={$config.forkEditorDark} on:click={() => { $config.forkEditorDark = !$config.forkEditorDark; saveSettings() }}><i class="{$config.forkEditorDark ? 'ri-sun-line' : 'ri-moon-line'} mr-1"></i>{t('fork.editor.darkMode')}</button>
           <button class="button is-small" class:is-warning={showBulk} on:click={() => { showBulk = !showBulk }}><i class="ri-check-double-line mr-1"></i>{t('fork.bulk.button')}</button>
+          <button class="button is-small fork-ai-append-btn" on:click={openAiAppend}><i class="ri-sparkling-line mr-1"></i>{t('fork.editor.aiAppend')}</button>
         </span>
         {#if showBulk}
           <div class="fork-bulk box">
@@ -1348,6 +1399,9 @@
     </div>
   </div>
 </div>
+{#if aiAppend !== null}
+  <ForkAiCreator existing={aiAppend} on:close={() => { aiAppend = null }} on:create={(e) => { void appendFromAi(e.detail.parsed) }} />
+{/if}
 {#if imageTool !== null}
   <ForkImageTools mode={imageTool.mode} file={imageTool.file} targets={imageTool.targets} targetIndex={imageTool.targetIndex} on:close={() => { imageTool = null }} />
 {/if}

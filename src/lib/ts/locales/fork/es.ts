@@ -127,4 +127,13 @@ export default {
   'fork.figure.theme.chocolate': 'Chocolate',
   'fork.figure.theme.bonbons': 'Bombones',
   'fork.figure.theme.eggs': 'Huevos',
+  'fork.ai.appendTitle': 'Añadir preguntas con IA',
+  'fork.ai.appendIntro': 'Las instrucciones incluyen las preguntas que ya tienes para que la IA no las repita. Pega su respuesta y se añadirán al final del cuestionario.',
+  'fork.ai.copyMarkdown': 'Copiar el cuestionario en Markdown',
+  'fork.ai.copyMarkdownHint': 'Para pegárselo a una IA y que lo revise o lo mejore.',
+  'fork.ai.duplicates': '{n} pregunta(s) ya están en el cuestionario o repetidas. ¿Qué hago con cada una?',
+  'fork.ai.dupSkip': 'Dejar solo una',
+  'fork.ai.dupKeep': 'Añadirla igualmente (duplicada)',
+  'fork.ai.append': 'Añadir {n} pregunta(s)',
+  'fork.editor.aiAppend': 'Añadir con IA',
 } as Record<string, string>

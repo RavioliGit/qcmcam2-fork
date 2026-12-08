@@ -121,4 +121,13 @@ export default {
   'fork.figure.theme.chocolate': 'Chocolat',
   'fork.figure.theme.bonbons': 'Bonbons',
   'fork.figure.theme.eggs': 'Œufs',
+  'fork.ai.appendTitle': "Ajouter des questions avec l'IA",
+  'fork.ai.appendIntro': "Les instructions contiennent vos questions actuelles pour que l'IA ne les répète pas. Collez sa réponse : les questions sont ajoutées à la fin.",
+  'fork.ai.copyMarkdown': 'Copier le QCM en Markdown',
+  'fork.ai.copyMarkdownHint': "Pour le donner à une IA qui le relira ou l'améliorera.",
+  'fork.ai.duplicates': '{n} question(s) déjà présentes ou répétées. Que faire pour chacune ?',
+  'fork.ai.dupSkip': "N'en garder qu'une",
+  'fork.ai.dupKeep': "L'ajouter quand même (doublon)",
+  'fork.ai.append': 'Ajouter {n} question(s)',
+  'fork.editor.aiAppend': "Ajouter avec l'IA",
 } as Record<string, string>
