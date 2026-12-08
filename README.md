@@ -28,10 +28,23 @@ Lista de modificaciones respecto al proyecto original (rama `fork-primaria`):
 - **Recortar al insertar**: el botón «Insertar imagen» abre la imagen elegida; se arrastra
   sobre ella para quedarse solo con una zona («Recortar e insertar») o se inserta entera.
   Se puede elegir dónde va: el enunciado o cualquiera de las respuestas.
-- **Figuras de fracción** (botón «◔»): círculo (tipo *pie chart*), barra o cuadrícula,
-  con el número de partes (o filas × columnas) y el color que quieras; se hace clic en
-  cada parte para colorearla. Se inserta como imagen PNG en el enunciado o en una
-  respuesta, así que la web oficial la muestra igual.
+- **Figuras de fracción** (botón de quesito ◔ o «Figura» en la barra de CKEditor):
+  círculo (tipo *pie chart*), barra o cuadrícula, con el número de partes (o filas ×
+  columnas); se hace clic en cada parte para colorearla. **Rellenos**: color liso, pizza,
+  tarta o naranja (círculo); chocolate, bombones o huevos (barra y cuadrícula). Se inserta
+  como imagen PNG en el enunciado o en una respuesta, así que la web oficial la muestra igual.
+- **Barra de CKEditor** más sencilla (solo lo útil en clase), redondeada y translúcida con
+  desenfoque, oscura en modo oscuro, con botones **«Imagen»** y **«Figura»**.
+- **Duración visible** en cada pregunta (⏱ 30 s; «∞» = sin límite). Antes el número no se
+  veía y, al escribir rápido, a veces no se guardaba.
+- **Cambiar todas**: aplica de una vez a todas las preguntas la duración, el tamaño del
+  texto, la disposición o «Mezclar respuestas»; después cada pregunta se sigue
+  ajustando por separado.
+- **Interfaz más uniforme y redondeada**: mismos tamaños en los botones de cada pregunta,
+  en los colores A–D y en la barra superior; vuelven los iconos que faltaban («Insertar
+  imagen», «Ver como diapositiva», «Plegar», «Atajos»…).
+- **«Imagen arriba»** e «Imágenes en las respuestas»: las respuestas ocupan todo el ancho
+  (antes quedaban estrechas y muy separadas).
 - **Tamaño de texto** en la barra de CKEditor (el plugin ya venía en el build).
 - **Tamaño de las fórmulas**: clic en una fórmula → Pequeña / Normal / Grande / Muy
   grande. Se guarda dentro de la fórmula (`\small`, `\Large`, `\huge` de KaTeX), por lo
@@ -50,8 +63,22 @@ Lista de modificaciones respecto al proyecto original (rama `fork-primaria`):
   Prepara unas instrucciones con el formato QCMCam-Markdown para copiarlas en
   cualquier IA (ChatGPT, Claude, Gemini…); al pegar su respuesta se crea un
   cuestionario normal. QCMCam no se conecta a ninguna IA ni envía nada.
+  La IA puede poner **imágenes** con su enlace (`![descripción](https://…)`) y **figuras de
+  fracción** con un marcador: `[[fraccion: pizza 3/8]]`, `[[fraccion: barra 2/5]]`,
+  `[[fraccion: cuadricula 2x4 5]]`; la figura se dibuja al crear el cuestionario.
+- **Añadir con IA** (en el editor de un cuestionario): las instrucciones incluyen las
+  preguntas que ya hay para que la IA no las repita; al pegar su respuesta, las nuevas se
+  añaden al final. Si alguna ya existe (o viene repetida), avisa y deja elegir para cada
+  una entre dejar solo una o añadirla duplicada. Desde ahí también se puede **copiar el
+  cuestionario en Markdown** para dárselo a una IA (las imágenes van como `imagen-N` y se
+  recuperan al volver a pegarlo).
 - **Modo oscuro del editor** (botón «Editor oscuro»), independiente del fondo de las
   diapositivas: con el editor oscuro y las diapositivas claras, las preguntas siguen claras.
+
+**Modo oscuro de toda la web**
+- Botón 🌙/☀ en la cabecera: cuestionarios, grupos, estadísticas, ajustes, presentación…
+  Las diapositivas conservan su propio tema. Bulma sigue este botón y no la preferencia
+  del sistema (antes, con Windows en oscuro, algunas partes salían oscuras y otras claras).
 
 **Presentación**
 - Tema **«Primaria»** (por defecto; se cambia en la barra del editor, «Estilo de
@@ -70,6 +97,21 @@ Lista de modificaciones respecto al proyecto original (rama `fork-primaria`):
     del apellido, aciertos) bajo «¡Enhorabuena!» y el porcentaje de aciertos de la clase. Solo se muestran los
     tres primeros, para no exponer a quien ha acertado menos. Modo normal; el modo duelo
     conserva su podio por equipos.
+- **Temporizador visible**: la barra de tiempo ya no queda tapada por la pregunta, con
+  el número de segundos al lado (naranja → rojo y latiendo en los 5 últimos).
+- **Música de cuenta atrás** estilo concurso, generada en el navegador (sin archivos ni
+  servicios externos), que se acelera a los 15 s y otra vez a los 5 s, y un aviso al
+  acabar. Desactivable en Ajustes ⚙ → Diapositivas.
+- **Al acabar el tiempo** (activado por defecto; Ajustes ⚙ → Diapositivas): se dejan de
+  aceptar respuestas (el escaneo se pausa, igual que al volver a una pregunta ya votada)
+  y se muestra la respuesta correcta con el gráfico. Antes, con el móvil, la
+  presentación saltaba a la siguiente pregunta sin corregir.
+- **Pantalla de presentación con más espacio** (modo normal): la diapositiva ocupa casi
+  toda la pantalla, los controles van en una barra flotante abajo, la webcam es una
+  miniatura y los nombres se ven en fichas grandes con el contador «Han respondido X / N».
+  Los modos doble y duelo no cambian.
+- **Mando del móvil más sencillo**: muestra en grande cuántos han respondido y cuántos
+  faltan (o «¡Han respondido todos!») y solo tres botones: Anterior, Comprobar y Siguiente.
 - **Fondo oscuro** opcional para las diapositivas.
 - **Escala de texto** global (70 %–160 %).
 - La vista previa del editor Markdown usa el mismo tema.
