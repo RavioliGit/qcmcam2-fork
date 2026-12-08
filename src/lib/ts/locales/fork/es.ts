@@ -42,6 +42,12 @@ export default {
   'fork.slides.theme.primaria': 'Primaria (colores y letra grande)',
   'fork.slides.textScale': 'Tamaño del texto',
   'fork.slides.dark': 'Fondo oscuro en las diapositivas',
+  'fork.slides.results': 'Resultados estilo concurso: gráfico de barras al mostrar la respuesta correcta y podio al final',
+  'fork.results.noVotes': 'Todavía no hay respuestas',
+  'fork.results.voters': '{n} respuestas',
+  'fork.results.correct': 'ha acertado ({correct} de {n})',
+  'fork.results.podiumTitle': '¡Podio!',
+  'fork.results.classAverage': 'La clase ha acertado el {p} % de las preguntas',
   'fork.slides.shapes': 'Mostrar formas ▲●■◆ junto a las letras (ayuda a alumnos daltónicos)',
   // Fórmulas y tamaño de texto (CKEditor)
   'fork.font.tiny': 'Muy pequeño',

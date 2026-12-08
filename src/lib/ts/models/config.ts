@@ -40,6 +40,7 @@ export interface Config {
   forkSlideDark: boolean
   forkSlideShapes: boolean
   forkEditorDark: boolean
+  forkResults: boolean
 }
 export function isConfig (obj: unknown): obj is Config {
   if (obj == null || typeof obj !== 'object') return false
@@ -103,5 +104,6 @@ export const emptyConfig: Config = {
   forkSlideTextScale: 1,
   forkSlideDark: false,
   forkSlideShapes: true,
-  forkEditorDark: false
+  forkEditorDark: false,
+  forkResults: true
 }

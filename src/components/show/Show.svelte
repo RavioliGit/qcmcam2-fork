@@ -18,6 +18,7 @@
   import { goToView } from '../../lib/ts/services/navigation'
   import { renderLatex } from '../../lib/ts/services/katex'
   import { applySlideTheme } from '../../lib/ts/services/forkSlides'
+  import { answerDistribution, answerColors, buildResultsPanel, rankStudents, buildPodium } from '../../lib/ts/services/forkResults'
   import camera from '../../lib/ts/services/camera'
   import { hideQCMCamShow } from '../../lib/ts/services/modal'
   import { get } from 'svelte/store';
@@ -1957,6 +1958,7 @@ const statsShownByQuestion: Record<string, Record<number, boolean>> = { '': {}, 
         // vaut toujours '' dans ce mode), donc atteindre FIN ici signifie que le duel
         // est terminé pour les deux côtés à la fois
         if (session.mode === 'duel') showDuelFinale()
+        else if (session.mode === 'normal' && $config.forkResults) showClassPodium()
       }
     }
   }
@@ -2035,8 +2037,43 @@ const statsShownByQuestion: Record<string, Record<number, boolean>> = { '': {}, 
           stopDetection(second)
           setPlayButtonState(second, false)
         }
+        if (second === '') toggleForkResults(slide, qcmIndex, isShowing)
       }
     }
+  }
+  // [fork Primaria] gráfico de barras «estilo concurso» al revelar la respuesta
+  // (modos normal y duelo: un único diaporama). Solo lee los votos.
+  function toggleForkResults (slide: Element, questionIndex: number, show: boolean): void {
+    slide.querySelector(':scope > .fork-results')?.remove()
+    slide.classList.remove('fork-has-results')
+    if (!show || !$config.forkResults || (session.mode !== 'normal' && session.mode !== 'duel')) return
+    const question = $currentQuestions[questionIndex]
+    const votesList = session.mode === 'duel' ? [votes, votes2] : [votes]
+    if (question === undefined || votesList.some(v => v === undefined)) return
+    const qcm = $currentQcm
+    const colored = qcm?.coloredAnswers === true
+      ? [0, 1, 2, 3].map(i => qcm.colors[i] !== undefined && qcm.colors[i] !== '' ? qcm.colors[i] : $config.defaultColors[i])
+      : undefined
+    const panel = buildResultsPanel(answerDistribution(votesList, questionIndex, question), answerColors($config.forkSlideTheme, colored))
+    const header = slide.querySelector(':scope > header')
+    if (header !== null) {
+      const title = header.cloneNode(true) as HTMLElement
+      title.className = 'fork-results-question'
+      title.removeAttribute('id')
+      panel.prepend(title)
+    }
+    slide.prepend(panel)
+    slide.classList.add('fork-has-results')
+  }
+  // [fork Primaria] podio final con los nombres (modo normal)
+  function showClassPodium (): void {
+    const slideEnd = document.getElementById('slideEnd')
+    const group = session.constructedGroups[0] ?? currentGroup
+    if (slideEnd === null || group === undefined || votes === undefined) return
+    const ranked = rankStudents(votes, $currentQuestions, group)
+    slideEnd.innerHTML = ''
+    slideEnd.appendChild(buildPodium(ranked, $currentQuestions.length, buildFireworks))
+    slideEnd.appendChild(createSeeScoresButton())
   }
 
 // detection.detect() (capture + détection ArUco) est coûteux en 4K : on ne

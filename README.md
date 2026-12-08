@@ -46,6 +46,14 @@ Lista de modificaciones respecto al proyecto original (rama `fork-primaria`):
 - **Formas ▲●■◆** junto a las letras (opcional), útiles para alumnos daltónicos.
 - **Respuestas coloreadas por defecto** en los cuestionarios nuevos, como tarjetas
   redondeadas con un trazo del mismo color.
+- **Resultados estilo concurso** (activado por defecto; Ajustes ⚙ → Diapositivas):
+  - al pulsar «Mostrar la respuesta correcta», la diapositiva muestra el porcentaje de la
+    clase que ha acertado y un **gráfico de barras** con cuántos han elegido cada
+    respuesta (la correcta marcada con ✓);
+  - en la diapositiva FIN, un **podio** con los tres primeros puestos (nombre e inicial
+    del apellido, aciertos) y el porcentaje de aciertos de la clase. Solo se muestran los
+    tres primeros, para no exponer a quien ha acertado menos. Modo normal; el modo duelo
+    conserva su podio por equipos.
 - **Fondo oscuro** opcional para las diapositivas.
 - **Escala de texto** global (70 %–160 %).
 - La vista previa del editor Markdown usa el mismo tema.
