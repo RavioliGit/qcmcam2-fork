@@ -28,15 +28,24 @@ Lista de modificaciones respecto al proyecto original (rama `fork-primaria`):
 - **Tamaño de texto** en la barra de CKEditor (el plugin ya venía en el build).
 - **Tamaño de las fórmulas**: clic en una fórmula → Pequeña / Normal / Grande / Muy
   grande. Se guarda dentro de la fórmula (`\small`, `\Large`, `\huge` de KaTeX), por lo
-  que se conserva en todos los formatos y la web oficial la muestra igual.
-- **Modo oscuro** para los editores clásico y Markdown.
+  que se conserva en todos los formatos y la web oficial la muestra igual. El cambio se
+  ve al instante.
+- **El editor se ve como la presentación**: las preguntas usan el mismo estilo que las
+  diapositivas (título centrado, colores, insignias). Selector **«Estilo de
+  diapositiva»** (Primaria / Clásico) y botón **«Diapositivas oscuras»** en la barra
+  del editor.
+- **Modo oscuro del editor** (botón «Editor oscuro»), independiente del fondo de las
+  diapositivas: con el editor oscuro y las diapositivas claras, las preguntas siguen claras.
 
 **Presentación**
-- Tema **«Primaria»** (por defecto, desactivable en Ajustes → Diapositivas): letra
+- Tema **«Primaria»** (por defecto; se cambia en la barra del editor, «Estilo de
+  diapositiva», o en Ajustes ⚙ → Diapositivas): letra
   grande y redondeada, respuestas A/B/C/D en azul, naranja, magenta y amarillo con
   insignia de letra, buen contraste; al revelar, la correcta en verde con ✓ y el resto
   atenuado; las imágenes nunca desbordan la diapositiva.
 - **Formas ▲●■◆** junto a las letras (opcional), útiles para alumnos daltónicos.
+- **Respuestas coloreadas por defecto** en los cuestionarios nuevos, como tarjetas
+  redondeadas con un trazo del mismo color.
 - **Fondo oscuro** opcional para las diapositivas.
 - **Escala de texto** global (70 %–160 %).
 - La vista previa del editor Markdown usa el mismo tema.
@@ -46,6 +55,9 @@ Lista de modificaciones respecto al proyecto original (rama `fork-primaria`):
 - Una pregunta recién añadida desaparecía de la lista al mover otra.
 - El idioma detectado (p. ej. español) se perdía al guardar el primer ajuste y la
   interfaz volvía a francés.
+- Escaneo con el móvil: fuera de la web oficial el teléfono se quedaba en «Unable to
+  reach the station», porque pedía su identificador al servidor de qcmcam.net por una
+  vía que solo admite la web oficial. Ahora el teléfono genera su identificador él mismo.
 
 **Despliegue**
 - Flujo de GitHub Actions (`.github/workflows/deploy-pages.yml`) que publica en
@@ -83,8 +95,11 @@ expórtalos e impórtalos.
 El emparejamiento del móvil (`peer.qcmcam.net` y credenciales TURN de
 `q2.qcmcam.net`) y las bibliotecas Nextcloud/WebDAV (relé `q2.qcmcam.net/proxy/nextcloud.php`)
 siguen apuntando a los servidores del proyecto original, como en la versión oficial.
-Desde un alojamiento estático (GitHub/GitLab Pages) funcionarán solo si esos servidores
-aceptan peticiones desde el dominio del fork. Las bibliotecas de GitHub/GitLab y el resto
+Desde GitHub Pages el emparejamiento funciona (comprobado), pero las credenciales TURN
+se rechazan para dominios ajenos: si el ordenador y el móvil están en redes muy
+distintas (p. ej. ordenador por cable del centro y móvil con datos 4G), puede no
+conectar; con ambos en la misma wifi funciona. Las bibliotecas Nextcloud dependen
+igualmente de que `q2.qcmcam.net` acepte el dominio del fork. Las bibliotecas de GitHub/GitLab y el resto
 de la aplicación no dependen de ningún servidor.
 
 ---
