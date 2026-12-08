@@ -110,18 +110,19 @@ html body #QCMCamShow:not(.double):not(.duel) #participant-container > .button {
 
 html body #QCMCamShow:not(.double):not(.duel) #participant-list {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(10.5rem, 1fr));
-    gap: 0.35rem;
+    grid-template-columns: repeat(auto-fill, minmax(8.75em, 1fr));
+    gap: 0.3em;
+    font-size: 1.2rem;
 }
 
 html body #QCMCamShow:not(.double):not(.duel) #participant-list .student {
     display: flex;
     align-items: center;
     gap: 0.4rem;
-    padding: 0.3rem 0.45rem;
-    border-radius: 0.7rem;
+    padding: 0.25em 0.4em;
+    border-radius: 0.6em;
     background-color: rgba(127, 127, 127, 0.1);
-    font-size: 1.2rem;
+    font-size: 1em;
     font-weight: 600;
     line-height: 1.2;
     min-width: 0;
@@ -138,13 +139,12 @@ html body #QCMCamShow:not(.double):not(.duel) #participant-list .student .marker
 }
 
 html body #QCMCamShow:not(.double):not(.duel) #participant-list .student .studentname {
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
+    overflow-wrap: anywhere;
+    line-height: 1.1;
 }
 
 html body #QCMCamShow:not(.double):not(.duel) #participant-list.onlyNumbers {
-    grid-template-columns: repeat(auto-fill, minmax(3.2rem, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(2.7em, 1fr));
 }
 
 html body #QCMCamShow:not(.double):not(.duel) #participant-list.onlyNumbers .student { justify-content: center; }
@@ -181,3 +181,16 @@ html body #QCMCamShow:not(.double):not(.duel) #qcm-commands > .fork-stoptimer { 
 #QCMCamShow:not(:has(#qcm-container > .chrono-container)) #btn-slide-stoptimer,
 #QCMCamShow:not(:has(#qcm-container0 > .chrono-container)) #btn-slide-stoptimer0,
 #QCMCamShow:not(:has(#qcm-container > .chrono-container)) #btn-slide-stoptimer1 { display: none; }
+
+/* Jugando solo con el móvil: sin hueco para la webcam */
+html body #QCMCamShow.fork-nocam:not(.double):not(.duel) {
+    grid-template-areas:
+        'questions commands'
+        'questions names';
+    grid-template-rows: auto minmax(0, 1fr);
+}
+
+html body #QCMCamShow.fork-nocam:not(.double):not(.duel) #camera-container { display: none; }
+
+/* El recuadro del QR del móvil (fijo abajo a la derecha) no debe tapar los nombres */
+body:has(.scan-pairing-stack > *) #QCMCamShow:not(.double):not(.duel) #participant-container { margin-bottom: 7.4rem; }

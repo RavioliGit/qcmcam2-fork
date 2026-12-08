@@ -27,6 +27,7 @@
   import { hostSession, type HostSession, type ScanLink, type LinkStatus } from '../../lib/ts/services/scanConnection'
   import { generateSessionCode } from '../../lib/ts/services/scanProtocol'
   import { t } from '../../lib/ts/services/i18n'
+  import { scheduleFitNames } from '../../lib/ts/services/forkNames'
   // Rendu du markup de question fabriqué par services/qcm.ts ; feuille partagée
   // car plusieurs vues affichent la même structure (cf. son en-tête).
   import '../../styles/question.css'
@@ -1176,12 +1177,15 @@ const statsShownByQuestion: Record<string, Record<number, boolean>> = { '': {}, 
     const howTostart = utils.forms.getRadioValue('qcm-start')
     utils.DOM.removeClass('QCMCamShow', 'double')
     utils.DOM.removeClass('QCMCamShow', 'duel')
+    // [fork Primaria] sin webcam (solo móvil, o la webcam no arrancó) no se reserva su hueco
+    document.getElementById('QCMCamShow')?.classList.toggle('fork-nocam', !dectectionWithCamera)
     if (howTostart === 'appel' && !rollCallIsOver && group1 !== undefined) {
       callRoll(group1, group2)
       return
     }
     utils.DOM.addClass('show-settings', 'is-hidden')
     utils.DOM.removeClass('QCMCamShow', 'is-hidden')
+    scheduleFitNames()
     setStyleSheetColor('destroy')
     let addCache = false
     if (howTostart === 'hidden') addCache = true
@@ -1492,9 +1496,11 @@ const statsShownByQuestion: Record<string, Record<number, boolean>> = { '': {}, 
         $groupContainer.appendChild($absentContainer)
       }
     }
+    scheduleFitNames()
   }
   function showNamesOfStudents (second = ''): void {
     document.getElementById('participant-list' + String(second))?.classList.toggle('onlyNumbers')
+    scheduleFitNames()
   }
   function showAnswersOfStudents (second = ''): void {
     const container = document.getElementById('participant-list' + second)
