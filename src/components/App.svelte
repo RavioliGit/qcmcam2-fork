@@ -168,6 +168,7 @@
     if (typeof settings.forkSlideShapes === 'boolean') $config.forkSlideShapes = settings.forkSlideShapes
     if (typeof settings.forkEditorDark === 'boolean') $config.forkEditorDark = settings.forkEditorDark
     if (typeof settings.forkResults === 'boolean') $config.forkResults = settings.forkResults
+    if (typeof settings.forkAutoFraction === 'boolean') $config.forkAutoFraction = settings.forkAutoFraction
   }
 
   // Détection conservatrice d'un téléphone (pointeur tactile primaire + écran

@@ -170,6 +170,10 @@
           <input type="checkbox" id="forkresults" class="is-checkradio" checked={$config.forkResults} on:change={(e) => { $config.forkResults = e.currentTarget.checked; saveSettings() }}>
           <label for="forkresults">{t('fork.slides.results')}</label>
         </div>
+        <div>
+          <input type="checkbox" id="forkautofraction" class="is-checkradio" checked={$config.forkAutoFraction} on:change={(e) => { $config.forkAutoFraction = e.currentTarget.checked; saveSettings() }}>
+          <label for="forkautofraction">{t('fork.editor.autoFraction')}</label>
+        </div>
         <div class="fork-text-scale">
           <label for="forkslidetextscale">{t('fork.slides.textScale')}</label>
           <input type="range" id="forkslidetextscale" min="0.7" max="1.6" step="0.05" value={$config.forkSlideTextScale} on:change={(e) => { $config.forkSlideTextScale = Number(e.currentTarget.value); saveSettings() }} on:input={(e) => { $config.forkSlideTextScale = Number(e.currentTarget.value) }}>

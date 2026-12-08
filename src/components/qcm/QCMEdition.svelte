@@ -16,7 +16,7 @@
   import QuestionPreview from './QuestionPreview.svelte'
   import { saveSettings } from '../../lib/ts/services/settings'
   import { installImageShrinker, pickImageFile, pasteImageInto } from '../../lib/ts/services/forkImages'
-  import { forkEditorConfig, installMathSizer } from '../../lib/ts/services/forkMath'
+  import { forkEditorConfig, installMathSizer, installAutoFraction } from '../../lib/ts/services/forkMath'
 
   // quand le plugin math sera implémenté pour un usage compatible import du package
   // sans erreur Uncaught CKEditorError: ckeditor-duplicated-modules
@@ -52,6 +52,7 @@
   let previewIndex: number | null = null
   let uninstallImageShrinker: (() => void) | undefined
   let uninstallMathSizer: (() => void) | undefined
+  let uninstallAutoFraction: (() => void) | undefined
 
   function openPreview (index: number): void {
     flushActiveEditor()
@@ -191,6 +192,7 @@
     if (questionsList !== null) uninstallImageShrinker = installImageShrinker(questionsList)
     // [fork] mini-barre de taille des formules
     if (questionsList !== null) uninstallMathSizer = installMathSizer(questionsList)
+    if (questionsList !== null) uninstallAutoFraction = installAutoFraction(questionsList, () => $config.forkAutoFraction)
     const module = await import('../../lib/js/ckeditor5/build/ckeditor')
     inlineEditor = module.default
     await tick()
@@ -202,6 +204,7 @@
     window.removeEventListener('keydown', onEditorKeydown, true)
     uninstallImageShrinker?.()
     uninstallMathSizer?.()
+    uninstallAutoFraction?.()
   })
 
   async function setup () {

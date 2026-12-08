@@ -84,4 +84,5 @@ export default {
   'fork.ai.question': "Pregunta",
   'fork.ai.create': "Crear el cuestionario",
   'fork.ai.defaultName': "Cuestionario creado con IA",
+  'fork.editor.autoFraction': "Editor: convertir «4/16» en fracción al escribir (Ctrl+Z para deshacer)",
 } as Record<string, string>

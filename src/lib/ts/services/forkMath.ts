@@ -169,3 +169,59 @@ export function installMathSizer (root: HTMLElement): () => void {
     bar.remove()
   }
 }
+
+/**
+ * [fork Primaria] Fracción automática: al escribir «4/16» seguido de un espacio
+ * o un signo de puntuación, se convierte en la fórmula \frac{4}{16}. Ctrl+Z la
+ * deshace. Desactivable (config.forkAutoFraction). Se engancha a cada editor
+ * CKEditor de `root` la primera vez que recibe el foco.
+ */
+const FRACTION_AT_END = /(^|[^\d/.,])(\d{1,4})\/(\d{1,4})([\s.,;:!?)])$/
+
+export function installAutoFraction (root: HTMLElement, isEnabled: () => boolean): () => void {
+  const attached = new WeakSet<object>()
+
+  function attach (editor: AnyEditor): void {
+    attached.add(editor)
+    editor.model.document.on('change:data', (_event: unknown, batch: AnyEditor) => {
+      if (!isEnabled() || batch?.isLocal === false || batch?.isUndoable === false) return
+      if (batch?.isTyping === false) return
+      const selection = editor.model.document.selection
+      if (!selection.isCollapsed) return
+      const position = selection.getFirstPosition()
+      if (position === null || position === undefined) return
+      let text = ''
+      const before = editor.model.createRange(editor.model.createPositionAt(position.parent, 0), position)
+      for (const item of before.getItems()) {
+        text = item.is('$textProxy') === true ? text + String(item.data) : ''
+      }
+      const match = FRACTION_AT_END.exec(text)
+      if (match === null) return
+      const [, , numerator, denominator, trailing] = match
+      if (!editor.model.schema.checkChild(position, 'mathtex-inline')) return
+      const length = numerator.length + 1 + denominator.length + trailing.length
+      editor.model.enqueueChange((writer: AnyEditor) => {
+        const end = editor.model.document.selection.getFirstPosition()
+        const start = end.getShiftedBy(-length)
+        const attributes = editor.model.document.selection.getAttributes()
+        writer.remove(writer.createRange(start, end))
+        const math = writer.createElement('mathtex-inline', { equation: String.raw`\frac{` + numerator + '}{' + denominator + '}', type: 'span', display: false })
+        writer.insert(math, start)
+        const after = writer.createPositionAfter(math)
+        writer.insertText(trailing, attributes, after)
+        writer.setSelection(writer.createPositionAfter(math).getShiftedBy(trailing.length))
+      })
+    })
+  }
+
+  function onFocusIn (event: Event): void {
+    const target = event.target
+    if (!(target instanceof Element)) return
+    const editable = target.closest('.ck-editor__editable') as (HTMLElement & { ckeditorInstance?: AnyEditor }) | null
+    const editor = editable?.ckeditorInstance
+    if (editor !== undefined && editor !== null && !attached.has(editor)) attach(editor)
+  }
+
+  root.addEventListener('focusin', onFocusIn)
+  return () => { root.removeEventListener('focusin', onFocusIn) }
+}

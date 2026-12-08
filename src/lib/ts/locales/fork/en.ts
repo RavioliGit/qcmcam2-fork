@@ -78,4 +78,5 @@ export default {
   'fork.ai.question': "Question",
   'fork.ai.create': "Create the quiz",
   'fork.ai.defaultName': "Quiz created with AI",
+  'fork.editor.autoFraction': "Editor: turn \"4/16\" into a fraction while typing (Ctrl+Z to undo)",
 } as Record<string, string>

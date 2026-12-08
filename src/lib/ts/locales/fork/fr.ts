@@ -78,4 +78,5 @@ export default {
   'fork.ai.question': "Question",
   'fork.ai.create': "Créer le QCM",
   'fork.ai.defaultName': "QCM créé avec l'IA",
+  'fork.editor.autoFraction': "Éditeur : transformer « 4/16 » en fraction à la saisie (Ctrl+Z pour annuler)",
 } as Record<string, string>
