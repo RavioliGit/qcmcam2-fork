@@ -31,7 +31,9 @@ Lista de modificaciones respecto al proyecto original (rama `fork-primaria`):
 - **Figuras de fracción** (botón de quesito ◔ o «Figura» en la barra de CKEditor):
   círculo (tipo *pie chart*), barra o cuadrícula, con el número de partes (o filas ×
   columnas); se hace clic en cada parte para colorearla. **Rellenos**: color liso, pizza,
-  tarta o naranja (círculo); chocolate, bombones o huevos (barra y cuadrícula). Se inserta
+  tarta o naranja (círculo); chocolate, bombones o huevos (barra y cuadrícula). La pizza
+  lleva los ingredientes repartidos por igual (todas las porciones iguales), la tarta tiene
+  nata, fideos de colores y fresa, y la huevera huevos con brillo y sombra. Se inserta
   como imagen PNG en el enunciado o en una respuesta, así que la web oficial la muestra igual.
 - **Barra de CKEditor** más sencilla (solo lo útil en clase), redondeada y translúcida con
   desenfoque, oscura en modo oscuro, con botones **«Imagen»**, **«Figura»** y **«Recortar»**
@@ -109,16 +111,20 @@ Lista de modificaciones respecto al proyecto original (rama `fork-primaria`):
   presentación saltaba a la siguiente pregunta sin corregir.
 - **Pantalla de presentación con más espacio** (modo normal): la diapositiva ocupa toda
   la altura; la columna derecha reúne la webcam en miniatura, los controles y los nombres
-  en fichas grandes con el contador «Han respondido X / N». Los modos doble y duelo no cambian.
+  en fichas grandes con el contador «Han respondido X / N». Los nombres se ajustan de tamaño
+  para que se vean todos sin scroll, y si se juega solo con el móvil no se reserva el hueco
+  de la webcam. Los modos doble y duelo no cambian.
 - **Detener el tiempo** (botón en la presentación y en el móvil): la diapositiva actual se
   queda sin límite de tiempo, se siguen aceptando respuestas, hasta pasar a otra.
 - **Sonido al registrar cada respuesta** (en el ordenador y en el móvil), desactivable en
   Ajustes ⚙ → Diapositivas.
 - **Mando del móvil más sencillo**: muestra en grande cuántos han respondido y cuántos
   faltan (o «¡Han respondido todos!») y solo tres botones: Anterior, Comprobar y Siguiente.
-- **Página «Iniciar» más clara**: cuatro tarjetas numeradas (modo · grupo y cuestionario ·
-  opciones · cámara y empezar), modos como fichas y un botón «Empezar» grande. Mismas
-  opciones que antes.
+- **Página «Iniciar» más clara y sin scroll** (en pantallas de 1366×700 o más): cuatro
+  tarjetas numeradas (modo · grupo y cuestionario · opciones · cámara) en dos columnas, la
+  ayuda solo de la opción elegida y el botón «Empezar» siempre visible arriba a la derecha.
+  Grupos y cuestionarios se eligen en **fichas** (con el número de preguntas): clic = elegir
+  ese; botón ＋ o Ctrl+clic = añadir otro para jugarlos seguidos. Mismas opciones que antes.
 - **Fondo oscuro** opcional para las diapositivas.
 - **Escala de texto** global (70 %–160 %).
 - La vista previa del editor Markdown usa el mismo tema.
