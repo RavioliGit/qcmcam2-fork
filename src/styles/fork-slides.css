@@ -1,0 +1,208 @@
+/*
+ * [fork Primaria] Tema de diapositivas para primaria, fondo oscuro y formas.
+ *
+ * Se activa con clases en el contenedor de las diapositivas (#qcm-container,
+ * #qcm-container0, #QCMCamShow y la vista previa del editor), puestas por
+ * services/forkSlides.ts según los ajustes. Solo cambia la apariencia: el HTML
+ * de las preguntas y el formato de los cuestionarios no se modifican.
+ *
+ * Colores de A/B/C/D elegidos para distinguirse bien entre sí (azul, naranja,
+ * magenta, amarillo) y no confundirse con el verde de «respuesta correcta».
+ * Las letras se dibujan en blanco o negro según el fondo para mantener un
+ * contraste AA. Sin degradados.
+ */
+
+.fork-theme-primaria {
+    --fork-a: #1d5fd1;
+    --fork-a-tint: #e3edff;
+    --fork-b: #d9640b;
+    --fork-b-tint: #ffeedd;
+    --fork-c: #b8237a;
+    --fork-c-tint: #fde6f2;
+    --fork-d: #f2c200;
+    --fork-d-tint: #fff7d1;
+    --fork-d-ink: #2a2200;
+    --fork-correct: #1e8a3a;
+    --fork-correct-tint: #dcf7e2;
+    --fork-slide-bg: #fffdf8;
+    --fork-slide-ink: #1d2433;
+}
+
+/* ---------- Diapositiva ---------- */
+
+.fork-theme-primaria .question {
+    font-family: 'Andika', 'Atkinson Hyperlegible', 'Lexend', 'Segoe UI', 'Trebuchet MS', Verdana, sans-serif;
+    background-color: var(--fork-slide-bg);
+    color: var(--fork-slide-ink);
+    border: 0.08em solid #e6e1d6;
+    border-radius: 0.6em;
+    padding: 0.5em 0.8em;
+    line-height: 1.25;
+}
+
+.fork-theme-primaria .question header h1,
+.fork-theme-primaria .question header h2,
+.fork-theme-primaria .question header h3,
+.fork-theme-primaria .question header h4 {
+    font-family: inherit;
+    font-weight: 700;
+}
+
+.fork-theme-primaria .question header {
+    font-size: 1.12em;
+    text-align: center;
+}
+
+/* ---------- Respuestas ---------- */
+
+.fork-theme-primaria .answers > li:nth-of-type(1) { --fork-ans: var(--fork-a); --fork-ans-tint: var(--fork-a-tint); --fork-ans-ink: #fff; }
+.fork-theme-primaria .answers > li:nth-of-type(2) { --fork-ans: var(--fork-b); --fork-ans-tint: var(--fork-b-tint); --fork-ans-ink: #fff; }
+.fork-theme-primaria .answers > li:nth-of-type(3) { --fork-ans: var(--fork-c); --fork-ans-tint: var(--fork-c-tint); --fork-ans-ink: #fff; }
+.fork-theme-primaria .answers > li:nth-of-type(4) { --fork-ans: var(--fork-d); --fork-ans-tint: var(--fork-d-tint); --fork-ans-ink: var(--fork-d-ink); }
+
+.fork-theme-primaria .question .answers {
+    padding-left: 2%;
+    padding-right: 2%;
+}
+
+.fork-theme-primaria .question .answers > li.answer {
+    background-color: var(--fork-ans-tint);
+    border: 0.1em solid var(--fork-ans);
+    border-radius: 0.5em;
+    padding: 0.15em 0.4em;
+    margin-top: 0.35em;
+}
+
+/* Insignia con la letra: lista clásica e imagen a la izquierda */
+.fork-theme-primaria .question.classic .answers > li::before,
+.fork-theme-primaria .question.imageAside .answers > li::before {
+    content: counter(li, upper-alpha);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    min-width: 1.5em;
+    height: 1.5em;
+    padding: 0 0.25em;
+    margin-right: 0.45em;
+    border-radius: 0.75em;
+    background-color: var(--fork-ans);
+    color: var(--fork-ans-ink);
+    font-weight: 700;
+}
+
+/* Imagen arriba / imágenes en las respuestas: la pestaña lateral toma el color */
+.fork-theme-primaria .question.imageAbove .answer::before,
+.fork-theme-primaria .question.imagesInAnswers .answer::before {
+    background-color: var(--fork-ans);
+    color: var(--fork-ans-ink);
+    font-weight: 700;
+}
+
+/* Respuestas vacías (pastillas) */
+.fork-theme-primaria .question.answerWithoutContent .answers > li.answer {
+    border-width: 0.2em;
+    padding: 0;
+}
+
+.fork-theme-primaria .question.answerWithoutContent .answers > li::before {
+    color: var(--fork-ans);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+/* ---------- Formas junto a las letras (alumnos daltónicos) ---------- */
+
+.fork-shapes .question .answers > li:nth-of-type(1)::before { content: counter(li, upper-alpha) "\00a0\25B2"; }
+.fork-shapes .question .answers > li:nth-of-type(2)::before { content: counter(li, upper-alpha) "\00a0\25CF"; }
+.fork-shapes .question .answers > li:nth-of-type(3)::before { content: counter(li, upper-alpha) "\00a0\25A0"; }
+.fork-shapes .question .answers > li:nth-of-type(4)::before { content: counter(li, upper-alpha) "\00a0\25C6"; }
+
+/* ---------- Revelar la respuesta correcta ---------- */
+
+.fork-theme-primaria .question.showCorrectAnswers .answers > li.answer.is-correct,
+.fork-theme-primaria.showCorrectAnswers .question .answers > li.answer.is-correct {
+    background-color: var(--fork-correct-tint) !important;
+    border: 0.2em solid var(--fork-correct);
+    box-shadow: 0 0 0 0.12em var(--fork-correct-tint);
+}
+
+.fork-theme-primaria .question.showCorrectAnswers .answers > li.answer.is-correct::after,
+.fork-theme-primaria.showCorrectAnswers .question .answers > li.answer.is-correct::after {
+    content: "\2714";
+    position: absolute;
+    right: 0.35em;
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: 1.2em;
+    font-weight: 700;
+    color: var(--fork-correct);
+}
+
+.fork-theme-primaria .question.showCorrectAnswers .answers > li.answer:not(.is-correct),
+.fork-theme-primaria.showCorrectAnswers .question .answers > li.answer:not(.is-correct) {
+    opacity: 0.35;
+    filter: grayscale(0.6);
+}
+
+.fork-theme-primaria .question.showCorrectAnswers .answers > li.is-correct::before,
+.fork-theme-primaria.showCorrectAnswers .question .answers > li.is-correct::before {
+    background-color: var(--fork-correct);
+    color: #fff;
+}
+
+/* ---------- Fondo oscuro de las diapositivas ---------- */
+
+.fork-slide-dark {
+    --fork-slide-bg: #121418;
+    --fork-slide-ink: #f3f4f6;
+}
+
+.fork-slide-dark.qcm-container,
+.fork-slide-dark#QCMCamShow,
+.fork-slide-dark.fork-preview-stage {
+    background-color: #0b0c0f;
+    color: #f3f4f6;
+}
+
+.fork-slide-dark#QCMCamShow .box {
+    background-color: #1a1d23;
+    color: #e5e7eb;
+}
+
+.fork-slide-dark .question {
+    background-color: var(--fork-slide-bg);
+    color: var(--fork-slide-ink);
+    border-color: #2c3039;
+}
+
+.fork-slide-dark .question header,
+.fork-slide-dark .question header h1,
+.fork-slide-dark .question header h2,
+.fork-slide-dark .question header h3,
+.fork-slide-dark .question header h4,
+.fork-slide-dark .question .answer {
+    color: var(--fork-slide-ink);
+}
+
+.fork-slide-dark .question a {
+    color: #8fb8ff;
+}
+
+.fork-slide-dark.fork-theme-primaria {
+    --fork-a-tint: #16294d;
+    --fork-b-tint: #46250b;
+    --fork-c-tint: #451733;
+    --fork-d-tint: #3d3304;
+    --fork-correct-tint: #123d1f;
+    --fork-a: #4f8ff7;
+    --fork-b: #f08a3c;
+    --fork-c: #e05aa8;
+}
+
+/* Las imágenes con fondo transparente siguen siendo legibles sobre fondo oscuro */
+.fork-slide-dark .question img {
+    background-color: #fff;
+    border-radius: 0.2em;
+}

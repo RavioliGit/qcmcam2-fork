@@ -156,6 +156,12 @@
     if (settings.showOrderAnswers2 !== undefined) $config.showOrderAnswers2 = settings.showOrderAnswers2
     if (settings.showDuelMode !== undefined) $config.showDuelMode = settings.showDuelMode
     if (settings.showDuelRelayDelay !== undefined) $config.showDuelRelayDelay = settings.showDuelRelayDelay
+    // [fork Primaria] réglages d'apparence
+    if (settings.forkSlideTheme === 'classic' || settings.forkSlideTheme === 'primaria') $config.forkSlideTheme = settings.forkSlideTheme
+    if (typeof settings.forkSlideTextScale === 'number') $config.forkSlideTextScale = settings.forkSlideTextScale
+    if (typeof settings.forkSlideDark === 'boolean') $config.forkSlideDark = settings.forkSlideDark
+    if (typeof settings.forkSlideShapes === 'boolean') $config.forkSlideShapes = settings.forkSlideShapes
+    if (typeof settings.forkEditorDark === 'boolean') $config.forkEditorDark = settings.forkEditorDark
   }
 
   // Détection conservatrice d'un téléphone (pointeur tactile primaire + écran

@@ -147,6 +147,31 @@
         <!-- eslint-disable-next-line svelte/no-at-html-tags -->
         <label for="stopscanno">{@html t('settings.scanStop.no')}</label>
       </div>
+      <!-- [fork Primaria] apariencia de las diapositivas -->
+      <div class="is-title">{t('fork.slides.title')}</div>
+      <div class="fork-settings">
+        <div>
+          <input type="radio" name="forkslidetheme" id="forkslidetheme-primaria" class="is-checkradio" checked={$config.forkSlideTheme === 'primaria'} on:click={() => { $config.forkSlideTheme = 'primaria'; saveSettings() }}>
+          <label for="forkslidetheme-primaria">{t('fork.slides.theme.primaria')}</label>
+        </div>
+        <div>
+          <input type="radio" name="forkslidetheme" id="forkslidetheme-classic" class="is-checkradio" checked={$config.forkSlideTheme === 'classic'} on:click={() => { $config.forkSlideTheme = 'classic'; saveSettings() }}>
+          <label for="forkslidetheme-classic">{t('fork.slides.theme.classic')}</label>
+        </div>
+        <div class="ml-5" class:fork-disabled={$config.forkSlideTheme !== 'primaria'}>
+          <input type="checkbox" id="forkslideshapes" class="is-checkradio" checked={$config.forkSlideShapes} disabled={$config.forkSlideTheme !== 'primaria'} on:change={(e) => { $config.forkSlideShapes = e.currentTarget.checked; saveSettings() }}>
+          <label for="forkslideshapes">{t('fork.slides.shapes')}</label>
+        </div>
+        <div>
+          <input type="checkbox" id="forkslidedark" class="is-checkradio" checked={$config.forkSlideDark} on:change={(e) => { $config.forkSlideDark = e.currentTarget.checked; saveSettings() }}>
+          <label for="forkslidedark">{t('fork.slides.dark')}</label>
+        </div>
+        <div class="fork-text-scale">
+          <label for="forkslidetextscale">{t('fork.slides.textScale')}</label>
+          <input type="range" id="forkslidetextscale" min="0.7" max="1.6" step="0.05" value={$config.forkSlideTextScale} on:change={(e) => { $config.forkSlideTextScale = Number(e.currentTarget.value); saveSettings() }} on:input={(e) => { $config.forkSlideTextScale = Number(e.currentTarget.value) }}>
+          <span>{Math.round($config.forkSlideTextScale * 100)} %</span>
+        </div>
+      </div>
       <div class="is-title">{t('settings.katexStyle.title')}</div>
       <div class="katex-style-option">
         <input type="radio" name="katexstyle" id="katexstyledefault" class="is-checkradio" value="default" checked={!$config.katexSansSerif} on:click={() => { changeKatexStyle('default') }}>
@@ -198,6 +223,23 @@
 {/key}
 
 <style>
+  /* [fork Primaria] */
+  .fork-disabled {
+    opacity: 0.5;
+  }
+
+  .fork-text-scale {
+    display: flex;
+    align-items: center;
+    gap: 0.6em;
+    margin-top: 0.3em;
+  }
+
+  .fork-text-scale input {
+    flex: 1;
+    max-width: 16em;
+  }
+
   .is-title {
     font-weight: bold;
     margin-top: 0.6em;

@@ -68,16 +68,19 @@ export function setQuestionFontSize (): void {
 }
 
 export function setQCMQuestionFontSize (): void {
+  // [fork Primaria] facteur d'échelle du texte choisi dans les réglages (0,7 à 1,6)
+  const rawScale = Number(get(config).forkSlideTextScale)
+  const scale = Number.isFinite(rawScale) ? Math.min(1.6, Math.max(0.7, rawScale)) : 1
   let questionsContainer = document.querySelector('#qcm-container') as HTMLElement
   if (questionsContainer !== null) {
     const boundingBox = questionsContainer.getBoundingClientRect()
     const width = Math.min(boundingBox.width - 40, (boundingBox.height - 60) * 4 / 3)
-    questionsContainer.style.fontSize = String(width / textToQuestionWidthFactor) + 'px'
+    questionsContainer.style.fontSize = String(width / textToQuestionWidthFactor * scale) + 'px'
   }
   questionsContainer = document.querySelector('#qcm-container0') as HTMLElement
   if (questionsContainer !== null) {
     const boundingBox = questionsContainer.getBoundingClientRect()
     const width = Math.min(boundingBox.width - 40, (boundingBox.height - 60) * 4 / 3)
-    questionsContainer.style.fontSize = String(width / textToQuestionWidthFactor) + 'px'
+    questionsContainer.style.fontSize = String(width / textToQuestionWidthFactor * scale) + 'px'
   }
 }

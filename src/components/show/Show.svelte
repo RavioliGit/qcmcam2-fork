@@ -17,6 +17,7 @@
   import { setQCMQuestionFontSize, setStyleSheetColor } from '../../lib/ts/services/qcm'
   import { goToView } from '../../lib/ts/services/navigation'
   import { renderLatex } from '../../lib/ts/services/katex'
+  import { applySlideTheme } from '../../lib/ts/services/forkSlides'
   import camera from '../../lib/ts/services/camera'
   import { hideQCMCamShow } from '../../lib/ts/services/modal'
   import { get } from 'svelte/store';
@@ -1346,6 +1347,9 @@ const statsShownByQuestion: Record<string, Record<number, boolean>> = { '': {}, 
       } else {
         qcmContainer.classList.remove('colored')
       }
+      // [fork Primaria] thème, fond sombre et formes des diapositives
+      applySlideTheme(qcmContainer, $config)
+      applySlideTheme(document.getElementById('QCMCamShow'), $config)
     }
     if (addCache) {
       slideAddCache(second)

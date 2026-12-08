@@ -33,6 +33,13 @@ export interface Config {
   showOrderAnswers2: 'ordered' | 'random'
   showDuelMode: 'team' | 'relay'
   showDuelRelayDelay: number
+  // [fork Primaria] apariencia (ver services/forkSlides.ts). Opcionales en
+  // isConfig : une config enregistrée par la version officielle reste valide.
+  forkSlideTheme: 'classic' | 'primaria'
+  forkSlideTextScale: number
+  forkSlideDark: boolean
+  forkSlideShapes: boolean
+  forkEditorDark: boolean
 }
 export function isConfig (obj: unknown): obj is Config {
   if (obj == null || typeof obj !== 'object') return false
@@ -91,5 +98,10 @@ export const emptyConfig: Config = {
   showOrderQuestions2: 'ordered',
   showOrderAnswers2: 'ordered',
   showDuelMode: 'team',
-  showDuelRelayDelay: 3
+  showDuelRelayDelay: 3,
+  forkSlideTheme: 'primaria',
+  forkSlideTextScale: 1,
+  forkSlideDark: false,
+  forkSlideShapes: true,
+  forkEditorDark: false
 }
