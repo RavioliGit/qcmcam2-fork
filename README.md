@@ -12,7 +12,61 @@
 
 Lista de modificaciones respecto al proyecto original (rama `fork-primaria`):
 
-- *(se irá completando con cada cambio)*
+**Editor de preguntas (clásico)**
+- Botón **Duplicar** en cada pregunta (se inserta justo debajo).
+- **Plegar/desplegar** cada pregunta o todas, con un resumen del enunciado.
+- **Avisos** en la cabecera: sin respuesta correcta, respuesta vacía, una sola respuesta.
+- **Atajos de teclado** (botón «Atajos»): `Ctrl+Enter` nueva pregunta, `Ctrl+D` duplicar,
+  `Alt+↑/↓` mover, `Alt+1…4` marcar la respuesta correcta, `Alt+C` plegar,
+  `Alt+P` vista previa.
+- **Vista previa como diapositiva** a pantalla completa (`Alt+P`), con el mismo aspecto
+  que la presentación; `←/→` para navegar, `Espacio` para revelar la correcta.
+- **Imágenes**: botón «Insertar imagen» y reducción automática (máx. 1600 px, WebP) de
+  las imágenes pegadas o arrastradas, para que los cuestionarios pesen mucho menos.
+- **Tamaño de texto** en la barra de CKEditor (el plugin ya venía en el build).
+- **Tamaño de las fórmulas**: clic en una fórmula → Pequeña / Normal / Grande / Muy
+  grande. Se guarda dentro de la fórmula (`\small`, `\Large`, `\huge` de KaTeX), por lo
+  que se conserva en todos los formatos y la web oficial la muestra igual.
+- **Modo oscuro** para los editores clásico y Markdown.
+
+**Presentación**
+- Tema **«Primaria»** (por defecto, desactivable en Ajustes → Diapositivas): letra
+  grande y redondeada, respuestas A/B/C/D en azul, naranja, magenta y amarillo con
+  insignia de letra, buen contraste; al revelar, la correcta en verde con ✓ y el resto
+  atenuado; las imágenes nunca desbordan la diapositiva.
+- **Formas ▲●■◆** junto a las letras (opcional), útiles para alumnos daltónicos.
+- **Fondo oscuro** opcional para las diapositivas.
+- **Escala de texto** global (70 %–160 %).
+- La vista previa del editor Markdown usa el mismo tema.
+
+**Correcciones de errores del original**
+- Borrar la respuesta B, C o D en el editor clásico no se guardaba.
+- Una pregunta recién añadida desaparecía de la lista al mover otra.
+- El idioma detectado (p. ej. español) se perdía al guardar el primer ajuste y la
+  interfaz volvía a francés.
+
+**Despliegue**
+- Flujo de GitHub Actions (`.github/workflows/deploy-pages.yml`) que publica en
+  GitHub Pages en cada push a `fork-primaria`.
+
+Todos los textos nuevos están en `src/lib/ts/locales/fork/` (es, fr, en) y el código
+añadido está marcado con `[fork Primaria]` o `[fork]` para facilitar la fusión con
+el proyecto original. Los nuevos ajustes son campos opcionales de la configuración:
+no afectan al formato de los cuestionarios.
+
+### Compilar y desplegar
+
+```
+npm install
+npm start          # desarrollo en http://localhost:5173
+npm run build      # genera dist/ (estático)
+```
+
+GitHub Pages: sube el repositorio a GitHub, activa *Settings → Pages → Source: GitHub
+Actions* y haz push a la rama `fork-primaria`. La dirección será
+`https://<usuario>.github.io/<repositorio>/`. Los cuestionarios se guardan en el
+navegador por dirección web: al cambiar de dirección (o desde la web oficial),
+expórtalos e impórtalos.
 
 ### Lo que NO se ha modificado
 
