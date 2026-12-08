@@ -13,6 +13,7 @@
   // Rendu du markup de question fabriqué par services/qcm.ts ; feuille partagée
   // car plusieurs vues affichent la même structure (cf. son en-tête).
   import '../../styles/question.css'
+  import QuestionPreview from './QuestionPreview.svelte'
 
   // quand le plugin math sera implémenté pour un usage compatible import du package
   // sans erreur Uncaught CKEditorError: ckeditor-duplicated-modules
@@ -45,6 +46,13 @@
   const collapsedQuestions = new Set<number>()
   let questionActions: QuestionActions[] = []
   let showShortcutsHelp = false
+  let previewIndex: number | null = null
+
+  function openPreview (index: number): void {
+    flushActiveEditor()
+    // laisse le temps à la sauvegarde CKEditor (au blur) de mettre à jour la question
+    setTimeout(() => { previewIndex = Math.max(0, Math.min(index, $currentQuestions.length - 1)) }, 60)
+  }
 
   /** Force l'enregistrement du champ CKEditor en cours d'édition (sauvegarde au blur). */
   function flushActiveEditor (): void {
@@ -122,6 +130,10 @@
       if (actions === undefined) return
       event.preventDefault()
       actions.toggleCorrect(Number(event.key) - 1)
+    } else if (event.altKey && !ctrl && (event.code === 'KeyP')) {
+      if (previewIndex !== null || $currentQuestions.length === 0) return
+      event.preventDefault()
+      openPreview(activeQuestionIndex >= 0 ? activeQuestionIndex : 0)
     } else if (event.altKey && !ctrl && (event.code === 'KeyC')) {
       if (actions === undefined) return
       event.preventDefault()
@@ -372,6 +384,11 @@
     buttonDuplicate.title = t('fork.editor.duplicateTitle')
     buttonDuplicate.onclick = async () => { await duplicateQuestion(question, index, qcm, qcms, name) }
     questionNumero.appendChild(buttonDuplicate)
+    // [fork] aperçu plein écran façon diapositive
+    const buttonPreview = utils.DOM.createButton({ class: 'button ml-4 is-pulled-right copy-btn', html: '<i class="ri-slideshow-3-line"></i>' })
+    buttonPreview.title = t('fork.editor.previewTitle')
+    buttonPreview.onclick = () => { openPreview(index) }
+    questionNumero.appendChild(buttonPreview)
     const buttonCut = utils.DOM.createButton({ class: 'button ml-4 is-pulled-right copy-btn', html: '<i class="ri-scissors-line"></i>' })
     buttonCut.title = t('qcm.edition.cutQuestionTitle')
     buttonCut.onclick = () => {
@@ -1079,6 +1096,7 @@
               <li><kbd>Alt</kbd>+<kbd>↑</kbd> / <kbd>Alt</kbd>+<kbd>↓</kbd> — {t('fork.editor.shortcuts.move')}</li>
               <li><kbd>Alt</kbd>+<kbd>1</kbd>…<kbd>4</kbd> — {t('fork.editor.shortcuts.correct')}</li>
               <li><kbd>Alt</kbd>+<kbd>C</kbd> — {t('fork.editor.shortcuts.collapse')}</li>
+              <li><kbd>Alt</kbd>+<kbd>P</kbd> — {t('fork.editor.shortcuts.preview')} (<kbd>←</kbd> <kbd>→</kbd>, <kbd>Espacio</kbd>, <kbd>Esc</kbd>)</li>
             </ul>
           </div>
         {/if}
@@ -1112,6 +1130,9 @@
     </div>
   </div>
 </div>
+{#if previewIndex !== null}
+  <QuestionPreview questions={$currentQuestions} index={previewIndex} colored={isQCMColored} on:close={() => { previewIndex = null }} />
+{/if}
 {/key}
 
 <style>

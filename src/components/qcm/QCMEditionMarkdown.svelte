@@ -6,6 +6,8 @@
   import { textToQuestionWidthFactor } from '../../lib/ts/services/qcm'
   import { syncMarkdownQcm } from '../../lib/ts/services/markdownQcmSync'
   import { renderLatex } from '../../lib/ts/services/katex'
+  // [fork Primaria] l'aperçu reprend le thème des diapositives
+  import { slideThemeClasses } from '../../lib/ts/services/forkSlides'
   import { goToView } from '../../lib/ts/services/navigation'
   import { t, currentLocale } from '../../lib/ts/services/i18n'
   // Rendu du markup de question fabriqué par services/qcm.ts ; feuille partagée
@@ -201,7 +203,7 @@ disposition: classic imageAbove imageAside imagesInAnswers answerWithoutContent
     </div>
     <div
       id={PREVIEW_ID}
-      class="qcm-edition-markdown-preview"
+      class="qcm-edition-markdown-preview {slideThemeClasses($config).join(' ')}"
       class:colored={coloredAnswers}
       style="--color-a: {colorA}; --color-b: {colorB}; --color-c: {colorC}; --color-d: {colorD}"
     >
