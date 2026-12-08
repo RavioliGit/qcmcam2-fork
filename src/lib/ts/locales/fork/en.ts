@@ -41,7 +41,7 @@ export default {
   'fork.results.noVotes': 'No answers yet',
   'fork.results.voters': '{n} answers',
   'fork.results.correct': 'got it right ({correct} of {n})',
-  'fork.results.podiumTitle': 'Podium!',
+  'fork.results.podiumTitle': 'Congratulations!',
   'fork.results.classAverage': 'The class got {p} % of the questions right',
   'fork.slides.shapes': 'Show shapes ▲●■◆ next to letters (helps colour-blind pupils)',
   'fork.font.tiny': 'Tiny',
@@ -52,5 +52,8 @@ export default {
   'fork.math.size.small': 'Small',
   'fork.math.size.normal': 'Normal',
   'fork.math.size.large': 'Large',
-  'fork.math.size.huge': 'Huge'
+  'fork.math.size.huge': 'Huge',
+  'fork.group.name': 'Name',
+  'fork.group.quickPlaceholder': 'Type a name and press Enter (or paste a list, one per line)',
+  'fork.group.nextCard': 'Next card: {n}',
 } as Record<string, string>

@@ -192,7 +192,7 @@
             openSubgroupManager(group)
           }
           btnAddStudent.onclick = () => {
-            editNewStudent(dom, group, groups).catch(err => { console.warn('editNewStudent error', err) })
+            (document.getElementById('fork-quick-student') as HTMLInputElement | null)?.focus()
           }
           btnEditGroupName.onclick = () => {
             btnValidateGroupName.classList.remove('is-hidden')
@@ -269,15 +269,15 @@
           }
           dom.appendChild(groupNameH4)
           dom.appendChild(divStudentsGroupCommands)
-          const headerNom = utils.DOM.create('header', { class: 'cell is-col-span-3 pointer' })
-          headerNom.appendChild(document.createTextNode(t('group.table.name') + ' '))
+          // [fork Primaria] una sola columna «Nombre» (se puede escribir también el apellido)
+          const headerNom = utils.DOM.create('header', { class: 'cell pointer fork-col-6' })
+          headerNom.appendChild(document.createTextNode(t('fork.group.name') + ' '))
           headerNom.appendChild(utils.DOM.create('i', { class: 'ri-arrow-up-down-line' + (sortMode === 'alpha' ? ' has-text-link' : ' has-text-grey-light') }))
           headerNom.onclick = () => {
             sortMode = 'alpha'
             GroupStudentsList(id, groups)
           }
           dom.appendChild(headerNom)
-          dom.appendChild(utils.DOM.create('header', { class: 'cell is-col-span-3', text: t('group.table.firstname') }))
           dom.appendChild(utils.DOM.create('header', { class: 'cell has-text-centered', text: t('group.table.marker') }))
           const headerSubgroup = utils.DOM.create('header', { class: 'cell pointer has-text-centered' })
           headerSubgroup.appendChild(document.createTextNode(t('group.table.subgroup') + ' '))
@@ -295,10 +295,10 @@
           const background = hasBackGroundLight ? ' has-background-light' : ''
           hasBackGroundLight = !hasBackGroundLight
           const student = students[studentId]
-          const header = utils.DOM.create('header', { class: 'cell is-col-span-3' + background, text: student.name })
+          const header = utils.DOM.create('header', { class: 'cell fork-col-6' + background, text: fullName(student) })
           dom.appendChild(header)
-          const header2 = utils.DOM.create('header', { class: 'cell is-col-span-3' + background, text: student.firstname })
-          dom.appendChild(header2)
+          // [fork] columna de nombre única: header2 ya no se muestra
+          const header2 = utils.DOM.create('header', { class: 'is-hidden', text: student.firstname })
           const divMarker = utils.DOM.create('div', { class: 'cell has-text-centered' + background })
           const spanNumeroMarker = utils.DOM.create('span', { text: String(student.markerId) })
           divMarker.appendChild(spanNumeroMarker)
@@ -381,8 +381,11 @@
               header2.contentEditable = 'false'
               header2.classList.remove('has-background-link-light')
               spanNumeroMarker.innerText = String(student.markerId)
-              if (header.innerText !== '') student.name = header.innerText
-              if (header2.innerText !== '') student.firstname = header2.innerText
+              const typedName = header.innerText.trim()
+              if (typedName !== '' && typedName !== [name, firstname].filter(Boolean).join(' ')) {
+                student.name = typedName
+                student.firstname = ''
+              }
               if (name !== student.name) changes = true
               if (firstname !== student.firstname) changes = true
               if (markerId !== student.markerId) changes = true
@@ -406,7 +409,7 @@
               header2.contentEditable = 'false'
               header2.classList.remove('has-background-link-light')
               spanNumeroMarker.innerText = String(markerId)
-              header.innerText = name
+              header.innerText = [name, firstname].filter(Boolean).join(' ')
               header2.innerText = firstname
               divGroup.removeChild(editGroupsButton)
               divGroup.removeChild(modal)
@@ -432,8 +435,59 @@
           divDropDownContent.appendChild(buttonRemove)
           dom?.appendChild(divContainerActions)
         }
+        if (group !== undefined) dom.appendChild(quickAddRow(group, groups))
       }
     }
+  }
+
+  // [fork Primaria] alta rápida: se escribe un nombre, Intro, y el siguiente.
+  // Cada alumno se guarda al instante con la primera tarjeta libre (orden 1, 2, 3…).
+  // Pegar varias líneas añade un alumno por línea.
+  function fullName (student: Student): string {
+    return [student.name, student.firstname].filter(part => part !== undefined && part !== '').join(' ')
+  }
+
+  function quickAddRow (group: Group, groups: Group[]): HTMLElement {
+    const row = utils.DOM.create('div', { class: 'cell fork-quick-add' })
+    const input = document.createElement('input')
+    input.id = 'fork-quick-student'
+    input.className = 'input'
+    input.type = 'text'
+    input.autocomplete = 'off'
+    input.placeholder = t('fork.group.quickPlaceholder')
+    const next = utils.DOM.create('span', { class: 'fork-quick-next', text: t('fork.group.nextCard', { n: group.getListOfDisponibleMarkers()[0] }) })
+    let busy = false
+    async function add (lines: string[]): Promise<void> {
+      const names = lines.map(line => line.trim()).filter(line => line !== '')
+      if (names.length === 0 || busy) return
+      busy = true
+      try {
+        for (const name of names) {
+          await group.addStudent(name, '', group.getListOfDisponibleMarkers()[0])
+        }
+      } finally {
+        busy = false
+      }
+      GroupStudentsList(group.id, groups)
+      const fresh = document.getElementById('fork-quick-student')
+      fresh?.focus()
+      fresh?.scrollIntoView({ block: 'nearest' })
+    }
+    input.addEventListener('keydown', event => {
+      if (event.key !== 'Enter') return
+      event.preventDefault()
+      add([input.value]).catch(err => { console.warn('quick add', err) })
+    })
+    input.addEventListener('paste', event => {
+      const text = event.clipboardData?.getData('text') ?? ''
+      if (!text.includes('\n')) return
+      event.preventDefault()
+      add(text.split(/\r?\n/)).catch(err => { console.warn('quick add', err) })
+    })
+    row.appendChild(input)
+    row.appendChild(next)
+    if (Object.keys(group.students).length === 0) setTimeout(() => { input.focus() }, 0)
+    return row
   }
 
   function unActiveGroupList () {
@@ -645,6 +699,29 @@
 />
 
 <style>
+  /* (las clases is-col-span-6/12 de Bulma no están en vendor.css) */
+  :global(.fork-col-6) {
+    grid-column: span 6;
+  }
+
+  :global(.fork-quick-add) {
+    grid-column: 1 / -1;
+    display: flex;
+    align-items: center;
+    gap: 0.75em;
+    padding: 0.5em 0;
+  }
+
+  :global(.fork-quick-add .input) {
+    max-width: 32em;
+    border: 2px solid #ffa14a;
+  }
+
+  :global(.fork-quick-next) {
+    color: #7a7a7a;
+    white-space: nowrap;
+  }
+
   /* Reprise de l'ancien public/css/qcmcam.css. :global() obligatoire : la liste
      d'élèves est fabriquée en JS (utils.DOM.create) dans ce fichier. */
   :global(#students-list .student) {

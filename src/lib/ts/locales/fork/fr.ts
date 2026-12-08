@@ -41,7 +41,7 @@ export default {
   'fork.results.noVotes': 'Pas encore de réponses',
   'fork.results.voters': '{n} réponses',
   'fork.results.correct': 'ont trouvé ({correct} sur {n})',
-  'fork.results.podiumTitle': 'Podium !',
+  'fork.results.podiumTitle': 'Félicitations !',
   'fork.results.classAverage': 'La classe a trouvé {p} % des questions',
   'fork.slides.shapes': 'Afficher les formes ▲●■◆ à côté des lettres (aide les élèves daltoniens)',
   'fork.font.tiny': 'Très petit',
@@ -52,5 +52,8 @@ export default {
   'fork.math.size.small': 'Petite',
   'fork.math.size.normal': 'Normale',
   'fork.math.size.large': 'Grande',
-  'fork.math.size.huge': 'Très grande'
+  'fork.math.size.huge': 'Très grande',
+  'fork.group.name': 'Nom',
+  'fork.group.quickPlaceholder': 'Tapez un nom puis Entrée (ou collez une liste, un par ligne)',
+  'fork.group.nextCard': 'Carte suivante : {n}',
 } as Record<string, string>

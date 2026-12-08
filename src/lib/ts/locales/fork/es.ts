@@ -46,7 +46,7 @@ export default {
   'fork.results.noVotes': 'Todavía no hay respuestas',
   'fork.results.voters': '{n} respuestas',
   'fork.results.correct': 'ha acertado ({correct} de {n})',
-  'fork.results.podiumTitle': '¡Podio!',
+  'fork.results.podiumTitle': '¡Enhorabuena!',
   'fork.results.classAverage': 'La clase ha acertado el {p} % de las preguntas',
   'fork.slides.shapes': 'Mostrar formas ▲●■◆ junto a las letras (ayuda a alumnos daltónicos)',
   // Fórmulas y tamaño de texto (CKEditor)
@@ -58,5 +58,8 @@ export default {
   'fork.math.size.small': 'Pequeña',
   'fork.math.size.normal': 'Normal',
   'fork.math.size.large': 'Grande',
-  'fork.math.size.huge': 'Muy grande'
+  'fork.math.size.huge': 'Muy grande',
+  'fork.group.name': 'Nombre',
+  'fork.group.quickPlaceholder': 'Escribe un nombre y pulsa Intro (o pega una lista, uno por línea)',
+  'fork.group.nextCard': 'Siguiente tarjeta: {n}',
 } as Record<string, string>
