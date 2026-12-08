@@ -14,6 +14,7 @@
   // car plusieurs vues affichent la même structure (cf. son en-tête).
   import '../../styles/question.css'
   import QuestionPreview from './QuestionPreview.svelte'
+  import { saveSettings } from '../../lib/ts/services/settings'
   import { installImageShrinker, pickImageFile, pasteImageInto } from '../../lib/ts/services/forkImages'
 
   // quand le plugin math sera implémenté pour un usage compatible import du package
@@ -1047,7 +1048,7 @@
 </script>
 
 {#key $currentLocale}
-<div id="qm-qcm-editor" class="tab is-flex">
+<div id="qm-qcm-editor" class="tab is-flex" class:fork-editor-dark={$config.forkEditorDark}>
   <div class="p-3 is-flex-grow-1">
     <div class="p-3" id="questions-list-container">
       <div id="qcm-name-commands">
@@ -1101,6 +1102,7 @@
           <button class="button is-small" on:click={() => { setAllCollapsed(true) }}><i class="ri-contract-up-down-line mr-1"></i>{t('fork.editor.collapseAll')}</button>
           <button class="button is-small" on:click={() => { setAllCollapsed(false) }}><i class="ri-expand-up-down-line mr-1"></i>{t('fork.editor.expandAll')}</button>
           <button class="button is-small" class:is-info={showShortcutsHelp} on:click={() => { showShortcutsHelp = !showShortcutsHelp }}><i class="ri-keyboard-line mr-1"></i>{t('fork.editor.shortcuts.button')}</button>
+          <button class="button is-small" class:is-dark={$config.forkEditorDark} on:click={() => { $config.forkEditorDark = !$config.forkEditorDark; saveSettings() }}><i class="{$config.forkEditorDark ? 'ri-sun-line' : 'ri-moon-line'} mr-1"></i>{t('fork.editor.darkMode')}</button>
         </span>
         {#if showShortcutsHelp}
           <div class="box p-3 my-2 fork-shortcuts-help">

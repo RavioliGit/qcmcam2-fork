@@ -1,0 +1,152 @@
+/*
+ * [fork Primaria] Modo oscuro de los editores (clásico y Markdown).
+ * Activado por la clase .fork-editor-dark (ajuste config.forkEditorDark).
+ * Negro/gris oscuro con acento naranja; sin degradados.
+ */
+
+.fork-editor-dark {
+    --fork-ed-bg: #0f1115;
+    --fork-ed-surface: #181b21;
+    --fork-ed-surface-2: #22262e;
+    --fork-ed-border: #343944;
+    --fork-ed-ink: #e8eaee;
+    --fork-ed-muted: #a3a9b5;
+    --fork-ed-accent: #ffa14a;
+    background-color: var(--fork-ed-bg);
+    color: var(--fork-ed-ink);
+    min-height: calc(100vh - 3.5rem);
+}
+
+/* ---------- Editor clásico ---------- */
+
+.fork-editor-dark .title,
+.fork-editor-dark label,
+.fork-editor-dark strong {
+    color: var(--fork-ed-ink);
+}
+
+.fork-editor-dark #questions-list article > h2.title {
+    background-color: var(--fork-ed-surface-2) !important;
+    color: var(--fork-ed-ink);
+    border-radius: 0.3rem;
+}
+
+.fork-editor-dark .question {
+    background-color: var(--fork-ed-surface);
+    color: var(--fork-ed-ink);
+    border-color: var(--fork-ed-border);
+}
+
+.fork-editor-dark #qm-qcm-editor .question header > div,
+.fork-editor-dark .question header > div {
+    border-color: var(--fork-ed-border);
+}
+
+.fork-editor-dark .question .ck-editor__editable.ck-focused,
+.fork-editor-dark .question .ck-editor__editable:hover {
+    background-color: var(--fork-ed-surface-2);
+}
+
+.fork-editor-dark .question a {
+    color: #8fb8ff;
+}
+
+.fork-editor-dark .answer-is-good,
+.fork-editor-dark .answer-destroy {
+    color: var(--fork-ed-muted);
+}
+
+.fork-editor-dark #questions-list.showCorrectAnswers .is-correct {
+    background-color: #183d22 !important;
+}
+
+.fork-editor-dark .box,
+.fork-editor-dark .dropdown-content {
+    background-color: var(--fork-ed-surface);
+    color: var(--fork-ed-ink);
+}
+
+.fork-editor-dark .dropdown-item {
+    color: var(--fork-ed-ink);
+}
+
+.fork-editor-dark .dropdown-item:hover,
+.fork-editor-dark .dropdown-item.is-active {
+    background-color: var(--fork-ed-surface-2);
+    color: var(--fork-ed-accent);
+}
+
+.fork-editor-dark .button:not(.is-success):not(.is-danger):not(.is-info):not(.is-dark) {
+    background-color: var(--fork-ed-surface-2);
+    border-color: var(--fork-ed-border);
+    color: var(--fork-ed-ink);
+}
+
+.fork-editor-dark .button.is-dark {
+    background-color: var(--fork-ed-accent);
+    color: #1a1000;
+}
+
+.fork-editor-dark input.input,
+.fork-editor-dark select {
+    background-color: var(--fork-ed-surface-2);
+    border-color: var(--fork-ed-border);
+    color: var(--fork-ed-ink);
+}
+
+.fork-editor-dark .fork-shortcuts-help kbd {
+    background-color: var(--fork-ed-surface-2);
+    border-color: var(--fork-ed-border);
+    color: var(--fork-ed-ink);
+}
+
+.fork-editor-dark #questions-list article.is-active-question > h2.title {
+    box-shadow: inset 0.4rem 0 0 var(--fork-ed-accent);
+}
+
+/* Las imágenes con fondo transparente siguen siendo visibles */
+.fork-editor-dark .question img {
+    background-color: #fff;
+}
+
+/* ---------- Editor Markdown ----------
+   Selectores con .qcm-edition-markdown.fork-editor-dark para ganar a los
+   estilos con ámbito del componente (misma especificidad, cargados después). */
+
+.qcm-edition-markdown.fork-editor-dark .qcm-edition-markdown-toolbar,
+.qcm-edition-markdown.fork-editor-dark .qcm-edition-markdown-panes {
+    background-color: var(--fork-ed-bg);
+}
+
+.qcm-edition-markdown.fork-editor-dark .qcm-edition-markdown-source-wrapper {
+    background-color: var(--fork-ed-surface);
+    border-color: var(--fork-ed-border);
+}
+
+.qcm-edition-markdown.fork-editor-dark .qcm-edition-markdown-source {
+    color: var(--fork-ed-ink);
+    caret-color: var(--fork-ed-accent);
+}
+
+.qcm-edition-markdown.fork-editor-dark .qcm-edition-markdown-legend {
+    color: #565c68;
+}
+
+.qcm-edition-markdown.fork-editor-dark .qcm-edition-markdown-name {
+    color: var(--fork-ed-ink);
+}
+
+.qcm-edition-markdown.fork-editor-dark .qcm-edition-markdown-preview {
+    background-color: var(--fork-ed-bg);
+    color: var(--fork-ed-ink);
+    border-color: var(--fork-ed-border);
+}
+
+.qcm-edition-markdown.fork-editor-dark .qcm-edition-markdown-preview :is(.md-qcm-preview-label) {
+    color: var(--fork-ed-muted);
+}
+
+.qcm-edition-markdown.fork-editor-dark .qcm-edition-markdown-preview:not(.fork-theme-primaria) .question {
+    background-color: var(--fork-ed-surface);
+    color: var(--fork-ed-ink);
+}

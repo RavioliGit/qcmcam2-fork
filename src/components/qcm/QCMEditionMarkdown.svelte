@@ -8,6 +8,7 @@
   import { renderLatex } from '../../lib/ts/services/katex'
   // [fork Primaria] l'aperçu reprend le thème des diapositives
   import { slideThemeClasses } from '../../lib/ts/services/forkSlides'
+  import { saveSettings } from '../../lib/ts/services/settings'
   import { goToView } from '../../lib/ts/services/navigation'
   import { t, currentLocale } from '../../lib/ts/services/i18n'
   // Rendu du markup de question fabriqué par services/qcm.ts ; feuille partagée
@@ -175,13 +176,17 @@ disposition: classic imageAbove imageAside imagesInAnswers answerWithoutContent
 </script>
 
 {#key $currentLocale}
-<div class="qcm-edition-markdown">
+<div class="qcm-edition-markdown" class:fork-editor-dark={$config.forkEditorDark}>
   <div class="qcm-edition-markdown-toolbar">
     <button class="button" on:click={(mouseEvent) => { goToView(mouseEvent, 'qcm') }}>
       <i class="ri-arrow-left-line mr-2"></i>{t('qcm.edition.backToList')}
     </button>
     <span class="qcm-edition-markdown-name">{qcm?.name ?? ''}</span>
     {#if isDirty}<span class="qcm-edition-markdown-dirty">{t('qcm.markdown.unsavedChanges')}</span>{/if}
+    <!-- [fork] mode sombre de l'éditeur -->
+    <button class="button" class:is-dark={$config.forkEditorDark} title={t('fork.editor.darkMode')} on:click={() => { $config.forkEditorDark = !$config.forkEditorDark; saveSettings() }}>
+      <i class={$config.forkEditorDark ? 'ri-sun-line' : 'ri-moon-line'}></i>
+    </button>
     <button
       class="button is-success"
       disabled={saving}
