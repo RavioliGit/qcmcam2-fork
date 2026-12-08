@@ -337,3 +337,31 @@
     from { transform: translateY(-50%) scale(1); }
     to { transform: translateY(-50%) scale(1.15); }
 }
+
+/* ---------- Imagen arriba / imágenes en las respuestas: respuestas más grandes ----------
+   El original usaba columnas del 45 % y una pestaña a -10 %: mucho hueco y
+   respuestas estrechas. Ahora ocupan todo el ancho con una pestaña de ancho fijo. */
+.question.imageAbove .answers,
+.question.imagesInAnswers .answers {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    column-gap: 2.9em;
+    row-gap: 0.5em;
+    padding-left: 2.6em !important;
+    padding-right: 0.3em !important;
+}
+
+.question.imageAbove .answer::before,
+.question.imagesInAnswers .answer::before {
+    left: auto;
+    right: 100%;
+    min-width: 1.6em;
+    gap: 0.15em;
+    justify-content: center;
+    padding: 0 0.25em;
+    white-space: nowrap;
+    border-radius: 0.5em 0 0 0.5em;
+}
+
+.question.imageAbove .answers .answer {
+    min-height: 2.6em;
+}

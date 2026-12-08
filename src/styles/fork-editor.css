@@ -191,3 +191,163 @@
     color: #1a1000;
     font-weight: 700;
 }
+
+/* ===== [fork] Interfaz del editor uniforme y redondeada ===== */
+#questions-list-container .button { border-radius: 0.7rem; }
+
+#questions-list-general-commands {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem 0.75rem;
+    margin-bottom: 0.75rem;
+}
+
+#questions-list-general-commands > label { margin-right: 0.5rem; }
+
+#questions-list-general-commands .fork-editor-tools {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.4rem;
+}
+
+#questions-list-general-commands .fork-editor-tools .button,
+#questions-list-general-commands .fork-slide-style .select select {
+    height: 2.1rem;
+    font-size: 0.85rem;
+}
+
+#questions-list-general-commands .fork-shortcuts-help,
+#questions-list-general-commands .fork-bulk { flex-basis: 100%; }
+
+#defaultColorsEditor {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    margin: 0;
+}
+
+#defaultColorsEditor .field-label {
+    flex: none;
+    margin: 0 0 0 0.5rem;
+    padding: 0;
+    font-weight: 700;
+}
+
+#defaultColorsEditor input[type="color"] {
+    width: 2.4rem;
+    height: 2.1rem;
+    padding: 0.2rem;
+    border-radius: 0.6rem;
+    cursor: pointer;
+}
+
+#defaultColorEditor0 { height: 2.1rem; font-size: 0.85rem; gap: 0.15rem; }
+#defaultColorEditor0 span:first-child { margin-left: 0.4rem; }
+#defaultColorEditor0 span {
+    width: 1.35em;
+    height: 1.35em;
+    border-radius: 0.35rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.8rem;
+}
+
+#questions-list article > h2.title { border-radius: 0.9rem; }
+
+.fork-qtools {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.6rem 0.25rem;
+}
+
+.fork-qtools > * { margin: 0 !important; vertical-align: middle; }
+
+.fork-qtools > .button,
+.fork-qtools > .dropdown .button {
+    height: 2.25rem;
+    min-width: 2.25rem;
+    padding: 0 0.65rem;
+    border: 1px solid #dbdbdb;
+    border-radius: 0.7rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.95rem;
+}
+
+.fork-qtools > .button i { font-size: 1.15rem !important; line-height: 1; }
+.fork-qtools > .dropdown:last-of-type { margin-left: auto !important; }
+.fork-qtools > .switch + label { margin-right: 0.4rem !important; }
+
+.fork-duration {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    height: 2.25rem;
+    padding: 0 0.65rem;
+    border: 1px solid #dbdbdb;
+    border-radius: 0.7rem;
+    background-color: #fff;
+    cursor: text;
+    font-size: 0.95rem;
+}
+
+.fork-duration i { font-size: 1.1rem; color: #ffa14a; }
+
+input.fork-duration-input {
+    width: 3em;
+    border: none;
+    outline: none;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    font-weight: 700;
+    text-align: center;
+    -moz-appearance: textfield;
+    appearance: textfield;
+}
+
+input.fork-duration-input::-webkit-inner-spin-button,
+input.fork-duration-input::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+
+.fork-duration:focus-within { border-color: #ffa14a; box-shadow: 0 0 0 2px rgba(255, 161, 74, 0.3); }
+.fork-duration.is-off { color: #8a8a8a; }
+.fork-duration.is-off i { color: #8a8a8a; }
+.fork-duration-unit { font-weight: 600; min-width: 0.8em; }
+
+.fork-bulk {
+    margin: 0.25rem 0 0.5rem;
+    border-radius: 1rem;
+    border-left: 4px solid #ffa14a;
+}
+
+.fork-bulk-hint { margin-left: 0.6rem; font-size: 0.85rem; opacity: 0.75; }
+
+.fork-bulk-grid {
+    display: grid;
+    grid-template-columns: max-content 1fr max-content;
+    gap: 0.6rem 1rem;
+    align-items: center;
+    margin-top: 0.75rem;
+}
+
+.fork-bulk-grid input[type="number"] { width: 5rem; border-radius: 0.6rem; }
+.fork-bulk-grid input[type="range"] { width: min(16rem, 60%); accent-color: #ffa14a; vertical-align: middle; }
+.fork-bulk-grid label { font-weight: 600; }
+
+/* modo oscuro del editor */
+.fork-editor-dark .fork-qtools > .button,
+.fork-editor-dark .fork-qtools > .dropdown .button,
+.fork-editor-dark .fork-duration {
+    background-color: #23262d;
+    border-color: #3a3f48;
+    color: #e8e8e8;
+}
+
+.fork-bulk-grid > span { justify-self: start; }

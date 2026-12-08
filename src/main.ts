@@ -12,6 +12,7 @@ import './styles/show.css'
 // [fork Primaria] tema de diapositivas (después de question.css y show.css)
 import './styles/fork-slides.css'
 import './styles/fork-results.css'
+import './styles/fork-icons.css'
 import './styles/fork-editor.css'
 // Tailwind en dernier : il arrivait déjà après qcmcam.css dans l'ancien
 // index.html, le bundle Vite étant chargé après les feuilles statiques.

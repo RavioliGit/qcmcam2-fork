@@ -337,7 +337,36 @@
     }
   }
 
+  // [fork] cambios en bloque: se recuerda el cuestionario mostrado
+  let shownQcm: { qcm: Qcm, qcms: QcmList, name: string } | null = null
+  let showBulk = false
+  let bulkDuration = 30
+  let bulkTextSize = 100
+  let bulkLayout = 'classic'
+  let bulkShuffle = 'yes'
+  let bulkDone = ''
+  async function applyToAll (kind: 'duration' | 'textSize' | 'layout' | 'shuffle'): Promise<void> {
+    if (shownQcm === null) return
+    for (const question of $currentQuestions) {
+      if (kind === 'duration') {
+        question.duration = Math.max(0, Math.min(360, Math.round(Number(bulkDuration) || 0)))
+        question.timedMode = question.duration !== 0
+      } else if (kind === 'textSize') {
+        question.textSize = Math.round(Number(bulkTextSize)) / 100
+      } else if (kind === 'layout') {
+        question.displayMode = bulkLayout as Question['displayMode']
+      } else {
+        question.shuffleMode = bulkShuffle === 'yes'
+      }
+      await question.save()
+    }
+    refreshQuestions(shownQcm.qcm, shownQcm.qcms, shownQcm.name)
+    bulkDone = kind
+    setTimeout(() => { if (bulkDone === kind) bulkDone = '' }, 2000)
+  }
+
   function refreshQuestions (qcm: Qcm, qcms: QcmList, name: string): void {
+    shownQcm = { qcm, qcms, name }
     const dom = utils.DOM.getById('questions-list')
     if (dom !== null) {
       dom.innerHTML = ''
@@ -361,6 +390,7 @@
     }
   }
   function displayQuestionEditor (question: Question, index: number, qcm: Qcm, qcms: QcmList, name: string) {
+    shownQcm = { qcm, qcms, name }
     const container = utils.DOM.create('article')
     const qcmId = qcms.getQcmIndex(qcm.id)
     let timeOutTextSizer: undefined | number
@@ -577,7 +607,7 @@
     const questionCommands = utils.DOM.create('div', { class: 'question-commands' })
     const questionContainer = utils.DOM.create('div', { class: 'question' + ' ' + question.displayMode, id: 'questionInList' + String(index) })
     if (!isNaN(question.textSize)) questionContainer.style.fontSize = String(question.textSize) + 'em'
-    const div = utils.DOM.create('div')
+    const div = utils.DOM.create('div', { class: 'fork-qtools' })
     /* display mode */
     const divDropDownActions = utils.DOM.create('div', { class: 'dropdown ml-3' })
     div.appendChild(divDropDownActions)
@@ -691,40 +721,33 @@
     multipleAnswerModeQuestion.onclick = () => { question.multipleAnswerMode = multipleAnswerModeQuestion.checked; qcm.save() }
     div.appendChild(multipleAnswerModeQuestion)
     div.appendChild(utils.DOM.createSwitchLabelButton('multipleAnswerModeQuestion' + String(index), t('qcm.edition.question.multipleAnswerLabel')))
-    /* chronometer mode */
-    const divQuestionTimer = utils.DOM.create('div', { class: 'field is-inline-block mx-2 is-vertical-aligned' })
-    const pQuestionTimer = utils.DOM.create('p', { class: 'control has-icons-left has-icons-right' })
-    const questionTimer = utils.DOM.createInput({ type: 'number', value: String(question.duration), class: 'input has-text-right' })
-    if (question.duration === 0) questionTimer.classList.add('has-text-grey-light')
-    pQuestionTimer.appendChild(questionTimer)
-    divQuestionTimer.appendChild(pQuestionTimer)
-    const questionTimerIcon = utils.DOM.create('span', { class: 'icon is-left' })
-    questionTimerIcon.innerHTML = '<i class="ri-timer-line"></i>'
-    pQuestionTimer.appendChild(questionTimerIcon)
-    const questionTimerUnit = utils.DOM.create('span', { class: 'icon is-right' })
-    questionTimerUnit.innerHTML = t('qcm.edition.question.secondsUnit')
-    pQuestionTimer.appendChild(questionTimerUnit)
+    /* chronometer mode — [fork] campo compacto y legible: ⏱ [ 30 ] s */
+    const divQuestionTimer = utils.DOM.create('label', { class: 'fork-duration' })
+    divQuestionTimer.title = t('qcm.edition.question.durationUnlimited')
+    divQuestionTimer.appendChild(utils.DOM.create('i', { class: 'ri-timer-line' }))
+    const questionTimer = utils.DOM.createInput({ type: 'number', value: String(question.duration), class: 'fork-duration-input' })
+    questionTimer.classList.add('fork-duration-input')
+    questionTimer.setAttribute('aria-label', t('fork.editor.duration'))
+    divQuestionTimer.appendChild(questionTimer)
+    const questionTimerUnit = utils.DOM.create('span', { class: 'fork-duration-unit' })
+    divQuestionTimer.appendChild(questionTimerUnit)
     questionTimer.min = '0'
     questionTimer.max = '360'
-    questionTimer.title = t('qcm.edition.question.durationUnlimited')
-    const timeOutSaveTime = 1200
+    const refreshTimerLook = (): void => {
+      divQuestionTimer.classList.toggle('is-off', question.duration === 0)
+      questionTimerUnit.textContent = question.duration === 0 ? '∞' : 's'
+    }
+    refreshTimerLook()
+    const timeOutSaveTime = 800
     questionTimer.oninput = () => {
-      question.duration = Number(questionTimer.value)
-      if (question.duration === 0) {
-        questionTimer.classList.add('has-text-grey-light')
-        question.timedMode = false
-      } else {
-        questionTimer.classList.remove('has-text-grey-light')
-        question.timedMode = true
-      }
-      if (timeOutSaveTimer !== undefined) {
-        clearTimeout(timeOutSaveTimer)
+      question.duration = Math.max(0, Math.min(360, Number(questionTimer.value) || 0))
+      question.timedMode = question.duration !== 0
+      refreshTimerLook()
+      if (timeOutSaveTimer !== undefined) clearTimeout(timeOutSaveTimer)
+      timeOutSaveTimer = setTimeout(() => {
         timeOutSaveTimer = undefined
-      } else {
-        timeOutSaveTimer = setTimeout(() => {
-          question.save()
-        }, timeOutSaveTime)
-      }
+        question.save()
+      }, timeOutSaveTime)
     }
     div.appendChild(divQuestionTimer)
     /* zoom buttons */
@@ -779,7 +802,7 @@
       if (file !== null) openImageTool(container, 'crop', file, lastEditable)
     }
     div.appendChild(buttonImageInsert)
-    const buttonFigure = utils.DOM.createButton({ class: 'button is-white px-2 fork-figure-btn', text: '◔' })
+    const buttonFigure = utils.DOM.createButton({ class: 'button is-white px-2 fork-figure-btn', html: '<i class="ri-pie-chart-2-line is-size-5"></i>' })
     buttonFigure.title = t('fork.figure.buttonTitle')
     buttonFigure.onclick = () => { openImageTool(container, 'figure', null, lastEditable) }
     div.appendChild(buttonFigure)
@@ -1212,7 +1235,40 @@
             <button class="button is-small" class:is-dark={$config.forkSlideDark} on:click={() => { $config.forkSlideDark = !$config.forkSlideDark; saveSettings() }}><i class="ri-slideshow-3-line mr-1"></i>{t('fork.editor.slideDark')}</button>
           </span>
           <button class="button is-small" class:is-dark={$config.forkEditorDark} on:click={() => { $config.forkEditorDark = !$config.forkEditorDark; saveSettings() }}><i class="{$config.forkEditorDark ? 'ri-sun-line' : 'ri-moon-line'} mr-1"></i>{t('fork.editor.darkMode')}</button>
+          <button class="button is-small" class:is-warning={showBulk} on:click={() => { showBulk = !showBulk }}><i class="ri-check-double-line mr-1"></i>{t('fork.bulk.button')}</button>
         </span>
+        {#if showBulk}
+          <div class="fork-bulk box">
+            <strong>{t('fork.bulk.title')}</strong>
+            <span class="fork-bulk-hint">{t('fork.bulk.hint')}</span>
+            <div class="fork-bulk-grid">
+              <label for="fork-bulk-duration"><i class="ri-timer-line"></i> {t('fork.editor.duration')}</label>
+              <span><input id="fork-bulk-duration" class="input is-small" type="number" min="0" max="360" bind:value={bulkDuration}> s <small>(0 = ∞)</small></span>
+              <button class="button is-small is-warning" on:click={() => applyToAll('duration')}>{bulkDone === 'duration' ? '✓ ' + t('fork.bulk.done') : t('fork.bulk.apply')}</button>
+
+              <label for="fork-bulk-size"><i class="ri-zoom-in-line"></i> {t('fork.bulk.textSize')}</label>
+              <span><input id="fork-bulk-size" type="range" min="50" max="200" step="5" bind:value={bulkTextSize}> {bulkTextSize} %</span>
+              <button class="button is-small is-warning" on:click={() => applyToAll('textSize')}>{bulkDone === 'textSize' ? '✓ ' + t('fork.bulk.done') : t('fork.bulk.apply')}</button>
+
+              <label for="fork-bulk-layout"><i class="ri-layout-grid-line"></i> {t('fork.bulk.layout')}</label>
+              <span class="select is-small"><select id="fork-bulk-layout" bind:value={bulkLayout}>
+                <option value="classic">{t('qcm.edition.layout.classic')}</option>
+                <option value="imageAbove">{t('qcm.edition.layout.imageAbove')}</option>
+                <option value="imageAside">{t('qcm.edition.layout.imageAside')}</option>
+                <option value="imagesInAnswers">{t('qcm.edition.layout.imagesInAnswers')}</option>
+                <option value="answerWithoutContent">{t('qcm.edition.layout.answerWithoutContent')}</option>
+              </select></span>
+              <button class="button is-small is-warning" on:click={() => applyToAll('layout')}>{bulkDone === 'layout' ? '✓ ' + t('fork.bulk.done') : t('fork.bulk.apply')}</button>
+
+              <label for="fork-bulk-shuffle"><i class="ri-shapes-line"></i> {t('fork.bulk.shuffle')}</label>
+              <span class="select is-small"><select id="fork-bulk-shuffle" bind:value={bulkShuffle}>
+                <option value="yes">{t('fork.bulk.yes')}</option>
+                <option value="no">{t('fork.bulk.no')}</option>
+              </select></span>
+              <button class="button is-small is-warning" on:click={() => applyToAll('shuffle')}>{bulkDone === 'shuffle' ? '✓ ' + t('fork.bulk.done') : t('fork.bulk.apply')}</button>
+            </div>
+          </div>
+        {/if}
         {#if showShortcutsHelp}
           <div class="box p-3 my-2 fork-shortcuts-help">
             <strong>{t('fork.editor.shortcuts.title')}</strong>
