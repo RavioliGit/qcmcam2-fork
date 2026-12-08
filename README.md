@@ -36,8 +36,15 @@ Lista de modificaciones respecto al proyecto original (rama `fork-primaria`):
   nata, fideos de colores y fresa, y la huevera huevos con brillo y sombra. Se inserta
   como imagen PNG en el enunciado o en una respuesta, así que la web oficial la muestra igual.
 - **Barra de CKEditor** más sencilla (solo lo útil en clase), redondeada y translúcida con
-  desenfoque, oscura en modo oscuro, con botones **«Imagen»**, **«Figura»** y **«Recortar»**
-  (recorta la imagen seleccionada —o la única del campo— y la sustituye).
+  desenfoque, oscura en modo oscuro, con botones **«Imagen»** y **«Figura»**.
+- **Barra de imagen** (al seleccionar una imagen): botones de solo icono **Recortar**
+  (recorta la imagen y la sustituye) y **Restablecer** (quita tamaño, posición y giro).
+- **Imágenes libres**: al seleccionar una imagen salen asas para **moverla** (✥ del centro)
+  a cualquier sitio, **estirarla** (asas de los lados: ancho y alto por separado),
+  **cambiar su tamaño** (esquinas, manteniendo la proporción; con Mayús, libre) y
+  **girarla** (asa de abajo; se ajusta sola a 0/90/180/270°, con Mayús de 15 en 15°).
+  Se guarda en el propio `<img>` (`data-fork-free`, en em para que en la presentación
+  conserve la proporción con el texto); la web oficial muestra la imagen normal.
 - **Duración visible** en cada pregunta (⏱ 30 s; «∞» = sin límite). Antes el número no se
   veía y, al escribir rápido, a veces no se guardaba.
 - **Cambiar todas**: aplica de una vez a todas las preguntas la duración, el tamaño del
@@ -114,7 +121,9 @@ Lista de modificaciones respecto al proyecto original (rama `fork-primaria`):
     tres primeros, para no exponer a quien ha acertado menos. Modo normal; el modo duelo
     conserva su podio por equipos.
 - **Temporizador visible**: la barra de tiempo ya no queda tapada por la pregunta, con
-  el número de segundos al lado (naranja → rojo y latiendo en los 5 últimos).
+  el número de segundos al lado (naranja → rojo y latiendo en los 5 últimos). Al pasar
+  rápido de una diapositiva a otra, el arranque pendiente del cronómetro anterior se
+  cancela (antes se ponía en marcha encima del nuevo y lo rompía).
 - **Música de cuenta atrás** estilo concurso, generada en el navegador (sin archivos ni
   servicios externos), que se acelera a los 15 s y otra vez a los 5 s, y un aviso al
   acabar. Desactivable en Ajustes ⚙ → Diapositivas.

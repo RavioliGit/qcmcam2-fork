@@ -7,6 +7,7 @@
 // - Fórmulas: el tamaño se escribe dentro de la propia fórmula con los comandos
 //   de KaTeX (\small, \Large, \huge). Así viaja con la fórmula a cualquier formato
 //   (QCMCam v2, Markdown…) y la web oficial la dibuja con el mismo tamaño.
+import { ForkImagePlugin, FORK_IMAGE_TOOLBAR } from './forkImageFree'
 import { t } from './i18n'
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
@@ -54,8 +55,12 @@ export function forkEditorConfig (editorClass: AnyEditor): Record<string, unknow
     view: { name: 'span', classes: 'text-' + model, styles: { 'font-size': em } },
     upcastAlso: [{ name: 'span', classes: 'text-' + model }]
   })
+  const imageDefaults: unknown[] = editorClass?.defaultConfig?.image?.toolbar ?? []
   return {
     toolbar: { items, shouldNotGroupWhenFull: false },
+    // [fork] imágenes libres (mover, estirar, girar) y botones propios en la barra de imagen
+    extraPlugins: [ForkImagePlugin],
+    image: { toolbar: [...FORK_IMAGE_TOOLBAR, ...imageDefaults] },
     fontSize: {
       options: [
         option('tiny', '0.7em', t('fork.font.tiny')),

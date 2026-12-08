@@ -23,6 +23,7 @@
   import { saveSettings } from '../../lib/ts/services/settings'
   import { installImageShrinker, pickImageFile } from '../../lib/ts/services/forkImages'
   import { forkEditorConfig, installMathSizer, installAutoFraction } from '../../lib/ts/services/forkMath'
+  import { parseFree, formatFree, setForkImageCropHandler } from '../../lib/ts/services/forkImageFree'
 
   // quand le plugin math sera implémenté pour un usage compatible import du package
   // sans erreur Uncaught CKEditorError: ckeditor-duplicated-modules
@@ -339,6 +340,7 @@
   }
 
   onMount(async () => {
+    setForkImageCropHandler(editor => { void cropSelectedImage(editor) })
     // [fork] raccourcis clavier, en phase de capture pour passer avant CKEditor
     window.addEventListener('keydown', onEditorKeydown, true)
     window.addEventListener('scroll', onEditorScroll, { passive: true })
@@ -356,6 +358,7 @@
   })
 
   onDestroy(() => {
+    setForkImageCropHandler(null)
     window.removeEventListener('keydown', onEditorKeydown, true)
     window.removeEventListener('scroll', onEditorScroll)
     uninstallImageShrinker?.()
@@ -575,7 +578,6 @@
       void pickImageFile().then(file => { if (file !== null) openImageTool(article, 'crop', file, editable) })
     })
     make('ri-pie-chart-2-line', t('fork.ck.figure'), () => { openImageTool(article, 'figure', null, editable) })
-    make('ri-crop-line', t('fork.ck.crop'), () => { void cropSelectedImage(editor) })
     toolbar.prepend(group)
   }
 
@@ -604,7 +606,19 @@
         reader.onload = () => { resolve(String(reader.result)) }
         reader.readAsDataURL(result)
       })
+      // [fork] imagen libre: se mantiene el ancho y el alto sigue la nueva proporción
+      const free = parseFree(element.getAttribute('forkFree'))
+      if (free !== null) {
+        const size = await new Promise<{ w: number, h: number }>(resolve => {
+          const probe = new Image()
+          probe.onload = () => { resolve({ w: probe.naturalWidth, h: probe.naturalHeight }) }
+          probe.onerror = () => { resolve({ w: 1, h: 1 }) }
+          probe.src = dataUrl
+        })
+        free.h = free.w * size.h / Math.max(1, size.w)
+      }
       editor.model.change((writer: any) => { // eslint-disable-line @typescript-eslint/no-explicit-any
+        if (free !== null) writer.setAttribute('forkFree', formatFree(free), element)
         writer.setAttribute('src', dataUrl, element)
         writer.removeAttribute('srcset', element)
         writer.removeAttribute('width', element)

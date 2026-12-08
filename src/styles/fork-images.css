@@ -1,0 +1,74 @@
+/* [fork Primaria] Imágenes libres: posición, tamaño y giro guardados en el <img>
+   (ver services/forkImageFree.ts). El selector repetido gana a los topes de tamaño
+   de la presentación y de las miniaturas. */
+img[data-fork-free][data-fork-free][data-fork-free] {
+    width: var(--fork-w) !important;
+    height: var(--fork-h) !important;
+    min-width: 0 !important;
+    max-width: none !important;
+    max-height: none !important;
+    object-fit: fill;
+    transform: translate(var(--fork-x, 0), var(--fork-y, 0)) rotate(var(--fork-r, 0deg));
+    position: relative;
+    z-index: 2;
+}
+figure.image.fork-free, .image-inline.fork-free { max-width: none !important; width: auto !important; }
+
+/* En el editor sustituyen a las asas de tamaño de CKEditor */
+#questions-list .ck-widget__resizer { display: none !important; }
+
+.fork-free-box {
+    position: fixed;
+    z-index: 30;
+    display: none;
+    pointer-events: none;
+    outline: 2px dashed #ff8a00;
+    outline-offset: 1px;
+}
+.fork-free-box.is-active { display: block; }
+.fork-free-handle {
+    position: absolute;
+    width: 12px;
+    height: 12px;
+    margin: -6px 0 0 -6px;
+    border: 2px solid #ff8a00;
+    border-radius: 3px;
+    background: #fff;
+    pointer-events: auto;
+    touch-action: none;
+}
+.fork-free-handle.is-nw { left: 0; top: 0; cursor: nwse-resize; }
+.fork-free-handle.is-n { left: 50%; top: 0; cursor: ns-resize; }
+.fork-free-handle.is-ne { left: 100%; top: 0; cursor: nesw-resize; }
+.fork-free-handle.is-e { left: 100%; top: 50%; cursor: ew-resize; }
+.fork-free-handle.is-se { left: 100%; top: 100%; cursor: nwse-resize; }
+.fork-free-handle.is-s { left: 50%; top: 100%; cursor: ns-resize; }
+.fork-free-handle.is-sw { left: 0; top: 100%; cursor: nesw-resize; }
+.fork-free-handle.is-w { left: 0; top: 50%; cursor: ew-resize; }
+.fork-free-handle.is-move,
+.fork-free-handle.is-rotate {
+    width: 26px;
+    height: 26px;
+    margin: -13px 0 0 -13px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #fff;
+    background: #ff8a00;
+    border-color: #fff;
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.35);
+    font-size: 15px;
+}
+.fork-free-handle.is-move { left: 50%; top: 50%; cursor: move; }
+.fork-free-handle.is-rotate { left: 50%; top: calc(100% + 26px); cursor: grab; }
+.fork-free-handle.is-rotate::after {
+    content: '';
+    position: absolute;
+    left: 50%;
+    bottom: 100%;
+    width: 2px;
+    height: 7px;
+    margin-left: -1px;
+    background: #ff8a00;
+}
