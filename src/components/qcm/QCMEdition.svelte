@@ -637,7 +637,8 @@
       answerDestroy.innerHTML = '<i class="ri-delete-bin-6-line"></i>'
       answerDestroy.onclick = () => {
         const list = [...Array.from(answersContainer.children)]
-        const indexOfAnswer = list.indexOf(answerContent)
+        const indexOfAnswer = question.answers.indexOf(newAnswer)
+        if (indexOfAnswer === -1) return
         question.removeAnswer(indexOfAnswer)
         answersContainer.removeChild(answerContent)
         answersList.splice(indexOfAnswer, 1)
@@ -701,7 +702,10 @@
       answerDestroy.innerHTML = '<i class="ri-delete-bin-6-line"></i>'
       answerDestroy.onclick = () => {
         const list = [...Array.from(answersContainer.children)]
-        const indexOfAnswer = list.indexOf(answerContent) / 3
+        // [fork] l'index DOM était divisé par 3 : supprimer B, C ou D n'était
+        // jamais enregistré (index fractionnaire ignoré par removeAnswer).
+        const indexOfAnswer = question.answers.indexOf(answer)
+        if (indexOfAnswer === -1) return
         question.removeAnswer(indexOfAnswer)
         answersContainer.removeChild(answerContent)
         answersList.splice(indexOfAnswer, 1)
