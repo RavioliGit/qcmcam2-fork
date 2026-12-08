@@ -101,7 +101,16 @@ export function installMathSizer (root: HTMLElement): () => void {
       const element = selectedMath(currentEditor)
       if (element === null) return
       const equation = String(element.getAttribute('equation') ?? '')
-      currentEditor.model.change((writer: AnyEditor) => { writer.setAttribute('equation', withMathSize(equation, size), element) })
+      // on remplace l'élément (au lieu de setAttribute) : le widget KaTeX n'est
+      // rendu qu'à sa création, sinon le changement n'apparaît qu'au rechargement
+      currentEditor.model.change((writer: AnyEditor) => {
+        const attributes: Record<string, unknown> = Object.fromEntries(element.getAttributes())
+        attributes.equation = withMathSize(equation, size)
+        const replacement = writer.createElement(element.name, attributes)
+        writer.insert(replacement, writer.createPositionBefore(element))
+        writer.remove(element)
+        writer.setSelection(replacement, 'on')
+      })
       // ferme le formulaire de formule de CKEditor s'il est ouvert : sinon sa
       // validation réécrirait l'ancienne équation (sans la taille)
       try { currentEditor.plugins.get('MathUI')?._hideUI?.() } catch { /* API interne absente */ }
