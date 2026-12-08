@@ -97,6 +97,7 @@
     <button class="button" id="btn-selectOneUser" title={t('show.play.selectOneUser')} on:click={() => { selectOneUser() }}><i class="ri-user-search-line"></i></button>
     <button class="button" id="btn-selectUserHasGood" title={t('show.play.selectUserHasGood')} on:click={() => { selectUserHasGood() }}><i class="ri-user-follow-line"></i></button>
     <button class="button" id="btn-selectUserHasBad" title={t('show.play.selectUserHasBad')} on:click={() => { selectUserHasBad() }}><i class="ri-user-unfollow-line"></i></button>
+    <p id="fork-answered-count" class="fork-answered-count"></p>
     <div id="participant-list"></div>
   </div>
   <div id="selected-user-modal" class="modal selected-user-modal">

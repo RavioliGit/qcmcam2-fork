@@ -131,4 +131,8 @@ export default {
   'fork.ai.append': 'Ajouter {n} question(s)',
   'fork.editor.aiAppend': "Ajouter avec l'IA",
   'fork.dark.toggle': 'Mode sombre',
+  'fork.show.answered': 'Ont répondu {n} / {total}',
+  'fork.scan.allDone': 'Tout le monde a répondu !',
+  'fork.scan.remaining': 'Encore {n}',
+  'fork.scan.check': 'Vérifier',
 } as Record<string, string>

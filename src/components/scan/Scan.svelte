@@ -408,11 +408,13 @@
         {#if resolution !== ''}<span class="scan-resolution">{resolution}</span>{/if}
       </p>
       {#if started}
-        <p>
-          {#if validatedCount > 1}{t('scan.validatedPlural', { count: validatedCount })}{:else}{t('scan.validated', { count: validatedCount })}{/if}
-          —
-          {#if missingIds.length > 1}{t('scan.missingPlural', { count: missingIds.length })}{:else}{t('scan.missing', { count: missingIds.length })}{/if}
-        </p>
+        <!-- [fork Primaria] contador grande: cuántos han respondido y cuántos faltan -->
+        <div class="fork-scan-count" class:is-complete={missingIds.length === 0 && validatedCount > 0}>
+          <span class="fork-scan-count-big">{validatedCount}<small> / {validatedCount + missingIds.length}</small></span>
+          <span class="fork-scan-count-text">
+            {#if missingIds.length === 0 && validatedCount > 0}{t('fork.scan.allDone')}{:else}{t('fork.scan.remaining', { n: missingIds.length })}{/if}
+          </span>
+        </div>
         {#if missingIds.length > 0}
           <p class="scan-missing-list">
             {#if missingIds.length > 1}{t('scan.missingListPlural', { list: missingIds.join(', ') })}{:else}{t('scan.missingList', { list: missingIds.join(', ') })}{/if}
@@ -458,31 +460,18 @@
   {/if}
 
   {#if phase === 'connected' && started}
+    <!-- [fork Primaria] mando sencillo: anterior, comprobar y siguiente -->
     <div class="scan-controls-wrap">
-      <div class="scan-controls scan-controls-students">
-        <button class="scan-control-btn" on:click={() => { sendCommand('showGoodAnswers') }}>
-          <i class="ri-user-follow-line"></i>
-          <span>{t('scan.showGoodAnswers')}</span>
-        </button>
-        <button class="scan-control-btn" on:click={() => { sendCommand('showAnswers') }}>
-          <i class="ri-mail-open-line"></i>
-          <span>{t('scan.showAnswers')}</span>
-        </button>
-      </div>
-      <div class="scan-controls">
+      <div class="scan-controls fork-scan-controls">
         <button class="scan-control-btn" on:click={() => { sendCommand('prev') }}>
           <i class="ri-skip-left-line"></i>
           <span>{t('scan.prev')}</span>
         </button>
-        <button class="scan-control-btn" on:click={() => { sendCommand('goodAnswer') }}>
+        <button class="scan-control-btn fork-scan-check" on:click={() => { sendCommand('goodAnswer') }}>
           <i class="ri-check-line"></i>
-          <span>{t('scan.goodAnswer')}</span>
+          <span>{t('fork.scan.check')}</span>
         </button>
-        <button class="scan-control-btn" on:click={() => { sendCommand('stats') }}>
-          <i class="ri-bar-chart-2-line"></i>
-          <span>{t('scan.stats')}</span>
-        </button>
-        <button class="scan-control-btn" on:click={() => { sendCommand('next') }}>
+        <button class="scan-control-btn fork-scan-next" on:click={() => { sendCommand('next') }}>
           <i class="ri-skip-right-line"></i>
           <span>{t('scan.next')}</span>
         </button>
@@ -493,6 +482,47 @@
 </div>
 
 <style>
+  .fork-scan-count {
+    display: flex;
+    align-items: baseline;
+    justify-content: center;
+    gap: 0.6rem;
+    margin: 0.3rem 0;
+    flex-wrap: wrap;
+  }
+
+  .fork-scan-count-big {
+    font-size: 2.6rem;
+    font-weight: 800;
+    line-height: 1;
+  }
+
+  .fork-scan-count-big small { font-size: 1.3rem; opacity: 0.75; }
+  .fork-scan-count-text { font-size: 1.15rem; font-weight: 700; }
+  .fork-scan-count.is-complete { color: #5fe08a; }
+
+  .fork-scan-controls { gap: 0.6rem; }
+
+  .fork-scan-controls .scan-control-btn {
+    flex: 1 1 0;
+    min-height: 4.6rem;
+    border-radius: 1.1rem;
+    font-size: 1.05rem;
+  }
+
+  .fork-scan-controls .scan-control-btn i { font-size: 1.8rem; }
+
+  .fork-scan-controls .fork-scan-check {
+    flex-grow: 1.4;
+    background-color: #2fb46b;
+    color: #fff;
+  }
+
+  .fork-scan-controls .fork-scan-next {
+    background-color: #ffa14a;
+    color: #1a1000;
+  }
+
   /* Pas d'overscroll-behavior ici, contrairement à anonyme-scan.css : les
      <style> de composants sont concaténés dans la CSS du bundle, jamais montés
      ni démontés avec la vue — un :global(body) posé ici s'appliquerait à TOUTES
@@ -678,9 +708,6 @@
      cf ShowPlay.svelte) au-dessus des actions diapo (prev/goodAnswer/stats/next),
      mêmes 3 actions déjà reprises côté télécommande depuis le début (cf commentaire
      sendCommand) — pas une couleur saturée qui laisserait croire à un état actif. */
-  .scan-controls-students {
-    border-bottom: 1px solid rgba(255, 255, 255, 0.15);
-  }
   .scan-control-btn {
     flex: 1;
     display: flex;

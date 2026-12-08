@@ -1602,7 +1602,18 @@ const statsShownByQuestion: Record<string, Record<number, boolean>> = { '': {}, 
   function selectOneUser (second = ''): void { selectRandomStudent(second, 'any') }
   function selectUserHasGood (second = ''): void { selectRandomStudent(second, 'good') }
   function selectUserHasBad (second = ''): void { selectRandomStudent(second, 'bad') }
+  // [fork Primaria] «Han respondido X / N» encima de la lista de nombres
+  function updateAnsweredCount (): void {
+    const list = document.getElementById('participant-list')
+    const counter = document.getElementById('fork-answered-count')
+    if (list === null || counter === null) return
+    const total = list.querySelectorAll('.markerid').length
+    const done = list.querySelectorAll('.markerid.hasVoted').length
+    counter.textContent = t('fork.show.answered', { n: done, total })
+    counter.classList.toggle('is-complete', total > 0 && done === total)
+  }
   function slideMarkersReset (second = ''): void {
+    setTimeout(updateAnsweredCount, 0)
     const locationToReset = [second]
     if (session.mode === 'duel') locationToReset.push('0')
     for (const second of locationToReset) {
@@ -1656,6 +1667,7 @@ const statsShownByQuestion: Record<string, Record<number, boolean>> = { '': {}, 
         }
       }
     }
+    updateAnsweredCount()
   }
   // tirage des mini-groupes du mode duel "en relais" : divise l'effectif de
   // l'équipe par le nombre de questions (groupes de 1 si plus de questions que
