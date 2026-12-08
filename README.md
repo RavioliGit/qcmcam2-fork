@@ -57,8 +57,16 @@ Lista de modificaciones respecto al proyecto original (rama `fork-primaria`):
   diapositivas (título centrado, colores, insignias). Selector **«Estilo de
   diapositiva»** (Primaria / Clásico) y botón **«Diapositivas oscuras»** en la barra
   del editor.
-- **Reordenar arrastrando**: asa ⠿ en la cabecera de cada pregunta; al arrastrar,
-  todas se pliegan para ver la lista entera.
+- **Panel de diapositivas** a la derecha (desplegable, como en PowerPoint): miniaturas
+  reales de todas las preguntas; clic para ir a una, Ctrl/Mayús+clic para elegir varias
+  y arrastrar para moverlas juntas (la lista se desplaza sola al acercarse al borde).
+- **Reordenar arrastrando**: asa ⠿ en la cabecera de cada pregunta; al arrastrar, todas
+  se pliegan pero la pregunta se queda en el mismo sitio de la pantalla, y la página se
+  desplaza sola al llevarla hacia arriba o hacia abajo. Si la pregunta forma parte de
+  una selección del panel, se mueven todas.
+- **Editor más rápido**: los editores de texto se crean solo para las preguntas cercanas
+  a la pantalla y se liberan al reconstruir la lista; mover, duplicar o pegar ya no
+  congela la página varios segundos en cuestionarios largos.
 - **Fracción automática**: al escribir `4/16` y un espacio o signo de puntuación se
   convierte en la fórmula de fracción (Ctrl+Z lo deshace; las fechas no se tocan).
   Desactivable en Ajustes ⚙ → Diapositivas.
@@ -77,6 +85,11 @@ Lista de modificaciones respecto al proyecto original (rama `fork-primaria`):
   recuperan al volver a pegarlo).
 - **Modo oscuro del editor** (botón «Editor oscuro»), independiente del fondo de las
   diapositivas: con el editor oscuro y las diapositivas claras, las preguntas siguen claras.
+
+**Cuestionarios**
+- Cada tarjeta muestra la **primera diapositiva tal como se verá** en la presentación
+  (mismo tema y colores), con el número de preguntas; clic en ella para editar. Las
+  tarjetas se reparten en una rejilla que ocupa todo el ancho.
 
 **Modo oscuro de toda la web**
 - Botón 🌙/☀ en la cabecera: cuestionarios, grupos, estadísticas, ajustes, presentación…
