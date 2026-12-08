@@ -28,7 +28,18 @@ async function newPeer (id?: string): Promise<Peer> {
     secure: peerBrokerConfig.secure,
     config: { iceServers: await loadIceServers() }
   }
-  return id !== undefined ? new Peer(id, options) : new Peer(options)
+  // [fork] sin id, PeerJS pide uno por HTTP a /peerjs/id, y el broker de
+  // qcmcam.net solo lo permite (CORS) desde la web oficial : desde otra
+  // dirección (GitHub Pages) el teléfono se quedaba en «Unable to reach the
+  // station». Se genera un id aleatorio en el propio dispositivo; el registro
+  // por WebSocket sí funciona desde cualquier origen.
+  return new Peer(id ?? randomPeerId(), options)
+}
+
+function randomPeerId (): string {
+  const bytes = new Uint8Array(16)
+  crypto.getRandomValues(bytes)
+  return 'scanner-' + Array.from(bytes, b => b.toString(16).padStart(2, '0')).join('')
 }
 
 // Enveloppe un DataConnection déjà ouvert : validation des messages entrants via
