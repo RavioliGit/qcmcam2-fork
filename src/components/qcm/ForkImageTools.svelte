@@ -8,6 +8,7 @@
   import { createEventDispatcher, onMount } from 'svelte'
   import { pasteImageInto } from '../../lib/ts/services/forkImages'
   import { t } from '../../lib/ts/services/i18n'
+  import { figureSvg, figureToPng, themesFor, totalCells, type FigureShape, type FigureTheme, type FigureSpec } from '../../lib/ts/services/forkFigures'
 
   export let mode: 'crop' | 'figure'
   export let file: File | null = null
@@ -80,82 +81,34 @@
     return new File([blob], 'recorte.' + (type === 'image/jpeg' ? 'jpg' : 'png'), { type })
   }
 
-  // ---------- Figuras ----------
-  type Shape = 'circle' | 'bar' | 'grid'
-  let shape: Shape = 'circle'
+  // ---------- Figuras (dibujo en services/forkFigures.ts) ----------
+  let shape: FigureShape = 'circle'
+  let theme: FigureTheme = 'plain'
   let parts = 4
   let rows = 2
   let cols = 4
   let color = '#5593dd'
   let filled: boolean[] = []
 
-  $: total = shape === 'grid' ? clampInt(rows, 1, 10) * clampInt(cols, 1, 10) : clampInt(parts, 1, 24)
+  $: total = totalCells({ shape, parts, rows, cols })
   $: if (filled.length !== total) filled = Array.from({ length: total }, (_, i) => i < Math.floor(total / 2))
+  $: if (!themesFor(shape).includes(theme)) theme = 'plain'
   $: filledCount = filled.filter(Boolean).length
+  $: spec = { shape, theme, parts, rows, cols, color, filled } satisfies FigureSpec
+  $: preview = figureSvg(spec)
 
-  function clampInt (value: number, min: number, max: number): number {
-    return Math.min(max, Math.max(min, Math.round(Number(value) || min)))
-  }
+  const THEME_ICONS: Record<FigureTheme, string> = { plain: '🎨', pizza: '🍕', cake: '🍰', orange: '🍊', chocolate: '🍫', bonbons: '🍬', eggs: '🥚' }
 
-  function toggle (index: number): void {
+  function onPreviewClick (event: MouseEvent): void {
+    const cell = event.target instanceof Element ? event.target.closest('[data-cell]') : null
+    if (cell === null) return
+    const index = Number(cell.getAttribute('data-cell'))
     filled[index] = !filled[index]
     filled = filled
   }
 
-  const STROKE = '#c4c4bc'
-  const EMPTY = '#ffffff'
-
-  function sectorPath (index: number, count: number, r: number, c: number): string {
-    if (count === 1) return `M ${c - r} ${c} A ${r} ${r} 0 1 1 ${c + r} ${c} A ${r} ${r} 0 1 1 ${c - r} ${c} Z`
-    const a0 = (index / count) * 2 * Math.PI - Math.PI / 2
-    const a1 = ((index + 1) / count) * 2 * Math.PI - Math.PI / 2
-    const x0 = c + r * Math.cos(a0)
-    const y0 = c + r * Math.sin(a0)
-    const x1 = c + r * Math.cos(a1)
-    const y1 = c + r * Math.sin(a1)
-    const large = a1 - a0 > Math.PI ? 1 : 0
-    return `M ${c} ${c} L ${x0.toFixed(2)} ${y0.toFixed(2)} A ${r} ${r} 0 ${large} 1 ${x1.toFixed(2)} ${y1.toFixed(2)} Z`
-  }
-
-  // geometría común a la vista previa y a la imagen final
-  $: figure = buildFigure(shape, total, clampInt(rows, 1, 10), clampInt(cols, 1, 10))
-  function buildFigure (s: Shape, count: number, r: number, c: number): { width: number, height: number, cells: Array<{ d?: string, x?: number, y?: number, w?: number, h?: number }> } {
-    if (s === 'circle') {
-      return { width: 400, height: 400, cells: Array.from({ length: count }, (_, i) => ({ d: sectorPath(i, count, 190, 200) })) }
-    }
-    const rowsCount = s === 'grid' ? r : 1
-    const colsCount = s === 'grid' ? c : count
-    const width = 480
-    const height = s === 'grid' ? Math.round(width * rowsCount / colsCount * 1.0) : 400
-    const cellW = (width - 8) / colsCount
-    const cellH = (height - 8) / rowsCount
-    const cells = []
-    for (let row = 0; row < rowsCount; row++) {
-      for (let col = 0; col < colsCount; col++) cells.push({ x: 4 + col * cellW, y: 4 + row * cellH, w: cellW, h: cellH })
-    }
-    return { width, height: Math.max(height, 120), cells }
-  }
-
-  function svgMarkup (): string {
-    const cells = figure.cells.map((cell, i) => {
-      const fill = filled[i] ? color : EMPTY
-      return cell.d !== undefined
-        ? `<path d="${cell.d}" fill="${fill}" stroke="${STROKE}" stroke-width="6" stroke-linejoin="round"/>`
-        : `<rect x="${cell.x}" y="${cell.y}" width="${cell.w}" height="${cell.h}" fill="${fill}" stroke="${STROKE}" stroke-width="6"/>`
-    }).join('')
-    return `<svg xmlns="http://www.w3.org/2000/svg" width="${figure.width}" height="${figure.height}" viewBox="0 0 ${figure.width} ${figure.height}">${cells}</svg>`
-  }
-
   async function figureToFile (): Promise<File | null> {
-    const url = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svgMarkup())
-    const image = new Image()
-    await new Promise((resolve, reject) => { image.onload = resolve; image.onerror = reject; image.src = url })
-    const canvas = document.createElement('canvas')
-    canvas.width = figure.width
-    canvas.height = figure.height
-    canvas.getContext('2d')?.drawImage(image, 0, 0)
-    const blob = await new Promise<Blob | null>(resolve => { canvas.toBlob(resolve, 'image/png') })
-    return blob === null ? null : new File([blob], 'fraccion.png', { type: 'image/png' })
+    return await figureToPng(spec)
   }
 
   async function insert (): Promise<void> {
@@ -216,21 +169,22 @@
         {:else}
           <label>{t('fork.figure.parts')} <input class="input is-small" type="number" min="1" max="24" bind:value={parts}></label>
         {/if}
-        <label>{t('fork.figure.color')} <input type="color" bind:value={color}></label>
+        {#if theme === 'plain'}
+          <label>{t('fork.figure.color')} <input type="color" bind:value={color}></label>
+        {/if}
+      </div>
+      <div class="fork-fig-themes" role="radiogroup" aria-label={t('fork.figure.theme')}>
+        {#each themesFor(shape) as option}
+          <button class="fork-fig-theme" class:is-selected={theme === option} role="radio" aria-checked={theme === option} on:click={() => { theme = option }}>
+            <span>{THEME_ICONS[option]}</span>{t('fork.figure.theme.' + option)}
+          </button>
+        {/each}
       </div>
       <p class="fork-it-hint">{t('fork.figure.hint')} <strong>{filledCount}/{total}</strong></p>
-      <div class="fork-fig-preview">
-        <svg viewBox="0 0 {figure.width} {figure.height}" width={figure.width} height={figure.height}>
-          {#each figure.cells as cell, i}
-            {#if cell.d !== undefined}
-              <!-- svelte-ignore a11y-click-events-have-key-events a11y-no-static-element-interactions -->
-              <path d={cell.d} fill={filled[i] ? color : EMPTY} stroke={STROKE} stroke-width="6" stroke-linejoin="round" on:click={() => { toggle(i) }} />
-            {:else}
-              <!-- svelte-ignore a11y-click-events-have-key-events a11y-no-static-element-interactions -->
-              <rect x={cell.x} y={cell.y} width={cell.w} height={cell.h} fill={filled[i] ? color : EMPTY} stroke={STROKE} stroke-width="6" on:click={() => { toggle(i) }} />
-            {/if}
-          {/each}
-        </svg>
+      <!-- svelte-ignore a11y-click-events-have-key-events a11y-no-static-element-interactions -->
+      <div class="fork-fig-preview" on:click={onPreviewClick}>
+        <!-- eslint-disable-next-line svelte/no-at-html-tags -->
+        {@html preview.svg}
       </div>
     {/if}
 
@@ -352,8 +306,40 @@
     max-height: 50vh;
   }
 
-  .fork-fig-preview :is(path, rect) {
+  .fork-fig-preview :global(svg) {
+    max-width: 100%;
+    height: auto;
+    max-height: 46vh;
+  }
+
+  .fork-fig-preview :global([data-cell]) {
     cursor: pointer;
+  }
+
+  .fork-fig-themes {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    margin: 0.6rem 0 0.2rem;
+  }
+
+  .fork-fig-theme {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 0.35rem 0.8rem;
+    border: 2px solid #e3e3e3;
+    border-radius: 999px;
+    background: #fff;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .fork-fig-theme span { font-size: 1.2rem; }
+
+  .fork-fig-theme.is-selected {
+    border-color: #ffa14a;
+    background-color: #fff3e6;
   }
 
   .fork-it-footer {

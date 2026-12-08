@@ -113,4 +113,12 @@ export default {
   'fork.bulk.done': 'Done',
   'fork.ck.image': 'Image',
   'fork.ck.figure': 'Figure',
+  'fork.figure.theme': 'Fill',
+  'fork.figure.theme.plain': 'Colour',
+  'fork.figure.theme.pizza': 'Pizza',
+  'fork.figure.theme.cake': 'Cake',
+  'fork.figure.theme.orange': 'Orange',
+  'fork.figure.theme.chocolate': 'Chocolate',
+  'fork.figure.theme.bonbons': 'Bonbons',
+  'fork.figure.theme.eggs': 'Eggs',
 } as Record<string, string>

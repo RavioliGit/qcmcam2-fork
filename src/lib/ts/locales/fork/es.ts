@@ -119,4 +119,12 @@ export default {
   'fork.bulk.done': 'Hecho',
   'fork.ck.image': 'Imagen',
   'fork.ck.figure': 'Figura',
+  'fork.figure.theme': 'Relleno',
+  'fork.figure.theme.plain': 'Color',
+  'fork.figure.theme.pizza': 'Pizza',
+  'fork.figure.theme.cake': 'Tarta',
+  'fork.figure.theme.orange': 'Naranja',
+  'fork.figure.theme.chocolate': 'Chocolate',
+  'fork.figure.theme.bonbons': 'Bombones',
+  'fork.figure.theme.eggs': 'Huevos',
 } as Record<string, string>
