@@ -62,4 +62,5 @@ export default {
   'fork.group.name': 'Nombre',
   'fork.group.quickPlaceholder': 'Escribe un nombre y pulsa Intro (o pega una lista, uno por línea)',
   'fork.group.nextCard': 'Siguiente tarjeta: {n}',
+  'fork.editor.dragTitle': 'Arrastra para cambiar el orden',
 } as Record<string, string>

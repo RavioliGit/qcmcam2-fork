@@ -77,6 +77,27 @@
     }, 50)
   }
 
+  // [fork Primaria] reordenar preguntas arrastrando (asa ⠿ en la cabecera)
+  let draggingIndex: number | null = null
+  function endQuestionDrag (): void {
+    draggingIndex = null
+    const list = document.getElementById('questions-list')
+    list?.classList.remove('fork-dragging')
+    list?.querySelectorAll('.fork-drop-before, .fork-drop-after').forEach(el => { el.classList.remove('fork-drop-before', 'fork-drop-after') })
+  }
+  function moveQuestionTo (qcm: Qcm, qcms: QcmList, name: string, from: number, to: number): void {
+    if (from === to || to < 0 || to >= qcm.questionsList.length) return
+    const [questionId] = qcm.questionsList.splice(from, 1)
+    qcm.questionsList.splice(to, 0, questionId)
+    qcm.save()
+    const qcmId = qcms.getQcmIndex(qcm.id)
+    if (qcmId !== undefined && qcms.list[qcmId] !== undefined) qcms.list[qcmId][2] = qcm.questionsList[0]
+    const [moved] = $currentQuestions.splice(from, 1)
+    $currentQuestions.splice(to, 0, moved)
+    refreshQuestions(qcm, qcms, name)
+    scrollToQuestion(to)
+  }
+
   async function addQuestion (qcm: Qcm, qcms: QcmList, container: HTMLElement): Promise<void> {
     flushActiveEditor()
     const newQuestion = await qcm.createQuestion('<h3>' + t('fork.editor.newQuestion') + '</h3>')
@@ -341,6 +362,46 @@
     }
     buttonCollapse.onclick = toggleCollapse
     questionNumero.appendChild(buttonCollapse)
+    // [fork] asa para arrastrar: al empezar, todas las preguntas se pliegan para
+    // ver la lista entera; se suelta encima o debajo de otra pregunta
+    const dragHandle = document.createElement('span')
+    dragHandle.className = 'fork-drag-handle'
+    dragHandle.textContent = '⠿'
+    dragHandle.title = t('fork.editor.dragTitle')
+    dragHandle.draggable = true
+    dragHandle.addEventListener('dragstart', event => {
+      flushActiveEditor()
+      draggingIndex = index
+      if (event.dataTransfer !== null) {
+        event.dataTransfer.effectAllowed = 'move'
+        event.dataTransfer.setData('application/x-fork-question', String(index))
+        event.dataTransfer.setDragImage(questionNumero, 24, 16)
+      }
+      setTimeout(() => { document.getElementById('questions-list')?.classList.add('fork-dragging') }, 0)
+    })
+    dragHandle.addEventListener('dragend', endQuestionDrag)
+    questionNumero.appendChild(dragHandle)
+    container.addEventListener('dragover', event => {
+      if (draggingIndex === null) return
+      event.preventDefault()
+      const rect = container.getBoundingClientRect()
+      const after = event.clientY > rect.top + rect.height / 2
+      container.classList.toggle('fork-drop-before', !after)
+      container.classList.toggle('fork-drop-after', after)
+    })
+    container.addEventListener('dragleave', event => {
+      if (event.relatedTarget instanceof Node && container.contains(event.relatedTarget)) return
+      container.classList.remove('fork-drop-before', 'fork-drop-after')
+    })
+    container.addEventListener('drop', event => {
+      if (draggingIndex === null) return
+      event.preventDefault()
+      const from = draggingIndex
+      let to = index + (container.classList.contains('fork-drop-after') ? 1 : 0)
+      if (to > from) to--
+      endQuestionDrag()
+      moveQuestionTo(qcm, qcms, name, from, to)
+    })
     questionNumero.appendChild(document.createTextNode(t('qcm.edition.questionNumber', { number: index + 1 })))
     const summary = utils.DOM.create('span', { class: 'fork-question-summary' })
     questionNumero.appendChild(summary)
@@ -1323,8 +1384,36 @@
 
   /* [fork Primaria] question repliée, question active, avertissements */
   :global(#questions-list article.is-collapsed .question-commands),
-  :global(#questions-list article.is-collapsed .question) {
+  :global(#questions-list article.is-collapsed .question),
+  :global(#questions-list.fork-dragging article .question-commands),
+  :global(#questions-list.fork-dragging article .question) {
     display: none;
+  }
+
+  :global(#questions-list.fork-dragging article .fork-question-summary) {
+    display: inline-block;
+  }
+
+  :global(.fork-drag-handle) {
+    cursor: grab;
+    font-size: 1.1em;
+    user-select: none;
+    margin-right: 0.4em;
+    padding: 0 0.15em;
+    opacity: 0.6;
+    vertical-align: middle;
+  }
+
+  :global(.fork-drag-handle:hover) {
+    opacity: 1;
+  }
+
+  :global(#questions-list article.fork-drop-before > h2.title) {
+    box-shadow: 0 -0.3rem 0 #ffa14a;
+  }
+
+  :global(#questions-list article.fork-drop-after > h2.title) {
+    box-shadow: 0 0.3rem 0 #ffa14a;
   }
 
   :global(#questions-list article .fork-question-summary) {

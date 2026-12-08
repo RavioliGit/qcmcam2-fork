@@ -56,4 +56,5 @@ export default {
   'fork.group.name': 'Name',
   'fork.group.quickPlaceholder': 'Type a name and press Enter (or paste a list, one per line)',
   'fork.group.nextCard': 'Next card: {n}',
+  'fork.editor.dragTitle': 'Drag to reorder',
 } as Record<string, string>

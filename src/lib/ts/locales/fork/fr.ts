@@ -56,4 +56,5 @@ export default {
   'fork.group.name': 'Nom',
   'fork.group.quickPlaceholder': 'Tapez un nom puis Entrée (ou collez une liste, un par ligne)',
   'fork.group.nextCard': 'Carte suivante : {n}',
+  'fork.editor.dragTitle': 'Glisser pour réordonner',
 } as Record<string, string>
