@@ -63,6 +63,196 @@ function decoSize (count: number, at: number, max: number): number {
   return Math.max(5, Math.min(max, arc * 0.28))
 }
 
+/** Pseudoaleatorio estable (misma figura → mismo dibujo). */
+function rnd (i: number, k: number): number {
+  const x = Math.sin(i * 12.9898 + k * 78.233) * 43758.5453
+  return x - Math.floor(x)
+}
+
+interface Spot { x: number, y: number, s: number, rot: number }
+
+/** Puntos repartidos dentro de una porción sin salirse de ella. */
+function spotsInSlice (i: number, count: number, inner: number, n: number, size: (at: number) => number, salt: number): Spot[] {
+  const a0 = (i / count) * 2 * Math.PI - Math.PI / 2
+  const a1 = ((i + 1) / count) * 2 * Math.PI - Math.PI / 2
+  const out: Spot[] = []
+  for (let k = 0; k < n; k++) {
+    // radios escalonados para que no se amontonen en el centro
+    const band = (k + 0.5 + (rnd(i, k + salt) - 0.5) * 0.6) / n
+    const at = inner * (count === 1 ? 0.15 + 0.75 * band : 0.36 + 0.54 * band)
+    const sz = size(at)
+    const margin = Math.min((a1 - a0) / 2, (sz * 1.15) / at)
+    const lo = a0 + margin
+    const hi = a1 - margin
+    const ang = hi > lo ? lo + (hi - lo) * rnd(i, k + salt + 50) : (a0 + a1) / 2
+    const [x, y] = polar(at, ang)
+    out.push({ x, y, s: sz, rot: rnd(i, k + salt + 90) * 360 })
+  }
+  return out
+}
+
+interface Topping { at: number, theta: number, s: number }
+
+/**
+ * Reparto regular de ingredientes en una porción: anillos concéntricos con
+ * huecos iguales entre piezas. Es el mismo en todas las porciones (girado), así
+ * que todas las partes se ven iguales. `theta` se mide desde el inicio de la porción.
+ */
+function pizzaLayout (count: number): { pepperoni: Topping[], olives: Topping[], basil: Topping[], bubbles: Topping[] } {
+  const inner = R - 24
+  const span = (2 * Math.PI) / count
+  const whole = count === 1
+  const s = Math.min(17, (span * inner * 0.78) / 3)
+  const placed: Topping[] = []
+  const xy = (t: Topping): [number, number] => [t.at * Math.cos(t.theta), t.at * Math.sin(t.theta)]
+  // distancia al borde recto de la porción (para no invadir la de al lado)
+  const inside = (t: Topping, gap: number): boolean => whole || t.at * Math.sin(Math.min(t.theta, span - t.theta, Math.PI / 2)) >= t.s + gap
+  const free = (t: Topping, gap: number): boolean => inside(t, gap) && placed.every(p => {
+    const [x1, y1] = xy(p)
+    const [x2, y2] = xy(t)
+    return Math.hypot(x1 - x2, y1 - y2) >= p.s + t.s + gap
+  })
+  /** Piezas repartidas por igual a lo largo de un anillo. */
+  const ring = (at: number, size: number, spacing: number, shift = 0.5): Topping[] => {
+    const margin = whole ? 0 : Math.min(span / 2, (size * 1.25) / at)
+    const usable = span - 2 * margin
+    if (usable < 0) return []
+    const n = whole ? Math.floor((2 * Math.PI * at) / spacing) : Math.floor((usable * at) / spacing) + 1
+    const out: Topping[] = []
+    for (let k = 0; k < n; k++) {
+      const frac = n === 1 && !whole ? 0.5 : (k + shift) / n
+      out.push({ at, theta: margin + usable * frac, s: size })
+    }
+    return out
+  }
+
+  const pepperoni: Topping[] = []
+  const rings = whole ? [0.8, 0.45] : [0.78, 0.42]
+  rings.forEach((k, idx) => {
+    for (const t of ring(inner * k, s, s * 3.6, idx % 2 === 0 ? 0.5 : 0)) {
+      if (free(t, 4)) { pepperoni.push(t); placed.push(t) }
+    }
+  })
+  if (whole && free({ at: 0.001, theta: 0, s }, 4)) {
+    const c = { at: 0.001, theta: 0, s }
+    pepperoni.push(c)
+    placed.push(c)
+  }
+  if (pepperoni.length === 0) {
+    const t = { at: inner * 0.72, theta: span / 2, s: Math.max(5, (span * inner * 0.72) / 2.6) }
+    pepperoni.push(t)
+    placed.push(t)
+  }
+
+  const pick = (size: number, gap: number, spacingFactor: number, ringsAt: number[], max: number): Topping[] => {
+    const out: Topping[] = []
+    for (const k of ringsAt) {
+      for (const t of ring(inner * k, size, size * spacingFactor)) {
+        if (out.length >= max) return out
+        if (free(t, gap)) { out.push(t); placed.push(t) }
+      }
+    }
+    return out
+  }
+  const olives = pick(Math.min(7, s * 0.4), 3, 7, count >= 8 ? [0.62, 0.92] : [0.64, 0.3, 0.92], whole ? 12 : Math.max(1, Math.round(6 / count) + 1))
+  const basil = count <= 12 ? pick(Math.min(11, s * 0.6), 2, 6, [0.62, 0.32, 0.9], whole ? 6 : count <= 4 ? 2 : 1) : []
+  const bubbles = pick(Math.min(8, s * 0.42), 1, 4, [0.9, 0.62, 0.33], whole ? 24 : Math.max(2, Math.round(16 / count)))
+  return { pepperoni, olives, basil, bubbles }
+}
+
+function pizzaSlice (i: number, count: number): string {
+  const inner = R - 24
+  const start = (i / count) * 2 * Math.PI - Math.PI / 2
+  const layout = pizzaLayout(count)
+  const pos = (t: Topping): [number, number] => polar(t.at, start + t.theta)
+  let out = `<path d="${sector(i, count, R)}" fill="url(#ff-crust)" stroke="#8f531c" stroke-width="3" stroke-linejoin="round"/>`
+  out += `<path d="${sector(i, count, inner + 4)}" fill="#c8402a"/>`
+  out += `<path d="${sector(i, count, inner)}" fill="url(#ff-cheese)" stroke="#f0b437" stroke-width="2" stroke-linejoin="round"/>`
+  // burbujas de queso fundido
+  for (const b of layout.bubbles) {
+    const [x, y] = pos(b)
+    out += `<ellipse cx="${f(x)}" cy="${f(y)}" rx="${f(b.s)}" ry="${f(b.s * 0.6)}" fill="#ffe592" opacity="0.85" transform="rotate(${f(((start + b.theta) * 180) / Math.PI)} ${f(x)} ${f(y)})"/>`
+  }
+  // pepperoni
+  for (const p of layout.pepperoni) {
+    const [x, y] = pos(p)
+    out += `<circle cx="${f(x + 1.5)}" cy="${f(y + 2)}" r="${f(p.s)}" fill="#8e2a17" opacity="0.35"/>`
+    out += `<circle cx="${f(x)}" cy="${f(y)}" r="${f(p.s)}" fill="#c0392b" stroke="#932b1c" stroke-width="${f(Math.max(1.5, p.s * 0.12))}"/>`
+    out += `<circle cx="${f(x - p.s * 0.35)}" cy="${f(y - p.s * 0.2)}" r="${f(p.s * 0.14)}" fill="#e8806a"/>`
+    out += `<circle cx="${f(x + p.s * 0.3)}" cy="${f(y + p.s * 0.3)}" r="${f(p.s * 0.11)}" fill="#e8806a"/>`
+    out += `<circle cx="${f(x + p.s * 0.25)}" cy="${f(y - p.s * 0.4)}" r="${f(p.s * 0.09)}" fill="#e8806a"/>`
+  }
+  // aceitunas negras
+  for (const o of layout.olives) {
+    const [x, y] = pos(o)
+    out += `<circle cx="${f(x)}" cy="${f(y)}" r="${f(o.s * 0.75)}" fill="none" stroke="#2b2b2b" stroke-width="${f(o.s * 0.5)}"/>`
+  }
+  // albahaca
+  for (const l of layout.basil) {
+    const [x, y] = pos(l)
+    const rot = ((start + l.theta) * 180) / Math.PI + 90
+    out += `<g transform="rotate(${f(rot)} ${f(x)} ${f(y)})"><path d="M ${f(x - l.s)} ${f(y)} Q ${f(x)} ${f(y - l.s * 0.8)} ${f(x + l.s)} ${f(y)} Q ${f(x)} ${f(y + l.s * 0.8)} ${f(x - l.s)} ${f(y)} Z" fill="#2f8a3a"/><path d="M ${f(x - l.s * 0.8)} ${f(y)} L ${f(x + l.s * 0.8)} ${f(y)}" stroke="#5cb85c" stroke-width="1.5"/></g>`
+  }
+  return out
+}
+
+function cakeSlice (i: number, count: number): string {
+  const inner = R - 20
+  let out = `<path d="${sector(i, count, R)}" fill="url(#ff-sponge)" stroke="#b9506f" stroke-width="3" stroke-linejoin="round"/>`
+  out += `<path d="${sector(i, count, inner)}" fill="url(#ff-icing)" stroke="#f3b9cb" stroke-width="2" stroke-linejoin="round"/>`
+  // copos de nata en el borde
+  const a0 = (i / count) * 2 * Math.PI - Math.PI / 2
+  const span = (2 * Math.PI) / count
+  const dollops = Math.max(1, Math.round(span / ((2 * Math.PI) / 24)))
+  const dr = Math.min(11, ((inner - 8) * span) / dollops * 0.36)
+  for (let k = 0; k < dollops; k++) {
+    const [x, y] = polar(inner - 8, a0 + ((k + 0.5) / dollops) * span)
+    out += `<circle cx="${f(x)}" cy="${f(y)}" r="${f(dr)}" fill="#ffffff" stroke="#f2bfd0" stroke-width="2"/><circle cx="${f(x - dr * 0.3)}" cy="${f(y - dr * 0.3)}" r="${f(dr * 0.3)}" fill="#fff7fa"/>`
+  }
+  // fideos de colores
+  const sprinkleColors = ['#ffcc33', '#4fc3f7', '#81c784', '#ba68c8', '#ff8a65']
+  for (const sp of spotsInSlice(i, count, inner - 22, Math.max(2, Math.round(18 / count)), at => decoSize(count, at, 7), 13)) {
+    out += `<rect x="${f(sp.x - sp.s)}" y="${f(sp.y - 1.6)}" width="${f(sp.s * 2)}" height="3.2" rx="1.6" fill="${sprinkleColors[Math.floor(sp.rot) % sprinkleColors.length]}" transform="rotate(${f(sp.rot)} ${f(sp.x)} ${f(sp.y)})"/>`
+  }
+  // fresa
+  const at = (inner - 18) * 0.62
+  const size = count === 1 ? 30 : decoSize(count, at, 22)
+  const [x, y] = count === 1 ? [C, C] : polar(at, midAngle(i, count))
+  out += `<ellipse cx="${f(x + 1.5)}" cy="${f(y + size * 0.25)}" rx="${f(size * 0.85)}" ry="${f(size * 0.95)}" fill="#a1203a" opacity="0.25"/>`
+  out += `<path d="M ${f(x)} ${f(y + size)} C ${f(x - size * 1.15)} ${f(y + size * 0.2)} ${f(x - size * 0.9)} ${f(y - size * 0.75)} ${f(x)} ${f(y - size * 0.55)} C ${f(x + size * 0.9)} ${f(y - size * 0.75)} ${f(x + size * 1.15)} ${f(y + size * 0.2)} ${f(x)} ${f(y + size)} Z" fill="url(#ff-berry)"/>`
+  for (const [dx, dy] of [[-0.35, -0.1], [0.3, -0.1], [0, 0.2], [-0.25, 0.45], [0.25, 0.45], [0, -0.25]]) {
+    out += `<ellipse cx="${f(x + dx * size)}" cy="${f(y + dy * size)}" rx="${f(size * 0.06)}" ry="${f(size * 0.1)}" fill="#ffe08a"/>`
+  }
+  out += `<path d="M ${f(x - size * 0.6)} ${f(y - size * 0.62)} L ${f(x - size * 0.2)} ${f(y - size * 0.5)} L ${f(x)} ${f(y - size * 0.95)} L ${f(x + size * 0.2)} ${f(y - size * 0.5)} L ${f(x + size * 0.6)} ${f(y - size * 0.62)} L ${f(x + size * 0.15)} ${f(y - size * 0.35)} L ${f(x - size * 0.15)} ${f(y - size * 0.35)} Z" fill="#3f9b45" stroke="#2e7a33" stroke-width="1" stroke-linejoin="round"/>`
+  out += `<ellipse cx="${f(x - size * 0.35)}" cy="${f(y - size * 0.15)}" rx="${f(size * 0.14)}" ry="${f(size * 0.28)}" fill="#ffffff" opacity="0.35" transform="rotate(20 ${f(x - size * 0.35)} ${f(y - size * 0.15)})"/>`
+  return out
+}
+
+/** Degradados de los rellenos temáticos. */
+function themeDefs (theme: FigureTheme): string {
+  if (theme === 'pizza') {
+    return '<defs>' +
+      `<radialGradient id="ff-crust" cx="${C}" cy="${C}" r="${R}" gradientUnits="userSpaceOnUse"><stop offset="0.82" stop-color="#e9a54e"/><stop offset="0.93" stop-color="#d48a33"/><stop offset="1" stop-color="#b56c22"/></radialGradient>` +
+      `<radialGradient id="ff-cheese" cx="${C}" cy="${C}" r="${R}" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#ffdf6e"/><stop offset="0.85" stop-color="#ffc93c"/><stop offset="1" stop-color="#f4ad2a"/></radialGradient>` +
+      '</defs>'
+  }
+  if (theme === 'cake') {
+    return '<defs>' +
+      `<radialGradient id="ff-sponge" cx="${C}" cy="${C}" r="${R}" gradientUnits="userSpaceOnUse"><stop offset="0.85" stop-color="#f6a3bd"/><stop offset="1" stop-color="#e07898"/></radialGradient>` +
+      `<radialGradient id="ff-icing" cx="${C}" cy="${C}" r="${R}" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#fff2f6"/><stop offset="1" stop-color="#ffcadb"/></radialGradient>` +
+      '<linearGradient id="ff-berry" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff5c6e"/><stop offset="1" stop-color="#d31f3c"/></linearGradient>' +
+      '</defs>'
+  }
+  if (theme === 'eggs') {
+    return '<defs>' +
+      '<radialGradient id="ff-egg" cx="0.38" cy="0.3" r="0.75"><stop offset="0" stop-color="#ffffff"/><stop offset="0.55" stop-color="#fbf1e1"/><stop offset="1" stop-color="#e4cfae"/></radialGradient>' +
+      '<radialGradient id="ff-cup" cx="0.5" cy="0.38" r="0.62"><stop offset="0" stop-color="#9c8458"/><stop offset="0.7" stop-color="#bba273"/><stop offset="1" stop-color="#d8c49a"/></radialGradient>' +
+      '<linearGradient id="ff-carton" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e6d6b4"/><stop offset="1" stop-color="#cdb88e"/></linearGradient>' +
+      '</defs>'
+  }
+  return ''
+}
+
 // ---------- Círculo ----------
 
 function circleCell (i: number, count: number, on: boolean, theme: FigureTheme, color: string): string {
@@ -72,33 +262,8 @@ function circleCell (i: number, count: number, on: boolean, theme: FigureTheme, 
   }
   if (!on) return empty
   const a = midAngle(i, count)
-  if (theme === 'pizza') {
-    let out = `<path d="${sector(i, count, R)}" fill="#d9923a" stroke="#9a5b1e" stroke-width="4" stroke-linejoin="round"/>`
-    out += `<path d="${sector(i, count, R - 22)}" fill="#ffcf4d" stroke="#e8a92c" stroke-width="2"/>`
-    const spots = count <= 4 ? [0.38, 0.68] : count <= 10 ? [0.62] : [0.7]
-    for (const k of spots) {
-      const at = (R - 22) * k
-      const size = decoSize(count, at, 22)
-      const [x, y] = polar(at, a + (count <= 4 && k < 0.5 ? 0.25 : 0))
-      out += `<circle cx="${f(x)}" cy="${f(y)}" r="${f(size)}" fill="#c8452c"/><circle cx="${f(x - size * 0.3)}" cy="${f(y - size * 0.3)}" r="${f(size * 0.25)}" fill="#e0705a"/>`
-    }
-    if (count <= 8) {
-      const [x, y] = polar((R - 22) * 0.5, a - 0.3)
-      out += `<ellipse cx="${f(x)}" cy="${f(y)}" rx="9" ry="5" fill="#3f9b45" transform="rotate(${f((a * 180) / Math.PI)} ${f(x)} ${f(y)})"/>`
-    }
-    return out
-  }
-  if (theme === 'cake') {
-    let out = `<path d="${sector(i, count, R)}" fill="#e9799b" stroke="#b9506f" stroke-width="4" stroke-linejoin="round"/>`
-    out += `<path d="${sector(i, count, R - 18)}" fill="#fdeef2" stroke="#f3c7d5" stroke-width="2"/>`
-    const at = (R - 18) * 0.72
-    const size = decoSize(count, at, 20)
-    const [x, y] = polar(at, a)
-    out += `<ellipse cx="${f(x)}" cy="${f(y + size * 0.15)}" rx="${f(size * 0.85)}" ry="${f(size)}" fill="#e5334b"/>`
-    out += `<path d="M ${f(x - size * 0.6)} ${f(y - size * 0.7)} Q ${f(x)} ${f(y - size * 1.3)} ${f(x + size * 0.6)} ${f(y - size * 0.7)} Q ${f(x)} ${f(y - size * 0.45)} ${f(x - size * 0.6)} ${f(y - size * 0.7)} Z" fill="#3f9b45"/>`
-    out += `<circle cx="${f(x - size * 0.3)}" cy="${f(y)}" r="${f(size * 0.12)}" fill="#ffd6dc"/><circle cx="${f(x + size * 0.25)}" cy="${f(y + size * 0.35)}" r="${f(size * 0.12)}" fill="#ffd6dc"/>`
-    return out
-  }
+  if (theme === 'pizza') return pizzaSlice(i, count)
+  if (theme === 'cake') return cakeSlice(i, count)
   // naranja
   let out = `<path d="${sector(i, count, R)}" fill="#f28c18" stroke="#d06f0a" stroke-width="3" stroke-linejoin="round"/>`
   out += `<path d="${sector(i, count, R - 12)}" fill="#fff1d2"/>`
@@ -141,12 +306,16 @@ function blockCell (b: Box, on: boolean, theme: FigureTheme, color: string): str
     }
     return out
   }
-  // huevera
-  const cupR = m * 0.38
-  let out = `<circle cx="${f(cx)}" cy="${f(cy)}" r="${f(cupR)}" fill="#cbb48a" stroke="#ad9465" stroke-width="3"/>`
+  // huevera: hueco de cartón y, si está marcada, un huevo con brillo y sombra
+  const cupR = m * 0.4
+  let out = `<circle cx="${f(cx)}" cy="${f(cy + 2)}" r="${f(cupR + 3)}" fill="#f1e5cb"/>`
+  out += `<circle cx="${f(cx)}" cy="${f(cy)}" r="${f(cupR)}" fill="url(#ff-cup)" stroke="#a88d5c" stroke-width="2"/>`
   if (on) {
-    out += `<ellipse cx="${f(cx)}" cy="${f(cy - cupR * 0.1)}" rx="${f(cupR * 0.72)}" ry="${f(cupR * 0.9)}" fill="#fffaf0" stroke="#e3d6bd" stroke-width="2"/>`
-    out += `<ellipse cx="${f(cx - cupR * 0.25)}" cy="${f(cy - cupR * 0.45)}" rx="${f(cupR * 0.15)}" ry="${f(cupR * 0.22)}" fill="#ffffff"/>`
+    const ew = cupR * 0.74
+    const eh = cupR * 0.92
+    out += `<ellipse cx="${f(cx + cupR * 0.08)}" cy="${f(cy + cupR * 0.12)}" rx="${f(ew)}" ry="${f(eh * 0.9)}" fill="#6e5a36" opacity="0.35"/>`
+    out += `<path d="M ${f(cx)} ${f(cy - eh)} C ${f(cx + ew * 0.7)} ${f(cy - eh)} ${f(cx + ew * 1.25)} ${f(cy + eh * 0.85)} ${f(cx)} ${f(cy + eh * 0.85)} C ${f(cx - ew * 1.25)} ${f(cy + eh * 0.85)} ${f(cx - ew * 0.7)} ${f(cy - eh)} ${f(cx)} ${f(cy - eh)} Z" fill="url(#ff-egg)" stroke="#d9c6a4" stroke-width="1.5"/>`
+    out += `<ellipse cx="${f(cx - ew * 0.35)}" cy="${f(cy - eh * 0.45)}" rx="${f(ew * 0.18)}" ry="${f(eh * 0.22)}" fill="#ffffff" opacity="0.9" transform="rotate(-20 ${f(cx - ew * 0.35)} ${f(cy - eh * 0.45)})"/>`
   }
   return out
 }
@@ -154,7 +323,7 @@ function blockCell (b: Box, on: boolean, theme: FigureTheme, color: string): str
 function blockBackground (width: number, height: number, theme: FigureTheme): string {
   if (theme === 'chocolate') return `<rect x="2" y="2" width="${width - 4}" height="${height - 4}" rx="16" fill="#4a230e"/>`
   if (theme === 'bonbons') return `<rect x="3" y="3" width="${width - 6}" height="${height - 6}" rx="18" fill="#b3263a" stroke="#e8c26a" stroke-width="6"/>`
-  if (theme === 'eggs') return `<rect x="3" y="3" width="${width - 6}" height="${height - 6}" rx="22" fill="#dccaa6" stroke="#b9a37a" stroke-width="4"/>`
+  if (theme === 'eggs') return `<rect x="3" y="6" width="${width - 6}" height="${height - 6}" rx="22" fill="#b39c70"/><rect x="3" y="3" width="${width - 6}" height="${height - 8}" rx="22" fill="url(#ff-carton)" stroke="#a88d5c" stroke-width="3"/>`
   return ''
 }
 
@@ -174,7 +343,7 @@ export function figureSvg (spec: FigureSpec): FigureGeometry {
   if (spec.shape === 'circle') {
     width = 400
     height = 400
-    if (spec.theme !== 'plain') background = `<circle cx="${C}" cy="${C}" r="${R + 6}" fill="#ffffff" stroke="#dcdcd6" stroke-width="3"/>`
+    if (spec.theme !== 'plain') background = `<circle cx="${C}" cy="${C + 3}" r="${R + 8}" fill="#d9d9d2"/><circle cx="${C}" cy="${C}" r="${R + 8}" fill="#ffffff" stroke="#e2e2dc" stroke-width="2"/>`
     for (let i = 0; i < count; i++) {
       cells.push(`<g data-cell="${i}">${circleCell(i, count, isOn(i), spec.theme, spec.color)}<path d="${sector(i, count, R)}" fill="transparent"/></g>`)
     }
@@ -196,7 +365,7 @@ export function figureSvg (spec: FigureSpec): FigureGeometry {
       }
     }
   }
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}">${background}${cells.join('')}</svg>`
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}">${themeDefs(spec.theme)}${background}${cells.join('')}</svg>`
   return { width, height, svg }
 }
 
