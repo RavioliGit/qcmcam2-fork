@@ -9,7 +9,7 @@
   const dispatch = createEventDispatcher<{ close: undefined, create: { parsed: ReturnType<typeof parseAiMarkdown>['parsed'] } }>()
 
   /** Modo «añadir»: cuestionario ya existente (su Markdown, imágenes y enunciados). */
-  export let existing: { name: string, markdown: string, images: string[], keys: string[] } | null = null
+  export let existing: { name: string, markdown: string, images: string[], imageAttrs?: Array<Record<string, string>>, keys: string[] } | null = null
 
   let topic = ''
   let level = ''
@@ -68,7 +68,7 @@
     creating = true
     try {
       const skip = new Set(duplicates.filter(i => keepDuplicate[i] !== true))
-      const parsed = await resolveAiMedia(result, existing?.images ?? [])
+      const parsed = await resolveAiMedia(result, existing?.images ?? [], existing?.imageAttrs ?? [])
       parsed.questions = parsed.questions.filter((_q, i) => !skip.has(i))
       dispatch('create', { parsed })
     } catch (err) {

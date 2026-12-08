@@ -169,14 +169,15 @@ async function fileToDataUrl (file: Blob): Promise<string> {
   })
 }
 
-/** Cambia las direcciones provisionales por las figuras dibujadas y las imágenes exportadas. */
-export async function resolveAiMedia (result: AiParseResult, images: string[] = []): Promise<ParsedQcm> {
+/** Cambia las direcciones provisionales por las figuras dibujadas y las imágenes exportadas.
+ *  `imageAttrs` devuelve a cada imagen exportada sus atributos (tamaño, posición libre, giro…). */
+export async function resolveAiMedia (result: AiParseResult, images: string[] = [], imageAttrs: ImageAttrs[] = []): Promise<ParsedQcm> {
   const figureUrls: string[] = []
   for (const spec of result.figures) {
     const file = await figureToPng(spec)
     figureUrls.push(file === null ? '' : await fileToDataUrl(file))
   }
-  const swap = (html: string): string => html.replace(/https:\/\/fork-media\.invalid\/([fi])(\d+)/g, (_m, kind: string, n: string) => {
+  const swap = (html: string): string => restoreImageAttrs(html, imageAttrs).replace(/https:\/\/fork-media\.invalid\/([fi])(\d+)/g, (_m, kind: string, n: string) => {
     const url = kind === 'f' ? figureUrls[Number(n)] : images[Number(n)]
     return url ?? ''
   })
@@ -185,6 +186,22 @@ export async function resolveAiMedia (result: AiParseResult, images: string[] = 
     for (const answer of question.answers) answer.content = swap(answer.content)
   }
   return result.parsed
+}
+
+/** Atributos de una imagen exportada, salvo src y alt (que van en el Markdown). */
+export type ImageAttrs = Record<string, string>
+
+/** Vuelve a poner sus atributos a las imágenes exportadas (`…invalid/iN`) antes de cambiar la dirección. */
+export function restoreImageAttrs (html: string, imageAttrs: ImageAttrs[]): string {
+  if (imageAttrs.length === 0 || !html.includes('fork-media.invalid/i')) return html
+  return html.replace(/<img\b[^>]*>/g, tag => {
+    const n = /fork-media\.invalid\/i(\d+)/.exec(tag)?.[1]
+    const attrs = n === undefined ? undefined : imageAttrs[Number(n)]
+    if (attrs === undefined) return tag
+    const kept = tag.replace(/\s(?:style|width|height|data-fork-free)="[^"]*"/g, '').replace(/\s*\/?>$/, '')
+    const extra = Object.entries(attrs).map(([k, v]) => ' ' + k + '="' + v.replace(/&/g, '&amp;').replace(/"/g, '&quot;') + '"').join('')
+    return kept + extra + '>'
+  })
 }
 
 // ---------- Exportar un cuestionario a Markdown (para dárselo a una IA) ----------
@@ -198,7 +215,7 @@ export interface ExportQuestion {
   displayMode: string
 }
 
-function inlineMarkdown (node: Node, images: string[]): string {
+function inlineMarkdown (node: Node, images: string[], attrs: ImageAttrs[] = []): string {
   if (node.nodeType === Node.TEXT_NODE) return (node.textContent ?? '').replace(/\s+/g, ' ')
   if (!(node instanceof Element)) return ''
   if (node.classList.contains('math-tex')) {
@@ -207,14 +224,21 @@ function inlineMarkdown (node: Node, images: string[]): string {
   }
   if (node.tagName === 'IMG') {
     const src = node.getAttribute('src') ?? ''
-    if (src.startsWith('data:')) {
+    // [fork] tamaño, posición libre y giro se guardan aparte y se devuelven al importar
+    const own: ImageAttrs = {}
+    for (const attr of [...node.attributes]) if (attr.name !== 'src' && attr.name !== 'alt') own[attr.name] = attr.value
+    // ancho de una imagen redimensionada en CKEditor (va en el <figure>)
+    const figureWidth = node.parentElement?.tagName === 'FIGURE' ? node.parentElement.style.width : ''
+    if (figureWidth !== '' && !/(^|;)\s*width\s*:/.test(own.style ?? '')) own.style = (own.style ?? '') + 'width:' + figureWidth + ';'
+    if (src.startsWith('data:') || Object.keys(own).length > 0) {
       images.push(src)
+      attrs[images.length - 1] = own
       return '![imagen](imagen-' + String(images.length - 1) + ')'
     }
     return '![' + (node.getAttribute('alt') ?? '') + '](' + src + ')'
   }
   if (node.tagName === 'BR') return ' '
-  const inner = [...node.childNodes].map(child => inlineMarkdown(child, images)).join('')
+  const inner = [...node.childNodes].map(child => inlineMarkdown(child, images, attrs)).join('')
   if (node.tagName === 'STRONG' || node.tagName === 'B') return inner.trim() === '' ? inner : '**' + inner.trim() + '**'
   if (node.tagName === 'EM' || node.tagName === 'I') return inner.trim() === '' ? inner : '*' + inner.trim() + '*'
   return inner
@@ -223,7 +247,7 @@ function inlineMarkdown (node: Node, images: string[]): string {
 const BLOCK_TAGS = new Set(['P', 'H1', 'H2', 'H3', 'H4', 'H5', 'H6', 'DIV', 'FIGURE', 'LI', 'BLOCKQUOTE', 'TABLE', 'UL', 'OL'])
 
 /** Líneas de texto de un HTML de CKEditor: un bloque por línea. */
-function htmlToLines (html: string, images: string[]): string[] {
+function htmlToLines (html: string, images: string[], attrs: ImageAttrs[] = []): string[] {
   const doc = new DOMParser().parseFromString('<div>' + html + '</div>', 'text/html')
   const root = doc.body.firstElementChild
   if (root === null) return []
@@ -241,10 +265,10 @@ function htmlToLines (html: string, images: string[]): string[] {
       flush()
     } else if (isBlock) {
       flush()
-      current = inlineMarkdown(node, images)
+      current = inlineMarkdown(node, images, attrs)
       flush()
     } else {
-      current += inlineMarkdown(node, images)
+      current += inlineMarkdown(node, images, attrs)
     }
   }
   root.childNodes.forEach(walk)
@@ -252,12 +276,13 @@ function htmlToLines (html: string, images: string[]): string[] {
   return lines
 }
 
-export function qcmToMarkdown (name: string, colored: boolean, questions: ExportQuestion[]): { markdown: string, images: string[] } {
+export function qcmToMarkdown (name: string, colored: boolean, questions: ExportQuestion[]): { markdown: string, images: string[], imageAttrs: ImageAttrs[] } {
   const images: string[] = []
+  const imageAttrs: ImageAttrs[] = []
   const title = name.replace(/<[^>]+>/g, '').trim()
   const out: string[] = ['# ' + (title === '' ? 'Cuestionario' : title) + (colored ? ' {colored}' : ''), '']
   for (const question of questions) {
-    const lines = htmlToLines(question.content, images)
+    const lines = htmlToLines(question.content, images, imageAttrs)
     // el enunciado es la primera línea de texto; las imágenes sueltas van debajo
     const headingAt = lines.findIndex(line => !/^!\[[^\]]*\]\([^)]*\)$/.test(line))
     const heading = headingAt === -1 ? '…' : lines[headingAt]
@@ -269,12 +294,12 @@ export function qcmToMarkdown (name: string, colored: boolean, questions: Export
     out.push('## ' + heading + (meta.length > 0 ? ' {' + meta.join(' ') + '}' : ''))
     out.push(...body)
     for (const answer of question.answers) {
-      const text = htmlToLines(answer.content, images).join(' ')
+      const text = htmlToLines(answer.content, images, imageAttrs).join(' ')
       out.push('- [' + (answer.isCorrect ? 'x' : ' ') + '] ' + text)
     }
     out.push('')
   }
-  return { markdown: out.join('\n').trim() + '\n', images }
+  return { markdown: out.join('\n').trim() + '\n', images, imageAttrs }
 }
 
 // ---------- Duplicados ----------

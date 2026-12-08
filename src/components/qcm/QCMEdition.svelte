@@ -484,7 +484,7 @@
   // [fork] la barra flotante de CKEditor vive en <body>: sigue el modo oscuro del editor
   $: document.body.classList.toggle('fork-ck-dark', $config.forkEditorDark || $config.forkDark)
   // [fork] «Añadir con IA»: el cuestionario actual se pasa en Markdown a la IA
-  let aiAppend: { name: string, markdown: string, images: string[], keys: string[] } | null = null
+  let aiAppend: { name: string, markdown: string, images: string[], imageAttrs: Array<Record<string, string>>, keys: string[] } | null = null
   function openAiAppend (): void {
     if (shownQcm === null) return
     flushActiveEditor()
@@ -629,6 +629,15 @@
       setTimeout(() => { (editor.ui.getEditableElement() as HTMLElement | null)?.blur() }, 30)
     }
     imageTool = { mode: 'crop', file, targets: [], targetIndex: 0, replace }
+  }
+
+  // [fork] guarda al salir del campo. Además del «blur» del texto, se guarda cuando el
+  // foco sale del editor y de sus barras flotantes: los botones de la barra de imagen
+  // (Restablecer, alinear…) se llevan el foco antes de aplicar el cambio, y sin esto
+  // ese cambio no llegaba a guardarse.
+  function onEditorLeave (editor: InlineEditor, save: () => void): void {
+    editor.editing.view.document.on('blur', save)
+    editor.ui.focusTracker.on('change:isFocused', (_evt: unknown, _name: string, focused: boolean) => { if (!focused) save() })
   }
 
   function refreshQuestions (qcm: Qcm, qcms: QcmList, name: string): void {
@@ -1197,7 +1206,7 @@
       (editor: InlineEditor) => {
         $inlineEditors.push(editor)
         headerEditor = editor
-        editor.editing.view.document.on('blur', () => {
+        onEditorLeave(editor, () => {
           if (question.content !== editor.getData()) {
             question.content = editor.getData()
             question.save()
@@ -1249,7 +1258,7 @@
       inlineEditor.create($divAnswerContent, forkEditorConfig(inlineEditor)).then(
         (editor: InlineEditor) => {
           $inlineEditors.push(editor)
-          editor.editing.view.document.on('blur', () => {
+          onEditorLeave(editor, () => {
             if (newAnswer.content !== editor.getData()) {
               newAnswer.content = editor.getData()
               question.save()
@@ -1311,7 +1320,7 @@
       lazyEditor($divAnswerContent, async () => await inlineEditor.create($divAnswerContent, forkEditorConfig(inlineEditor)).then(
         (editor: InlineEditor) => {
           $inlineEditors.push(editor)
-          editor.editing.view.document.on('blur', () => {
+          onEditorLeave(editor, () => {
             const textToSave = editor.getData()
             if (answer.content !== textToSave) {
               answer.content = textToSave
