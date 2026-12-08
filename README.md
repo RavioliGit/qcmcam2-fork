@@ -25,6 +25,13 @@ Lista de modificaciones respecto al proyecto original (rama `fork-primaria`):
   que la presentación; `←/→` para navegar, `Espacio` para revelar la correcta.
 - **Imágenes**: botón «Insertar imagen» y reducción automática (máx. 1600 px, WebP) de
   las imágenes pegadas o arrastradas, para que los cuestionarios pesen mucho menos.
+- **Recortar al insertar**: el botón «Insertar imagen» abre la imagen elegida; se arrastra
+  sobre ella para quedarse solo con una zona («Recortar e insertar») o se inserta entera.
+  Se puede elegir dónde va: el enunciado o cualquiera de las respuestas.
+- **Figuras de fracción** (botón «◔»): círculo (tipo *pie chart*), barra o cuadrícula,
+  con el número de partes (o filas × columnas) y el color que quieras; se hace clic en
+  cada parte para colorearla. Se inserta como imagen PNG en el enunciado o en una
+  respuesta, así que la web oficial la muestra igual.
 - **Tamaño de texto** en la barra de CKEditor (el plugin ya venía en el build).
 - **Tamaño de las fórmulas**: clic en una fórmula → Pequeña / Normal / Grande / Muy
   grande. Se guarda dentro de la fórmula (`\small`, `\Large`, `\huge` de KaTeX), por lo

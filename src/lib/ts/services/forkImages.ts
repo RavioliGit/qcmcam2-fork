@@ -103,9 +103,37 @@ export function pickImageFile (): Promise<File | null> {
 }
 
 /** Inserta una imagen en un editable de CKEditor simulando un pegado (pasa por la reducción). */
-export function pasteImageInto (editable: HTMLElement, file: File): void {
+export async function pasteImageInto (editable: HTMLElement, file: File): Promise<void> {
   const transfer = new DataTransfer()
   transfer.items.add(file)
+  const wasFocused = editable.contains(document.activeElement)
   editable.focus()
+  // CKEditor resincroniza la selección tras el foco: se espera antes de colocar el cursor
+  await new Promise(resolve => setTimeout(resolve, 60))
+  /* eslint-disable @typescript-eslint/no-explicit-any */
+  const editor = (editable as HTMLElement & { ckeditorInstance?: any }).ckeditorInstance
+  if (editor !== undefined && editor !== null) {
+    const model = editor.model
+    model.change((writer: any) => {
+      // sin cursor previo → al final; si hay una imagen/fórmula seleccionada, el
+      // pegado la sustituiría: se pega en un párrafo nuevo detrás de ella
+      const root = model.document.getRoot()
+      let anchor = model.document.selection.getSelectedElement()
+      if (!wasFocused) {
+        const last = root.getChild(root.childCount - 1)
+        if (last?.is('element', 'paragraph') === true && last.isEmpty === true) { writer.setSelection(last, 0); return }
+        anchor = last ?? null
+      }
+      if (anchor === null) return
+      if (anchor.parent === root) {
+        const paragraph = writer.createElement('paragraph')
+        writer.insert(paragraph, writer.createPositionAfter(anchor))
+        writer.setSelection(paragraph, 0)
+      } else {
+        writer.setSelection(writer.createPositionAfter(anchor))
+      }
+    })
+  }
+  /* eslint-enable @typescript-eslint/no-explicit-any */
   editable.dispatchEvent(new ClipboardEvent('paste', { clipboardData: transfer, bubbles: true, cancelable: true }))
 }

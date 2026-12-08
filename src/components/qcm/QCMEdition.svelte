@@ -14,8 +14,9 @@
   // car plusieurs vues affichent la même structure (cf. son en-tête).
   import '../../styles/question.css'
   import QuestionPreview from './QuestionPreview.svelte'
+  import ForkImageTools from './ForkImageTools.svelte'
   import { saveSettings } from '../../lib/ts/services/settings'
-  import { installImageShrinker, pickImageFile, pasteImageInto } from '../../lib/ts/services/forkImages'
+  import { installImageShrinker, pickImageFile } from '../../lib/ts/services/forkImages'
   import { forkEditorConfig, installMathSizer, installAutoFraction } from '../../lib/ts/services/forkMath'
 
   // quand le plugin math sera implémenté pour un usage compatible import du package
@@ -53,6 +54,23 @@
   let uninstallImageShrinker: (() => void) | undefined
   let uninstallMathSizer: (() => void) | undefined
   let uninstallAutoFraction: (() => void) | undefined
+  // [fork Primaria] recorte de imágenes y figuras de fracciones (ForkImageTools)
+  let imageTool: { mode: 'crop' | 'figure', file: File | null, targets: Array<{ label: string, element: HTMLElement }>, targetIndex: number } | null = null
+  function editorTargets (article: HTMLElement): Array<{ label: string, element: HTMLElement }> {
+    const targets: Array<{ label: string, element: HTMLElement }> = []
+    const header = article.querySelector('.question header .ck-editor__editable')
+    if (header instanceof HTMLElement) targets.push({ label: t('fork.image.target.question'), element: header })
+    article.querySelectorAll('.question .answers > li').forEach((li, i) => {
+      const editable = li.querySelector('.ck-editor__editable')
+      if (editable instanceof HTMLElement) targets.push({ label: t('fork.image.target.answer', { letter: 'ABCD'[i] ?? String(i + 1) }), element: editable })
+    })
+    return targets
+  }
+  function openImageTool (article: HTMLElement, mode: 'crop' | 'figure', file: File | null, lastEditable: HTMLElement | null): void {
+    const targets = editorTargets(article)
+    const index = lastEditable === null ? 0 : Math.max(0, targets.findIndex(target => target.element === lastEditable))
+    imageTool = { mode, file, targets, targetIndex: index }
+  }
 
   function openPreview (index: number): void {
     flushActiveEditor()
@@ -750,12 +768,21 @@
     // [fork] insérer une image dans l'énoncé (réduite automatiquement)
     const buttonImageInsert = utils.DOM.createButton({ class: 'button is-white px-2', html: '<i class="ri-image-add-line is-size-5"></i>' })
     buttonImageInsert.title = t('fork.editor.insertImage')
+    // [fork] la imagen elegida se puede recortar y colocar en el enunciado o en una respuesta
+    let lastEditable: HTMLElement | null = null
+    container.addEventListener('focusin', event => {
+      const editable = event.target instanceof Element ? event.target.closest('.ck-editor__editable') : null
+      if (editable instanceof HTMLElement) lastEditable = editable
+    })
     buttonImageInsert.onclick = async () => {
       const file = await pickImageFile()
-      const editable = questionHeader.querySelector('.ck-editor__editable')
-      if (file !== null && editable instanceof HTMLElement) pasteImageInto(editable, file)
+      if (file !== null) openImageTool(container, 'crop', file, lastEditable)
     }
     div.appendChild(buttonImageInsert)
+    const buttonFigure = utils.DOM.createButton({ class: 'button is-white px-2 fork-figure-btn', text: '◔' })
+    buttonFigure.title = t('fork.figure.buttonTitle')
+    buttonFigure.onclick = () => { openImageTool(container, 'figure', null, lastEditable) }
+    div.appendChild(buttonFigure)
     /* div inclusion */
     const divDropDownMoveActions = utils.DOM.create('div', { class: 'dropdown ml-3 is-float-right' })
     div.appendChild(divDropDownMoveActions)
@@ -1236,6 +1263,9 @@
     </div>
   </div>
 </div>
+{#if imageTool !== null}
+  <ForkImageTools mode={imageTool.mode} file={imageTool.file} targets={imageTool.targets} targetIndex={imageTool.targetIndex} on:close={() => { imageTool = null }} />
+{/if}
 {#if previewIndex !== null}
   <QuestionPreview questions={$currentQuestions} index={previewIndex} colored={isQCMColored} on:close={() => { previewIndex = null }} />
 {/if}
