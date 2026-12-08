@@ -8,6 +8,8 @@
 > el uso en aulas de **educación primaria** y se describen a continuación; no están
 > respaldados por el autor original.
 
+**Usar el fork en línea:** https://ravioligit.github.io/qcmcam2-fork/
+
 ## Cambios en este fork
 
 Lista de modificaciones respecto al proyecto original (rama `fork-primaria`):
