@@ -24,7 +24,12 @@
   import { setQCMQuestionFontSize, setQuestionFontSize } from '../lib/ts/services/qcm'
 
   onMount(() => {
-    setLocale(detectLocale())
+    // [fork] la langue détectée est aussi reportée dans $config : sinon le premier
+    // enregistrement d'un réglage figeait 'fr' (valeur par défaut d'emptyConfig)
+    // et l'interface repassait en français au rechargement suivant.
+    const detectedLocale = detectLocale()
+    setLocale(detectedLocale)
+    $config.language = detectedLocale
     updateDataFromStorage()
     updateParams()
     addEventListener('popstate', updateParams)
