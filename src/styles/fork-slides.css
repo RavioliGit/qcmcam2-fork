@@ -267,3 +267,17 @@
 .text-small { font-size: 0.85em; }
 .text-big { font-size: 1.4em; }
 .text-huge { font-size: 1.8em; }
+
+/* Diapositivas oscuras + respuestas coloreadas: fondo oscuro teñido del color
+   de la respuesta y trazo con el color puro, para que el texto claro se lea */
+.fork-slide-dark.colored .question .answers > li.answer:not(.is-correct),
+.colored .fork-slide-dark .question .answers > li.answer:not(.is-correct),
+.fork-slide-dark .colored .question .answers > li.answer:not(.is-correct),
+.fork-slide-dark.colored .question:not(.showCorrectAnswers) .answers > li.answer,
+.colored .fork-slide-dark .question:not(.showCorrectAnswers) .answers > li.answer,
+.fork-slide-dark .colored .question:not(.showCorrectAnswers) .answers > li.answer {
+    background-color: color-mix(in srgb, var(--fork-qcm-color, #888) 30%, #15171c) !important;
+    border-color: var(--fork-qcm-color, #888);
+    --fork-ans: var(--fork-qcm-color, #888);
+    --fork-ans-ink: #15171c;
+}

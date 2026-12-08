@@ -17,11 +17,12 @@
     min-height: calc(100vh - 3.5rem);
 }
 
-/* ---------- Editor clásico ---------- */
+/* ---------- Editor clásico ----------
+   El modo oscuro del editor NO oscurece las preguntas: se ven como
+   diapositivas y siguen el ajuste «Diapositivas oscuras» (fork-slides.css).
+   Por eso todas las reglas excluyen lo que hay dentro de .question. */
 
-.fork-editor-dark .title,
-.fork-editor-dark label,
-.fork-editor-dark strong {
+.fork-editor-dark :is(.title, label, strong, h4):not(.question *) {
     color: var(--fork-ed-ink);
 }
 
@@ -31,24 +32,16 @@
     border-radius: 0.3rem;
 }
 
-.fork-editor-dark .question {
-    background-color: var(--fork-ed-surface);
-    color: var(--fork-ed-ink);
-    border-color: var(--fork-ed-border);
+/* Diapositivas claras dentro de un editor oscuro: fondo y texto propios,
+   para no heredar el texto claro del editor */
+.fork-editor-dark #questions-list:not(.fork-slide-dark) .question {
+    background-color: #fff;
+    color: #363636;
 }
 
-.fork-editor-dark #qm-qcm-editor .question header > div,
-.fork-editor-dark .question header > div {
-    border-color: var(--fork-ed-border);
-}
-
-.fork-editor-dark .question .ck-editor__editable.ck-focused,
-.fork-editor-dark .question .ck-editor__editable:hover {
-    background-color: var(--fork-ed-surface-2);
-}
-
-.fork-editor-dark .question a {
-    color: #8fb8ff;
+.fork-editor-dark #questions-list.fork-theme-primaria:not(.fork-slide-dark) .question {
+    background-color: var(--fork-slide-bg);
+    color: var(--fork-slide-ink);
 }
 
 .fork-editor-dark .answer-is-good,
@@ -56,18 +49,20 @@
     color: var(--fork-ed-muted);
 }
 
-.fork-editor-dark #questions-list.showCorrectAnswers .is-correct {
-    background-color: #183d22 !important;
-}
-
-.fork-editor-dark .box,
+.fork-editor-dark .box:not(.question *),
 .fork-editor-dark .dropdown-content {
     background-color: var(--fork-ed-surface);
     color: var(--fork-ed-ink);
 }
 
-.fork-editor-dark .dropdown-item {
+.fork-editor-dark .dropdown-item,
+.fork-editor-dark .dropdown-content :is(a, span, p, label, strong) {
+    background-color: transparent;
     color: var(--fork-ed-ink);
+}
+
+.fork-editor-dark .dropdown-divider {
+    background-color: var(--fork-ed-border);
 }
 
 .fork-editor-dark .dropdown-item:hover,
@@ -94,6 +89,11 @@
     color: var(--fork-ed-ink);
 }
 
+.fork-editor-dark select option {
+    background-color: var(--fork-ed-surface);
+    color: var(--fork-ed-ink);
+}
+
 .fork-editor-dark .fork-shortcuts-help kbd {
     background-color: var(--fork-ed-surface-2);
     border-color: var(--fork-ed-border);
@@ -102,11 +102,6 @@
 
 .fork-editor-dark #questions-list article.is-active-question > h2.title {
     box-shadow: inset 0.4rem 0 0 var(--fork-ed-accent);
-}
-
-/* Las imágenes con fondo transparente siguen siendo visibles */
-.fork-editor-dark .question img {
-    background-color: #fff;
 }
 
 /* ---------- Editor Markdown ----------
@@ -146,9 +141,14 @@
     color: var(--fork-ed-muted);
 }
 
-.qcm-edition-markdown.fork-editor-dark .qcm-edition-markdown-preview:not(.fork-theme-primaria) .question {
-    background-color: var(--fork-ed-surface);
-    color: var(--fork-ed-ink);
+.qcm-edition-markdown.fork-editor-dark .qcm-edition-markdown-preview:not(.fork-slide-dark) .question {
+    background-color: #fff;
+    color: #363636;
+}
+
+.qcm-edition-markdown.fork-editor-dark .qcm-edition-markdown-preview.fork-theme-primaria:not(.fork-slide-dark) .question {
+    background-color: var(--fork-slide-bg);
+    color: var(--fork-slide-ink);
 }
 
 /* ---------- Mini barra de tamaño de fórmula ---------- */
