@@ -25,6 +25,11 @@ export default {
   'fork.editor.shortcuts.formula': 'Fórmulas: botón √ de la barra para insertar; clic en una fórmula para cambiar su tamaño',
   'fork.editor.insertImage': 'Insertar imagen en el enunciado (se reduce automáticamente)',
   'fork.editor.darkMode': 'Editor oscuro',
+  'fork.editor.slideStyle': 'Estilo de diapositiva',
+  'fork.editor.style.primaria': 'Primaria',
+  'fork.editor.style.classic': 'Clásico',
+  'fork.editor.slideDark': 'Diapositivas oscuras',
+  'fork.editor.slideStyleHint': 'Así se verán las preguntas al presentar. Más opciones (tamaño del texto, formas) en Ajustes ⚙ → Diapositivas.',
   // Vista previa
   'fork.preview.close': 'Cerrar',
   'fork.preview.showCorrect': 'Mostrar respuesta correcta',

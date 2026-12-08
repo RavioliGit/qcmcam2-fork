@@ -1107,6 +1107,18 @@
           <button class="button is-small" on:click={() => { setAllCollapsed(true) }}><i class="ri-contract-up-down-line mr-1"></i>{t('fork.editor.collapseAll')}</button>
           <button class="button is-small" on:click={() => { setAllCollapsed(false) }}><i class="ri-expand-up-down-line mr-1"></i>{t('fork.editor.expandAll')}</button>
           <button class="button is-small" class:is-info={showShortcutsHelp} on:click={() => { showShortcutsHelp = !showShortcutsHelp }}><i class="ri-keyboard-line mr-1"></i>{t('fork.editor.shortcuts.button')}</button>
+          <!-- [fork] el editor muestra las preguntas con el mismo estilo que la presentación -->
+          <span class="fork-slide-style" title={t('fork.editor.slideStyleHint')}>
+            <i class="ri-palette-line"></i>
+            <label for="forkSlideStyle">{t('fork.editor.slideStyle')}:</label>
+            <span class="select is-small">
+              <select id="forkSlideStyle" bind:value={$config.forkSlideTheme} on:change={() => { saveSettings() }}>
+                <option value="primaria">{t('fork.editor.style.primaria')}</option>
+                <option value="classic">{t('fork.editor.style.classic')}</option>
+              </select>
+            </span>
+            <button class="button is-small" class:is-dark={$config.forkSlideDark} on:click={() => { $config.forkSlideDark = !$config.forkSlideDark; saveSettings() }}><i class="ri-slideshow-3-line mr-1"></i>{t('fork.editor.slideDark')}</button>
+          </span>
           <button class="button is-small" class:is-dark={$config.forkEditorDark} on:click={() => { $config.forkEditorDark = !$config.forkEditorDark; saveSettings() }}><i class="{$config.forkEditorDark ? 'ri-sun-line' : 'ri-moon-line'} mr-1"></i>{t('fork.editor.darkMode')}</button>
         </span>
         {#if showShortcutsHelp}
@@ -1142,7 +1154,13 @@
           </div>
         </div>
       </div>
-      <div id="questions-list" class:has-basket={$questionBasket.length > 0}>
+      <div
+        id="questions-list"
+        class:has-basket={$questionBasket.length > 0}
+        class:fork-theme-primaria={$config.forkSlideTheme === 'primaria'}
+        class:fork-shapes={$config.forkSlideTheme === 'primaria' && $config.forkSlideShapes}
+        class:fork-slide-dark={$config.forkSlideDark}
+      >
         <div class="py-6 is-size-3 has-text-grey-light has-text-weight-bold is-flex">
           <div class="is-flex is-justify-content-center is-flex-direction-column mx-4"><i
               class="ri-arrow-left-s-line"></i></div>
@@ -1354,8 +1372,20 @@
   :global(.fork-editor-tools) {
     margin-left: 1em;
     display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
     gap: 0.3em;
     vertical-align: middle;
+  }
+
+  :global(.fork-slide-style) {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35em;
+    padding: 0.1em 0.5em;
+    border: 1px solid #ffa14a;
+    border-radius: 0.5em;
+    font-size: 0.85rem;
   }
 
   :global(.fork-shortcuts-help ul) {
