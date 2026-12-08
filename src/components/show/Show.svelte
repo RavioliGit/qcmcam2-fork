@@ -19,7 +19,7 @@
   import { renderLatex } from '../../lib/ts/services/katex'
   import { applySlideTheme } from '../../lib/ts/services/forkSlides'
   import { answerDistribution, answerColors, buildResultsPanel, rankStudents, buildPodium } from '../../lib/ts/services/forkResults'
-  import { updateTimerNumber, startTimerMusic, stopTimerMusic, playTimeUp } from '../../lib/ts/services/forkTimer'
+  import { updateTimerNumber, startTimerMusic, stopTimerMusic, playTimeUp, playVoteSound } from '../../lib/ts/services/forkTimer'
   import camera from '../../lib/ts/services/camera'
   import { hideQCMCamShow } from '../../lib/ts/services/modal'
   import { get } from 'svelte/store';
@@ -1610,7 +1610,9 @@ const statsShownByQuestion: Record<string, Record<number, boolean>> = { '': {}, 
   function selectOneUser (second = ''): void { selectRandomStudent(second, 'any') }
   function selectUserHasGood (second = ''): void { selectRandomStudent(second, 'good') }
   function selectUserHasBad (second = ''): void { selectRandomStudent(second, 'bad') }
-  // [fork Primaria] «Han respondido X / N» encima de la lista de nombres
+  // [fork Primaria] «Han respondido X / N» encima de la lista de nombres, con un
+  // «ding» cada vez que se registra una respuesta nueva (no al cambiar de diapositiva)
+  let forkLastAnswered = -1
   function updateAnsweredCount (): void {
     const list = document.getElementById('participant-list')
     const counter = document.getElementById('fork-answered-count')
@@ -1619,8 +1621,11 @@ const statsShownByQuestion: Record<string, Record<number, boolean>> = { '': {}, 
     const done = list.querySelectorAll('.markerid.hasVoted').length
     counter.textContent = t('fork.show.answered', { n: done, total })
     counter.classList.toggle('is-complete', total > 0 && done === total)
+    if (forkLastAnswered >= 0 && done > forkLastAnswered && $config.forkVoteSound) playVoteSound()
+    forkLastAnswered = done
   }
   function slideMarkersReset (second = ''): void {
+    forkLastAnswered = -1
     setTimeout(updateAnsweredCount, 0)
     const locationToReset = [second]
     if (session.mode === 'duel') locationToReset.push('0')

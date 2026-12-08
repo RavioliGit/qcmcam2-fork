@@ -16,6 +16,7 @@
   import { t, currentLocale, setLocale, LOCALES, type Locale } from '../../lib/ts/services/i18n'
   import { config } from '../../lib/ts/services/store'
   import { saveSettings } from '../../lib/ts/services/settings'
+  import { playVoteSound } from '../../lib/ts/services/forkTimer'
   import { isLaunchedFromHomeScreen, shortcutInstructions } from '../../lib/ts/services/homeScreenShortcut'
   import { phoneCameraConstraints, resolutionLabel, startDetectLoop } from '../../lib/ts/services/phoneCamera'
 
@@ -319,7 +320,10 @@
     // enseignant qui lit cette liste doit y retrouver le même numéro que sur la carte
     // physique de l'élève, pas l'id interne. Triée pour rester lisible d'un coup d'œil.
     missingIds = detection.getMissing().map((id) => id + 1).sort((a, b) => a - b)
+    const previousCount = validatedCount
     validatedCount = Object.keys(detection.getResults()).length
+    // [fork Primaria] «ding» al validar la respuesta de un alumno
+    if (validatedCount > previousCount && $config.forkVoteSound) playVoteSound()
     if (mks === undefined || votesAccumulator === undefined || link === undefined) return
     const cleanMks: Record<number, string> = {}
     for (const [key, value] of Object.entries(mks)) {

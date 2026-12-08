@@ -141,4 +141,5 @@ export default {
   'fork.image.cropUnavailable': 'This image cannot be cropped (its website does not allow it). Download it and insert it with «Image».',
   'fork.show.stopTimer': 'Stop the timer',
   'fork.show.stopTimerShort': 'Stop timer',
+  'fork.slides.voteSound': 'Play a sound each time a student’s answer is recorded',
 } as Record<string, string>

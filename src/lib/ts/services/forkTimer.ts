@@ -79,3 +79,16 @@ export function playTimeUp (): void {
   blip(midiToHz(76), now + 0.18, 0.18, 'square', 0.06)
   blip(midiToHz(69), now + 0.36, 0.45, 'square', 0.06)
 }
+
+/** [fork Primaria] «Ding» corto cuando se registra la respuesta de un alumno. */
+export function playVoteSound (): void {
+  try {
+    ctx ??= new AudioContext()
+    if (ctx.state === 'suspended') void ctx.resume()
+    const now = ctx.currentTime + 0.01
+    blip(midiToHz(84), now, 0.07, 'sine', 0.12)
+    blip(midiToHz(91), now + 0.06, 0.12, 'sine', 0.1)
+  } catch {
+    // sin audio disponible: no pasa nada
+  }
+}

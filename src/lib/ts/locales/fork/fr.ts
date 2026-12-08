@@ -141,4 +141,5 @@ export default {
   'fork.image.cropUnavailable': 'Impossible de rogner cette image (son site ne le permet pas). Téléchargez-la puis insérez-la avec « Image ».',
   'fork.show.stopTimer': 'Arrêter le chrono',
   'fork.show.stopTimerShort': 'Stop chrono',
+  'fork.slides.voteSound': 'Son à chaque réponse d’élève enregistrée',
 } as Record<string, string>

@@ -172,6 +172,7 @@
     if (typeof settings.forkAutoFraction === 'boolean') $config.forkAutoFraction = settings.forkAutoFraction
     if (typeof settings.forkTimerMusic === 'boolean') $config.forkTimerMusic = settings.forkTimerMusic
     if (typeof settings.forkTimeUpReveal === 'boolean') $config.forkTimeUpReveal = settings.forkTimeUpReveal
+    if (typeof settings.forkVoteSound === 'boolean') $config.forkVoteSound = settings.forkVoteSound
   }
 
   // Détection conservatrice d'un téléphone (pointeur tactile primaire + écran

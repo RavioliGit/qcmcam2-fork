@@ -45,6 +45,7 @@ export interface Config {
   forkAutoFraction: boolean
   forkTimerMusic: boolean
   forkTimeUpReveal: boolean
+  forkVoteSound: boolean
 }
 export function isConfig (obj: unknown): obj is Config {
   if (obj == null || typeof obj !== 'object') return false
@@ -113,5 +114,6 @@ export const emptyConfig: Config = {
   forkResults: true,
   forkAutoFraction: true,
   forkTimerMusic: true,
-  forkTimeUpReveal: true
+  forkTimeUpReveal: true,
+  forkVoteSound: true
 }

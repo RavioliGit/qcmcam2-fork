@@ -147,4 +147,5 @@ export default {
   'fork.image.cropUnavailable': 'No se puede recortar esta imagen (la web de origen no lo permite). Descárgala e insértala con «Imagen».',
   'fork.show.stopTimer': 'Detener el tiempo',
   'fork.show.stopTimerShort': 'Parar tiempo',
+  'fork.slides.voteSound': 'Sonido cada vez que se registra la respuesta de un alumno',
 } as Record<string, string>

@@ -179,6 +179,10 @@
           <label for="forktimermusic">{t('fork.slides.timerMusic')}</label>
         </div>
         <div>
+          <input type="checkbox" id="forkvotesound" class="is-checkradio" checked={$config.forkVoteSound} on:change={(e) => { $config.forkVoteSound = e.currentTarget.checked; saveSettings() }}>
+          <label for="forkvotesound">{t('fork.slides.voteSound')}</label>
+        </div>
+        <div>
           <input type="checkbox" id="forkautofraction" class="is-checkradio" checked={$config.forkAutoFraction} on:change={(e) => { $config.forkAutoFraction = e.currentTarget.checked; saveSettings() }}>
           <label for="forkautofraction">{t('fork.editor.autoFraction')}</label>
         </div>
