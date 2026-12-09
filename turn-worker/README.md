@@ -50,6 +50,11 @@ Copia la dirección del Worker: `https://qcmcam-turn.<tu-subdominio>.workers.dev
 
 ### 4. Decirle a la aplicación dónde está
 
+El fork ya trae la dirección del Worker desplegado
+(`https://qcmcam-turn.pollofocus-amigos-usuario.workers.dev`, en
+`src/lib/ts/services/peerServerConfig.ts`). Solo hace falta este paso si cambias
+de Worker:
+
 En GitHub, en el repositorio → **Settings** → **Secrets and variables** →
 **Actions** → pestaña **Variables** → **New repository variable**:
 

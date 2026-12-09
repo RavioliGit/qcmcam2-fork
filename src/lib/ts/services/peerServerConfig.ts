@@ -48,12 +48,15 @@ const UPSTREAM_TURN_CREDENTIALS_ENDPOINT = 'https://q2.qcmcam.net/proxy/turncred
 // [fork] El endpoint de arriba solo responde a los dominios del proyecto original
 // (ALLOWED_ORIGINS en turncredentials.php): desde GitHub Pages se rechaza y el
 // escaneo se quedaba solo con STUN, sin conectar en la red del centro. El fork usa
-// su propio Worker de Cloudflare (turn-worker/), cuya dirección se fija al compilar
-// con VITE_TURN_CREDENTIALS_ENDPOINT (variable de repositorio de GitHub
-// TURN_CREDENTIALS_ENDPOINT, ver deploy-pages.yml, o un .env.local). Se prueba
-// primero y, si falla, el endpoint original, que sigue sirviendo cuando la
-// aplicación se abre desde un dominio que él acepta.
-const OWN_TURN_CREDENTIALS_ENDPOINT = String(import.meta.env.VITE_TURN_CREDENTIALS_ENDPOINT ?? '').trim()
+// su propio Worker de Cloudflare (turn-worker/). Su dirección no es secreta: va aquí
+// por defecto y se puede sustituir al compilar con VITE_TURN_CREDENTIALS_ENDPOINT
+// (variable de repositorio de GitHub TURN_CREDENTIALS_ENDPOINT, ver
+// deploy-pages.yml, o un .env.local). Se prueba primero y, si falla, el endpoint
+// original, que sigue sirviendo cuando la aplicación se abre desde un dominio que
+// él acepta.
+const DEFAULT_OWN_TURN_CREDENTIALS_ENDPOINT = 'https://qcmcam-turn.pollofocus-amigos-usuario.workers.dev'
+const OWN_TURN_CREDENTIALS_ENDPOINT = String(import.meta.env.VITE_TURN_CREDENTIALS_ENDPOINT ?? '').trim() ||
+  DEFAULT_OWN_TURN_CREDENTIALS_ENDPOINT
 const TURN_CREDENTIALS_ENDPOINTS = [OWN_TURN_CREDENTIALS_ENDPOINT, UPSTREAM_TURN_CREDENTIALS_ENDPOINT]
   .filter((url) => url !== '')
 

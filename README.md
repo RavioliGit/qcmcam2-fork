@@ -226,8 +226,9 @@ funciona (comprobado), pero el TURN de `q2.qcmcam.net` rechaza los dominios ajen
 TURN el móvil no conecta cuando el ordenador y el móvil están en redes muy distintas
 (p. ej. ordenador por cable del centro o escritorio remoto, y móvil con datos). Por eso
 el fork usa **su propio TURN en Cloudflare**, con credenciales temporales: instalación
-en [`turn-worker/README.md`](turn-worker/README.md) (variable de GitHub
-`TURN_CREDENTIALS_ENDPOINT`). Sin ella, se sigue intentando el TURN original. Las bibliotecas Nextcloud dependen
+en [`turn-worker/README.md`](turn-worker/README.md). Worker desplegado en
+`https://qcmcam-turn.pollofocus-amigos-usuario.workers.dev` (se puede cambiar con la
+variable de GitHub `TURN_CREDENTIALS_ENDPOINT`); si falla, se intenta el TURN original. Las bibliotecas Nextcloud dependen
 igualmente de que `q2.qcmcam.net` acepte el dominio del fork. Las bibliotecas de GitHub/GitLab y el resto
 de la aplicación no dependen de ningún servidor.
 
