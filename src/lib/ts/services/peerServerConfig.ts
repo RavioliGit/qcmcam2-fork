@@ -43,7 +43,19 @@ const STUN_SERVERS: RTCIceServer[] = [
 // l'application est aussi servie depuis la forge Apps Éducation (GitLab Pages), où aucun
 // PHP n'est disponible — c'est toujours l'endpoint réel de q2.qcmcam.net qui répond,
 // quelle que soit l'origine depuis laquelle l'application tourne.
-const TURN_CREDENTIALS_ENDPOINT = 'https://q2.qcmcam.net/proxy/turncredentials.php'
+const UPSTREAM_TURN_CREDENTIALS_ENDPOINT = 'https://q2.qcmcam.net/proxy/turncredentials.php'
+
+// [fork] El endpoint de arriba solo responde a los dominios del proyecto original
+// (ALLOWED_ORIGINS en turncredentials.php): desde GitHub Pages se rechaza y el
+// escaneo se quedaba solo con STUN, sin conectar en la red del centro. El fork usa
+// su propio Worker de Cloudflare (turn-worker/), cuya dirección se fija al compilar
+// con VITE_TURN_CREDENTIALS_ENDPOINT (variable de repositorio de GitHub
+// TURN_CREDENTIALS_ENDPOINT, ver deploy-pages.yml, o un .env.local). Se prueba
+// primero y, si falla, el endpoint original, que sigue sirviendo cuando la
+// aplicación se abre desde un dominio que él acepta.
+const OWN_TURN_CREDENTIALS_ENDPOINT = String(import.meta.env.VITE_TURN_CREDENTIALS_ENDPOINT ?? '').trim()
+const TURN_CREDENTIALS_ENDPOINTS = [OWN_TURN_CREDENTIALS_ENDPOINT, UPSTREAM_TURN_CREDENTIALS_ENDPOINT]
+  .filter((url) => url !== '')
 
 // Marge de sécurité avant l'échéance réelle : une session de scan dure toute une heure
 // de cours, et une négociation ICE entamée avec des identifiants expirant dans la
@@ -83,27 +95,40 @@ export async function loadIceServers (): Promise<RTCIceServer[]> {
   if (cachedIceServers !== undefined && cachedIceServers.expiresAt > now) {
     return cachedIceServers.servers
   }
+  for (const endpoint of TURN_CREDENTIALS_ENDPOINTS) {
+    const turn = await fetchTurnCredentials(endpoint)
+    if (turn === undefined) continue
+    const servers = [...STUN_SERVERS, ...turn.iceServers]
+    cachedIceServers = {
+      servers,
+      expiresAt: now + Math.max(turn.ttlSeconds * 1000 - CREDENTIALS_SAFETY_MARGIN_MS, 0)
+    }
+    return servers
+  }
+  // [fork] Antes el fallo era silencioso: se deja al menos rastro en la consola,
+  // porque sin TURN el móvil no conecta desde redes que bloquean el P2P directo.
+  console.warn('[QCMCam] Sin credenciales TURN: solo STUN, el móvil puede no conectar desde la red del centro.')
+  return STUN_SERVERS
+}
+
+// Credenciales de un endpoint, o undefined si está caído, rechaza el origen o
+// responde algo mal formado — nunca lanza.
+async function fetchTurnCredentials (endpoint: string): Promise<{ iceServers: RTCIceServer[], ttlSeconds: number } | undefined> {
   try {
-    const response = await fetch(TURN_CREDENTIALS_ENDPOINT, {
+    const response = await fetch(endpoint, {
       // Exigé par l'endpoint, comme par les autres scripts de proxy/ : un site tiers ne
       // peut pas poser cet en-tête sans déclencher un prévol CORS, que le contrôle
       // d'origine côté serveur refuse.
       headers: { 'X-Requested-With': 'qcmcam2' }
     })
-    if (!response.ok) return STUN_SERVERS
+    if (!response.ok) return undefined
     const data: unknown = await response.json()
-    if (!isTurnCredentialsResponse(data)) return STUN_SERVERS
+    if (!isTurnCredentialsResponse(data)) return undefined
     const ttlSeconds = typeof data.ttl === 'number' && data.ttl > 0 ? data.ttl : 3600
-    const servers = [...STUN_SERVERS, ...data.iceServers]
-    cachedIceServers = {
-      servers,
-      expiresAt: now + Math.max(ttlSeconds * 1000 - CREDENTIALS_SAFETY_MARGIN_MS, 0)
-    }
-    return servers
+    return { iceServers: data.iceServers, ttlSeconds }
   } catch (e) {
-    // Réseau coupé, endpoint absent, JSON illisible : dégradation silencieuse sur les
-    // STUN seuls, sans casser l'appairage.
-    return STUN_SERVERS
+    // Réseau coupé, endpoint absent, CORS refusé, JSON illisible : on passe au suivant.
+    return undefined
   }
 }
 

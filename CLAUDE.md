@@ -67,6 +67,7 @@ proxy/nextcloud.php      (Relais WebDAV)
 proxy/scanrelay.php      (Repli polling HTTP votes poste/scan — seul transport OK sur o2switch)
 proxy/turncredentials.php (Identifiants TURN éphémères ; secret dans turnconfig.php, non versionné)
 peer-server/             (Signalement PeerJS)
+turn-worker/             ([fork] Worker Cloudflare : identifiants TURN éphémères pour GitHub Pages, URL via VITE_TURN_CREDENTIALS_ENDPOINT)
 ws-relay/                (Relais WebSocket de secours — inexploitable sur o2switch, cf. son README)
 ```[cite: 4]
 

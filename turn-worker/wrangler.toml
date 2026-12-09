@@ -1,0 +1,16 @@
+# [fork] Despliegue opcional por línea de comandos (`npx wrangler deploy` desde
+# esta carpeta). También se puede pegar worker.js en el panel de Cloudflare:
+# ver README.md de esta carpeta.
+name = "qcmcam-turn"
+main = "worker.js"
+compatibility_date = "2026-12-01"
+workers_dev = true
+
+[vars]
+# Orígenes (sin barra final) que pueden pedir credenciales, separados por comas.
+ALLOWED_ORIGINS = "https://ravioligit.github.io"
+TURN_TTL_SECONDS = "14400"
+
+# Secretos, nunca en este archivo:
+#   npx wrangler secret put TURN_KEY_ID
+#   npx wrangler secret put TURN_KEY_API_TOKEN

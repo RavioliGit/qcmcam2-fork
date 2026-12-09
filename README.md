@@ -219,13 +219,15 @@ expórtalos e impórtalos.
 
 ### Dependencias de servidores de qcmcam.net
 
-El emparejamiento del móvil (`peer.qcmcam.net` y credenciales TURN de
-`q2.qcmcam.net`) y las bibliotecas Nextcloud/WebDAV (relé `q2.qcmcam.net/proxy/nextcloud.php`)
-siguen apuntando a los servidores del proyecto original, como en la versión oficial.
-Desde GitHub Pages el emparejamiento funciona (comprobado), pero las credenciales TURN
-se rechazan para dominios ajenos: si el ordenador y el móvil están en redes muy
-distintas (p. ej. ordenador por cable del centro y móvil con datos 4G), puede no
-conectar; con ambos en la misma wifi funciona. Las bibliotecas Nextcloud dependen
+El emparejamiento del móvil (`peer.qcmcam.net`) y las bibliotecas Nextcloud/WebDAV
+(relé `q2.qcmcam.net/proxy/nextcloud.php`) siguen apuntando a los servidores del
+proyecto original, como en la versión oficial. Desde GitHub Pages el emparejamiento
+funciona (comprobado), pero el TURN de `q2.qcmcam.net` rechaza los dominios ajenos, y sin
+TURN el móvil no conecta cuando el ordenador y el móvil están en redes muy distintas
+(p. ej. ordenador por cable del centro o escritorio remoto, y móvil con datos). Por eso
+el fork usa **su propio TURN en Cloudflare**, con credenciales temporales: instalación
+en [`turn-worker/README.md`](turn-worker/README.md) (variable de GitHub
+`TURN_CREDENTIALS_ENDPOINT`). Sin ella, se sigue intentando el TURN original. Las bibliotecas Nextcloud dependen
 igualmente de que `q2.qcmcam.net` acepte el dominio del fork. Las bibliotecas de GitHub/GitLab y el resto
 de la aplicación no dependen de ningún servidor.
 
