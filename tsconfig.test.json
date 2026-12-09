@@ -15,5 +15,7 @@
     "checkJs": false,
     "noEmit": true
   },
-  "include": ["src/**/*.test.ts"]
+  // vite-env.d.ts: tipos de import.meta.env (peerServerConfig.test.ts importa
+  // peerServerConfig.ts, que lee VITE_TURN_CREDENTIALS_ENDPOINT).
+  "include": ["src/**/*.test.ts", "src/vite-env.d.ts"]
 }

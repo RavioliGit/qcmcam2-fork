@@ -135,6 +135,44 @@ async function fetchTurnCredentials (endpoint: string): Promise<{ iceServers: RT
   }
 }
 
+// [fork] Credenciales TURN que el móvil pasa al ordenador. El filtro web de algunos
+// centros bloquea *.workers.dev: el ordenador no consigue entonces sus propias
+// credenciales, pero el móvil (con datos, sin filtro) sí, y se las envía en los
+// metadatos de la conexión, que viajan por el broker PeerJS (que sí es accesible).
+// Solo las del TURN de Cloudflare: un móvil cualquiera no puede así desviar la
+// conexión del ordenador hacia un relé ajeno.
+const RELAYED_ICE_URL = /^(turns?|stun):(turn|stun)\.cloudflare\.com(:\d{1,5})?(\?transport=(udp|tcp))?$/
+const MAX_RELAYED_SERVERS = 4
+const MAX_RELAYED_URLS = 12
+
+// Entradas con credenciales (TURN) de una lista ICE: lo que el móvil envía.
+export function turnServersToRelay (servers: RTCIceServer[]): RTCIceServer[] {
+  return servers
+    .filter((s) => typeof s.username === 'string' && typeof s.credential === 'string')
+    .map((s) => ({ urls: s.urls, username: s.username, credential: s.credential }))
+    .filter((s) => sanitizeRelayedIceServers({ iceServers: [s] }).length > 0)
+}
+
+// Valida los metadatos recibidos del móvil (datos de red: nunca de confianza) y
+// devuelve solo entradas TURN de Cloudflare bien formadas; [] si no hay nada útil.
+export function sanitizeRelayedIceServers (metadata: unknown): RTCIceServer[] {
+  if (metadata === null || typeof metadata !== 'object') return []
+  const list = (metadata as { iceServers?: unknown }).iceServers
+  if (!Array.isArray(list)) return []
+  const out: RTCIceServer[] = []
+  for (const entry of list.slice(0, MAX_RELAYED_SERVERS)) {
+    if (entry === null || typeof entry !== 'object') continue
+    const { urls, username, credential } = entry as { urls?: unknown, username?: unknown, credential?: unknown }
+    if (typeof username !== 'string' || typeof credential !== 'string') continue
+    if (username.length > 512 || credential.length > 512) continue
+    const urlList = typeof urls === 'string' ? [urls] : Array.isArray(urls) ? urls : []
+    if (urlList.length === 0 || urlList.length > MAX_RELAYED_URLS) continue
+    if (!urlList.every((u) => typeof u === 'string' && RELAYED_ICE_URL.test(u))) continue
+    out.push({ urls: urlList as string[], username, credential })
+  }
+  return out
+}
+
 // Préfixe des identifiants enregistrés auprès du broker (le poste s'enregistre sous
 // PEER_ID_PREFIX + code de session) — hérité de la période où un broker public partagé
 // était utilisé, conservé pour rester compatible avec les déploiements en place.

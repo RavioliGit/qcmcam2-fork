@@ -5,7 +5,7 @@
 // (`scanProtocol.ts`) restent les deux seuls autres points de couplage.
 
 import Peer, { type DataConnection } from 'peerjs'
-import { peerBrokerConfig, loadIceServers, PEER_ID_PREFIX } from './peerServerConfig'
+import { peerBrokerConfig, loadIceServers, PEER_ID_PREFIX, sanitizeRelayedIceServers, turnServersToRelay } from './peerServerConfig'
 import { isScanMessage, type ScanMessage } from './scanProtocol'
 
 export type LinkStatus = 'connecting' | 'connected' | 'disconnected'
@@ -136,6 +136,7 @@ export async function hostSession (code: string): Promise<HostSession> {
   let rejectedCallback: (() => void) | null = null
 
   peer.on('connection', (conn) => {
+    applyRelayedIceServers(conn)
     if (activeLink !== null || reserved) {
       conn.close()
       rejectedCallback?.()
@@ -169,6 +170,23 @@ export async function hostSession (code: string): Promise<HostSession> {
   }
 }
 
+// [fork] Añade al ordenador las credenciales TURN que trae el móvil (ver
+// sanitizeRelayedIceServers, peerServerConfig.ts). PeerJS emite 'connection' justo
+// después de crear el RTCPeerConnection y antes de generar la respuesta
+// (setLocalDescription, que arranca la búsqueda de candidatos ICE, llega tras un
+// await): cambiar aquí la configuración llega a tiempo. Nunca rompe la conexión.
+function applyRelayedIceServers (conn: DataConnection): void {
+  const relayed = sanitizeRelayedIceServers(conn.metadata)
+  const pc = conn.peerConnection
+  if (relayed.length === 0 || pc === undefined || pc === null) return
+  try {
+    const config = pc.getConfiguration()
+    pc.setConfiguration({ ...config, iceServers: [...(config.iceServers ?? []), ...relayed] })
+  } catch (e) {
+    console.warn('[QCMCam] No se pudieron aplicar las credenciales TURN del móvil.', e)
+  }
+}
+
 export interface ScannerConnectResult {
   peer: Peer
   link: ScanLink
@@ -180,9 +198,14 @@ export interface ScannerConnectResult {
 // suive (poste déjà occupé par un autre scanner, cf. hostSession ci-dessus).
 export async function connectAsScanner (code: string): Promise<ScannerConnectResult> {
   const peer = await newPeer()
+  // [fork] Credenciales TURN del móvil, para el ordenador (ver applyRelayedIceServers).
+  const relay = turnServersToRelay(await loadIceServers())
   return await new Promise((resolve, reject) => {
     peer.on('open', () => {
-      const conn = peer.connect(PEER_ID_PREFIX + code, { reliable: true })
+      const conn = peer.connect(PEER_ID_PREFIX + code, {
+        reliable: true,
+        ...(relay.length > 0 ? { metadata: { iceServers: relay } } : {})
+      })
       let settled = false
       conn.on('open', () => {
         settled = true
