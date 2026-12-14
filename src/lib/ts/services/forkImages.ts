@@ -104,13 +104,32 @@ export function pickImageFile (): Promise<File | null> {
 
 /** Inserta una imagen en un editable de CKEditor simulando un pegado (pasa por la reducción). */
 export async function pasteImageInto (editable: HTMLElement, file: File): Promise<void> {
+  await placeCaretForImage(editable)
   const transfer = new DataTransfer()
   transfer.items.add(file)
+  editable.dispatchEvent(new ClipboardEvent('paste', { clipboardData: transfer, bubbles: true, cancelable: true }))
+}
+
+/** Inserta una imagen ya preparada (sin reducir) con su texto alternativo; lo usan
+    las figuras de fracción, que guardan en el «alt» cómo se dibujaron. */
+export async function insertImageWithAlt (editable: HTMLElement, file: File, alt: string): Promise<void> {
+  const editor = await placeCaretForImage(editable)
+  if (editor === null) { await pasteImageInto(editable, file); return }
+  const src = await new Promise<string>((resolve, reject) => {
+    const reader = new FileReader()
+    reader.onload = () => { resolve(String(reader.result)) }
+    reader.onerror = reject
+    reader.readAsDataURL(file)
+  })
+  editor.execute('insertImage', { source: [{ src, alt }] })
+}
+
+/* eslint-disable @typescript-eslint/no-explicit-any */
+async function placeCaretForImage (editable: HTMLElement): Promise<any> {
   const wasFocused = editable.contains(document.activeElement)
   editable.focus()
   // CKEditor resincroniza la selección tras el foco: se espera antes de colocar el cursor
   await new Promise(resolve => setTimeout(resolve, 60))
-  /* eslint-disable @typescript-eslint/no-explicit-any */
   const editor = (editable as HTMLElement & { ckeditorInstance?: any }).ckeditorInstance
   if (editor !== undefined && editor !== null) {
     const model = editor.model
@@ -134,6 +153,6 @@ export async function pasteImageInto (editable: HTMLElement, file: File): Promis
       }
     })
   }
-  /* eslint-enable @typescript-eslint/no-explicit-any */
-  editable.dispatchEvent(new ClipboardEvent('paste', { clipboardData: transfer, bubbles: true, cancelable: true }))
+  return editor ?? null
 }
+/* eslint-enable @typescript-eslint/no-explicit-any */

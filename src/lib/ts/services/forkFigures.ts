@@ -385,6 +385,36 @@ export async function figureToPng (spec: FigureSpec): Promise<File | null> {
   return blob === null ? null : new File([blob], 'fraccion.png', { type: 'image/png' })
 }
 
+// ---------- Texto alternativo (para poder volver a editar la figura) ----------
+
+const THEME_NAMES: Record<FigureTheme, string> = { plain: '', pizza: 'pizza', cake: 'tarta', orange: 'naranja', chocolate: 'chocolate', bonbons: 'bombones', eggs: 'huevos' }
+
+/** «Fracción 3/8 pizza · fig:circle.pizza.5593dd.8.2.4.11100000»: legible y con
+    todo lo necesario para redibujarla (se guarda en el alt de la imagen). */
+export function figureAlt (spec: FigureSpec): string {
+  const total = totalCells(spec)
+  const filled = Array.from({ length: total }, (_, i) => spec.filled[i] === true)
+  const name = THEME_NAMES[spec.theme]
+  const code = [spec.shape, spec.theme, spec.color.replace('#', ''), spec.parts, spec.rows, spec.cols, filled.map(on => on ? '1' : '0').join('')].join('.')
+  return 'Fracción ' + String(filled.filter(Boolean).length) + '/' + String(total) + (name === '' ? '' : ' ' + name) + ' · fig:' + code
+}
+
+const ALT_CODE = /fig:(circle|bar|grid)\.([a-z]+)\.([0-9a-f]{3,8})\.(\d+)\.(\d+)\.(\d+)\.([01]+)/i
+
+/** Figura guardada en un alt (null si la imagen no es una figura editable). */
+export function parseFigureAlt (alt: unknown): FigureSpec | null {
+  if (typeof alt !== 'string') return null
+  const m = ALT_CODE.exec(alt)
+  if (m === null) return null
+  const shape = m[1].toLowerCase() as FigureShape
+  const theme = m[2].toLowerCase() as FigureTheme
+  if (!themesFor(shape).includes(theme)) return null
+  const spec: FigureSpec = { shape, theme, color: '#' + m[3], parts: clampInt(Number(m[4]), 1, 24), rows: clampInt(Number(m[5]), 1, 10), cols: clampInt(Number(m[6]), 1, 10), filled: [] }
+  const total = totalCells(spec)
+  spec.filled = Array.from({ length: total }, (_, i) => m[7][i] === '1')
+  return spec
+}
+
 // ---------- Marcador de texto (importación desde IA) ----------
 
 const THEME_WORDS: Record<string, FigureTheme> = {

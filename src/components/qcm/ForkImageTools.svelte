@@ -6,16 +6,19 @@
   // El resultado es una imagen PNG normal (compatible con la web oficial) que se
   // inserta en el enunciado o en una respuesta. Todo ocurre en el navegador.
   import { createEventDispatcher, onMount } from 'svelte'
-  import { pasteImageInto } from '../../lib/ts/services/forkImages'
+  import { pasteImageInto, insertImageWithAlt } from '../../lib/ts/services/forkImages'
   import { t } from '../../lib/ts/services/i18n'
-  import { figureSvg, figureToPng, themesFor, totalCells, type FigureShape, type FigureTheme, type FigureSpec } from '../../lib/ts/services/forkFigures'
+  import { figureSvg, figureToPng, figureAlt, themesFor, totalCells, type FigureShape, type FigureTheme, type FigureSpec } from '../../lib/ts/services/forkFigures'
 
   export let mode: 'crop' | 'figure'
   export let file: File | null = null
   export let targets: Array<{ label: string, element: HTMLElement }> = []
   export let targetIndex = 0
   // [fork] si se indica, el recorte sustituye a una imagen ya insertada
-  export let replace: ((result: File) => Promise<void>) | null = null
+  // (en «figure», sustituye a la figura que se está editando; `alt` la describe)
+  export let replace: ((result: File, alt?: string) => Promise<void>) | null = null
+  // [fork] figura que se edita (leída del alt de la imagen)
+  export let initial: FigureSpec | null = null
 
   const dispatch = createEventDispatcher<{ close: undefined }>()
   let busy = false
@@ -84,13 +87,13 @@
   }
 
   // ---------- Figuras (dibujo en services/forkFigures.ts) ----------
-  let shape: FigureShape = 'circle'
-  let theme: FigureTheme = 'plain'
-  let parts = 4
-  let rows = 2
-  let cols = 4
-  let color = '#5593dd'
-  let filled: boolean[] = []
+  let shape: FigureShape = initial?.shape ?? 'circle'
+  let theme: FigureTheme = initial?.theme ?? 'plain'
+  let parts = initial?.parts ?? 4
+  let rows = initial?.rows ?? 2
+  let cols = initial?.cols ?? 4
+  let color = initial?.color ?? '#5593dd'
+  let filled: boolean[] = initial?.filled.slice() ?? []
 
   $: total = totalCells({ shape, parts, rows, cols })
   $: if (filled.length !== total) filled = Array.from({ length: total }, (_, i) => i < Math.floor(total / 2))
@@ -118,9 +121,13 @@
     busy = true
     try {
       const result = mode === 'crop' ? await cropToFile() : await figureToFile()
+      const alt = mode === 'figure' ? figureAlt(spec) : undefined
       const target = targets[targetIndex]?.element
-      if (result !== null && replace !== null) await replace(result)
-      else if (result !== null && target !== undefined) void pasteImageInto(target, result)
+      if (result !== null && replace !== null) await replace(result, alt)
+      else if (result !== null && target !== undefined) {
+        if (alt !== undefined) void insertImageWithAlt(target, result, alt)
+        else void pasteImageInto(target, result)
+      }
       dispatch('close')
     } finally {
       busy = false
@@ -203,8 +210,8 @@
       {#if mode === 'crop' && selection !== null}
         <button class="button" on:click={() => { selection = null }}>{t('fork.image.cropReset')}</button>
       {/if}
-      <button class="button is-success" disabled={busy || (targets.length === 0 && replace === null) || (replace !== null && selection === null)} on:click={insert}>
-        {replace !== null ? t('fork.image.applyCrop') : mode === 'crop' ? (selection === null ? t('fork.image.insertWhole') : t('fork.image.insertCropped')) : t('fork.figure.insert')}
+      <button class="button is-success" disabled={busy || (targets.length === 0 && replace === null) || (mode === 'crop' && replace !== null && selection === null)} on:click={insert}>
+        {replace !== null ? (mode === 'figure' ? t('fork.figure.apply') : t('fork.image.applyCrop')) : mode === 'crop' ? (selection === null ? t('fork.image.insertWhole') : t('fork.image.insertCropped')) : t('fork.figure.insert')}
       </button>
     </div>
   </div>

@@ -4,7 +4,7 @@
 // QCMCam-Markdown de siempre (services/markdownQcm.ts), compatible con la web
 // oficial. No se envía nada a ningún servidor.
 import { compileMarkdownQcm, type ParsedQcm } from './markdownQcm'
-import { FIGURE_TOKEN, parseFigureToken, figureToPng, type FigureSpec } from './forkFigures'
+import { FIGURE_TOKEN, parseFigureToken, figureToPng, figureAlt, type FigureSpec } from './forkFigures'
 
 export interface AiPromptOptions {
   topic: string
@@ -149,7 +149,7 @@ export function parseAiMarkdown (raw: string): AiParseResult {
       const spec = parseFigureToken(body)
       if (spec === null) return token
       figures.push(spec)
-      return '![fraccion](' + MEDIA_HOST + 'f' + String(figures.length - 1) + ')'
+      return '![' + figureAlt(spec) + '](' + MEDIA_HOST + 'f' + String(figures.length - 1) + ')'
     })
     .replace(/\]\(\s*imagen-(\d+)\s*\)/g, (_m, n: string) => '](' + MEDIA_HOST + 'i' + n + ')')
   const parsed = compileMarkdownQcm(source)

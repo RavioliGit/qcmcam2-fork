@@ -7,6 +7,7 @@
 // y el editor lo convierte al abrir la pregunta.
 // También añade a la barra de imagen de CKEditor los botones «Recortar» y «Restablecer».
 import { t } from './i18n'
+import { parseFigureAlt } from './forkFigures'
 
 type AnyEditor = any // eslint-disable-line @typescript-eslint/no-explicit-any
 type AnyNode = any // eslint-disable-line @typescript-eslint/no-explicit-any
@@ -65,11 +66,16 @@ function viewImg (viewElement: AnyNode): AnyNode {
 // «Recortar» lo implementa el editor (QCMEdition), que abre su diálogo
 let cropHandler: ((editor: AnyEditor) => void) | null = null
 export function setForkImageCropHandler (handler: ((editor: AnyEditor) => void) | null): void { cropHandler = handler }
+// «Editar fracción»: solo para las figuras que guardan su dibujo en el alt
+let figureHandler: ((editor: AnyEditor) => void) | null = null
+export function setForkFigureEditHandler (handler: ((editor: AnyEditor) => void) | null): void { figureHandler = handler }
 
 const ICON_CROP = '<svg viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><path d="M5.5 1.5v13h13" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M1.5 5.5h13v13" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>'
 const ICON_RESET = '<svg viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><path d="M4.6 7A6.2 6.2 0 1 1 3.8 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M2.5 2.8v5.4h5.4z"/></svg>'
 
-export const FORK_IMAGE_TOOLBAR = ['forkImageCrop', 'forkImageReset', '|']
+const ICON_FIGURE = '<svg viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><circle cx="10" cy="10" r="8" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M10 10V2a8 8 0 0 1 8 8z"/><path d="M10 2v16M2 10h16" stroke="currentColor" stroke-width="1.2"/></svg>'
+
+export const FORK_IMAGE_TOOLBAR = ['forkFigureEdit', 'forkImageCrop', 'forkImageReset', '|']
 
 /** Plugin de CKEditor (se pasa en `extraPlugins`). */
 export function ForkImagePlugin (editor: AnyEditor): void {
@@ -107,15 +113,25 @@ export function ForkImagePlugin (editor: AnyEditor): void {
   })
 
   const factory = editor.ui.componentFactory
-  const button = (name: string, label: string, icon: string, run: () => void): void => {
+  const button = (name: string, label: string, icon: string, run: () => void, enabled?: () => boolean): void => {
     factory.add(name, (locale: AnyNode) => {
       const ButtonView = factory.create('imageTextAlternative').constructor
       const view = new ButtonView(locale)
       view.set({ label, icon, tooltip: true, class: 'fork-ck-image-button' })
       view.on('execute', run)
+      if (enabled !== undefined) {
+        const sync = (): void => { view.isEnabled = enabled(); view.isVisible = view.isEnabled }
+        sync()
+        editor.model.document.selection.on('change:range', sync)
+        editor.model.document.on('change:data', sync)
+      }
       return view
     })
   }
+  button('forkFigureEdit', t('fork.figure.edit'), ICON_FIGURE, () => { figureHandler?.(editor) }, () => {
+    const element = editor.model.document.selection.getSelectedElement()
+    return isImage(element) && parseFigureAlt(element.getAttribute('alt')) !== null
+  })
   button('forkImageCrop', t('fork.ck.crop'), ICON_CROP, () => { cropHandler?.(editor) })
   button('forkImageReset', t('fork.image.reset'), ICON_RESET, () => {
     const element = editor.model.document.selection.getSelectedElement()

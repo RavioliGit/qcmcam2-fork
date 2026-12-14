@@ -35,6 +35,11 @@ Lista de modificaciones respecto al proyecto original (rama `fork-primaria`):
   lleva los ingredientes repartidos por igual (todas las porciones iguales), la tarta tiene
   nata, fideos de colores y fresa, y la huevera huevos con brillo y sombra. Se inserta
   como imagen PNG en el enunciado o en una respuesta, así que la web oficial la muestra igual.
+  **Se puede volver a editar**: al seleccionarla, el botón «Editar fracción» de la barra de
+  imagen abre el dibujo con sus partes, relleno y color. Cómo se dibujó se guarda en su
+  texto alternativo (`Fracción 3/8 pizza · fig:…`), que se conserva al exportar; también
+  en las figuras creadas con la IA. Las figuras insertadas antes de este cambio no lo
+  tienen y no se pueden editar (hay que crearlas de nuevo).
 - **Barra de CKEditor** más sencilla (solo lo útil en clase), redondeada y translúcida con
   desenfoque, oscura en modo oscuro, con botones **«Imagen»** y **«Figura»**.
 - **Barra de imagen** (al seleccionar una imagen): botones de solo icono **Recortar**

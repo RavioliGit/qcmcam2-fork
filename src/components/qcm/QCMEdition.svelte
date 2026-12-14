@@ -16,6 +16,7 @@
   import QuestionPreview from './QuestionPreview.svelte'
   import ForkSlidePanel from './ForkSlidePanel.svelte'
   import ForkImageTools from './ForkImageTools.svelte'
+  import { parseFigureAlt, type FigureSpec } from '../../lib/ts/services/forkFigures'
   import ForkAiCreator from './ForkAiCreator.svelte'
   import Answer from '../../lib/ts/models/answer'
   import { qcmToMarkdown, questionKey } from '../../lib/ts/services/forkAi'
@@ -23,7 +24,7 @@
   import { saveSettings } from '../../lib/ts/services/settings'
   import { installImageShrinker, pickImageFile } from '../../lib/ts/services/forkImages'
   import { forkEditorConfig, installMathSizer, installAutoFraction } from '../../lib/ts/services/forkMath'
-  import { parseFree, formatFree, setForkImageCropHandler, countLegacyFree, convertLegacyFreeIn, patchLegacyFree } from '../../lib/ts/services/forkImageFree'
+  import { parseFree, formatFree, setForkImageCropHandler, setForkFigureEditHandler, countLegacyFree, convertLegacyFreeIn, patchLegacyFree } from '../../lib/ts/services/forkImageFree'
 
   // quand le plugin math sera implémenté pour un usage compatible import du package
   // sans erreur Uncaught CKEditorError: ckeditor-duplicated-modules
@@ -61,7 +62,7 @@
   let uninstallMathSizer: (() => void) | undefined
   let uninstallAutoFraction: (() => void) | undefined
   // [fork Primaria] recorte de imágenes y figuras de fracciones (ForkImageTools)
-  let imageTool: { mode: 'crop' | 'figure', file: File | null, targets: Array<{ label: string, element: HTMLElement }>, targetIndex: number, replace?: ((result: File) => Promise<void>) | null } | null = null
+  let imageTool: { mode: 'crop' | 'figure', file: File | null, targets: Array<{ label: string, element: HTMLElement }>, targetIndex: number, replace?: ((result: File, alt?: string) => Promise<void>) | null, initial?: FigureSpec | null } | null = null
   function editorTargets (article: HTMLElement): Array<{ label: string, element: HTMLElement }> {
     const targets: Array<{ label: string, element: HTMLElement }> = []
     const header = article.querySelector('.question header .ck-editor__editable')
@@ -341,6 +342,7 @@
 
   onMount(async () => {
     setForkImageCropHandler(editor => { void cropSelectedImage(editor) })
+    setForkFigureEditHandler(editor => { editSelectedFigure(editor) })
     // [fork] raccourcis clavier, en phase de capture pour passer avant CKEditor
     window.addEventListener('keydown', onEditorKeydown, true)
     window.addEventListener('scroll', onEditorScroll, { passive: true })
@@ -359,6 +361,7 @@
 
   onDestroy(() => {
     setForkImageCropHandler(null)
+    setForkFigureEditHandler(null)
     window.removeEventListener('keydown', onEditorKeydown, true)
     window.removeEventListener('scroll', onEditorScroll)
     uninstallImageShrinker?.()
@@ -601,7 +604,20 @@
       alert(t('fork.image.cropUnavailable'))
       return
     }
-    const replace = async (result: File): Promise<void> => {
+    imageTool = { mode: 'crop', file, targets: [], targetIndex: 0, replace: imageReplacer(editor, element) }
+  }
+
+  // [fork] «Editar fracción»: vuelve a abrir el dibujo de la figura guardado en su alt
+  function editSelectedFigure (editor: any): void { // eslint-disable-line @typescript-eslint/no-explicit-any
+    const element = editor.model.document.selection.getSelectedElement()
+    const initial = element === null ? null : parseFigureAlt(element.getAttribute('alt'))
+    if (initial === null) return
+    imageTool = { mode: 'figure', file: null, targets: [], targetIndex: 0, replace: imageReplacer(editor, element), initial }
+  }
+
+  /** Sustituye la imagen del modelo por otra (recorte o figura editada). */
+  function imageReplacer (editor: any, element: any): (result: File, alt?: string) => Promise<void> { // eslint-disable-line @typescript-eslint/no-explicit-any
+    return async (result: File, alt?: string): Promise<void> => {
       const dataUrl = await new Promise<string>(resolve => {
         const reader = new FileReader()
         reader.onload = () => { resolve(String(reader.result)) }
@@ -621,6 +637,7 @@
       editor.model.change((writer: any) => { // eslint-disable-line @typescript-eslint/no-explicit-any
         if (free !== null) writer.setAttribute('forkFree', formatFree(free), element)
         writer.setAttribute('src', dataUrl, element)
+        if (alt !== undefined) writer.setAttribute('alt', alt, element)
         writer.removeAttribute('srcset', element)
         writer.removeAttribute('width', element)
         writer.removeAttribute('height', element)
@@ -629,7 +646,6 @@
       editor.ui.focusTracker.isFocused = true
       setTimeout(() => { (editor.ui.getEditableElement() as HTMLElement | null)?.blur() }, 30)
     }
-    imageTool = { mode: 'crop', file, targets: [], targetIndex: 0, replace }
   }
 
   // [fork] guarda al salir del campo. Además del «blur» del texto, se guarda cuando el
@@ -1665,7 +1681,7 @@
   <ForkAiCreator existing={aiAppend} on:close={() => { aiAppend = null }} on:create={(e) => { void appendFromAi(e.detail.parsed) }} />
 {/if}
 {#if imageTool !== null}
-  <ForkImageTools mode={imageTool.mode} file={imageTool.file} targets={imageTool.targets} targetIndex={imageTool.targetIndex} replace={imageTool.replace ?? null} on:close={() => { imageTool = null }} />
+  <ForkImageTools mode={imageTool.mode} file={imageTool.file} targets={imageTool.targets} targetIndex={imageTool.targetIndex} replace={imageTool.replace ?? null} initial={imageTool.initial ?? null} on:close={() => { imageTool = null }} />
 {/if}
 {#if previewIndex !== null}
   <QuestionPreview questions={$currentQuestions} index={previewIndex} colored={isQCMColored} on:close={() => { previewIndex = null }} />
