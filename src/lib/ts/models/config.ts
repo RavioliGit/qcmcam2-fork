@@ -48,6 +48,7 @@ export interface Config {
   forkTimerMusicStyle: 'calm' | 'musicbox' | 'adventure' | 'clock' | 'show'
   forkTimeUpReveal: boolean
   forkVoteSound: boolean
+  forkCalibration: boolean
 }
 export function isConfig (obj: unknown): obj is Config {
   if (obj == null || typeof obj !== 'object') return false
@@ -121,5 +122,6 @@ export const emptyConfig: Config = {
   forkTimerMusic: true,
   forkTimerMusicStyle: 'calm',
   forkTimeUpReveal: true,
-  forkVoteSound: true
+  forkVoteSound: true,
+  forkCalibration: true
 }

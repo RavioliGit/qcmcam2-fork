@@ -111,6 +111,13 @@ async function startScanSession (second = ''): Promise<void> {
     link.onStatus((status) => { scannerStatuses[second] = status })
     link.onMessage((msg) => {
       if (msg.type === 'command') {
+        // [fork Primaria] durante el calibrado, «Siguiente»/«Empezar» del móvil
+        // terminan el calibrado y empiezan, como el botón ▶ del ordenador
+        if (calibrating && (msg.command === 'next' || msg.command === 'start')) {
+          utils.DOM.removeClass('qm-callroll', 'is-active')
+          void startQCM($groups, true)
+          return
+        }
         // Télécommande depuis le téléphone (cf scanProtocol.ts) — toujours
         // relative au côté sur lequel ce scanner est appairé, on rappelle
         // simplement les mêmes fonctions que les boutons du poste.
@@ -148,6 +155,11 @@ async function startScanSession (second = ''): Promise<void> {
         return
       }
       if (msg.type !== 'votes') return
+      // [fork Primaria] durante el calibrado, una tarjeta leída por el móvil = presente
+      if (calibrating) {
+        markCalibrated(msg.votes)
+        return
+      }
       const thisvotes = second === '0' ? votes2 : votes
       // Le téléphone n'envoie que des votes déjà validés par son propre
       // accumulateur (voir scanProtocol.ts) : Votes.setAnswer exige 5 appels
@@ -182,6 +194,7 @@ async function startScanSession (second = ''): Promise<void> {
 function sendSessionToScanner (second = ''): void {
   const link = scannerLinks[second]
   if (link === undefined) return
+  if (calibrating) { sendCalibrationToScanner(second); return }
   const thisvotes = second === '0' ? votes2 : votes
   const questionIndex = second === '0' ? currentQuestionIndex2 : currentQuestionIndex
   const questions = second === '0' ? $currentQuestions2 : $currentQuestions
@@ -555,6 +568,7 @@ const statsShownByQuestion: Record<string, Record<number, boolean>> = { '': {}, 
   // première question), on la supprime pour ne pas polluer la liste des stats.
   async function cancelShow (): Promise<void> {
     stopTimerMusic()
+    calibrating = false
     clearStartDelay('')
     clearStartDelay('0')
     $tictoc.forEach((t, i) => {
@@ -628,7 +642,7 @@ const statsShownByQuestion: Record<string, Record<number, boolean>> = { '': {}, 
     // mode relais : seul le mini-groupe actif (des deux équipes) est attendu,
     // pas toute l'équipe - cf currentRelayMarkers/detectionInterval
     const relay = currentRelayMarkers()
-    const expectedMarkers = relay !== undefined ? [...relay.a, ...relay.b] : thisvotes.markers
+    const expectedMarkers = relay !== undefined ? [...relay.a, ...relay.b] : playingMarkers(thisvotes.markers)
     detection.startSession(expectedMarkers.map((markerId) => markerId - 1))
     clearAutoStopTimer(second)
     clearRelayReveal()
@@ -790,9 +804,7 @@ const statsShownByQuestion: Record<string, Record<number, boolean>> = { '': {}, 
       if (seenIds.length > 0) {
         const mks: Record<number, string> = {}
         seenIds.forEach((id) => { mks[id] = 'seen' })
-        group1.getPresents(mks)
-        if (group2 !== undefined) group2.getPresents(mks)
-        callRollSetPresentState(group1, group2)
+        markCalibrated(mks)
       }
     }, 97)
   }
@@ -1195,9 +1207,22 @@ const statsShownByQuestion: Record<string, Record<number, boolean>> = { '': {}, 
     utils.DOM.removeClass('QCMCamShow', 'duel')
     // [fork Primaria] sin webcam (solo móvil, o la webcam no arrancó) no se reserva su hueco
     document.getElementById('QCMCamShow')?.classList.toggle('fork-nocam', !dectectionWithCamera)
-    if (howTostart === 'appel' && !rollCallIsOver && group1 !== undefined) {
+    // [fork Primaria] calibrado: antes de empezar se leen todas las tarjetas; solo
+    // juegan las leídas (y las que aparezcan después, que se incorporan tarde)
+    const calibrate = $config.forkCalibration
+    if ((howTostart === 'appel' || calibrate) && !rollCallIsOver && group1 !== undefined) {
       callRoll(group1, group2)
       return
+    }
+    if (rollCallIsOver) finishCalibration()
+    sessionCalibrated = rollCallIsOver && calibrate
+    for (const group of [group1, group2]) {
+      if (group === undefined) continue
+      for (const key in group.students) {
+        const student = group.students[key]
+        // los grupos rehechos (sub-grupos, dúo) no conservan la presencia: se toma del calibrado
+        student.present = rollCallIsOver ? calibratedMarkers.has(student.markerId) : true
+      }
     }
     utils.DOM.addClass('show-settings', 'is-hidden')
     utils.DOM.removeClass('QCMCamShow', 'is-hidden')
@@ -1321,8 +1346,14 @@ const statsShownByQuestion: Record<string, Record<number, boolean>> = { '': {}, 
     }
   }
   function callRoll (group1: Group, group2?: Group) {
+    calibrating = true
+    calibratedMarkers.clear()
+    calibrationGroups = [group1, group2]
     utils.DOM.removeClass('qm-diaporama-selection', 'is-active')
     utils.DOM.addClass('qm-callroll', 'is-active')
+    // el móvil también calibra: se le pide leer todas las tarjetas del grupo
+    sendCalibrationToScanner('')
+    sendCalibrationToScanner('0')
     const $presentContainer = utils.DOM.getById('presents-container')
     const $absentContainer = utils.DOM.getById('absents-container')
     if ($presentContainer !== null && $absentContainer !== null) {
@@ -1340,7 +1371,8 @@ const statsShownByQuestion: Record<string, Record<number, boolean>> = { '': {}, 
   function callRollPopulate (group: Group) {
     const $container = utils.DOM.getById('absents-container')
     if ($container !== null) {
-      $container.innerHTML = ''
+      // [fork] sin vaciar aquí: callRoll() ya lo hace, y con dos grupos el segundo
+      // borraba la lista del primero
       for (const key in group.students) {
         const student = group.students[key]
         student.present = false
@@ -1509,6 +1541,8 @@ const statsShownByQuestion: Record<string, Record<number, boolean>> = { '': {}, 
       if ($absentContainer.children.length > 0) {
         const $header = utils.DOM.create('h3', { text: t('show.absentsHeader') })
         $absentContainer.prepend($header)
+        // [fork] con calibrado, las tarjetas no leídas no salen (se incorporan si votan)
+        if (sessionCalibrated) $absentContainer.classList.add('fork-not-playing')
         $groupContainer.appendChild($absentContainer)
       }
     }
@@ -1635,12 +1669,63 @@ const statsShownByQuestion: Record<string, Record<number, boolean>> = { '': {}, 
   // [fork Primaria] «Han respondido X / N» encima de la lista de nombres, con un
   // «ding» cada vez que se registra una respuesta nueva (no al cambiar de diapositiva)
   let forkLastAnswered = -1
+
+  // [fork Primaria] Calibrado al empezar (Ajustes, activado por defecto): se pasa
+  // lista leyendo todas las tarjetas (webcam y/o móvil). Las no leídas no juegan ni
+  // cuentan en «Han respondido X / N»; si una vota más tarde, se incorpora entonces.
+  let calibrating = false
+  let sessionCalibrated = false
+  let calibrationGroups: Array<Group | undefined> = []
+  const calibratedMarkers = new Set<number>()
+  function markCalibrated (mks: Record<number, string>): void {
+    for (const id in mks) calibratedMarkers.add(Number(id) + 1)
+    const [group1, group2] = calibrationGroups
+    if (group1 === undefined) return
+    group1.getPresents(mks)
+    group2?.getPresents(mks)
+    callRollSetPresentState(group1, group2)
+  }
+  function sendCalibrationToScanner (second: string): void {
+    const link = scannerLinks[second]
+    if (!calibrating || link === undefined || calibrationGroups[0] === undefined) return
+    const markers = [...calibrationGroups[0]?.getMarkerList() ?? [], ...calibrationGroups[1]?.getMarkerList() ?? []]
+    // «pregunta 0»: no existe en el diaporama (las preguntas empiezan en 1)
+    link.send({ v: 1, type: 'session', expectedIds: [...new Set(markers)].map(m => m - 1), question: 0, multipleAnswerMode: false, changeOpinion: true, arucoSet: detection.getArucoSet() })
+  }
+  function finishCalibration (): void {
+    if (!calibrating) return
+    calibrating = false
+    stopCallRoll()
+    scannerLinks['']?.send({ v: 1, type: 'sessionEnd', question: 0 })
+    scannerLinks['0']?.send({ v: 1, type: 'sessionEnd', question: 0 })
+  }
+  function playingMarkers (markers: number[]): number[] {
+    if (!sessionCalibrated) return markers
+    return markers.filter(markerId => calibratedMarkers.has(markerId))
+  }
+  // una tarjeta no calibrada que vota: pasa a jugar desde ahora
+  function joinLate (markerId: number, marker: HTMLElement): void {
+    if (!sessionCalibrated || calibratedMarkers.has(markerId)) return
+    calibratedMarkers.add(markerId)
+    for (const group of [session.constructedGroups[0], session.constructedGroups[1], currentGroup]) {
+      const student = group?.getStudentById(markerId)
+      if (student !== undefined) student.present = true
+    }
+    const container = marker.closest('.student')
+    const list = container?.closest('[id^="participant-list"]')
+    if (container === null || container === undefined || list === null || list === undefined) return
+    const absents = list.querySelector('[id^="absents-list"]')
+    list.insertBefore(container, absents)
+    container.classList.add('fork-late-join')
+    scheduleFitNames()
+  }
   function updateAnsweredCount (): void {
     const list = document.getElementById('participant-list')
     const counter = document.getElementById('fork-answered-count')
     if (list === null || counter === null) return
-    const total = list.querySelectorAll('.markerid').length
-    const done = list.querySelectorAll('.markerid.hasVoted').length
+    // [fork] los ausentes / no calibrados no cuentan
+    const total = list.querySelectorAll('.markerid:not([id^="absents-list"] .markerid)').length
+    const done = list.querySelectorAll('.markerid.hasVoted:not([id^="absents-list"] .markerid)').length
     counter.textContent = t('fork.show.answered', { n: done, total })
     counter.classList.toggle('is-complete', total > 0 && done === total)
     if (forkLastAnswered >= 0 && done > forkLastAnswered && $config.forkVoteSound) playVoteSound()
@@ -1690,6 +1775,7 @@ const statsShownByQuestion: Record<string, Record<number, boolean>> = { '': {}, 
           if (marker !== null) {
             if (vote.markersAnswers[id][currentQuestionIndex - 1].value.length > 0) {
               utils.DOM.addClass('marker' + id, 'hasVoted')
+              joinLate(Number(id), marker)
             }
             if (answer.history.length > 1 && marker.dataset.vote !== lastVote[0]) {
               let classVote = ('addVote')
@@ -1710,7 +1796,7 @@ const statsShownByQuestion: Record<string, Record<number, boolean>> = { '': {}, 
   // n'est pas passé : quand la file s'épuise, on la recharge d'un cycle
   // complet (mélangé) de l'effectif plutôt que de piocher au coup par coup.
   function computeRelayGroups (group: Group, numQuestions: number): number[][] {
-    const roster = group.getMarkerList()
+    const roster = playingMarkers(group.getMarkerList())
     const n = roster.length
     if (n === 0 || numQuestions === 0) return []
     const groupSize = numQuestions > n ? 1 : Math.max(1, Math.floor(n / numQuestions))
@@ -1750,7 +1836,7 @@ const statsShownByQuestion: Record<string, Record<number, boolean>> = { '': {}, 
   // Moyenne rapportée à l'effectif de l'équipe (et non au nombre de votants),
   // pour rester comparable entre deux équipes de tailles différentes.
   function computeDuelTeamScore (group: Group, results: Array<[number, number, string]> | undefined, questions: Question[]): { value: number, label: string } {
-    const roster = Object.values(group.students)
+    const roster = Object.values(group.students).filter(student => !sessionCalibrated || student.present)
     let total = 0
     for (const student of roster) {
       let studentScore = 0
@@ -2277,6 +2363,21 @@ function detectionInterval (thisQuestion: Question, second: string, timeZero: nu
 </div>
 
 <style>
+  /* [fork Primaria] calibrado: tarjetas no leídas fuera de la lista; las que se
+     incorporan tarde destacan un momento */
+  :global(.fork-not-playing) {
+    display: none !important;
+  }
+
+  :global(.student.fork-late-join) {
+    animation: fork-late-join 2.5s ease-out;
+  }
+
+  @keyframes fork-late-join {
+    from { box-shadow: 0 0 0 4px #ffa14a; }
+    to { box-shadow: 0 0 0 0 transparent; }
+  }
+
   /* Empile jusqu'à deux ScanPairingStatus (mode double, un scan par côté) sans
      qu'ils se superposent — le positionnement fixed vit ici plutôt que dans
      chaque instance du composant, justement pour pouvoir en empiler plusieurs. */

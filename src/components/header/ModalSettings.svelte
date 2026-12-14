@@ -148,6 +148,12 @@
         <!-- eslint-disable-next-line svelte/no-at-html-tags -->
         <label for="stopscanno">{@html t('settings.scanStop.no')}</label>
       </div>
+      <!-- [fork Primaria] calibrado de tarjetas al empezar -->
+      <div class="is-title">{t('fork.calibration.title')}</div>
+      <div>
+        <input type="checkbox" id="forkcalibration" class="is-checkradio is-info" checked={$config.forkCalibration} on:change={(e) => { $config.forkCalibration = e.currentTarget.checked; saveSettings() }}>
+        <label for="forkcalibration">{t('fork.calibration.setting')}</label>
+      </div>
       <!-- [fork Primaria] apariencia de las diapositivas -->
       <div class="is-title">{t('fork.slides.title')}</div>
       <div class="fork-settings">

@@ -1,6 +1,6 @@
 <script lang="ts">
     import type Group from '../../../lib/ts/models/group';
-  import { groups } from '../../../lib/ts/services/store'
+  import { groups, config } from '../../../lib/ts/services/store'
   import utils from '../../../lib/ts/services/utils'
   import { t, currentLocale } from '../../../lib/ts/services/i18n'
 
@@ -21,10 +21,13 @@
   <div class="modal-background" on:click|self={cancel}></div>
   <div class="modal-card">
     <header class="modal-card-head">
-      <p class="modal-card-title">{t('show.callRoll.title')}</p>
+      <p class="modal-card-title">{$config.forkCalibration ? t('fork.calibration.title') : t('show.callRoll.title')}</p>
       <button class="delete closebutton" aria-label="close" data-modal="qm-callroll" on:click={cancel}></button>
     </header>
     <section class="modal-card-body">
+      {#if $config.forkCalibration}
+        <p class="fork-calibration-hint">{t('fork.calibration.hint')}</p>
+      {/if}
       <div class="is-small">{t('show.callRoll.present')}</div>
       <div id="presents-container"></div>
       <div class="is-small">{t('show.absentsHeader')}</div>
@@ -38,3 +41,10 @@
   </div>
 </div>
 {/key}
+
+<style>
+  .fork-calibration-hint {
+    margin-bottom: 0.75em;
+    color: #4a4a4a;
+  }
+</style>

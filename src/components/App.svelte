@@ -175,6 +175,7 @@
     if (isTimerMusicStyle(settings.forkTimerMusicStyle)) $config.forkTimerMusicStyle = settings.forkTimerMusicStyle
     if (typeof settings.forkTimeUpReveal === 'boolean') $config.forkTimeUpReveal = settings.forkTimeUpReveal
     if (typeof settings.forkVoteSound === 'boolean') $config.forkVoteSound = settings.forkVoteSound
+    if (typeof settings.forkCalibration === 'boolean') $config.forkCalibration = settings.forkCalibration
   }
 
   // Détection conservatrice d'un téléphone (pointeur tactile primaire + écran

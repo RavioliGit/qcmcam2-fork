@@ -185,7 +185,16 @@ Lista de modificaciones respecto al proyecto original (rama `fork-primaria`):
 - Al abrir la página con un solo grupo, su lista ya no sale vacía (los alumnos se cargaban
   después de dibujarla).
 
+- **Calibrado de tarjetas al empezar** (Ajustes → «Calibrado», activado por defecto): al
+  pulsar Empezar se pasa lista leyendo todas las tarjetas, con la webcam o con el móvil
+  emparejado. Las que no se leen no salen en la lista, no cuentan en «Han respondido X / N»
+  ni en el reparto del modo relevo ni en la media del duelo. Si una de ellas responde a
+  mitad de partida, se incorpora desde ese momento (sin contarle las preguntas
+  anteriores). Se empieza con ▶ en el ordenador o con «Siguiente» en el móvil.
+  Desactivado, todo funciona como antes. El detector de tarjetas no cambia.
+
 **Correcciones de errores del original**
+- Al pasar lista con dos grupos, la lista del segundo borraba la del primero.
 - Los enlaces a los PDF de tarjetas (Tarjetas → descargas) daban error 404 en GitHub
   Pages: el nombre del archivo lleva «Aruco» con mayúscula y el enlace no.
 - Los colores de respuesta cambiados en el editor no se usaban al presentar (el
