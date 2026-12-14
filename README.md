@@ -179,6 +179,8 @@ Lista de modificaciones respecto al proyecto original (rama `fork-primaria`):
   alumno por línea.
 
 **Correcciones de errores del original**
+- Los enlaces a los PDF de tarjetas (Tarjetas → descargas) daban error 404 en GitHub
+  Pages: el nombre del archivo lleva «Aruco» con mayúscula y el enlace no.
 - Los colores de respuesta cambiados en el editor no se usaban al presentar (el
   diaporama mostraba siempre los colores por defecto).
 - «Por defecto» en los colores enlazaba el cuestionario con los colores globales:
