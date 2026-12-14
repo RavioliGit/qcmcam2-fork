@@ -268,9 +268,11 @@ export default class Group {
     newGroup._subgroups = group._subgroups
     if (storage.isAvailable()) {
       const studentsIds = await storage.db.links_groups_students.where('groupid').equals(group._id).toArray()
-      studentsIds.forEach(async (data: { studentid: number }) => {
+      // [fork] se espera a tener los alumnos: antes el grupo llegaba vacío y la
+      // lista del grupo seleccionado al abrir la página salía sin alumnos
+      await Promise.all(studentsIds.map(async (data: { studentid: number }) => {
         newGroup._students[data.studentid] = await Student.load(data.studentid)
-      })
+      }))
     }
     return newGroup
   }

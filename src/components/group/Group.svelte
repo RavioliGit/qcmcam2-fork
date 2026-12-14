@@ -11,7 +11,40 @@
   import { t, currentLocale } from '../../lib/ts/services/i18n'
 
   let modalImportGroups: ModalImportGroups
-  let sortMode: 'alpha' | 'subgroup' = 'alpha'
+  // [fork Primaria] orden de la lista: alfabético, por nº de tarjeta, por subgrupo o
+  // manual (arrastrando). El orden manual se guarda solo en este navegador.
+  type SortMode = 'alpha' | 'number' | 'subgroup' | 'manual'
+  const SORT_KEY = 'fork-group-sort'
+  const ORDER_KEY = 'fork-group-order-'
+  const savedSort = localStorage.getItem(SORT_KEY)
+  let sortMode: SortMode = savedSort === 'number' || savedSort === 'subgroup' || savedSort === 'manual' ? savedSort : 'alpha'
+  function setSortMode (mode: SortMode): void {
+    sortMode = mode
+    localStorage.setItem(SORT_KEY, mode)
+  }
+  function manualOrder (group: Group): number[] {
+    let saved: unknown = []
+    try { saved = JSON.parse(localStorage.getItem(ORDER_KEY + String(group.id)) ?? '[]') } catch { saved = [] }
+    const ids = new Set(Object.keys(group.students).map(Number))
+    const order = (Array.isArray(saved) ? saved.map(Number) : []).filter(id => ids.has(id))
+    const seen = new Set(order)
+    return [...order, ...group.alphabeticalStudentIds.filter(id => !seen.has(id))]
+  }
+  function moveStudent (group: Group, moved: number, target: number, after: boolean): void {
+    const order = orderedStudentIds(group).filter(id => id !== moved)
+    const at = order.indexOf(target)
+    order.splice(at < 0 ? order.length : at + (after ? 1 : 0), 0, moved)
+    localStorage.setItem(ORDER_KEY + String(group.id), JSON.stringify(order))
+    setSortMode('manual')
+  }
+  // un solo menú de acciones abierto; se cierra al pulsar fuera o con Escape
+  function closeStudentMenus (except?: Element): void {
+    document.querySelectorAll('#students-list .dropdown.is-active').forEach(el => { if (el !== except) el.classList.remove('is-active') })
+  }
+  function onDocumentClick (event: MouseEvent): void {
+    if (!(event.target instanceof Element) || event.target.closest('#students-list .dropdown') === null) closeStudentMenus()
+  }
+  function onDocumentKey (event: KeyboardEvent): void { if (event.key === 'Escape') closeStudentMenus() }
   // Groupe actuellement affiché dans #students-list, mémorisé pour pouvoir
   // rafraîchir son contenu (traductions) quand la langue change.
   let selectedGroupId: number | undefined
@@ -84,6 +117,8 @@
 
   function orderedStudentIds (group: Group): number[] {
     if (sortMode === 'alpha') return group.alphabeticalStudentIds
+    if (sortMode === 'manual') return manualOrder(group)
+    if (sortMode === 'number') return Object.keys(group.students).map(Number).sort((a, b) => group.students[a].markerId - group.students[b].markerId)
     const sortAlpha = (ids: number[]): number[] => ids.slice().sort((a, b) => {
       const studentA = group.students[a]
       const studentB = group.students[b]
@@ -269,21 +304,32 @@
           }
           dom.appendChild(groupNameH4)
           dom.appendChild(divStudentsGroupCommands)
-          // [fork Primaria] una sola columna «Nombre» (se puede escribir también el apellido)
+          // [fork Primaria] nº de tarjeta delante y una sola columna «Nombre»; pulsar
+          // un encabezado ordena por él
+          const headerMarker = utils.DOM.create('header', { class: 'cell pointer has-text-centered' })
+          headerMarker.title = t('group.table.marker') + ' · ' + t('fork.group.sortNumber')
+          headerMarker.appendChild(document.createTextNode(t('fork.group.cardShort') + ' '))
+          headerMarker.appendChild(utils.DOM.create('i', { class: 'ri-arrow-up-down-line' + (sortMode === 'number' ? ' has-text-link' : ' has-text-grey-light') }))
+          headerMarker.onclick = () => {
+            setSortMode('number')
+            GroupStudentsList(id, groups)
+          }
+          dom.appendChild(headerMarker)
           const headerNom = utils.DOM.create('header', { class: 'cell pointer fork-col-6' })
+          headerNom.title = t('fork.group.sortAlpha')
           headerNom.appendChild(document.createTextNode(t('fork.group.name') + ' '))
           headerNom.appendChild(utils.DOM.create('i', { class: 'ri-arrow-up-down-line' + (sortMode === 'alpha' ? ' has-text-link' : ' has-text-grey-light') }))
+          if (sortMode === 'manual') headerNom.appendChild(utils.DOM.create('span', { class: 'fork-manual-sort', text: t('fork.group.manualOrder') }))
           headerNom.onclick = () => {
-            sortMode = 'alpha'
+            setSortMode('alpha')
             GroupStudentsList(id, groups)
           }
           dom.appendChild(headerNom)
-          dom.appendChild(utils.DOM.create('header', { class: 'cell has-text-centered', text: t('group.table.marker') }))
           const headerSubgroup = utils.DOM.create('header', { class: 'cell pointer has-text-centered' })
           headerSubgroup.appendChild(document.createTextNode(t('group.table.subgroup') + ' '))
           headerSubgroup.appendChild(utils.DOM.create('i', { class: 'ri-arrow-up-down-line' + (sortMode === 'subgroup' ? ' has-text-link' : ' has-text-grey-light') }))
           headerSubgroup.onclick = () => {
-            sortMode = 'subgroup'
+            setSortMode('subgroup')
             GroupStudentsList(id, groups)
           }
           dom.appendChild(utils.DOM.create('header', { class: 'cell is-col-span-2 has-text-centered', text: t('group.table.groups') }))
@@ -295,14 +341,47 @@
           const background = hasBackGroundLight ? ' has-background-light' : ''
           hasBackGroundLight = !hasBackGroundLight
           const student = students[studentId]
-          const header = utils.DOM.create('header', { class: 'cell fork-col-6' + background, text: fullName(student) })
-          dom.appendChild(header)
-          // [fork] columna de nombre única: header2 ya no se muestra
-          const header2 = utils.DOM.create('header', { class: 'is-hidden', text: student.firstname })
-          const divMarker = utils.DOM.create('div', { class: 'cell has-text-centered' + background })
+          // [fork] nº de tarjeta delante; la fila se reordena arrastrando el número o el nombre
+          const divMarker = utils.DOM.create('div', { class: 'cell has-text-centered fork-drag-row' + background })
+          divMarker.appendChild(utils.DOM.create('i', { class: 'ri-draggable fork-drag-handle' }))
           const spanNumeroMarker = utils.DOM.create('span', { text: String(student.markerId) })
           divMarker.appendChild(spanNumeroMarker)
           dom.appendChild(divMarker)
+          const header = utils.DOM.create('header', { class: 'cell fork-col-6 fork-drag-row' + background, text: fullName(student) })
+          dom.appendChild(header)
+          for (const cell of [divMarker, header]) {
+            cell.draggable = true
+            cell.title = t('fork.group.dragToSort')
+            cell.dataset.studentId = String(studentId)
+            cell.addEventListener('dragstart', (event) => {
+              event.dataTransfer?.setData('text/x-fork-student', String(studentId))
+              if (event.dataTransfer !== null) event.dataTransfer.effectAllowed = 'move'
+              dom.classList.add('fork-dragging')
+            })
+            cell.addEventListener('dragend', () => {
+              dom.classList.remove('fork-dragging')
+              dom.querySelectorAll('.fork-drop-before, .fork-drop-after').forEach(el => { el.classList.remove('fork-drop-before', 'fork-drop-after') })
+            })
+            cell.addEventListener('dragover', (event) => {
+              if (event.dataTransfer?.types.includes('text/x-fork-student') !== true) return
+              event.preventDefault()
+              const rect = cell.getBoundingClientRect()
+              const after = event.clientY > rect.top + rect.height / 2
+              dom.querySelectorAll('.fork-drop-before, .fork-drop-after').forEach(el => { el.classList.remove('fork-drop-before', 'fork-drop-after') })
+              header.classList.add(after ? 'fork-drop-after' : 'fork-drop-before')
+              divMarker.classList.add(after ? 'fork-drop-after' : 'fork-drop-before')
+            })
+            cell.addEventListener('drop', (event) => {
+              const moved = Number(event.dataTransfer?.getData('text/x-fork-student'))
+              if (!Number.isFinite(moved) || moved === studentId || group.students[moved] === undefined) return
+              event.preventDefault()
+              const rect = cell.getBoundingClientRect()
+              moveStudent(group, moved, studentId, event.clientY > rect.top + rect.height / 2)
+              GroupStudentsList(id, groups)
+            })
+          }
+          // [fork] columna de nombre única: header2 ya no se muestra
+          const header2 = utils.DOM.create('header', { class: 'is-hidden', text: student.firstname })
           const divGroup = utils.DOM.create('div', { class: 'cell is-col-span-2 has-text-centered' + background, text: student.groups.join(', ') })
           dom.appendChild(divGroup)
           const divSubgroup = utils.DOM.create('div', { class: 'cell has-text-centered' + background, text: studentSubgroupLabel(group, studentId) })
@@ -318,10 +397,10 @@
           buttonDropDownTrigger.appendChild(utils.DOM.create('span', { text: t('group.actions.label') }))
           buttonDropDownTrigger.appendChild(utils.DOM.create('span', { class: 'icon is-small' }).appendChild(utils.DOM.create('i', { class: 'ri-arrow-down-s-line' })))
           buttonDropDownTrigger.onclick = () => {
-            const hisClass = divDropDownActions.classList
-            const isActive = hisClass.contains('is-active')
-            document.querySelectorAll('.student .dropdown.is-active').forEach(el => { el.classList.remove('is-active') })
-            if (!isActive) divDropDownActions.classList.add('is-active')
+            // [fork] antes buscaba los menús dentro de «.student» (que aquí no existe)
+            // y el menú abierto no se podía cerrar
+            closeStudentMenus(divDropDownActions)
+            divDropDownActions.classList.toggle('is-active')
           }
           divDropDownTrigger.appendChild(buttonDropDownTrigger)
           const divDropDownMenu = utils.DOM.create('div', { class: 'dropdown-menu', id: 'userEdit-' + String(student.markerId) })
@@ -354,6 +433,9 @@
             divDropDownActions.classList.add('is-hidden')
             header.contentEditable = 'true'
             header2.contentEditable = 'true'
+            // mientras se edita, la fila no se arrastra (se podría seleccionar texto)
+            header.draggable = false
+            divMarker.draggable = false
             spanNumeroMarker.innerHTML = ''
             const listOfDisponibleMarkers = group.getListOfDisponibleMarkers()
             listOfDisponibleMarkers.unshift(0, student.markerId)
@@ -409,6 +491,8 @@
               header2.contentEditable = 'false'
               header2.classList.remove('has-background-link-light')
               spanNumeroMarker.innerText = String(markerId)
+              header.draggable = true
+              divMarker.draggable = true
               header.innerText = [name, firstname].filter(Boolean).join(' ')
               header2.innerText = firstname
               divGroup.removeChild(editGroupsButton)
@@ -632,6 +716,8 @@
   }
 </script>
 
+<svelte:document on:click={onDocumentClick} on:keydown={onDocumentKey} />
+
 <!--
   #groups-list et #students-list restent HORS de tout bloc {#key $currentLocale} :
   leur contenu est entièrement reconstruit de façon impérative par GroupList()/
@@ -730,6 +816,30 @@
 
   :global(#students-list > .grid) {
     align-items: center;
+  }
+
+  :global(#students-list .fork-drag-row) {
+    cursor: grab;
+  }
+
+  :global(#students-list .fork-drag-handle) {
+    color: #b5b5b5;
+    margin-right: 0.3em;
+  }
+
+  :global(#students-list .fork-drop-before) {
+    box-shadow: inset 0 3px 0 #ffa14a;
+  }
+
+  :global(#students-list .fork-drop-after) {
+    box-shadow: inset 0 -3px 0 #ffa14a;
+  }
+
+  :global(#students-list .fork-manual-sort) {
+    margin-left: 0.5em;
+    font-size: 0.75em;
+    font-weight: normal;
+    color: #ff8a00;
   }
 
   :global(#students-list > .grid > div),

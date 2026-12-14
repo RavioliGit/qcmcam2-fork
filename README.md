@@ -177,6 +177,13 @@ Lista de modificaciones respecto al proyecto original (rama `fork-primaria`):
 - **Alta rápida**: se escribe un nombre y se pulsa Intro, y el siguiente; cada alumno se
   guarda al momento con la primera tarjeta libre (1, 2, 3…). Pegar una lista añade un
   alumno por línea.
+- El **número de tarjeta** va delante del nombre. Pulsar «N.º» ordena por número y
+  «Nombre», por orden alfabético; también se puede **arrastrar** un alumno (por su número
+  o su nombre) para ponerlo en otro sitio. Ese orden propio se guarda en este navegador.
+- El menú «Acciones» se cierra al volver a pulsarlo, al pulsar fuera o con Escape (antes
+  se quedaba abierto).
+- Al abrir la página con un solo grupo, su lista ya no sale vacía (los alumnos se cargaban
+  después de dibujarla).
 
 **Correcciones de errores del original**
 - Los enlaces a los PDF de tarjetas (Tarjetas → descargas) daban error 404 en GitHub
